@@ -38,6 +38,13 @@ var tracker = {
     passiveConfirmed: false,
     open: false
   },
+  aimDraft: {
+    weaponCategory: "arma_curta",
+    hasScope: false,
+    elevatedPosition: false,
+    targetTokenId: "",
+    scopeAutoTokenId: null
+  },
   roundState: createEmptyRoundState()
 };
 var turnEventListeners = [];
@@ -1315,7 +1322,34 @@ function resolveCombatantSheetAnd6B(found) {
     var sheetRow = Array.isArray(st.playerSheets)
       ? st.playerSheets.find(function (r) { return r && String(r.id) === String(found.item.owner_ref); }) || null
       : null;
-    sheetData = (sheetRow && sheetRow.dados) || null;
+    if (sheetRow && sheetRow.dados && typeof sheetRow.dados === "object") {
+      sheetData = sheetRow.dados;
+    } else if (
+      st.playerFichaId &&
+      String(st.playerFichaId) === String(found.item.owner_ref) &&
+      (!st.currentUserId ||
+        !found.item.owner_user_id ||
+        String(found.item.owner_user_id) === String(st.currentUserId))
+    ) {
+      // I8A: Resolução segura e estrita da ficha autorizada do PRÓPRIO jogador (sem ampliar RLS nem expor outras fichas)
+      var ownBase =
+        st._ownPlayerSheetDados && typeof st._ownPlayerSheetDados === "object"
+          ? st._ownPlayerSheetDados
+          : st._ownPlayerFichaRow && st._ownPlayerFichaRow.dados && typeof st._ownPlayerFichaRow.dados === "object"
+          ? st._ownPlayerFichaRow.dados
+          : OS.activeCharacterState && typeof OS.activeCharacterState === "object"
+          ? OS.activeCharacterState
+          : null;
+      if (ownBase && Array.isArray(ownBase.inventoryItems)) {
+        sheetData = ownBase;
+      } else if (Array.isArray(OS.inventoryItems) && OS.inventoryItems.length > 0) {
+        sheetData = Object.assign({}, ownBase || {}, {
+          inventoryItems: OS.inventoryItems.slice()
+        });
+      } else {
+        sheetData = ownBase;
+      }
+    }
   } else {
     var inst = Array.isArray(st.sceneCreatures)
       ? st.sceneCreatures.find(function (c) { return c && String(c.instanceId) === String(found.item.owner_ref); }) || null
@@ -1564,6 +1598,166 @@ function executeReactionControllerMutation(operation, req) {
   return job;
 }
 
+function executeAimControllerMutation(operation, req) {
+  req = req || {};
+  var job = actionControllerChain.catch(function () {}).then(async function () {
+    var actorUserId = await resolveAuthenticatedActorUserId();
+    if (!actorUserId) {
+      return { ok: false, unavailable: false, conflict: false, persistedOnServer: false, idempotentReplay: false, errorCode: "UNAUTHENTICATED_USER", sqlstate: "42501" };
+    }
+    var st = OS.activeMesaState;
+    var state = st && st.combateAtivo;
+    if (!st || !st.mesaId || !state || !state.ativo) {
+      return { ok: false, unavailable: false, conflict: false, persistedOnServer: false, idempotentReplay: false, errorCode: "NO_ACTIVE_COMBAT", sqlstate: "22023" };
+    }
+    if (req.combateId !== undefined && req.combateId !== null && state.id && String(req.combateId) !== String(state.id)) {
+      return { ok: false, unavailable: false, conflict: true, persistedOnServer: false, idempotentReplay: false, errorCode: "COMBAT_MISMATCH", sqlstate: "PT409" };
+    }
+    var targetMapaId = req.mapaId !== undefined ? req.mapaId : st.activeMapId;
+    if (state.mapa_id && targetMapaId && String(targetMapaId) !== String(state.mapa_id)) {
+      return { ok: false, unavailable: false, conflict: false, persistedOnServer: false, idempotentReplay: false, errorCode: "MAP_MISMATCH", sqlstate: "22023" };
+    }
+    if (req.round !== undefined && req.round !== null && Number(req.round) !== Number(state.round || 1)) {
+      return { ok: false, unavailable: false, conflict: true, persistedOnServer: false, idempotentReplay: false, errorCode: "ROUND_MISMATCH", sqlstate: "PT409" };
+    }
+
+    var opLower = String(operation || "").trim().toLowerCase();
+    var opId = String(req.opId || "").trim();
+    if (!opId) {
+      return { ok: false, unavailable: false, conflict: false, persistedOnServer: false, idempotentReplay: false, errorCode: "MISSING_OP_ID", sqlstate: "22023" };
+    }
+
+    var found = findActiveCombatItemAndEntry(req.combatantId || req.tokenId);
+    if (!found) {
+      return { ok: false, unavailable: false, conflict: false, persistedOnServer: false, idempotentReplay: false, errorCode: "COMBATANT_NOT_IN_COMBAT", sqlstate: "22023" };
+    }
+    if (!isActorAuthorizedForCombatant(found, actorUserId)) {
+      return { ok: false, unavailable: false, conflict: false, persistedOnServer: false, idempotentReplay: false, errorCode: "UNAUTHORIZED_COMBATANT_ACCESS", sqlstate: "42501" };
+    }
+
+    var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
+    if (!client || typeof client.rpc !== "function" || req.localOnly) {
+      return {
+        ok: false,
+        unavailable: true,
+        conflict: false,
+        persistedOnServer: false,
+        idempotentReplay: false,
+        errorCode: "AIM_CONTROLLER_RPC_UNAVAILABLE",
+        sqlstate: "PGRST202",
+        message: "RPC autoritativa gerenciar_mira_combate indisponível."
+      };
+    }
+
+    var normCat =
+      typeof OS.normalizeAimWeaponCategory === "function" && req.weaponCategory
+        ? OS.normalizeAimWeaponCategory(req.weaponCategory)
+        : req.weaponCategory || null;
+
+    try {
+      var rpcRes = await client.rpc("gerenciar_mira_combate", {
+        p_mesa_id: st.mesaId,
+        p_combate_id: req.combateId !== undefined && req.combateId !== null ? req.combateId : state.id,
+        p_token_id: found.tokenId,
+        p_operacao: opLower,
+        p_op_id: opId,
+        p_weapon_category: normCat,
+        p_weapon_id: req.weaponId || null,
+        p_weapon_name: req.weaponName || null,
+        p_has_scope: req.hasScope === true,
+        p_elevated_position: req.elevatedPosition === true,
+        p_target_token_id: req.targetTokenId || null,
+        p_roll_meta: req.rollMeta && typeof req.rollMeta === "object" ? req.rollMeta : null,
+        p_mapa_id: targetMapaId || state.mapa_id || null,
+        p_round: req.round !== undefined ? req.round : (state.round || 1),
+        p_expected_combat_version: req.expectedCombatVersion !== undefined ? req.expectedCombatVersion : null,
+        p_expected_action_version: req.expectedActionVersion !== undefined ? req.expectedActionVersion : null,
+        p_reason: req.reason || null
+      });
+      var rpcErr = rpcRes && rpcRes.error;
+      if (rpcErr) {
+        var errCode = String(rpcErr.code || rpcErr.status || rpcErr.details || "RPC_ERROR");
+        var errMsg = String(rpcErr.message || "");
+        var rpcMissing =
+          errCode === "PGRST202" ||
+          errCode === "42883" ||
+          errMsg.indexOf("Could not find the function") >= 0 ||
+          (errMsg.indexOf("gerenciar_mira_combate") >= 0 && errMsg.indexOf("does not exist") >= 0);
+        if (rpcMissing) {
+          return {
+            ok: false,
+            unavailable: true,
+            conflict: false,
+            persistedOnServer: false,
+            idempotentReplay: false,
+            errorCode: "AIM_CONTROLLER_RPC_UNAVAILABLE",
+            sqlstate: errCode || "PGRST202",
+            message: errMsg || "RPC gerenciar_mira_combate indisponível no servidor."
+          };
+        }
+        var isConflict = errCode === "PT409" || errCode === "P0409" || errCode === "40001" || errCode === "409";
+        if (isConflict) {
+          Promise.resolve(OS.loadMesaCombat()).catch(function () {});
+        }
+        return {
+          ok: false,
+          unavailable: false,
+          conflict: isConflict,
+          persistedOnServer: false,
+          idempotentReplay: false,
+          errorCode: errMsg || errCode,
+          sqlstate: errCode,
+          message: errMsg || null
+        };
+      }
+      if (rpcRes && rpcRes.data && rpcRes.data.result) {
+        if (rpcRes.data.combate || rpcRes.data.revisao !== undefined) {
+          OS.acceptMesaCombatSnapshot(st.mesaId, {
+            combate: rpcRes.data.combate || state,
+            revisao: rpcRes.data.revisao !== undefined ? rpcRes.data.revisao : tracker.revision + 1
+          });
+        }
+        var serverOut = deepCloneSafe(rpcRes.data.result);
+        serverOut.unavailable = false;
+        serverOut.conflict = false;
+        serverOut.persistedOnServer = true;
+        return serverOut;
+      }
+      return {
+        ok: false,
+        unavailable: false,
+        conflict: false,
+        persistedOnServer: false,
+        idempotentReplay: false,
+        errorCode: "INVALID_RPC_RESPONSE",
+        sqlstate: null
+      };
+    } catch (rpcEx) {
+      var exMsg = String((rpcEx && rpcEx.message) || "");
+      var exCode = String((rpcEx && (rpcEx.code || rpcEx.status)) || "NETWORK_ERROR");
+      var isMissingEx =
+        exCode === "PGRST202" ||
+        exCode === "42883" ||
+        exMsg.indexOf("PGRST202") >= 0 ||
+        exMsg.indexOf("42883") >= 0 ||
+        exMsg.indexOf("Could not find the function") >= 0;
+      return {
+        ok: false,
+        unavailable: isMissingEx,
+        conflict: false,
+        persistedOnServer: false,
+        idempotentReplay: false,
+        errorCode: isMissingEx ? "AIM_CONTROLLER_RPC_UNAVAILABLE" : (exMsg || "RPC_NETWORK_ERROR"),
+        sqlstate: isMissingEx ? (exCode || "PGRST202") : exCode,
+        message: exMsg || null
+      };
+    }
+  });
+
+  actionControllerChain = job;
+  return job;
+}
+
 OS.combatActionController = {
   getRoundBudget: function (combatantId) {
     var b = OS.getCombatantActionBudget(combatantId);
@@ -1667,6 +1861,277 @@ OS.combatActionController = {
   },
   cancelEarlyReaction: function (req) {
     return executeReactionControllerMutation("cancel_early_reaction", req);
+  },
+  getAimState: function (combatantId) {
+    var found = findActiveCombatItemAndEntry(combatantId);
+    if (!found) return null;
+    var actionState = getCanonicalActionStateForFound(found);
+    var rawAim = actionState && actionState.aimState ? actionState.aimState : null;
+    if (typeof OS.normalizeCombatantAimState === "function") {
+      return deepCloneSafe(OS.normalizeCombatantAimState(rawAim));
+    }
+    return rawAim ? deepCloneSafe(rawAim) : null;
+  },
+  evaluateAim: function (params) {
+    params = params || {};
+    var st = OS.activeMesaState || {};
+    var state = st.combateAtivo || null;
+    var found = params.combatantId ? findActiveCombatItemAndEntry(params.combatantId) : null;
+    var uid = resolveActorUserIdSync();
+    var canOperate = !!(found && isActorAuthorizedForCombatant(found, uid));
+    if (typeof OS.evaluateAimActionEligibility === "function") {
+      return OS.evaluateAimActionEligibility(Object.assign({
+        combatState: state,
+        selectedItem: found ? found.item : null,
+        canOperateCombatant: canOperate,
+        opportunities: (tracker.roundState && tracker.roundState.opportunities) || [],
+        requests: (tracker.roundState && tracker.roundState.requests) || [],
+        busy: !!(tracker.busy || tracker.actionBarBusy)
+      }, params));
+    }
+    return null;
+  },
+  investAim: function (req) {
+    return executeAimControllerMutation("invest", req);
+  },
+  consumeAim: function (req) {
+    return executeAimControllerMutation("consume", req);
+  },
+  clearAim: function (req) {
+    return executeAimControllerMutation("clear", req);
+  },
+  authorizeElevation: function (req) {
+    return executeAimControllerMutation("authorize_elevation", req);
+  },
+  revokeElevation: function (req) {
+    return executeAimControllerMutation("revoke_elevation", req);
+  },
+  getAimAuthorization: function (combatantId) {
+    var found = findActiveCombatItemAndEntry(combatantId);
+    if (!found) return null;
+    var actionState = getCanonicalActionStateForFound(found);
+    var auth = actionState && actionState.aimAuthorization ? actionState.aimAuthorization : null;
+    return auth ? deepCloneSafe(auth) : null;
+  },
+  hasActiveAimForCombatant: function (combatantRefOrId, weaponCategory) {
+    var st = OS.activeMesaState || {};
+    var state = st.combateAtivo || null;
+    if (!state || !state.ativo || !combatantRefOrId) return false;
+    var found = findActiveCombatItemAndEntry(combatantRefOrId);
+    if (!found) return false;
+    var actionState = getCanonicalActionStateForFound(found);
+    var rawAim = actionState && actionState.aimState ? actionState.aimState : null;
+    if (!rawAim || rawAim.status !== "active" || Number(rawAim.actionsInvested || 0) < 1) return false;
+    if (weaponCategory && typeof OS.normalizeAimWeaponCategory === "function") {
+      var norm = OS.normalizeAimWeaponCategory(weaponCategory);
+      if (norm !== "arma_curta" && norm !== "arma_longa") return false;
+    }
+    return true;
+  },
+  consumeAndApplyActiveAimForRangedAttack: async function (params) {
+    params = params || {};
+    var st = OS.activeMesaState || {};
+    var state = st.combateAtivo || null;
+    if (!state || !state.ativo) {
+      return { applied: false, confirmed: false, status: "no_active_combat", aimRoll: null, totalBonus: 0 };
+    }
+    var found = params.combatantId
+      ? findActiveCombatItemAndEntry(params.combatantId)
+      : params.combatantRef
+      ? findActiveCombatItemAndEntry(params.combatantRef)
+      : null;
+    if (!found) {
+      return { applied: false, confirmed: false, status: "combatant_not_found", aimRoll: null, totalBonus: 0 };
+    }
+    var normCat =
+      typeof OS.normalizeAimWeaponCategory === "function"
+        ? OS.normalizeAimWeaponCategory(params.weaponCategory)
+        : params.weaponCategory;
+    if (normCat !== "arma_curta" && normCat !== "arma_longa") {
+      return { applied: false, confirmed: false, status: "ineligible_weapon", aimRoll: null, totalBonus: 0 };
+    }
+
+    var tokenKey = String(found.tokenId);
+    if (!tracker.aimConsumeInFlightByToken) tracker.aimConsumeInFlightByToken = {};
+    if (tracker.aimConsumeInFlightByToken[tokenKey]) {
+      return {
+        applied: false,
+        confirmed: false,
+        blocked: true,
+        status: "consume_in_flight",
+        errorCode: "AIM_CONSUME_IN_FLIGHT",
+        message: "Consumo de mira já está em andamento no servidor para este combatente.",
+        aimRoll: null,
+        totalBonus: 0
+      };
+    }
+
+    var actionState = getCanonicalActionStateForFound(found);
+    var rawAim = actionState && actionState.aimState ? actionState.aimState : null;
+    var pendingKey = "os_pending_aim_consume_" + String(st.mesaId || "") + "_" + String(state.id || "") + "_" + tokenKey;
+    var savedPending = null;
+    try {
+      var rawPend = typeof sessionStorage !== "undefined" ? sessionStorage.getItem(pendingKey) : null;
+      if (rawPend) savedPending = JSON.parse(rawPend);
+    } catch (_) {
+      savedPending = null;
+    }
+
+    var isRecoveryReplay = !!(
+      savedPending &&
+      savedPending.opId &&
+      (!params.opId || params.opId === savedPending.opId) &&
+      savedPending.round === Number(state.round || 1)
+    );
+
+    if ((!rawAim || rawAim.status !== "active" || Number(rawAim.actionsInvested || 0) < 1) && !isRecoveryReplay && !params.opId) {
+      return { applied: false, confirmed: false, status: "no_active_aim", aimRoll: null, totalBonus: 0 };
+    }
+
+    var consumeOpId = params.opId || (isRecoveryReplay ? savedPending.opId : generateCombatOpId("aimc"));
+
+    // Persiste marcador recuperável ANTES da chamada RPC (Etapa D4: recuperação idempotente após queda de rede)
+    try {
+      if (typeof sessionStorage !== "undefined") {
+        sessionStorage.setItem(
+          pendingKey,
+          JSON.stringify({
+            opId: consumeOpId,
+            mesaId: st.mesaId || null,
+            combateId: state.id || null,
+            tokenId: tokenKey,
+            round: Number(state.round || 1),
+            weaponCategory: normCat,
+            weaponId: params.weaponId || null,
+            weaponName: params.weaponName || null,
+            createdAt: new Date().toISOString()
+          })
+        );
+      }
+    } catch (_) {}
+
+    tracker.aimConsumeInFlightByToken[tokenKey] = consumeOpId;
+    var serverRes = null;
+    try {
+      serverRes = await executeAimControllerMutation("consume", {
+        combatantId: found.tokenId,
+        opId: consumeOpId,
+        weaponCategory: normCat,
+        weaponId: params.weaponId || null,
+        weaponName: params.weaponName || null,
+        rollMeta: {
+          weaponName: params.weaponName || null
+        },
+        round: state.round,
+        combateId: state.id,
+        mapaId: state.mapa_id,
+        expectedCombatVersion: params.expectedCombatVersion !== undefined ? params.expectedCombatVersion : state.versao,
+        expectedActionVersion:
+          params.expectedActionVersion !== undefined
+            ? params.expectedActionVersion
+            : actionState && actionState.version
+            ? Number(actionState.version)
+            : null
+      });
+    } finally {
+      if (tracker.aimConsumeInFlightByToken[tokenKey] === consumeOpId) {
+        delete tracker.aimConsumeInFlightByToken[tokenKey];
+      }
+    }
+
+    if (!serverRes || serverRes.ok !== true) {
+      var sqlst = String((serverRes && serverRes.sqlstate) || "");
+      var isNetworkUnknown =
+        !serverRes ||
+        sqlst === "NETWORK_ERROR" ||
+        String(serverRes.errorCode || "").indexOf("Failed to fetch") >= 0 ||
+        String(serverRes.errorCode || "").indexOf("NETWORK") >= 0 ||
+        String(serverRes.errorCode || "").indexOf("timeout") >= 0 ||
+        String(serverRes.errorCode || "").indexOf("504") >= 0 ||
+        String(serverRes.errorCode || "").indexOf("500") >= 0;
+
+      // Se o servidor recusou definitivamente (22023/42501/PT409/PGRST202), limpa o marcador pendente.
+      // Se o desfecho for desconhecido por erro de rede, preserva o mesmo opId para retry idempotente!
+      if (!isNetworkUnknown) {
+        try {
+          if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(pendingKey);
+        } catch (_) {}
+      }
+      return {
+        applied: false,
+        confirmed: false,
+        conflict: !!(serverRes && serverRes.conflict),
+        status: serverRes && serverRes.conflict
+          ? "conflict_pt409"
+          : isNetworkUnknown
+          ? "unknown_network_outcome"
+          : "denied",
+        errorCode: (serverRes && serverRes.errorCode) || "AIM_CONSUME_FAILED",
+        sqlstate: sqlst || null,
+        message: (serverRes && serverRes.message) || "Consumo de mira não confirmado pelo servidor.",
+        opId: consumeOpId,
+        aimRoll: null,
+        totalBonus: 0
+      };
+    }
+
+    // Consumo CONFIRMADO autoritativamente pelo servidor -> rola o dado usando exclusivamente os parâmetros confirmados
+    var confirmedDie = serverRes.consumedAimDie || (rawAim && rawAim.aimDie) || null;
+    var confirmedElev =
+      serverRes.consumedElevationBonus !== undefined && serverRes.consumedElevationBonus !== null
+        ? Number(serverRes.consumedElevationBonus) || 0
+        : 0;
+    var confirmedActions =
+      serverRes.consumedActionsInvested !== undefined && serverRes.consumedActionsInvested !== null
+        ? Number(serverRes.consumedActionsInvested) || 1
+        : 1;
+    var aimRoll =
+      confirmedDie && typeof OS.rollAimBonusDie === "function"
+        ? OS.rollAimBonusDie(
+            {
+              status: "active",
+              aimDie: confirmedDie,
+              actionsInvested: confirmedActions,
+              elevationBonus: confirmedElev,
+              weaponCategory: normCat
+            },
+            { rng: params.rng }
+          )
+        : null;
+
+    try {
+      if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(pendingKey);
+    } catch (_) {}
+
+    if (!aimRoll) {
+      return {
+        applied: false,
+        confirmed: true,
+        status: "confirmed_no_die",
+        opId: consumeOpId,
+        aimRoll: null,
+        totalBonus: 0,
+        serverResult: serverRes
+      };
+    }
+
+    var baseTotal = Number(params.baseTotal) || 0;
+    return {
+      applied: true,
+      confirmed: true,
+      idempotentReplay: !!serverRes.idempotentReplay,
+      status: serverRes.idempotentReplay ? "idempotent_replay" : "confirmed",
+      opId: consumeOpId,
+      consumeOpId: consumeOpId,
+      aimRoll: aimRoll,
+      totalBonus: aimRoll.totalBonus,
+      finalTotal: baseTotal + aimRoll.totalBonus,
+      serverResult: serverRes
+    };
+  },
+  applyActiveAimToRangedAttackRoll: function (params) {
+    // G6/G7: Nunca concede bônus síncrono antes de confirmação autoritativa do servidor; sempre delega ao fluxo async.
+    return OS.combatActionController.consumeAndApplyActiveAimForRangedAttack(params);
   }
 };
 
@@ -1959,8 +2424,9 @@ function renderContextualActionBar(st, state) {
 
   var found = findActiveCombatItemAndEntry(selected.token_id);
   var uid = resolveActorUserIdSync();
+  var isMestre = !!(st && st.isMestre);
   var canOperate = !!(found && isActorAuthorizedForCombatant(found, uid));
-  var canInspectPrivate = !!(st.isMestre || canOperate);
+  var canInspectPrivate = !!(isMestre || canOperate);
 
   bar.dataset.selectedCombatant = String(selected.token_id);
 
@@ -2088,6 +2554,321 @@ function renderContextualActionBar(st, state) {
     "Custo: " + vm.selectedAction.cost + (vm.selectedAction.cost === 1 ? " ação" : " ações") +
     " · Recursos: " + vm.selectedAction.resources;
   bar.appendChild(metaEl);
+
+  // 3B. Mira Progressiva (COM-13) integrada à barra contextual (sem segundo orçamento)
+  if (typeof OS.evaluateAimActionEligibility === "function") {
+    var sheetCtx = resolveCombatantSheetAnd6B(found);
+    var scopeDetected =
+      typeof OS.detectScopeEquipmentForLongGun === "function"
+        ? OS.detectScopeEquipmentForLongGun(sheetCtx.sheetData || null)
+        : { hasAttachedScope: false, hasBasicScopeOnly: false, detectedItemName: null, ruleNote: null };
+
+    var rawAsNow =
+      found && found.item ? (found.item.actionState || found.item.action_state || null) : null;
+    var rawAimNow = rawAsNow && rawAsNow.aimState ? rawAsNow.aimState : null;
+    var rawAimAuthNow = rawAsNow && rawAsNow.aimAuthorization ? rawAsNow.aimAuthorization : null;
+    var elevAuthorizedNow = !!(
+      rawAimAuthNow &&
+      rawAimAuthNow.elevatedPosition === true &&
+      Number(rawAimAuthNow.round || -1) === Number(state.round || 1)
+    );
+    var activeAimNow = rawAimNow && rawAimNow.status === "active" && Number(rawAimNow.actionsInvested || 0) >= 1;
+
+    var autoSig =
+      String(selected.token_id) +
+      "|" +
+      (sheetCtx.sheetData ? "loaded" : "empty") +
+      "|" +
+      (scopeDetected.hasAttachedScope ? "1" : "0");
+    if (!activeAimNow) {
+      if (tracker.aimDraft.scopeAutoTokenId !== String(selected.token_id)) {
+        tracker.aimDraft.scopeAutoTokenId = String(selected.token_id);
+        tracker.aimDraft.scopeAutoSig = autoSig;
+        if (scopeDetected.hasAttachedScope) {
+          tracker.aimDraft.weaponCategory = "arma_longa";
+          tracker.aimDraft.hasScope = true;
+        } else {
+          tracker.aimDraft.hasScope = false;
+        }
+        tracker.aimDraft.elevatedPosition = elevAuthorizedNow;
+      } else if (tracker.aimDraft.scopeAutoSig !== autoSig) {
+        tracker.aimDraft.scopeAutoSig = autoSig;
+        if (scopeDetected.hasAttachedScope) {
+          tracker.aimDraft.weaponCategory = "arma_longa";
+          tracker.aimDraft.hasScope = true;
+        } else {
+          tracker.aimDraft.hasScope = false;
+        }
+      }
+      if (!scopeDetected.hasAttachedScope) {
+        tracker.aimDraft.hasScope = false;
+      }
+      if (!isMestre && !elevAuthorizedNow) {
+        tracker.aimDraft.elevatedPosition = false;
+      }
+    }
+
+    var draftCat = activeAimNow ? rawAimNow.weaponCategory : tracker.aimDraft.weaponCategory;
+    var draftScope = activeAimNow
+      ? !!rawAimNow.hasScope
+      : (!!tracker.aimDraft.hasScope && scopeDetected.hasAttachedScope && draftCat === "arma_longa");
+    var draftElev = activeAimNow
+      ? !!rawAimNow.elevatedPosition
+      : (!!tracker.aimDraft.elevatedPosition && (isMestre || elevAuthorizedNow) && draftCat === "arma_longa");
+
+    var aimVm = OS.evaluateAimActionEligibility({
+      combatState: state,
+      selectedItem: selected,
+      summary: sum,
+      canOperateCombatant: canOperate,
+      busy: !!(tracker.busy || tracker.actionBarBusy),
+      weaponCategory: draftCat,
+      hasScope: draftScope,
+      elevatedPosition: draftElev
+    });
+
+    var aimBox = document.createElement("div");
+    aimBox.className =
+      "mesa-aim-box" +
+      (aimVm.isAimActive ? " is-active" : "") +
+      (aimVm.currentProgression.atMax ? " is-max" : "");
+    aimBox.id = "mesa-action-bar-aim-box";
+    aimBox.dataset.aimStatus = aimVm.currentState.status;
+    aimBox.dataset.aimActions = String(aimVm.currentProgression.actionsInvested);
+    aimBox.dataset.aimMax = String(aimVm.currentProgression.maxActions);
+    aimBox.dataset.aimDie = aimVm.currentProgression.aimDie || "";
+
+    var aimHead = document.createElement("div");
+    aimHead.className = "mesa-aim-head";
+    var aimDieLabel = aimVm.isAimActive
+      ? "1" +
+        aimVm.currentProgression.aimDie +
+        (aimVm.currentProgression.elevationBonus > 0 ? " +" + aimVm.currentProgression.elevationBonus : "") +
+        " (" +
+        aimVm.currentProgression.actionsInvested +
+        "/" +
+        aimVm.currentProgression.maxActions +
+        ")"
+      : "Sem mira (0/" + aimVm.currentProgression.maxActions + ")";
+    aimHead.innerHTML =
+      '<span class="mesa-aim-title">🎯 Mira Progressiva</span>' +
+      '<span class="mesa-aim-die-badge' +
+      (aimVm.isAimActive ? "" : " is-idle") +
+      '" data-aim-stat="die">' +
+      combatEscape(aimDieLabel) +
+      "</span>";
+    aimBox.appendChild(aimHead);
+
+    var stepsEl = document.createElement("div");
+    stepsEl.className = "mesa-aim-steps" + (aimVm.effectiveHasScope ? " is-scoped" : "");
+    var stepDice = aimVm.effectiveHasScope
+      ? ["d6", "d8", "d10", "d12"]
+      : ["d4", "d6", "d8", "d10", "d12"];
+    stepDice.forEach(function (dieLabel, idx) {
+      var stSpan = document.createElement("span");
+      stSpan.className =
+        "mesa-aim-step" + (idx + 1 <= aimVm.currentProgression.actionsInvested ? " is-filled" : "");
+      stSpan.textContent = (idx + 1) + "·" + dieLabel;
+      stepsEl.appendChild(stSpan);
+    });
+    aimBox.appendChild(stepsEl);
+
+    var aimCtrl = document.createElement("div");
+    aimCtrl.className = "mesa-aim-controls";
+
+    var aimCatSel = document.createElement("select");
+    aimCatSel.id = "mesa-aim-weapon-category";
+    aimCatSel.setAttribute("aria-label", "Categoria de arma à distância para mira");
+    aimCatSel.disabled = activeAimNow || !canOperate || !!(tracker.busy || tracker.actionBarBusy);
+    [
+      { value: "arma_curta", label: "Arma Curta (d4→d12)" },
+      { value: "arma_longa", label: "Arma Longa (d4→d12 / Luneta d6→d12)" }
+    ].forEach(function (optMeta) {
+      var o = document.createElement("option");
+      o.value = optMeta.value;
+      o.textContent = optMeta.label;
+      if (draftCat === optMeta.value) o.selected = true;
+      aimCatSel.appendChild(o);
+    });
+    aimCatSel.addEventListener("change", function () {
+      tracker.aimDraft.weaponCategory = aimCatSel.value;
+      if (aimCatSel.value !== "arma_longa") {
+        tracker.aimDraft.hasScope = false;
+        tracker.aimDraft.elevatedPosition = false;
+      } else if (scopeDetected.hasAttachedScope) {
+        tracker.aimDraft.hasScope = true;
+      }
+      OS.renderMesaCombat();
+    });
+
+    var btnAim = document.createElement("button");
+    btnAim.type = "button";
+    btnAim.id = "btn-action-bar-aim-invest";
+    btnAim.className = "btn btn-primary btn-small";
+    btnAim.textContent = aimVm.currentProgression.atMax
+      ? "Mira Máx. (1d12)"
+      : "Mirar (+1 ação → 1" + (aimVm.nextProgression ? aimVm.nextProgression.aimDie : "d4") + ")";
+    btnAim.disabled = !aimVm.canInvest;
+    if (aimVm.blockedReason) btnAim.title = aimVm.blockedReason;
+    btnAim.addEventListener("click", function () {
+      runActionBarCommand(function () {
+        return OS.combatActionController.investAim({
+          combatantId: selected.token_id,
+          opId: generateCombatOpId("aim"),
+          weaponCategory: draftCat,
+          hasScope: draftScope,
+          elevatedPosition: draftElev,
+          round: state.round,
+          combateId: state.id,
+          mapaId: state.mapa_id,
+          expectedCombatVersion: state.versao,
+          expectedActionVersion: sum.actionStateVersion
+        });
+      }, "Mira avançada");
+    });
+
+    aimCtrl.append(aimCatSel, btnAim);
+
+    if (aimVm.isAimActive) {
+      var btnClearAim = document.createElement("button");
+      btnClearAim.type = "button";
+      btnClearAim.id = "btn-action-bar-aim-clear";
+      btnClearAim.className = "btn btn-secondary btn-small";
+      btnClearAim.textContent = "Encerrar Mira";
+      btnClearAim.disabled = !aimVm.canClear;
+      btnClearAim.addEventListener("click", function () {
+        runActionBarCommand(function () {
+          return OS.combatActionController.clearAim({
+            combatantId: selected.token_id,
+            opId: generateCombatOpId("aimx"),
+            reason: "Encerrada manualmente pelo operador",
+            round: state.round,
+            combateId: state.id,
+            mapaId: state.mapa_id,
+            expectedCombatVersion: state.versao,
+            expectedActionVersion: sum.actionStateVersion
+          });
+        }, "Mira encerrada (ações já gastas preservadas)");
+      });
+      aimCtrl.appendChild(btnClearAim);
+    }
+    aimBox.appendChild(aimCtrl);
+
+    if (draftCat === "arma_longa") {
+      var checksRow = document.createElement("div");
+      checksRow.className = "mesa-aim-checks";
+
+      var scopeLbl = document.createElement("label");
+      var scopeChk = document.createElement("input");
+      scopeChk.type = "checkbox";
+      scopeChk.id = "mesa-aim-has-scope";
+      scopeChk.checked = draftScope;
+      scopeChk.disabled =
+        activeAimNow ||
+        !canOperate ||
+        !scopeDetected.hasAttachedScope ||
+        !!(tracker.busy || tracker.actionBarBusy);
+      if (!scopeDetected.hasAttachedScope) {
+        scopeLbl.title = "Exige Luneta Aprimorada equipada na ficha (validado no servidor).";
+      }
+      scopeChk.addEventListener("change", function () {
+        tracker.aimDraft.hasScope = scopeDetected.hasAttachedScope ? scopeChk.checked : false;
+        OS.renderMesaCombat();
+      });
+      scopeLbl.append(
+        scopeChk,
+        document.createTextNode(
+          scopeDetected.hasAttachedScope
+            ? "Luneta Aprimorada (inicia 1d6)"
+            : "Luneta Aprimorada (ausente na ficha)"
+        )
+      );
+
+      var elevLbl = document.createElement("label");
+      var elevChk = document.createElement("input");
+      elevChk.type = "checkbox";
+      elevChk.id = "mesa-aim-elevated";
+      elevChk.checked = draftElev;
+      elevChk.disabled =
+        activeAimNow ||
+        !canOperate ||
+        (!isMestre && !elevAuthorizedNow) ||
+        !!(tracker.busy || tracker.actionBarBusy);
+      if (!isMestre && !elevAuthorizedNow) {
+        elevLbl.title = "Posição elevada (+2) requer autorização explícita do Xerife nesta rodada.";
+      }
+      elevChk.addEventListener("change", function () {
+        tracker.aimDraft.elevatedPosition = (isMestre || elevAuthorizedNow) ? elevChk.checked : false;
+        OS.renderMesaCombat();
+      });
+      elevLbl.append(
+        elevChk,
+        document.createTextNode(
+          elevAuthorizedNow
+            ? "Posição elevada (+2 · autorizada)"
+            : isMestre
+            ? "Posição elevada (+2 · Xerife)"
+            : "Posição elevada (+2 · aguarda Xerife)"
+        )
+      );
+
+      checksRow.append(scopeLbl, elevLbl);
+
+      if (isMestre) {
+        var btnToggleElev = document.createElement("button");
+        btnToggleElev.type = "button";
+        btnToggleElev.id = "btn-action-bar-aim-toggle-elev";
+        btnToggleElev.className = "btn btn-secondary btn-small";
+        btnToggleElev.textContent = elevAuthorizedNow ? "Revogar Elevado" : "Autorizar Elevado";
+        btnToggleElev.disabled = !!(tracker.busy || tracker.actionBarBusy);
+        btnToggleElev.addEventListener("click", function () {
+          runActionBarCommand(function () {
+            var fn = elevAuthorizedNow
+              ? OS.combatActionController.revokeElevation
+              : OS.combatActionController.authorizeElevation;
+            return fn({
+              combatantId: selected.token_id,
+              opId: generateCombatOpId(elevAuthorizedNow ? "aimrev" : "aimelv"),
+              reason: elevAuthorizedNow
+                ? "Posição elevada revogada pelo Xerife"
+                : "Posição elevada autorizada pelo Xerife",
+              round: state.round,
+              combateId: state.id,
+              mapaId: state.mapa_id,
+              expectedCombatVersion: state.versao,
+              expectedActionVersion: sum.actionStateVersion
+            });
+          }, elevAuthorizedNow ? "Posição elevada revogada" : "Posição elevada autorizada para esta rodada");
+        });
+        checksRow.appendChild(btnToggleElev);
+      }
+
+      aimBox.appendChild(checksRow);
+    }
+
+    var aimNote = document.createElement("div");
+    aimNote.className = "mesa-aim-note" + (aimVm.blockedReason ? " is-blocked" : "");
+    aimNote.id = "mesa-action-bar-aim-note";
+    if (aimVm.blockedReason) {
+      aimNote.textContent = aimVm.blockedReason;
+    } else if (aimVm.isAimActive) {
+      aimNote.textContent =
+        "Próximo disparo à distância soma 1" +
+        aimVm.currentProgression.aimDie +
+        (aimVm.currentProgression.elevationBonus > 0 ? " + 2 (elevado)" : "") +
+        " sem explosão · Próxima etapa: +1 ação → 1" +
+        (aimVm.nextProgression ? aimVm.nextProgression.aimDie : aimVm.currentProgression.aimDie) +
+        ".";
+    } else {
+      aimNote.textContent =
+        "Custo: 1 ação por nível (" +
+        (draftScope ? "1d6→1d8→1d10→1d12 · máx. 4 ações" : "1d4→1d6→1d8→1d10→1d12 · máx. 5 ações") +
+        ")." +
+        (scopeDetected.ruleNote ? " " + scopeDetected.ruleNote : "");
+    }
+    aimBox.appendChild(aimNote);
+    bar.appendChild(aimBox);
+  }
 
   // 4. Reservas pendentes (Confirmar / Cancelar)
   if (vm.pendingReservations.length > 0) {

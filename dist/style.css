@@ -6686,6 +6686,23 @@ body.mesa-fullscreen-active #mesa-sidebar-feed.is-resizing { transition: none; u
 .mesa-action-gm-opp-body input[type="text"], .mesa-action-gm-opp-body select { background: #2a211a; color: #f1e4cf; border: 1px solid #7e5d3d; padding: 4px 6px; font-size: 11px; }
 .mesa-action-gm-opp-checks { display: flex; gap: 10px; flex-wrap: wrap; font-size: 10.5px; }
 .mesa-action-gm-opp-checks label { flex-direction: row; align-items: center; gap: 4px; }
+.mesa-aim-box { background: #211a14; border: 1px solid #725336; padding: 6px 7px; display: flex; flex-direction: column; gap: 5px; }
+.mesa-aim-box.is-active { border-color: #e4ad5e; background: #2b2016; }
+.mesa-aim-box.is-max { border-color: #d9823b; }
+.mesa-aim-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.mesa-aim-title { font-weight: bold; font-size: 11px; color: #f4dec0; }
+.mesa-aim-die-badge { font-size: 10.5px; font-weight: bold; padding: 2px 6px; border-radius: 3px; border: 1px solid #8a643d; background: #2e2217; color: #ffd992; }
+.mesa-aim-die-badge.is-idle { color: #b7a289; border-color: #5b4531; background: #201812; font-weight: normal; }
+.mesa-aim-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.mesa-aim-steps.is-scoped { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mesa-aim-step { font-size: 9.5px; text-align: center; padding: 2px 3px; border: 1px solid #4c3827; background: #1a140f; color: #9a856b; }
+.mesa-aim-step.is-filled { border-color: #c89149; background: #462f17; color: #ffdf9e; font-weight: bold; }
+.mesa-aim-controls { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.mesa-aim-controls select { flex: 1 1 120px; min-width: 0; background: #2a211a; color: #f1e4cf; border: 1px solid #7e5d3d; padding: 4px 5px; font-size: 11px; }
+.mesa-aim-checks { display: flex; gap: 8px; flex-wrap: wrap; font-size: 10px; color: #d6bd9c; }
+.mesa-aim-checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.mesa-aim-note { font-size: 10px; color: #cbb596; line-height: 1.3; }
+.mesa-aim-note.is-blocked { color: #f0b07a; }
 .mesa-tracker-portrait { position: relative; display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; background: #110e0b; border-radius: 50%; overflow: hidden; font-size: 21px; }
 .mesa-tracker-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .mesa-tracker-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: bold; font-size: 13px; }

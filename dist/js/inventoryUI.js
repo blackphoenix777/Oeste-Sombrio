@@ -741,170 +741,221 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
   var isMeleeSlot = resolvedSlot === "corpo_a_corpo";
   var autoReloaded = false;
 
-  var chamberBonus = isXerifeMode
-    ? (Number(OS.chamberSelectionState.consumedBonus) || 0)
-    : (OS.calculateChamberBonus ? OS.calculateChamberBonus(selectedChambers) : 0);
-  var chamberValues = isXerifeMode
-    ? (Array.isArray(OS.chamberSelectionState.consumedValues) ? OS.chamberSelectionState.consumedValues.slice() : [])
-    : selectedChambers.map(function (idx) {
-        return OS.chamberValueAt ? OS.chamberValueAt(idx) : 0;
-      });
+  var combatantRef = (OS.activeMesaState && OS.activeMesaState.playerFichaId) || null;
+  var hasActiveAim =
+    !isMeleeSlot &&
+    !isPseudoUnarmed &&
+    OS.combatActionController &&
+    typeof OS.combatActionController.hasActiveAimForCombatant === "function" &&
+    OS.combatActionController.hasActiveAimForCombatant(combatantRef, resolvedSlot);
 
-  if (!isXerifeMode && OS.consumeCylinderChambers) {
-    OS.consumeCylinderChambers(selectedChambers);
-  }
-  if (OS.updateReloadButtonState) {
-    OS.updateReloadButtonState();
-  }
+  function completeConfirmedWeaponRoll(aimEval) {
+    var chamberBonus = isXerifeMode
+      ? (Number(OS.chamberSelectionState.consumedBonus) || 0)
+      : (OS.calculateChamberBonus ? OS.calculateChamberBonus(selectedChambers) : 0);
+    var chamberValues = isXerifeMode
+      ? (Array.isArray(OS.chamberSelectionState.consumedValues) ? OS.chamberSelectionState.consumedValues.slice() : [])
+      : selectedChambers.map(function (idx) {
+          return OS.chamberValueAt ? OS.chamberValueAt(idx) : 0;
+        });
 
-  if (!isMeleeSlot && !isPseudoUnarmed && !isNaturalAttack) {
-    invItem.ammoCurrent -= 1;
-    if (invItem.ammoCurrent <= 0) {
-      invItem.ammoCurrent = invItem.ammoMax;
-      invItem.autoReloadCount = (invItem.autoReloadCount || 0) + 1;
-      autoReloaded = true;
+    if (!isXerifeMode && OS.consumeCylinderChambers) {
+      OS.consumeCylinderChambers(selectedChambers);
     }
-    invItem._justReloaded = autoReloaded;
-  }
+    if (OS.updateReloadButtonState) {
+      OS.updateReloadButtonState();
+    }
 
-  var skillRoll = OS.rollCombatSkillForWeapon(
-    resolvedSlot,
-    isNaturalAttack && invItem.naturalSkillDie ? invItem.naturalSkillDie : undefined
-  );
-  var danoStr = isPseudoUnarmed ? "Desarmado" : String((invItem.attrs && invItem.attrs.dano) || invItem.damageExpr || "d6");
-  var dmgRoll = isPseudoUnarmed
-    ? { total: 0, label: "Desarmado (0)" }
-    : OS.rollWeaponDamageString(danoStr);
+    if (!isMeleeSlot && !isPseudoUnarmed && !isNaturalAttack) {
+      invItem.ammoCurrent -= 1;
+      if (invItem.ammoCurrent <= 0) {
+        invItem.ammoCurrent = invItem.ammoMax;
+        invItem.autoReloadCount = (invItem.autoReloadCount || 0) + 1;
+        autoReloaded = true;
+      }
+      invItem._justReloaded = autoReloaded;
+    }
 
-  var attackBuffEval = OS.evaluateAndConsumeAttackBuffs
-    ? OS.evaluateAndConsumeAttackBuffs({
-        isUnarmed: isUnarmed,
-        isMelee: isMeleeSlot,
-        isProjectile: !isMeleeSlot,
-        slotCategory: resolvedSlot,
-        weaponName: invItem.name
-      })
-    : { total: 0, items: [], consumedIds: [] };
-  var attackBuffBonus = attackBuffEval.total || 0;
+    var skillRoll = OS.rollCombatSkillForWeapon(
+      resolvedSlot,
+      isNaturalAttack && invItem.naturalSkillDie ? invItem.naturalSkillDie : undefined
+    );
+    var danoStr = isPseudoUnarmed ? "Desarmado" : String((invItem.attrs && invItem.attrs.dano) || invItem.damageExpr || "d6");
+    var dmgRoll = isPseudoUnarmed
+      ? { total: 0, label: "Desarmado (0)" }
+      : OS.rollWeaponDamageString(danoStr);
 
-  var finalTotal = skillRoll.total + dmgRoll.total + chamberBonus + attackBuffBonus;
+    var attackBuffEval = OS.evaluateAndConsumeAttackBuffs
+      ? OS.evaluateAndConsumeAttackBuffs({
+          isUnarmed: isUnarmed,
+          isMelee: isMeleeSlot,
+          isProjectile: !isMeleeSlot,
+          slotCategory: resolvedSlot,
+          weaponName: invItem.name
+        })
+      : { total: 0, items: [], consumedIds: [] };
+    var attackBuffBonus = attackBuffEval.total || 0;
 
-  invItem.lastSkillRollPart = skillRoll.total;
-  invItem.lastDamageRollPart = dmgRoll.total;
-  invItem.lastChamberBonusPart = chamberBonus;
-  invItem.lastBuffBonusPart = attackBuffBonus;
-  invItem.lastWeaponRoll = finalTotal;
+    var aimBonus = aimEval && aimEval.confirmed === true && aimEval.applied && aimEval.aimRoll ? aimEval.aimRoll.totalBonus : 0;
 
-  var rollText =
-    "Perícia " +
-    skillRoll.total +
-    (isPseudoUnarmed ? "" : (" + Dano " + dmgRoll.label + "(" + dmgRoll.total + ")")) +
-    (attackBuffBonus ? (" + Buffs(+" + attackBuffBonus + ")") : "") +
-    " + 6B(+" +
-    chamberBonus +
-    ") = " +
-    finalTotal;
+    var finalTotal = skillRoll.total + dmgRoll.total + chamberBonus + attackBuffBonus + aimBonus;
 
-  if (isMeleeSlot) {
-    invItem.lastMeleeRollText = rollText;
-    invItem.lastWeaponRollText = rollText;
-  } else {
-    invItem.lastRangedRollText = rollText + (autoReloaded ? " (Recarregado!)" : "");
-    invItem.lastWeaponRollText = invItem.lastRangedRollText;
-  }
+    invItem.lastSkillRollPart = skillRoll.total;
+    invItem.lastDamageRollPart = dmgRoll.total;
+    invItem.lastChamberBonusPart = chamberBonus;
+    invItem.lastBuffBonusPart = attackBuffBonus;
+    invItem.lastAimBonusPart = aimBonus;
+    invItem.lastWeaponRoll = finalTotal;
 
-  if (isNaturalAttack && invItem.naturalKey) {
-    OS.naturalAttackRollResults[invItem.naturalKey] = {
-      text: invItem.lastWeaponRollText,
+    var rollText =
+      "Perícia " +
+      skillRoll.total +
+      (isPseudoUnarmed ? "" : (" + Dano " + dmgRoll.label + "(" + dmgRoll.total + ")")) +
+      (aimBonus > 0 ? (" + Mira " + aimEval.aimRoll.breakdown + "(+" + aimBonus + ")") : "") +
+      (attackBuffBonus ? (" + Buffs(+" + attackBuffBonus + ")") : "") +
+      " + 6B(+" +
+      chamberBonus +
+      ") = " +
+      finalTotal;
+
+    if (isMeleeSlot) {
+      invItem.lastMeleeRollText = rollText;
+      invItem.lastWeaponRollText = rollText;
+    } else {
+      invItem.lastRangedRollText = rollText + (autoReloaded ? " (Recarregado!)" : "");
+      invItem.lastWeaponRollText = invItem.lastRangedRollText;
+    }
+
+    if (isNaturalAttack && invItem.naturalKey) {
+      OS.naturalAttackRollResults[invItem.naturalKey] = {
+        text: invItem.lastWeaponRollText,
+        total: finalTotal,
+        rolled: true
+      };
+    }
+
+    if (skillRoll.rowEl) {
+      var rowOut = skillRoll.rowEl.querySelector(".roll-result");
+      if (rowOut) {
+        rowOut.textContent = invItem.name + ": " + invItem.lastWeaponRollText;
+        rowOut.classList.add("rolled");
+        rowOut.hidden = false;
+        rowOut.removeAttribute("hidden");
+      }
+    }
+
+    OS.lastSkillRollContext = {
+      rowEl: skillRoll.rowEl || null,
+      outEl: skillRoll.rowEl ? skillRoll.rowEl.querySelector(".roll-result") : null,
+      skillKey: (skillRoll.rowEl && skillRoll.rowEl.getAttribute("data-skill-key")) || "",
+      skillName: invItem.name + " (" + skillRoll.skillLabel + ")",
+      dice: skillRoll.dice,
+      results: skillRoll.results,
+      baseResult: skillRoll.total + dmgRoll.total,
+      bonus: chamberBonus,
+      buffBonus: attackBuffBonus,
+      aimBonus: aimBonus,
+      aimRoll: aimBonus > 0 ? aimEval.aimRoll : null,
+      buffItems: attackBuffEval.items || [],
+      total: finalTotal
+    };
+
+    // Rolagens de combate (armas) não usam nem exibem o bloco de Dificuldade do Teste geral
+    if (OS.syncTestCalcModalPlacement) {
+      OS.syncTestCalcModalPlacement("roll-modal-test-calc-slot", false);
+    }
+
+    // Exibir resumo detalhado no #roll-modal reaproveitado
+    var rollModal = document.getElementById("roll-modal");
+    if (rollModal) {
+      var titleEl = document.getElementById("roll-modal-title");
+      var subEl = document.getElementById("roll-modal-sub");
+      var detailsEl = document.getElementById("roll-modal-details");
+      var totalEl = document.getElementById("roll-modal-total");
+      var totalLabel = rollModal.querySelector(".roll-total-label");
+      if (titleEl) titleEl.textContent = invItem.name + " — " + skillRoll.skillLabel;
+      if (subEl) subEl.textContent = isPseudoUnarmed
+        ? "Perícia + Valores do 6B" + (attackBuffBonus ? " + Buffs" : "")
+        : "Perícia + Dano da Arma + Valores do 6B" + (attackBuffBonus ? " + Buffs" : "");
+      if (totalLabel) totalLabel.textContent = "Resultado Final";
+      if (totalEl) totalEl.textContent = String(finalTotal);
+      if (detailsEl) {
+        var buffLinesHtml = "";
+        if (attackBuffEval.items && attackBuffEval.items.length) {
+          for (var bIdx = 0; bIdx < attackBuffEval.items.length; bIdx++) {
+            buffLinesHtml +=
+              '<div class="roll-line">Buff — ' + esc(attackBuffEval.items[bIdx].detail) + '</div>';
+          }
+        }
+        var dmgLineHtml = isPseudoUnarmed
+          ? '<div class="roll-line">Dano Base (Desarmado): <strong>0</strong></div>'
+          : '<div class="roll-line">Dano da Arma (' + esc(danoStr) + '): <strong>' + dmgRoll.total + '</strong> (' + esc(dmgRoll.label) + ')</div>';
+        var aimLineHtml =
+          aimBonus > 0
+            ? '<div class="roll-line">Mira (' + esc(aimEval.aimRoll.breakdown) + '): <strong>+' + aimBonus + '</strong></div>'
+            : "";
+        detailsEl.innerHTML =
+          '<div class="roll-line">Perícia (' + esc(skillRoll.skillLabel) + '): <strong>' + skillRoll.total + '</strong></div>' +
+          dmgLineHtml +
+          aimLineHtml +
+          buffLinesHtml +
+          '<div class="roll-line">Câmaras 6B (' + chamberValues.map(function (v) { return "+" + v; }).join(", ") + '): <strong>+' + chamberBonus + '</strong></div>' +
+          '<div class="roll-line roll-line-best">Total Final: <strong>' + finalTotal + '</strong></div>';
+      }
+      rollModal.classList.add("open");
+    }
+
+    OS.renderInventory();
+    OS.scheduleSave();
+
+    return {
       total: finalTotal,
-      rolled: true
+      skillRoll: skillRoll.total,
+      damageRoll: dmgRoll.total,
+      buffBonus: attackBuffBonus,
+      aimBonus: aimBonus,
+      aimRoll: aimBonus > 0 ? aimEval.aimRoll : null,
+      aimOpId: aimEval && aimEval.opId ? aimEval.opId : null,
+      buffItems: attackBuffEval.items || [],
+      consumedBuffIds: attackBuffEval.consumedIds || [],
+      chamberBonus: chamberBonus,
+      selectedChambers: selectedChambers.slice(),
+      ammoCurrent: isPseudoUnarmed || isNaturalAttack ? null : invItem.ammoCurrent,
+      ammoMax: isPseudoUnarmed || isNaturalAttack ? null : invItem.ammoMax,
+      autoReloaded: autoReloaded,
+      autoReloadCount: isPseudoUnarmed || isNaturalAttack ? 0 : invItem.autoReloadCount,
+      isUnarmed: isUnarmed,
+      isNaturalAttack: isNaturalAttack,
+      rollText: invItem.lastWeaponRollText
     };
   }
 
-  if (skillRoll.rowEl) {
-    var rowOut = skillRoll.rowEl.querySelector(".roll-result");
-    if (rowOut) {
-      rowOut.textContent = invItem.name + ": " + invItem.lastWeaponRollText;
-      rowOut.classList.add("rolled");
-      rowOut.hidden = false;
-      rowOut.removeAttribute("hidden");
-    }
-  }
-
-  OS.lastSkillRollContext = {
-    rowEl: skillRoll.rowEl || null,
-    outEl: skillRoll.rowEl ? skillRoll.rowEl.querySelector(".roll-result") : null,
-    skillKey: (skillRoll.rowEl && skillRoll.rowEl.getAttribute("data-skill-key")) || "",
-    skillName: invItem.name + " (" + skillRoll.skillLabel + ")",
-    dice: skillRoll.dice,
-    results: skillRoll.results,
-    baseResult: skillRoll.total + dmgRoll.total,
-    bonus: chamberBonus,
-    buffBonus: attackBuffBonus,
-    buffItems: attackBuffEval.items || [],
-    total: finalTotal
-  };
-
-  // Rolagens de combate (armas) não usam nem exibem o bloco de Dificuldade do Teste geral
-  if (OS.syncTestCalcModalPlacement) {
-    OS.syncTestCalcModalPlacement("roll-modal-test-calc-slot", false);
-  }
-
-  // Exibir resumo detalhado no #roll-modal reaproveitado
-  var rollModal = document.getElementById("roll-modal");
-  if (rollModal) {
-    var titleEl = document.getElementById("roll-modal-title");
-    var subEl = document.getElementById("roll-modal-sub");
-    var detailsEl = document.getElementById("roll-modal-details");
-    var totalEl = document.getElementById("roll-modal-total");
-    var totalLabel = rollModal.querySelector(".roll-total-label");
-    if (titleEl) titleEl.textContent = invItem.name + " — " + skillRoll.skillLabel;
-    if (subEl) subEl.textContent = isPseudoUnarmed
-      ? "Perícia + Valores do 6B" + (attackBuffBonus ? " + Buffs" : "")
-      : "Perícia + Dano da Arma + Valores do 6B" + (attackBuffBonus ? " + Buffs" : "");
-    if (totalLabel) totalLabel.textContent = "Resultado Final";
-    if (totalEl) totalEl.textContent = String(finalTotal);
-    if (detailsEl) {
-      var buffLinesHtml = "";
-      if (attackBuffEval.items && attackBuffEval.items.length) {
-        for (var bIdx = 0; bIdx < attackBuffEval.items.length; bIdx++) {
-          buffLinesHtml +=
-            '<div class="roll-line">Buff — ' + esc(attackBuffEval.items[bIdx].detail) + '</div>';
+  if (hasActiveAim) {
+    // G6/G7: Aguarda confirmação autoritativa do consumo no servidor ANTES de rolar ou conceder bônus de mira
+    return OS.combatActionController
+      .consumeAndApplyActiveAimForRangedAttack({
+        combatantRef: combatantRef,
+        weaponCategory: resolvedSlot,
+        weaponId: invItem.id || null,
+        weaponName: invItem.name || null
+      })
+      .then(function (aimEval) {
+        if (!aimEval || aimEval.confirmed !== true) {
+          var errMsg = (aimEval && aimEval.message) || "Consumo de mira não confirmado pelo servidor.";
+          if (typeof OS.showToast === "function") OS.showToast(errMsg, "error");
+          return {
+            aborted: true,
+            aimBlocked: true,
+            aimBonus: 0,
+            aimEval: aimEval || null,
+            error: errMsg
+          };
         }
-      }
-      var dmgLineHtml = isPseudoUnarmed
-        ? '<div class="roll-line">Dano Base (Desarmado): <strong>0</strong></div>'
-        : '<div class="roll-line">Dano da Arma (' + esc(danoStr) + '): <strong>' + dmgRoll.total + '</strong> (' + esc(dmgRoll.label) + ')</div>';
-      detailsEl.innerHTML =
-        '<div class="roll-line">Perícia (' + esc(skillRoll.skillLabel) + '): <strong>' + skillRoll.total + '</strong></div>' +
-        dmgLineHtml +
-        buffLinesHtml +
-        '<div class="roll-line">Câmaras 6B (' + chamberValues.map(function (v) { return "+" + v; }).join(", ") + '): <strong>+' + chamberBonus + '</strong></div>' +
-        '<div class="roll-line roll-line-best">Total Final: <strong>' + finalTotal + '</strong></div>';
-    }
-    rollModal.classList.add("open");
+        return completeConfirmedWeaponRoll(aimEval);
+      });
   }
 
-  OS.renderInventory();
-  OS.scheduleSave();
-
-  return {
-    total: finalTotal,
-    skillRoll: skillRoll.total,
-    damageRoll: dmgRoll.total,
-    buffBonus: attackBuffBonus,
-    buffItems: attackBuffEval.items || [],
-    consumedBuffIds: attackBuffEval.consumedIds || [],
-    chamberBonus: chamberBonus,
-    selectedChambers: selectedChambers.slice(),
-    ammoCurrent: isPseudoUnarmed || isNaturalAttack ? null : invItem.ammoCurrent,
-    ammoMax: isPseudoUnarmed || isNaturalAttack ? null : invItem.ammoMax,
-    autoReloaded: autoReloaded,
-    autoReloadCount: isPseudoUnarmed || isNaturalAttack ? 0 : invItem.autoReloadCount,
-    isUnarmed: isUnarmed,
-    isNaturalAttack: isNaturalAttack,
-    rollText: invItem.lastWeaponRollText
-  };
+  return completeConfirmedWeaponRoll({ applied: false, confirmed: false, aimRoll: null, totalBonus: 0 });
 };
 
 OS.rollEquippedWeapon = function (invId, slotCategory, optSelectedChambers) {
@@ -1866,6 +1917,20 @@ OS.closeTransferModal = function () {
 };
 
 OS.renderInventory = function () {
+  if (
+    OS.activeMesaState &&
+    !OS.activeMesaState.isMestre &&
+    OS.activeMesaState.playerFichaId &&
+    Array.isArray(OS.inventoryItems)
+  ) {
+    if (!OS.activeMesaState._ownPlayerSheetDados || typeof OS.activeMesaState._ownPlayerSheetDados !== "object") {
+      OS.activeMesaState._ownPlayerSheetDados = {};
+    }
+    OS.activeMesaState._ownPlayerSheetDados.inventoryItems = OS.inventoryItems.slice();
+    if (OS.activeMesaState.combateAtivo && OS.activeMesaState.combateAtivo.ativo && typeof OS.renderMesaCombat === "function") {
+      OS.renderMesaCombat();
+    }
+  }
   var container = getInvContainer();
   var looseItems = OS.getContainerItems("solto");
   var canSendToAlforge = !!(OS.hasActiveHorse() && OS.getEquippedSaddlebag());
@@ -2335,6 +2400,11 @@ function normalizeSavedItems(list) {
       item.storageLocation = "solto";
     }
     item.equipped = !!raw.equipped && isEquippable(item) && item.storageLocation === "solto";
+    if (raw.slotCategory) item.slotCategory = String(raw.slotCategory);
+    if (Array.isArray(raw.slotCategories)) item.slotCategories = raw.slotCategories.slice();
+    if (raw.scopeAttached === true) item.scopeAttached = true;
+    if (raw.lunetaAcoplada === true) item.lunetaAcoplada = true;
+    if (raw.scopeName) item.scopeName = String(raw.scopeName);
     if (item.group === "armas") {
       var maxAmmo = getWeaponMaxAmmo(item);
       item.ammoMax = typeof raw.ammoMax === "number" && raw.ammoMax > 0 ? raw.ammoMax : maxAmmo;
@@ -2662,6 +2732,14 @@ OS.collectInventoryState = function () {
       attrs: Object.assign({}, i.attrs)
     };
     if (i.group === "armas") {
+      var eqCats = OS.getEquippedCategories ? OS.getEquippedCategories(i) : [];
+      if (i.slotCategory) entry.slotCategory = String(i.slotCategory);
+      else if (eqCats.length) entry.slotCategory = eqCats[eqCats.length - 1];
+      if (Array.isArray(i.slotCategories) && i.slotCategories.length) entry.slotCategories = i.slotCategories.slice();
+      else if (eqCats.length) entry.slotCategories = eqCats.slice();
+      if (i.scopeAttached === true) entry.scopeAttached = true;
+      if (i.lunetaAcoplada === true) entry.lunetaAcoplada = true;
+      if (i.scopeName) entry.scopeName = String(i.scopeName);
       entry.ammoCurrent = i.ammoCurrent;
       entry.ammoMax = i.ammoMax;
       entry.autoReloadCount = i.autoReloadCount || 0;
