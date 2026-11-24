@@ -7262,5 +7262,84 @@ body.mesa-fullscreen-active #mesa-sidebar-feed.is-resizing { transition: none; u
   border-color: rgba(140, 80, 80, 0.35);
 }
 
+/* ── COM-13 (Pacote 11.3B): Acoplamento Exclusivo de Luneta Aprimorada ── */
+.inv-scope-bound-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #f6e2b3;
+  background: rgba(122, 82, 26, 0.42);
+  border: 1px solid rgba(214, 166, 86, 0.55);
+}
+
+.inv-scope-unbound-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #d8c7a8;
+  background: rgba(65, 52, 38, 0.45);
+  border: 1px dashed rgba(180, 148, 102, 0.45);
+}
+
+.inv-scope-install-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(196, 152, 84, 0.45);
+  background: rgba(28, 20, 13, 0.75);
+  color: #f0dec0;
+}
+
+.inv-scope-install-box.is-bound {
+  border-color: rgba(214, 166, 86, 0.65);
+  background: rgba(54, 38, 18, 0.58);
+}
+
+.inv-scope-note {
+  margin: 6px 0 8px;
+  font-size: 0.82rem;
+  color: rgba(232, 210, 174, 0.88);
+}
+
+.inv-scope-note.is-blocked {
+  color: #f2a99f;
+}
+
+.inv-scope-install-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.inv-scope-install-controls select {
+  flex: 1 1 200px;
+}
+
+.mesa-aim-scope-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.76rem;
+  color: rgba(226, 206, 172, 0.86);
+  background: rgba(40, 30, 20, 0.65);
+  border: 1px solid rgba(164, 132, 88, 0.35);
+}
+
+.mesa-aim-scope-pill.is-active {
+  color: #fae4b2;
+  background: rgba(126, 84, 24, 0.55);
+  border-color: rgba(226, 176, 88, 0.72);
+  font-weight: 600;
+}
+
 
 

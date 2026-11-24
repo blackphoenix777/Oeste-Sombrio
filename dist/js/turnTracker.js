@@ -39,6 +39,8 @@ var tracker = {
     open: false
   },
   aimDraft: {
+    weaponId: null,
+    weaponName: null,
     weaponCategory: "arma_curta",
     hasScope: false,
     elevatedPosition: false,
@@ -1913,7 +1915,7 @@ OS.combatActionController = {
     var auth = actionState && actionState.aimAuthorization ? actionState.aimAuthorization : null;
     return auth ? deepCloneSafe(auth) : null;
   },
-  hasActiveAimForCombatant: function (combatantRefOrId, weaponCategory) {
+  hasActiveAimForCombatant: function (combatantRefOrId, weaponCategory, weaponId) {
     var st = OS.activeMesaState || {};
     var state = st.combateAtivo || null;
     if (!state || !state.ativo || !combatantRefOrId) return false;
@@ -1925,6 +1927,10 @@ OS.combatActionController = {
     if (weaponCategory && typeof OS.normalizeAimWeaponCategory === "function") {
       var norm = OS.normalizeAimWeaponCategory(weaponCategory);
       if (norm !== "arma_curta" && norm !== "arma_longa") return false;
+      if (rawAim.weaponCategory && norm !== rawAim.weaponCategory) return false;
+    }
+    if (rawAim.weaponId && weaponId && String(rawAim.weaponId) !== String(weaponId)) {
+      return false;
     }
     return true;
   },
@@ -1986,6 +1992,25 @@ OS.combatActionController = {
 
     if ((!rawAim || rawAim.status !== "active" || Number(rawAim.actionsInvested || 0) < 1) && !isRecoveryReplay && !params.opId) {
       return { applied: false, confirmed: false, status: "no_active_aim", aimRoll: null, totalBonus: 0 };
+    }
+
+    if (
+      rawAim &&
+      rawAim.status === "active" &&
+      rawAim.weaponId &&
+      params.weaponId &&
+      String(rawAim.weaponId) !== String(params.weaponId)
+    ) {
+      return {
+        applied: false,
+        confirmed: false,
+        blocked: true,
+        status: "weapon_mismatch",
+        errorCode: "AIM_WEAPON_MISMATCH",
+        message: "A mira ativa pertence a outra arma; consumo cruzado bloqueado.",
+        aimRoll: null,
+        totalBonus: 0
+      };
     }
 
     var consumeOpId = params.opId || (isRecoveryReplay ? savedPending.opId : generateCombatOpId("aimc"));
@@ -2555,13 +2580,20 @@ function renderContextualActionBar(st, state) {
     " · Recursos: " + vm.selectedAction.resources;
   bar.appendChild(metaEl);
 
-  // 3B. Mira Progressiva (COM-13) integrada à barra contextual (sem segundo orçamento)
+  // 3B. Mira Progressiva (COM-13 / Pacote 11.3B) integrada à barra contextual (vínculo exclusivo 1:1 sem checkbox forjável)
   if (typeof OS.evaluateAimActionEligibility === "function") {
     var sheetCtx = resolveCombatantSheetAnd6B(found);
-    var scopeDetected =
-      typeof OS.detectScopeEquipmentForLongGun === "function"
-        ? OS.detectScopeEquipmentForLongGun(sheetCtx.sheetData || null)
-        : { hasAttachedScope: false, hasBasicScopeOnly: false, detectedItemName: null, ruleNote: null };
+    var sheetInv =
+      sheetCtx.sheetData && Array.isArray(sheetCtx.sheetData.inventoryItems)
+        ? sheetCtx.sheetData.inventoryItems
+        : [];
+    var hasWeaponsCatalogNow = sheetInv.some(function (it) {
+      return it && typeof it === "object" && String(it.group || "").toLowerCase() === "armas";
+    });
+    var equippedRangedWeapons =
+      typeof OS.getEquippedRangedWeaponsForAim === "function"
+        ? OS.getEquippedRangedWeaponsForAim(sheetCtx.sheetData || null)
+        : [];
 
     var rawAsNow =
       found && found.item ? (found.item.actionState || found.item.action_state || null) : null;
@@ -2579,42 +2611,78 @@ function renderContextualActionBar(st, state) {
       "|" +
       (sheetCtx.sheetData ? "loaded" : "empty") +
       "|" +
-      (scopeDetected.hasAttachedScope ? "1" : "0");
+      equippedRangedWeapons
+        .map(function (w) { return w.id + ":" + (w.hasVerifiedScope ? "1" : "0"); })
+        .join(",");
+
+    var selectedWeaponObj = null;
     if (!activeAimNow) {
-      if (tracker.aimDraft.scopeAutoTokenId !== String(selected.token_id)) {
-        tracker.aimDraft.scopeAutoTokenId = String(selected.token_id);
-        tracker.aimDraft.scopeAutoSig = autoSig;
-        if (scopeDetected.hasAttachedScope) {
-          tracker.aimDraft.weaponCategory = "arma_longa";
-          tracker.aimDraft.hasScope = true;
+      if (equippedRangedWeapons.length > 0) {
+        var existingMatch = tracker.aimDraft.weaponId
+          ? equippedRangedWeapons.find(function (w) { return w.id === tracker.aimDraft.weaponId; })
+          : null;
+        if (tracker.aimDraft.scopeAutoTokenId !== String(selected.token_id) || !existingMatch) {
+          tracker.aimDraft.scopeAutoTokenId = String(selected.token_id);
+          tracker.aimDraft.scopeAutoSig = autoSig;
+          selectedWeaponObj =
+            equippedRangedWeapons.find(function (w) { return w.hasVerifiedScope; }) ||
+            equippedRangedWeapons.find(function (w) { return w.aimCategory === "arma_longa"; }) ||
+            equippedRangedWeapons[0];
+          tracker.aimDraft.weaponId = selectedWeaponObj.id;
+          tracker.aimDraft.weaponName = selectedWeaponObj.name;
+          tracker.aimDraft.weaponCategory = selectedWeaponObj.aimCategory;
+          tracker.aimDraft.hasScope = !!selectedWeaponObj.hasVerifiedScope;
+          tracker.aimDraft.elevatedPosition =
+            selectedWeaponObj.aimCategory === "arma_longa" ? elevAuthorizedNow : false;
         } else {
-          tracker.aimDraft.hasScope = false;
+          tracker.aimDraft.scopeAutoSig = autoSig;
+          selectedWeaponObj = existingMatch;
+          tracker.aimDraft.weaponName = selectedWeaponObj.name;
+          tracker.aimDraft.weaponCategory = selectedWeaponObj.aimCategory;
+          tracker.aimDraft.hasScope = !!selectedWeaponObj.hasVerifiedScope;
         }
-        tracker.aimDraft.elevatedPosition = elevAuthorizedNow;
-      } else if (tracker.aimDraft.scopeAutoSig !== autoSig) {
+      } else {
+        if (tracker.aimDraft.scopeAutoTokenId !== String(selected.token_id)) {
+          tracker.aimDraft.scopeAutoTokenId = String(selected.token_id);
+          tracker.aimDraft.elevatedPosition = elevAuthorizedNow;
+        }
         tracker.aimDraft.scopeAutoSig = autoSig;
-        if (scopeDetected.hasAttachedScope) {
-          tracker.aimDraft.weaponCategory = "arma_longa";
-          tracker.aimDraft.hasScope = true;
-        } else {
-          tracker.aimDraft.hasScope = false;
-        }
-      }
-      if (!scopeDetected.hasAttachedScope) {
+        tracker.aimDraft.weaponId = null;
+        tracker.aimDraft.weaponName = null;
         tracker.aimDraft.hasScope = false;
       }
       if (!isMestre && !elevAuthorizedNow) {
         tracker.aimDraft.elevatedPosition = false;
       }
+    } else if (rawAimNow && rawAimNow.weaponId) {
+      selectedWeaponObj =
+        equippedRangedWeapons.find(function (w) { return w.id === rawAimNow.weaponId; }) || null;
     }
 
-    var draftCat = activeAimNow ? rawAimNow.weaponCategory : tracker.aimDraft.weaponCategory;
+    var scopeDetected =
+      typeof OS.detectScopeEquipmentForLongGun === "function"
+        ? OS.detectScopeEquipmentForLongGun(sheetCtx.sheetData || null, {
+            weaponId: activeAimNow ? (rawAimNow.weaponId || null) : (selectedWeaponObj ? selectedWeaponObj.id : null)
+          })
+        : { hasAttachedScope: false, hasUnboundEnhancedScope: false, hasBasicScopeOnly: false, detectedItemName: null, ruleNote: null };
+
+    var draftWeaponId = activeAimNow
+      ? (rawAimNow.weaponId || null)
+      : (selectedWeaponObj ? selectedWeaponObj.id : null);
+    var draftWeaponName = activeAimNow
+      ? (rawAimNow.weaponName || (selectedWeaponObj ? selectedWeaponObj.name : null))
+      : (selectedWeaponObj ? selectedWeaponObj.name : null);
+    var draftCat = activeAimNow
+      ? rawAimNow.weaponCategory
+      : (selectedWeaponObj ? selectedWeaponObj.aimCategory : tracker.aimDraft.weaponCategory);
     var draftScope = activeAimNow
       ? !!rawAimNow.hasScope
-      : (!!tracker.aimDraft.hasScope && scopeDetected.hasAttachedScope && draftCat === "arma_longa");
+      : !!(selectedWeaponObj && selectedWeaponObj.hasVerifiedScope && draftCat === "arma_longa");
     var draftElev = activeAimNow
       ? !!rawAimNow.elevatedPosition
       : (!!tracker.aimDraft.elevatedPosition && (isMestre || elevAuthorizedNow) && draftCat === "arma_longa");
+
+    var missingEquippedRanged = hasWeaponsCatalogNow && !activeAimNow && equippedRangedWeapons.length === 0;
 
     var aimVm = OS.evaluateAimActionEligibility({
       combatState: state,
@@ -2626,6 +2694,10 @@ function renderContextualActionBar(st, state) {
       hasScope: draftScope,
       elevatedPosition: draftElev
     });
+    if (missingEquippedRanged && aimVm) {
+      aimVm.canInvest = false;
+      aimVm.blockedReason = "Equipe uma arma à distância válida na ficha para mirar.";
+    }
 
     var aimBox = document.createElement("div");
     aimBox.className =
@@ -2637,6 +2709,8 @@ function renderContextualActionBar(st, state) {
     aimBox.dataset.aimActions = String(aimVm.currentProgression.actionsInvested);
     aimBox.dataset.aimMax = String(aimVm.currentProgression.maxActions);
     aimBox.dataset.aimDie = aimVm.currentProgression.aimDie || "";
+    aimBox.dataset.aimWeaponId = draftWeaponId || "";
+    aimBox.dataset.aimHasScope = draftScope ? "true" : "false";
 
     var aimHead = document.createElement("div");
     aimHead.className = "mesa-aim-head";
@@ -2676,30 +2750,64 @@ function renderContextualActionBar(st, state) {
     var aimCtrl = document.createElement("div");
     aimCtrl.className = "mesa-aim-controls";
 
-    var aimCatSel = document.createElement("select");
-    aimCatSel.id = "mesa-aim-weapon-category";
-    aimCatSel.setAttribute("aria-label", "Categoria de arma à distância para mira");
-    aimCatSel.disabled = activeAimNow || !canOperate || !!(tracker.busy || tracker.actionBarBusy);
-    [
-      { value: "arma_curta", label: "Arma Curta (d4→d12)" },
-      { value: "arma_longa", label: "Arma Longa (d4→d12 / Luneta d6→d12)" }
-    ].forEach(function (optMeta) {
-      var o = document.createElement("option");
-      o.value = optMeta.value;
-      o.textContent = optMeta.label;
-      if (draftCat === optMeta.value) o.selected = true;
-      aimCatSel.appendChild(o);
-    });
-    aimCatSel.addEventListener("change", function () {
-      tracker.aimDraft.weaponCategory = aimCatSel.value;
-      if (aimCatSel.value !== "arma_longa") {
+    if (equippedRangedWeapons.length > 0) {
+      var aimWeaponSel = document.createElement("select");
+      aimWeaponSel.id = "mesa-aim-weapon-select";
+      aimWeaponSel.setAttribute("aria-label", "Arma equipada para mira");
+      aimWeaponSel.disabled = activeAimNow || !canOperate || !!(tracker.busy || tracker.actionBarBusy);
+      equippedRangedWeapons.forEach(function (w) {
+        var o = document.createElement("option");
+        o.value = w.id;
+        o.dataset.weaponCategory = w.aimCategory;
+        o.dataset.hasScope = w.hasVerifiedScope ? "true" : "false";
+        o.textContent =
+          w.name +
+          " (" +
+          (w.aimCategory === "arma_longa" ? "Longa" : "Curta") +
+          (w.hasVerifiedScope ? " · 🔭 Luneta d6→d12" : " · d4→d12") +
+          ")";
+        if (draftWeaponId === w.id) o.selected = true;
+        aimWeaponSel.appendChild(o);
+      });
+      aimWeaponSel.addEventListener("change", function () {
+        var picked = equippedRangedWeapons.find(function (w) { return w.id === aimWeaponSel.value; });
+        if (picked) {
+          tracker.aimDraft.weaponId = picked.id;
+          tracker.aimDraft.weaponName = picked.name;
+          tracker.aimDraft.weaponCategory = picked.aimCategory;
+          tracker.aimDraft.hasScope = !!picked.hasVerifiedScope;
+          if (picked.aimCategory !== "arma_longa") {
+            tracker.aimDraft.elevatedPosition = false;
+          }
+        }
+        OS.renderMesaCombat();
+      });
+      aimCtrl.appendChild(aimWeaponSel);
+    } else if (!hasWeaponsCatalogNow) {
+      var aimCatSel = document.createElement("select");
+      aimCatSel.id = "mesa-aim-weapon-category";
+      aimCatSel.setAttribute("aria-label", "Categoria de arma à distância para mira");
+      aimCatSel.disabled = activeAimNow || !canOperate || !!(tracker.busy || tracker.actionBarBusy);
+      [
+        { value: "arma_curta", label: "Arma Curta (d4→d12)" },
+        { value: "arma_longa", label: "Arma Longa (d4→d12)" }
+      ].forEach(function (optMeta) {
+        var o = document.createElement("option");
+        o.value = optMeta.value;
+        o.textContent = optMeta.label;
+        if (draftCat === optMeta.value) o.selected = true;
+        aimCatSel.appendChild(o);
+      });
+      aimCatSel.addEventListener("change", function () {
+        tracker.aimDraft.weaponCategory = aimCatSel.value;
         tracker.aimDraft.hasScope = false;
-        tracker.aimDraft.elevatedPosition = false;
-      } else if (scopeDetected.hasAttachedScope) {
-        tracker.aimDraft.hasScope = true;
-      }
-      OS.renderMesaCombat();
-    });
+        if (aimCatSel.value !== "arma_longa") {
+          tracker.aimDraft.elevatedPosition = false;
+        }
+        OS.renderMesaCombat();
+      });
+      aimCtrl.appendChild(aimCatSel);
+    }
 
     var btnAim = document.createElement("button");
     btnAim.type = "button";
@@ -2715,6 +2823,8 @@ function renderContextualActionBar(st, state) {
         return OS.combatActionController.investAim({
           combatantId: selected.token_id,
           opId: generateCombatOpId("aim"),
+          weaponId: draftWeaponId,
+          weaponName: draftWeaponName,
           weaponCategory: draftCat,
           hasScope: draftScope,
           elevatedPosition: draftElev,
@@ -2727,7 +2837,7 @@ function renderContextualActionBar(st, state) {
       }, "Mira avançada");
     });
 
-    aimCtrl.append(aimCatSel, btnAim);
+    aimCtrl.appendChild(btnAim);
 
     if (aimVm.isAimActive) {
       var btnClearAim = document.createElement("button");
@@ -2758,31 +2868,26 @@ function renderContextualActionBar(st, state) {
       var checksRow = document.createElement("div");
       checksRow.className = "mesa-aim-checks";
 
-      var scopeLbl = document.createElement("label");
-      var scopeChk = document.createElement("input");
-      scopeChk.type = "checkbox";
-      scopeChk.id = "mesa-aim-has-scope";
-      scopeChk.checked = draftScope;
-      scopeChk.disabled =
-        activeAimNow ||
-        !canOperate ||
-        !scopeDetected.hasAttachedScope ||
-        !!(tracker.busy || tracker.actionBarBusy);
-      if (!scopeDetected.hasAttachedScope) {
-        scopeLbl.title = "Exige Luneta Aprimorada equipada na ficha (validado no servidor).";
+      // Fase H: Substituído checkbox interativo por indicador autoritativo somente leitura do vínculo real 1:1
+      var scopePill = document.createElement("span");
+      scopePill.id = "mesa-aim-scope-status";
+      scopePill.className = "mesa-aim-scope-pill" + (draftScope ? " is-active" : "");
+      scopePill.dataset.scopeActive = draftScope ? "true" : "false";
+      scopePill.dataset.weaponId = draftWeaponId || "";
+      if (draftScope) {
+        scopePill.textContent =
+          "🔭 Luneta instalada (" +
+          ((selectedWeaponObj && selectedWeaponObj.scopeItemName) ||
+            (rawAimNow && rawAimNow.scopeItemName) ||
+            "Luneta Aprimorada") +
+          " · inicia 1d6)";
+      } else if (selectedWeaponObj && !selectedWeaponObj.isLongFirearm) {
+        scopePill.textContent = "Sem luneta (arco/besta · inicia 1d4)";
+      } else if (scopeDetected.hasUnboundEnhancedScope) {
+        scopePill.textContent = "Luneta desacoplada (instale no Inventário fora de combate · 1d4)";
+      } else {
+        scopePill.textContent = "Sem luneta instalada nesta arma (inicia 1d4)";
       }
-      scopeChk.addEventListener("change", function () {
-        tracker.aimDraft.hasScope = scopeDetected.hasAttachedScope ? scopeChk.checked : false;
-        OS.renderMesaCombat();
-      });
-      scopeLbl.append(
-        scopeChk,
-        document.createTextNode(
-          scopeDetected.hasAttachedScope
-            ? "Luneta Aprimorada (inicia 1d6)"
-            : "Luneta Aprimorada (ausente na ficha)"
-        )
-      );
 
       var elevLbl = document.createElement("label");
       var elevChk = document.createElement("input");
@@ -2812,7 +2917,7 @@ function renderContextualActionBar(st, state) {
         )
       );
 
-      checksRow.append(scopeLbl, elevLbl);
+      checksRow.append(scopePill, elevLbl);
 
       if (isMestre) {
         var btnToggleElev = document.createElement("button");
@@ -2853,7 +2958,8 @@ function renderContextualActionBar(st, state) {
       aimNote.textContent = aimVm.blockedReason;
     } else if (aimVm.isAimActive) {
       aimNote.textContent =
-        "Próximo disparo à distância soma 1" +
+        (draftWeaponName ? "Mira em " + draftWeaponName + " · " : "") +
+        "Próximo disparo com esta arma soma 1" +
         aimVm.currentProgression.aimDie +
         (aimVm.currentProgression.elevationBonus > 0 ? " + 2 (elevado)" : "") +
         " sem explosão · Próxima etapa: +1 ação → 1" +

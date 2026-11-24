@@ -89,36 +89,323 @@ export function isRangedWeaponEligibleForAim(weaponCategory) {
 }
 
 /**
- * Detecta equipamentos de luneta na ficha/inventário de forma pura.
+ * Classificação canônica de uma arma do inventário para mira e elegibilidade de Luneta Aprimorada (Fase D / Pacote 11.3B).
+ * Espelha exatamente public.classificar_arma_mira_combate(jsonb) no PostgreSQL.
  *
- * Divergência documentada entre fontes oficiais:
- *  - regras_combate.json / Livreto p. 5: "Com uma luneta acoplada a uma arma longa, o valor inicial começa em 1d6."
- *  - equipamentos_comuns.json: distingue "Luneta" ($7, 1d4) de "Luneta Aprimorada" ($80, acoplável a arma longa, 1d6 -> d12).
+ * - arcos_e_bestas -> aimCategory='arma_longa', isLongFirearm=false (elegível a mira 1d4, NUNCA a Luneta Aprimorada).
+ * - rifles / espingardas_de_repeticao / escopetas (exceto Cano Serrado) -> aimCategory='arma_longa', isLongFirearm=true.
+ * - revolveres / pistolas / cano serrado -> aimCategory='arma_curta', isLongFirearm=false.
+ * - armas_corpo_a_corpo / alcance corpo-a-corpo -> aimCategory='corpo_a_corpo', isLongFirearm=false.
+ * - categoria ou listId desconhecido/falsificado -> aimCategory='desconhecida', isLongFirearm=false.
  *
- * Política segura (sem improvisar):
- *  - "Luneta Aprimorada" ou item/arma com flag explícita `scopeAttached`/`lunetaAcoplada` ativa `hasAttachedScope = true`.
- *  - "Luneta" comum sem "aprimorada" marca `hasBasicScopeOnly = true` (não força d6 silenciosamente, mas informa a opção).
+ * @param {Object|null} item
+ * @returns {{ aimCategory: string, isRanged: boolean, isLongFirearm: boolean, weaponKind: string }}
+ */
+export function classifyWeaponForAim(item) {
+  if (!item || typeof item !== "object") {
+    return { aimCategory: "desconhecida", isRanged: false, isLongFirearm: false, weaponKind: "invalid" };
+  }
+  var group = normalizeTextSimple(item.group || "");
+  if (group !== "armas") {
+    return { aimCategory: "desconhecida", isRanged: false, isLongFirearm: false, weaponKind: "non_weapon" };
+  }
+
+  var listId = normalizeTextSimple(item.listId || "").replace(/[\s-]+/g, "_");
+  var nameNorm = normalizeTextSimple(item.name || item.nome || "");
+  var attrs = item.attrs && typeof item.attrs === "object" ? item.attrs : {};
+  var slotNorm = normalizeTextSimple(
+    item.slotCategory || item.category || item.subtipo || attrs.subtipo || attrs.uso || ""
+  ).replace(/[\s-]+/g, "_");
+  var alcanceNorm = normalizeTextSimple(attrs.alcance || attrs.raio || "");
+
+  var hasMeleeAlcance = alcanceNorm.indexOf("corpo") >= 0 || alcanceNorm.indexOf("c.a.c") >= 0;
+  var meters = null;
+  var hasRangedAlcance = false;
+  if (alcanceNorm && !hasMeleeAlcance) {
+    var mMatch = alcanceNorm.match(/(\d+(?:[.,]\d+)?)/);
+    if (mMatch) {
+      meters = parseFloat(mMatch[1].replace(",", "."));
+      if (Number.isFinite(meters) && meters > 0) hasRangedAlcance = true;
+    }
+  }
+
+  var meleeNameRe = /(^|[^a-z])(faca|machete|machado|machadinha|lanca de combate|lamina|laminas|espada|punhal|adaga|picareta|chicote|clava|porrete|bastao|soqueira|arma improvisada)([^a-z]|$)/;
+  if (
+    listId === "armas_corpo_a_corpo" ||
+    slotNorm === "corpo_a_corpo" ||
+    slotNorm === "combate_corpo_a_corpo" ||
+    slotNorm === "melee" ||
+    slotNorm === "desarmado" ||
+    (hasMeleeAlcance && !hasRangedAlcance) ||
+    meleeNameRe.test(nameNorm)
+  ) {
+    return { aimCategory: "corpo_a_corpo", isRanged: false, isLongFirearm: false, weaponKind: "melee" };
+  }
+
+  var bowNameRe = /(^|[^a-z])(arco|besta|crossbow|bow)([^a-z]|$)/;
+  if (listId === "arcos_e_bestas" || slotNorm === "arco" || slotNorm === "besta" || bowNameRe.test(nameNorm)) {
+    return { aimCategory: "arma_longa", isRanged: true, isLongFirearm: false, weaponKind: "bow_or_crossbow" };
+  }
+
+  if (listId === "explosivos_e_armas_de_arremesso" || listId === "armas_estranhas") {
+    return { aimCategory: "arma_curta", isRanged: true, isLongFirearm: false, weaponKind: "thrown_or_strange" };
+  }
+
+  var shortNameRe = /(^|[^a-z])(revolver|pistola|derringer|garrucha|colt|schofield|lemat|cano serrado)([^a-z]|$)/;
+  if (
+    listId === "revolveres" ||
+    listId === "pistolas" ||
+    listId === "armas_fogo_curtas" ||
+    slotNorm === "arma_curta" ||
+    slotNorm === "armas_curtas" ||
+    slotNorm === "combate_arma_curta" ||
+    slotNorm === "pistola" ||
+    slotNorm === "revolver" ||
+    shortNameRe.test(nameNorm)
+  ) {
+    return { aimCategory: "arma_curta", isRanged: true, isLongFirearm: false, weaponKind: "short_firearm" };
+  }
+
+  if (
+    listId === "rifles" ||
+    listId === "espingardas_de_repeticao" ||
+    listId === "escopetas" ||
+    listId === "armas_fogo_longas"
+  ) {
+    if (!nameNorm) {
+      return { aimCategory: "desconhecida", isRanged: false, isLongFirearm: false, weaponKind: "invalid_empty_name" };
+    }
+    return { aimCategory: "arma_longa", isRanged: true, isLongFirearm: true, weaponKind: "long_firearm" };
+  }
+
+  if (!listId) {
+    var longFirearmNameRe = /(rifle|winchester|carabina|espingarda|escopeta|mosquete|arcabuz|sharps|henry|spencer|springfield|lancaster|litchfield|evans|carcano|ferrolho|remington|elefante|barril duplo|pump|semi auto|repetidora)/;
+    if (
+      (slotNorm === "arma_longa" ||
+        slotNorm === "armas_longas" ||
+        slotNorm === "combate_arma_longa" ||
+        slotNorm === "rifle" ||
+        slotNorm === "espingarda" ||
+        slotNorm === "escopeta") &&
+      (longFirearmNameRe.test(nameNorm) || (meters !== null && meters > 30))
+    ) {
+      return { aimCategory: "arma_longa", isRanged: true, isLongFirearm: true, weaponKind: "long_firearm_legacy" };
+    }
+    if (longFirearmNameRe.test(nameNorm)) {
+      return { aimCategory: "arma_longa", isRanged: true, isLongFirearm: true, weaponKind: "long_firearm_legacy" };
+    }
+    if (meters !== null && meters > 30) {
+      return { aimCategory: "arma_longa", isRanged: true, isLongFirearm: false, weaponKind: "ranged_long_unverified" };
+    }
+    if (meters !== null && meters > 0) {
+      return { aimCategory: "arma_curta", isRanged: true, isLongFirearm: false, weaponKind: "ranged_short_legacy" };
+    }
+  }
+
+  return { aimCategory: "desconhecida", isRanged: false, isLongFirearm: false, weaponKind: "unknown" };
+}
+
+/**
+ * Verifica se o item de inventário é uma Luneta Aprimorada elegível para acoplamento.
+ * Espelha public.eh_item_luneta_aprimorada_mira(jsonb).
+ *
+ * @param {Object|null} item
+ * @returns {boolean}
+ */
+export function isEnhancedScopeItem(item) {
+  if (!item || typeof item !== "object") return false;
+  if (normalizeTextSimple(item.group || "") === "armas") return false;
+  if (item.scopeDisabled === true) return false;
+  var nameNorm = normalizeTextSimple(item.name || item.nome || "");
+  if (!nameNorm || nameNorm.indexOf("periscopio") >= 0) return false;
+  return nameNorm.indexOf("luneta") >= 0 && nameNorm.indexOf("aprimorad") >= 0;
+}
+
+/**
+ * Resolve o resumo de vínculos exclusivos 1:1 Luneta Aprimorada <-> Arma de Fogo Longa na ficha.
+ * Nunca considera flags legadas soltas (scopeAttached/lunetaAcoplada) nem lunetas desacopladas como vínculo válido.
  *
  * @param {Object|null} sheetData
- * @param {{ weaponItem?: Object|null }} [options]
- * @returns {{ hasAttachedScope: boolean, hasBasicScopeOnly: boolean, detectedItemName: string|null, ruleNote: string|null }}
+ * @returns {Object}
+ */
+export function getScopeBindingSummaryForSheet(sheetData) {
+  var inv = sheetData && Array.isArray(sheetData.inventoryItems) ? sheetData.inventoryItems : [];
+  var byId = {};
+  var scopeRefsByWeapon = {};
+  var weaponRefsByScope = {};
+
+  for (var i = 0; i < inv.length; i++) {
+    var it = inv[i];
+    if (!it || typeof it !== "object" || !it.id) continue;
+    var id = String(it.id).trim();
+    if (!id) continue;
+    byId[id] = it;
+    var attWid = it.attachedWeaponId ? String(it.attachedWeaponId).trim() : "";
+    if (attWid) scopeRefsByWeapon[attWid] = (scopeRefsByWeapon[attWid] || 0) + 1;
+    var instSid = it.installedScopeId ? String(it.installedScopeId).trim() : "";
+    if (instSid) weaponRefsByScope[instSid] = (weaponRefsByScope[instSid] || 0) + 1;
+  }
+
+  var bindingsByWeaponId = {};
+  var bindingsByScopeId = {};
+  var unboundScopes = [];
+  var eligibleLongFirearms = [];
+
+  for (var j = 0; j < inv.length; j++) {
+    var item = inv[j];
+    if (!item || typeof item !== "object") continue;
+    var itemId = item.id ? String(item.id).trim() : "";
+    var qty = item.qty !== undefined ? parseInt(item.qty, 10) : 1;
+    if (isNaN(qty)) qty = 1;
+    var loc = normalizeTextSimple(item.storageLocation || "solto") || "solto";
+
+    if (normalizeTextSimple(item.group || "") === "armas") {
+      var cls = classifyWeaponForAim(item);
+      var instId = item.installedScopeId ? String(item.installedScopeId).trim() : "";
+      var partnerScope = instId ? byId[instId] : null;
+      var validBinding = !!(
+        itemId &&
+        cls.isLongFirearm &&
+        qty === 1 &&
+        instId &&
+        partnerScope &&
+        isEnhancedScopeItem(partnerScope) &&
+        (partnerScope.qty === undefined || parseInt(partnerScope.qty, 10) === 1) &&
+        String(partnerScope.attachedWeaponId || "").trim() === itemId &&
+        scopeRefsByWeapon[itemId] === 1 &&
+        weaponRefsByScope[instId] === 1
+      );
+      if (validBinding) {
+        var bEntry = {
+          weaponId: itemId,
+          weaponName: String(item.name || item.nome || "Arma longa"),
+          scopeId: instId,
+          scopeName: String(partnerScope.name || partnerScope.nome || "Luneta Aprimorada"),
+          weaponEquipped: !!item.equipped,
+          weaponLocation: loc,
+          scopeLocation: normalizeTextSimple(partnerScope.storageLocation || "solto") || "solto",
+          combatReady: !!item.equipped && loc === "solto" && (normalizeTextSimple(partnerScope.storageLocation || "solto") || "solto") === "solto"
+        };
+        bindingsByWeaponId[itemId] = bEntry;
+        bindingsByScopeId[instId] = bEntry;
+      } else if (cls.isLongFirearm && !instId && qty >= 1 && loc === "solto" && !scopeRefsByWeapon[itemId]) {
+        eligibleLongFirearms.push({
+          id: itemId,
+          name: String(item.name || item.nome || "Arma longa"),
+          equipped: !!item.equipped,
+          qty: qty
+        });
+      }
+    } else if (isEnhancedScopeItem(item)) {
+      var attId = item.attachedWeaponId ? String(item.attachedWeaponId).trim() : "";
+      if (!attId && qty >= 1 && loc === "solto" && !weaponRefsByScope[itemId]) {
+        unboundScopes.push({
+          id: itemId,
+          name: String(item.name || item.nome || "Luneta Aprimorada"),
+          qty: qty
+        });
+      }
+    }
+  }
+
+  return {
+    bindingsByWeaponId: bindingsByWeaponId,
+    bindingsByScopeId: bindingsByScopeId,
+    unboundScopes: unboundScopes,
+    eligibleLongFirearms: eligibleLongFirearms
+  };
+}
+
+/**
+ * Lista todas as armas à distância atualmente equipadas na ficha (em 'solto') com classificação e status de luneta 1:1.
+ *
+ * @param {Object|null} sheetData
+ * @returns {Array<Object>}
+ */
+export function getEquippedRangedWeaponsForAim(sheetData) {
+  var inv = sheetData && Array.isArray(sheetData.inventoryItems) ? sheetData.inventoryItems : [];
+  var summary = getScopeBindingSummaryForSheet(sheetData);
+  var list = [];
+  for (var i = 0; i < inv.length; i++) {
+    var it = inv[i];
+    if (!it || typeof it !== "object" || !it.equipped) continue;
+    var loc = normalizeTextSimple(it.storageLocation || "solto") || "solto";
+    var qty = it.qty !== undefined ? parseInt(it.qty, 10) : 1;
+    if (loc !== "solto" || (Number.isFinite(qty) && qty < 1)) continue;
+    var cls = classifyWeaponForAim(it);
+    if (!cls.isRanged || (cls.aimCategory !== "arma_curta" && cls.aimCategory !== "arma_longa")) continue;
+    var id = it.id ? String(it.id).trim() : "";
+    var binding = id ? summary.bindingsByWeaponId[id] || null : null;
+    list.push({
+      id: id,
+      name: String(it.name || it.nome || "Arma"),
+      aimCategory: cls.aimCategory,
+      isLongFirearm: cls.isLongFirearm,
+      weaponKind: cls.weaponKind,
+      hasVerifiedScope: !!(binding && binding.combatReady),
+      scopeItemId: binding && binding.combatReady ? binding.scopeId : null,
+      scopeItemName: binding && binding.combatReady ? binding.scopeName : null
+    });
+  }
+  return list;
+}
+
+/**
+ * Detecta equipamentos de luneta na ficha de forma estrita (Pacote 11.3B — fail-closed).
+ *
+ * Política estrita (I1..I10 / AC01..AC15):
+ *  - `hasAttachedScope` é `true` SOMENTE quando existe vínculo exclusivo 1:1 válido
+ *    (`weapon.installedScopeId <-> scope.attachedWeaponId`) em uma arma de fogo longa equipada.
+ *  - Nunca concede `hasAttachedScope = true` para `arcos_e_bestas`, para `Luneta` simples,
+ *    para `Luneta Aprimorada` desacoplada (AC14) ou para flags soltas (`scopeAttached`).
+ *
+ * @param {Object|null} sheetData
+ * @param {{ weaponItem?: Object|null, weaponId?: string|null }} [options]
+ * @returns {{ hasAttachedScope: boolean, hasUnboundEnhancedScope: boolean, hasBasicScopeOnly: boolean, detectedItemName: string|null, scopeItemId: string|null, boundWeaponId: string|null, ruleNote: string|null }}
  */
 export function detectScopeEquipmentForLongGun(sheetData, options) {
   options = options || {};
-  var weaponItem = options.weaponItem || null;
+  var summary = getScopeBindingSummaryForSheet(sheetData);
+  var targetWeaponId =
+    options.weaponId
+      ? String(options.weaponId).trim()
+      : options.weaponItem && options.weaponItem.id
+      ? String(options.weaponItem.id).trim()
+      : "";
 
-  if (weaponItem && (weaponItem.scopeAttached === true || weaponItem.lunetaAcoplada === true)) {
-    return {
-      hasAttachedScope: true,
-      hasBasicScopeOnly: false,
-      detectedItemName: String(weaponItem.scopeName || weaponItem.name || "Luneta acoplada"),
-      ruleNote: "Luneta acoplada à arma longa: progressão inicia em 1d6 (máx. 1d12 em 4 ações)."
-    };
+  if (targetWeaponId) {
+    var bound = summary.bindingsByWeaponId[targetWeaponId] || null;
+    if (bound && bound.combatReady) {
+      return {
+        hasAttachedScope: true,
+        hasUnboundEnhancedScope: summary.unboundScopes.length > 0,
+        hasBasicScopeOnly: false,
+        detectedItemName: bound.scopeName,
+        scopeItemId: bound.scopeId,
+        boundWeaponId: bound.weaponId,
+        ruleNote: "Luneta Aprimorada instalada nesta arma de fogo longa: mira inicia em 1d6 (máx. 1d12 em 4 ações)."
+      };
+    }
+  } else {
+    var readyIds = Object.keys(summary.bindingsByWeaponId).filter(function (wid) {
+      return summary.bindingsByWeaponId[wid] && summary.bindingsByWeaponId[wid].combatReady;
+    });
+    if (readyIds.length === 1) {
+      var singleBound = summary.bindingsByWeaponId[readyIds[0]];
+      return {
+        hasAttachedScope: true,
+        hasUnboundEnhancedScope: summary.unboundScopes.length > 0,
+        hasBasicScopeOnly: false,
+        detectedItemName: singleBound.scopeName,
+        scopeItemId: singleBound.scopeId,
+        boundWeaponId: singleBound.weaponId,
+        ruleNote: "Luneta Aprimorada instalada em " + singleBound.weaponName + ": mira inicia em 1d6 (máx. 1d12 em 4 ações)."
+      };
+    }
   }
 
   var inv = sheetData && Array.isArray(sheetData.inventoryItems) ? sheetData.inventoryItems : [];
   var basicScopeName = null;
-
   for (var i = 0; i < inv.length; i++) {
     var it = inv[i];
     if (!it || typeof it !== "object") continue;
@@ -126,56 +413,43 @@ export function detectScopeEquipmentForLongGun(sheetData, options) {
     if (it.qty !== undefined && Number(it.qty) < 1) continue;
     if (it.scopeDisabled === true) continue;
     var nameNorm = normalizeTextSimple(it.name || it.nome || "");
-    if (!nameNorm) continue;
-    if (nameNorm.indexOf("periscopio") >= 0) continue;
-
-    if (
-      it.scopeAttached === true ||
-      it.lunetaAcoplada === true ||
-      (nameNorm.indexOf("luneta") >= 0 && nameNorm.indexOf("aprimorad") >= 0)
-    ) {
-      return {
-        hasAttachedScope: true,
-        hasBasicScopeOnly: false,
-        detectedItemName: String(it.name || it.nome || "Luneta Aprimorada"),
-        ruleNote: "Luneta Aprimorada detectada: com arma longa, mira inicia em 1d6 (máx. 1d12 em 4 ações)."
-      };
-    }
-    if (nameNorm.indexOf("luneta") >= 0 && !basicScopeName) {
+    if (!nameNorm || nameNorm.indexOf("periscopio") >= 0) continue;
+    if (nameNorm.indexOf("luneta") >= 0 && nameNorm.indexOf("aprimorad") < 0 && !basicScopeName) {
       basicScopeName = String(it.name || it.nome || "Luneta");
     }
   }
 
-  var equipText = sheetData && typeof sheetData.equipamentos === "string" ? sheetData.equipamentos : "";
-  if (equipText) {
-    var eqNorm = normalizeTextSimple(equipText);
-    if (eqNorm.indexOf("luneta aprimorad") >= 0) {
-      return {
-        hasAttachedScope: true,
-        hasBasicScopeOnly: false,
-        detectedItemName: "Luneta Aprimorada",
-        ruleNote: "Luneta Aprimorada detectada no campo de equipamentos: com arma longa, mira inicia em 1d6."
-      };
-    }
-    if (!basicScopeName && /\bluneta\b/.test(eqNorm) && eqNorm.indexOf("periscopio") < 0) {
-      basicScopeName = "Luneta";
-    }
+  if (summary.unboundScopes.length > 0) {
+    return {
+      hasAttachedScope: false,
+      hasUnboundEnhancedScope: true,
+      hasBasicScopeOnly: false,
+      detectedItemName: summary.unboundScopes[0].name,
+      scopeItemId: null,
+      boundWeaponId: null,
+      ruleNote: "Luneta Aprimorada presente mas desacoplada: instale-a em uma arma de fogo longa no Inventário fora de combate para liberar 1d6."
+    };
   }
 
   if (basicScopeName) {
     return {
       hasAttachedScope: false,
+      hasUnboundEnhancedScope: false,
       hasBasicScopeOnly: true,
       detectedItemName: basicScopeName,
-      ruleNote:
-        "Luneta simples detectada: no catálogo de equipamentos inicia em 1d4 (Luneta Aprimorada inicia em 1d6); ative 'Luneta acoplada' manualmente se a mesa aplicar a regra simplificada para lunetas em arma longa."
+      scopeItemId: null,
+      boundWeaponId: null,
+      ruleNote: "Luneta simples detectada (inicia em 1d4; apenas Luneta Aprimorada instalada em arma de fogo longa inicia em 1d6)."
     };
   }
 
   return {
     hasAttachedScope: false,
+    hasUnboundEnhancedScope: false,
     hasBasicScopeOnly: false,
     detectedItemName: null,
+    scopeItemId: null,
+    boundWeaponId: null,
     ruleNote: null
   };
 }

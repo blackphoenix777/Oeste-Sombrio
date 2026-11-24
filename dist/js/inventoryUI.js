@@ -25,7 +25,10 @@ import {
   doesItemCountAsLooseLoad,
   countLooseLoadItems,
   evaluateOverloadState,
-  getAtletismoLevel
+  getAtletismoLevel,
+  classifyWeaponForAim,
+  isEnhancedScopeItem,
+  getScopeBindingSummaryForSheet
 } from "./rules/index.js";
 
 /* ─── grupos que permitem equipar (Armas, Vestuário e Equipamentos de Montaria — nunca Animais nem Kits) ── */
@@ -747,7 +750,7 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
     !isPseudoUnarmed &&
     OS.combatActionController &&
     typeof OS.combatActionController.hasActiveAimForCombatant === "function" &&
-    OS.combatActionController.hasActiveAimForCombatant(combatantRef, resolvedSlot);
+    OS.combatActionController.hasActiveAimForCombatant(combatantRef, resolvedSlot, invItem.id || null);
 
   function completeConfirmedWeaponRoll(aimEval) {
     var chamberBonus = isXerifeMode
@@ -1144,6 +1147,18 @@ OS.renderFichaEquippedItems = function () {
       row.appendChild(nameBtn);
 
       if (isWeapon) {
+        if (!isNatural) {
+          var fichaScopeSummary = getScopeBindingSummaryForSheet({ inventoryItems: OS.inventoryItems });
+          var fichaWeaponBinding = fichaScopeSummary.bindingsByWeaponId[invItem.id] || null;
+          if (fichaWeaponBinding) {
+            var fichaScopeBadge = document.createElement("span");
+            fichaScopeBadge.className = "inv-scope-bound-badge";
+            fichaScopeBadge.dataset.installedScopeId = fichaWeaponBinding.scopeId;
+            fichaScopeBadge.textContent = "🔭 " + fichaWeaponBinding.scopeName;
+            fichaScopeBadge.title = "Luneta instalada permanentemente nesta arma de fogo longa";
+            row.appendChild(fichaScopeBadge);
+          }
+        }
         // No bloco de armas corpo a corpo (ou ataque natural) NÃO exibe munição; apenas em arma_curta e arma_longa
         if (catKey !== "corpo_a_corpo" && !isNatural) {
           var ammoSpan = document.createElement("span");
@@ -1972,16 +1987,44 @@ OS.renderInventory = function () {
           row.appendChild(eqBadge);
         }
 
+        var scopeSummaryRow = getScopeBindingSummaryForSheet({ inventoryItems: OS.inventoryItems });
+        var weaponBoundEntry = invItem.group === "armas" ? scopeSummaryRow.bindingsByWeaponId[invItem.id] || null : null;
+        var scopeBoundEntry = invItem.group !== "armas" ? scopeSummaryRow.bindingsByScopeId[invItem.id] || null : null;
+        var isUnboundEnhanced = !scopeBoundEntry && isEnhancedScopeItem(invItem);
+
+        if (weaponBoundEntry) {
+          var wbBadge = document.createElement("span");
+          wbBadge.className = "inv-scope-bound-badge";
+          wbBadge.dataset.installedScopeId = weaponBoundEntry.scopeId;
+          wbBadge.textContent = "🔭 " + weaponBoundEntry.scopeName;
+          wbBadge.title = "Componente instalado permanentemente nesta arma";
+          row.appendChild(wbBadge);
+        } else if (scopeBoundEntry) {
+          var sbBadge = document.createElement("span");
+          sbBadge.className = "inv-scope-bound-badge";
+          sbBadge.dataset.attachedWeaponId = scopeBoundEntry.weaponId;
+          sbBadge.textContent = "🔭 Instalada em: " + scopeBoundEntry.weaponName;
+          sbBadge.title = "Componente permanente da arma (transferência/remoção bloqueadas)";
+          row.appendChild(sbBadge);
+        } else if (isUnboundEnhanced) {
+          var ubBadge = document.createElement("span");
+          ubBadge.className = "inv-scope-unbound-badge";
+          ubBadge.textContent = "Desacoplada";
+          ubBadge.title = "Abra os detalhes para instalar em uma arma de fogo longa fora de combate";
+          row.appendChild(ubBadge);
+        }
+
         row.appendChild(buildVolumeBadge(invItem));
 
         var isAnimal = isAnimalItem(invItem);
         var mountSlot = getMountSlotType(invItem);
         var isEquippedAlforge = mountSlot === "alforge" && invItem.equipped;
-        var qtyInput = !isAnimal && !isEquippedAlforge ? buildQtySelectorIfStack(invItem) : null;
+        var isBoundScopeComponent = !!scopeBoundEntry;
+        var qtyInput = !isAnimal && !isEquippedAlforge && !isBoundScopeComponent ? buildQtySelectorIfStack(invItem) : null;
         if (qtyInput) row.appendChild(qtyInput);
 
-        // Itens de animais.json NUNCA exibem opção de guardar na mochila ou transferir pro alforje
-        if (!isAnimal && !isEquippedAlforge) {
+        // Itens de animais.json e lunetas já instaladas em arma NUNCA exibem opção de guardar isoladamente
+        if (!isAnimal && !isEquippedAlforge && !isBoundScopeComponent) {
           var storeBpBtn = document.createElement("button");
           storeBpBtn.type = "button";
           storeBpBtn.className = "btn btn-secondary btn-small inv-row-action-btn btn-store-mochila";
@@ -2009,7 +2052,7 @@ OS.renderInventory = function () {
           }
         }
 
-        if (isUpgradableItem(invItem)) {
+        if (isUpgradableItem(invItem) && !isBoundScopeComponent) {
           var upgBtn = document.createElement("button");
           upgBtn.type = "button";
           upgBtn.className = "btn btn-secondary btn-small btn-inv-upgrade";
@@ -2023,16 +2066,18 @@ OS.renderInventory = function () {
           row.appendChild(upgBtn);
         }
 
-        var delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "inv-item-del-btn";
-        delBtn.title = "Remover item";
-        delBtn.setAttribute("aria-label", "Remover " + invItem.name);
-        delBtn.textContent = "✕";
-        delBtn.addEventListener("click", function () {
-          removeInventoryItem(invItem.id);
-        });
-        row.appendChild(delBtn);
+        if (!isBoundScopeComponent) {
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "inv-item-del-btn";
+          delBtn.title = weaponBoundEntry ? "Descartar arma e sua luneta instalada (fora de combate)" : "Remover item";
+          delBtn.setAttribute("aria-label", "Remover " + invItem.name);
+          delBtn.textContent = "✕";
+          delBtn.addEventListener("click", function () {
+            removeInventoryItem(invItem.id);
+          });
+          row.appendChild(delBtn);
+        }
 
         container.appendChild(row);
       });
@@ -2064,6 +2109,12 @@ OS.moveInventoryItem = function (invId, targetLocation, moveQty) {
   var srcLoc = normalizeStorageLocation(invItem.storageLocation);
   if (srcLoc === destLoc) {
     return { ok: true, item: invItem, movedQty: 0 };
+  }
+
+  if (invItem.attachedWeaponId) {
+    var boundScopeMoveErr = "Luneta instalada acompanha sua arma vinculada e não pode ser movida isoladamente.";
+    OS.showStorageFeedback(boundScopeMoveErr, true);
+    return { ok: false, error: boundScopeMoveErr };
   }
 
   if (isAnimalItem(invItem) && destLoc !== "solto") {
@@ -2106,10 +2157,18 @@ OS.moveInventoryItem = function (invId, targetLocation, moveQty) {
   }
 
   var wasEquipped = !!invItem.equipped;
+  var linkedScopeId = invItem.installedScopeId ? String(invItem.installedScopeId) : "";
   var res = transferItemStack(OS.inventoryItems, invId, destLoc, qtyToMove, uid);
   if (!res.ok) {
     OS.showStorageFeedback(res.reason || "Não foi possível mover o item.", true);
     return { ok: false, error: res.reason };
+  }
+
+  if (linkedScopeId) {
+    var linkedScope = (OS.inventoryItems || []).find(function (s) { return s && s.id === linkedScopeId && s.attachedWeaponId === invId; });
+    if (linkedScope) {
+      linkedScope.storageLocation = destLoc;
+    }
   }
 
   if (wasEquipped) {
@@ -2225,7 +2284,27 @@ function removeInventoryItem(id) {
     }
   }
 
-  OS.inventoryItems = OS.inventoryItems.filter(function (i) { return i.id !== id; });
+  if (target.attachedWeaponId) {
+    var boundScopeDelErr = "Luneta instalada é componente permanente da arma e não pode ser removida isoladamente.";
+    OS.showStorageFeedback(boundScopeDelErr, true);
+    return { ok: false, error: boundScopeDelErr };
+  }
+
+  var boundScopeToDiscard = target.installedScopeId ? String(target.installedScopeId) : "";
+  if (boundScopeToDiscard) {
+    var combatActiveNow = !!(OS.activeMesaState && OS.activeMesaState.combateAtivo && OS.activeMesaState.combateAtivo.ativo);
+    if (combatActiveNow) {
+      var combatDelErr = "Não é permitido descartar arma com luneta instalada durante combate ativo.";
+      OS.showStorageFeedback(combatDelErr, true);
+      return { ok: false, error: combatDelErr };
+    }
+  }
+
+  OS.inventoryItems = OS.inventoryItems.filter(function (i) {
+    if (i.id === id) return false;
+    if (boundScopeToDiscard && i.id === boundScopeToDiscard && i.attachedWeaponId === id) return false;
+    return true;
+  });
   OS.renderInventory();
   syncInvTextarea();
   syncEquipamentosTextarea({ forceRebuild: !OS.freeEdit });
@@ -2402,8 +2481,12 @@ function normalizeSavedItems(list) {
     item.equipped = !!raw.equipped && isEquippable(item) && item.storageLocation === "solto";
     if (raw.slotCategory) item.slotCategory = String(raw.slotCategory);
     if (Array.isArray(raw.slotCategories)) item.slotCategories = raw.slotCategories.slice();
-    if (raw.scopeAttached === true) item.scopeAttached = true;
-    if (raw.lunetaAcoplada === true) item.lunetaAcoplada = true;
+    if (raw.attachedWeaponId) item.attachedWeaponId = String(raw.attachedWeaponId);
+    if (raw.scopeBindingVersion !== undefined && raw.scopeBindingVersion !== null) item.scopeBindingVersion = raw.scopeBindingVersion;
+    if (raw.scopeAttachedAt) item.scopeAttachedAt = String(raw.scopeAttachedAt);
+    if (raw.scopeAttachedBy) item.scopeAttachedBy = String(raw.scopeAttachedBy);
+    if (raw.installedScopeId) item.installedScopeId = String(raw.installedScopeId);
+    if (raw.installedScopeName) item.installedScopeName = String(raw.installedScopeName);
     if (raw.scopeName) item.scopeName = String(raw.scopeName);
     if (item.group === "armas") {
       var maxAmmo = getWeaponMaxAmmo(item);
@@ -2533,7 +2616,79 @@ function openInvDetailModal(id) {
       html += '<p class="inv-detail-equipped-badge">⚙ Equipado' + (getMountSlotType(invItem) ? ' no Cavalo' : '') + '</p>';
     }
 
+    // Painel de acoplamento exclusivo de Luneta Aprimorada (Fase G — Pacote 11.3B)
+    var detailScopeSummary = getScopeBindingSummaryForSheet({ inventoryItems: OS.inventoryItems });
+    var detailWeaponBinding = invItem.group === "armas" ? detailScopeSummary.bindingsByWeaponId[invItem.id] || null : null;
+    var detailScopeBinding = invItem.group !== "armas" ? detailScopeSummary.bindingsByScopeId[invItem.id] || null : null;
+    var detailIsUnboundScope = !detailScopeBinding && isEnhancedScopeItem(invItem);
+
+    if (detailWeaponBinding) {
+      html +=
+        '<div class="inv-scope-install-box is-bound" id="inv-scope-binding-status">' +
+        '<strong>🔭 Luneta Instalada:</strong> ' + esc(detailWeaponBinding.scopeName) +
+        '<p class="inv-scope-note">Componente permanente vinculado a esta arma de fogo longa. Transferência e remoção livre estão bloqueadas.</p>' +
+        '</div>';
+    } else if (detailScopeBinding) {
+      html +=
+        '<div class="inv-scope-install-box is-bound" id="inv-scope-binding-status">' +
+        '<strong>🔭 Componente Instalado em:</strong> ' + esc(detailScopeBinding.weaponName) +
+        '<p class="inv-scope-note">Esta luneta pertence exclusivamente à arma vinculada. Não há remoção ou transferência instantânea.</p>' +
+        '</div>';
+    } else if (detailIsUnboundScope) {
+      var combatLockedNow = !!(OS.activeMesaState && OS.activeMesaState.combateAtivo && OS.activeMesaState.combateAtivo.ativo);
+      var inSolto = loc === "solto";
+      var eligibleGuns = detailScopeSummary.eligibleLongFirearms || [];
+      var canInstallNow = !combatLockedNow && inSolto && eligibleGuns.length > 0;
+      var blockMsg = combatLockedNow
+        ? "Bloqueado durante combate ativo."
+        : !inSolto
+        ? "Retire a Luneta Aprimorada para o Inventário (Solto) antes de instalar."
+        : eligibleGuns.length === 0
+        ? "Nenhuma arma de fogo longa elegível solta sem luneta disponível (arcos, bestas e armas curtas não são elegíveis)."
+        : "";
+      html +=
+        '<div class="inv-scope-install-box" id="inv-scope-install-section">' +
+        '<strong>🔭 Instalação Exclusiva (Luneta Aprimorada)</strong>' +
+        '<p class="inv-scope-note">Selecione uma arma de fogo longa para instalar esta luneta permanentemente. Após instalada, não poderá ser transferida livremente.</p>';
+      if (canInstallNow) {
+        html +=
+          '<div class="inv-scope-install-controls">' +
+          '<select id="inv-scope-target-weapon" class="field-line" aria-label="Arma de fogo longa para acoplar luneta">';
+        eligibleGuns.forEach(function (g) {
+          html += '<option value="' + esc(g.id) + '">' + esc(g.name) + (g.equipped ? " (Equipada)" : "") + '</option>';
+        });
+        html +=
+          '</select>' +
+          '<button type="button" class="btn btn-primary btn-small" id="btn-inv-scope-install" data-scope-id="' + esc(invItem.id) + '">Instalar na Arma</button>' +
+          '</div>';
+      } else {
+        html += '<p class="inv-scope-note is-blocked" id="inv-scope-install-blocked">' + esc(blockMsg) + '</p>';
+      }
+      html += '</div>';
+    }
+
     body.innerHTML = html;
+
+    var btnInstallScope = document.getElementById("btn-inv-scope-install");
+    if (btnInstallScope) {
+      btnInstallScope.addEventListener("click", function () {
+        var selEl = document.getElementById("inv-scope-target-weapon");
+        var targetWeaponId = selEl ? selEl.value : "";
+        if (!targetWeaponId) return;
+        btnInstallScope.disabled = true;
+        Promise.resolve(OS.installScopeOnWeapon(invItem.id, targetWeaponId))
+          .then(function (res) {
+            if (res && res.ok) {
+              openInvDetailModal(res.scopeItemId || invItem.id);
+            } else {
+              btnInstallScope.disabled = false;
+            }
+          })
+          .catch(function () {
+            btnInstallScope.disabled = false;
+          });
+      });
+    }
   }
 
   var equipBtn = document.getElementById("inv-detail-equip");
@@ -2731,14 +2886,18 @@ OS.collectInventoryState = function () {
       originalAttrs: i.originalAttrs ? Object.assign({}, i.originalAttrs) : null,
       attrs: Object.assign({}, i.attrs)
     };
+    if (i.attachedWeaponId) entry.attachedWeaponId = String(i.attachedWeaponId);
+    if (i.scopeBindingVersion !== undefined && i.scopeBindingVersion !== null) entry.scopeBindingVersion = i.scopeBindingVersion;
+    if (i.scopeAttachedAt) entry.scopeAttachedAt = String(i.scopeAttachedAt);
+    if (i.scopeAttachedBy) entry.scopeAttachedBy = String(i.scopeAttachedBy);
     if (i.group === "armas") {
       var eqCats = OS.getEquippedCategories ? OS.getEquippedCategories(i) : [];
       if (i.slotCategory) entry.slotCategory = String(i.slotCategory);
       else if (eqCats.length) entry.slotCategory = eqCats[eqCats.length - 1];
       if (Array.isArray(i.slotCategories) && i.slotCategories.length) entry.slotCategories = i.slotCategories.slice();
       else if (eqCats.length) entry.slotCategories = eqCats.slice();
-      if (i.scopeAttached === true) entry.scopeAttached = true;
-      if (i.lunetaAcoplada === true) entry.lunetaAcoplada = true;
+      if (i.installedScopeId) entry.installedScopeId = String(i.installedScopeId);
+      if (i.installedScopeName) entry.installedScopeName = String(i.installedScopeName);
       if (i.scopeName) entry.scopeName = String(i.scopeName);
       entry.ammoCurrent = i.ammoCurrent;
       entry.ammoMax = i.ammoMax;
@@ -2750,6 +2909,67 @@ OS.collectInventoryState = function () {
     }
     return entry;
   });
+};
+
+/**
+ * Operação controlada e autoritativa de instalação 1:1 de Luneta Aprimorada em Arma de Fogo Longa (Fase C / Pacote 11.3B).
+ * Exige RPC gerenciar_acoplamento_luneta_ficha no servidor — nunca grava vínculo diretamente sem autorização do backend.
+ */
+OS.installScopeOnWeapon = async function (scopeItemId, weaponItemId, options) {
+  options = options || {};
+  var st = OS.activeMesaState || {};
+  if (st.combateAtivo && st.combateAtivo.ativo) {
+    var combatMsg = "Não é permitido instalar luneta durante combate ativo.";
+    OS.showStorageFeedback(combatMsg, true);
+    return { ok: false, errorCode: "ACTIVE_COMBAT_BLOCKED", message: combatMsg };
+  }
+
+  var fichaId = options.fichaId || st.playerFichaId || (st.gmEditingSheet && st.gmEditingSheet.id) || null;
+  var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
+  if (!fichaId || !client || typeof client.rpc !== "function") {
+    var unavailMsg = "Instalação autoritativa de luneta requer ficha salva na mesa conectada ao servidor.";
+    OS.showStorageFeedback(unavailMsg, true);
+    return { ok: false, unavailable: true, errorCode: "SCOPE_BINDING_RPC_UNAVAILABLE", message: unavailMsg };
+  }
+
+  var opId = options.opId || ("scp_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10));
+  try {
+    var rpcRes = await client.rpc("gerenciar_acoplamento_luneta_ficha", {
+      p_ficha_id: fichaId,
+      p_operacao: "install",
+      p_scope_item_id: String(scopeItemId || ""),
+      p_weapon_item_id: String(weaponItemId || ""),
+      p_op_id: opId,
+      p_reason: options.reason || "Instalação explícita de Luneta Aprimorada pelo inventário"
+    });
+    if (rpcRes && rpcRes.error) {
+      var errMsg = String(rpcRes.error.message || "Falha ao instalar luneta no servidor.");
+      OS.showStorageFeedback(errMsg, true);
+      return { ok: false, errorCode: String(rpcRes.error.code || "RPC_ERROR"), message: errMsg };
+    }
+    var data = rpcRes && rpcRes.data ? rpcRes.data : null;
+    if (!data || data.ok !== true) {
+      var invMsg = "Resposta inválida do servidor ao instalar luneta.";
+      OS.showStorageFeedback(invMsg, true);
+      return { ok: false, errorCode: "INVALID_RPC_RESPONSE", message: invMsg };
+    }
+    if (data.dados && Array.isArray(data.dados.inventoryItems)) {
+      OS.inventoryItems = normalizeSavedItems(data.dados.inventoryItems);
+      if (st && String(st.playerFichaId || "") === String(fichaId)) {
+        st._ownPlayerSheetDados = JSON.parse(JSON.stringify(data.dados));
+      }
+      OS.renderInventory();
+      syncInvTextarea();
+      syncEquipamentosTextarea();
+      if (typeof OS.renderMesaCombat === "function") OS.renderMesaCombat();
+    }
+    OS.showStorageFeedback("✓ " + (data.scopeName || "Luneta Aprimorada") + " instalada em " + (data.weaponName || "arma") + ".", false);
+    return data;
+  } catch (err) {
+    var netMsg = String((err && err.message) || "Erro de rede ao instalar luneta.");
+    OS.showStorageFeedback(netMsg, true);
+    return { ok: false, errorCode: "NETWORK_ERROR", message: netMsg };
+  }
 };
 
 OS.applyInventoryState = function (state) {
