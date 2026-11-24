@@ -22,14 +22,7 @@ CREATE UNIQUE INDEX operacoes_luneta_escrita_pendente
   ON com13_integridade.operacoes_luneta (ficha_id)
   WHERE transacao_pendente IS NOT NULL;
 
-CREATE TABLE com13_integridade.itens_descartados (
-  ficha_id uuid NOT NULL REFERENCES public.fichas(id) ON DELETE CASCADE,
-  item_id_sha256 bytea NOT NULL CHECK (octet_length(item_id_sha256) = 32),
-  PRIMARY KEY (ficha_id, item_id_sha256)
-);
-
 ALTER TABLE com13_integridade.operacoes_luneta ENABLE ROW LEVEL SECURITY;
-ALTER TABLE com13_integridade.itens_descartados ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON ALL TABLES IN SCHEMA com13_integridade FROM PUBLIC, anon, authenticated, service_role;
 
 CREATE FUNCTION com13_integridade.metadados_item(p_item jsonb)
@@ -141,7 +134,6 @@ DECLARE
   v_campo text;
   v_pos integer;
   v_total bigint;
-  v_descartados text[] := ARRAY[]::text[];
   v_operacao text;
 BEGIN
   IF TG_OP = 'DELETE' THEN
@@ -228,13 +220,8 @@ BEGIN
          WHERE a.item->>'id' = n.item->>'id'
            AND com13_integridade.metadados_item(a.item) = com13_integridade.metadados_item(n.item)
        ))
-       OR EXISTS (
-         SELECT 1 FROM com13_integridade.itens_descartados d
-         WHERE d.ficha_id = OLD.id
-           AND d.item_id_sha256 = sha256(convert_to(n.item->>'id', 'UTF8'))
-       )
   ) THEN
-    RAISE EXCEPTION 'Vínculo, metadados ou identidade descartada não podem ser gravados diretamente'
+    RAISE EXCEPTION 'Vínculo ou metadados de luneta não podem ser gravados diretamente'
       USING ERRCODE = '42501';
   END IF;
 
@@ -270,12 +257,11 @@ BEGIN
     WHERE n.item->>'id' = v_id;
 
     IF v_total = 0 THEN
-      IF EXISTS (SELECT 1 FROM jsonb_array_elements(v_novo) AS n(item) WHERE n.item->>'id' = v_par) THEN
-        RAISE EXCEPTION 'Arma e luneta instalada só podem ser descartadas juntas'
-          USING ERRCODE = '42501';
-      END IF;
-      v_descartados := array_append(v_descartados, v_id);
-      CONTINUE;
+      -- Uma cópia anterior à instalação pode omitir os dois IDs, sobretudo
+      -- quando a RPC individualizou pilhas. Ausência não autoriza descarte.
+      PERFORM com13_integridade.mesas_sem_combate(OLD.id, OLD.mesa_id, NEW.mesa_id);
+      RAISE EXCEPTION 'Salvamento comum não pode descartar arma ou luneta instalada'
+        USING ERRCODE = '42501';
     END IF;
 
     v_enviado := v_novo->v_pos;
@@ -295,23 +281,6 @@ BEGIN
       v_novo := jsonb_set(v_novo, ARRAY[v_pos::text], v_enviado || v_meta, false);
     END IF;
   END LOOP;
-
-  IF cardinality(v_descartados) > 0 THEN
-    IF NEW.mesa_id IS DISTINCT FROM OLD.mesa_id OR EXISTS (
-      SELECT 1 FROM jsonb_array_elements(v_novo) AS n(item)
-      WHERE NOT EXISTS (
-        SELECT 1 FROM jsonb_array_elements(v_anterior) AS a(item)
-        WHERE a.item->>'id' IS NOT DISTINCT FROM n.item->>'id'
-      )
-    ) THEN
-      RAISE EXCEPTION 'Descarte de par deve ocorrer sem mudar de mesa ou substituir identidades'
-        USING ERRCODE = '42501';
-    END IF;
-    PERFORM com13_integridade.mesas_sem_combate(OLD.id, OLD.mesa_id, NEW.mesa_id);
-    INSERT INTO com13_integridade.itens_descartados (ficha_id, item_id_sha256)
-    SELECT OLD.id, sha256(convert_to(d.item_id, 'UTF8')) FROM unnest(v_descartados) AS d(item_id)
-    ON CONFLICT DO NOTHING;
-  END IF;
 
   NEW.dados := jsonb_set(NEW.dados, '{inventoryItems}', v_novo, false);
   PERFORM public.validar_estrutura_vinculos_luneta(NEW.dados);
@@ -346,7 +315,7 @@ BEGIN
   END IF;
 
   -- owner_ref é polimórfico e não tem FK para fichas. Serializa uma nova
-  -- associação com descarte, exclusão ou transição da própria ficha.
+  -- associação com a exclusão ou transição da própria ficha.
   PERFORM 1 FROM public.fichas f
   WHERE f.id = NEW.owner_ref AND f.usuario_id = NEW.owner_user_id
     AND (f.mesa_id = NEW.mesa_id OR (f.mesa_id IS NULL

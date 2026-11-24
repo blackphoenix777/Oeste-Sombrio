@@ -1,5 +1,5 @@
 -- Reverte somente a M5 e restaura a superfície pública da M4.
--- Preservar previamente, sob autorização, os recibos M5 e os IDs descartados.
+-- Preservar previamente, sob autorização, os recibos M5.
 -- O JSON persistido em fichas fica intacto. Clientes 1.4.7 voltam a sofrer
 -- a rejeição da M4 em gravações que omitem os vínculos. A proteção de replay
 -- e descarte da M5 deixa de valer. Executar como uma única transação.
@@ -30,7 +30,6 @@ DROP FUNCTION com13_integridade.usuario_na_mesa(uuid, uuid);
 DROP FUNCTION com13_integridade.verificar_par(jsonb, jsonb, uuid);
 DROP FUNCTION com13_integridade.inventario(jsonb);
 DROP FUNCTION com13_integridade.metadados_item(jsonb);
-DROP TABLE com13_integridade.itens_descartados;
 DROP TABLE com13_integridade.operacoes_luneta;
 DROP SCHEMA com13_integridade;
 

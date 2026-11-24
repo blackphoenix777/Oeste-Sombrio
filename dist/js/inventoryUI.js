@@ -2248,6 +2248,11 @@ OS.addInventoryItem = function (itemData, qty, group, listId, parentData, target
 function removeInventoryItem(id) {
   var target = OS.inventoryItems.find(function (i) { return i.id === id; });
   if (!target) return { ok: false, error: "Item não encontrado." };
+  if (target.attachedWeaponId || target.installedScopeId) {
+    var boundItemError = "Equipamento com luneta instalada não pode ser descartado pelo inventário.";
+    OS.showStorageFeedback(boundItemError, true);
+    return { ok: false, error: boundItemError };
+  }
 
   if (isHorseItem(target)) {
     var removedHorses = Math.max(1, parseInt(target.qty, 10) || 1);
@@ -2284,27 +2289,7 @@ function removeInventoryItem(id) {
     }
   }
 
-  if (target.attachedWeaponId) {
-    var boundScopeDelErr = "Luneta instalada é componente permanente da arma e não pode ser removida isoladamente.";
-    OS.showStorageFeedback(boundScopeDelErr, true);
-    return { ok: false, error: boundScopeDelErr };
-  }
-
-  var boundScopeToDiscard = target.installedScopeId ? String(target.installedScopeId) : "";
-  if (boundScopeToDiscard) {
-    var combatActiveNow = !!(OS.activeMesaState && OS.activeMesaState.combateAtivo && OS.activeMesaState.combateAtivo.ativo);
-    if (combatActiveNow) {
-      var combatDelErr = "Não é permitido descartar arma com luneta instalada durante combate ativo.";
-      OS.showStorageFeedback(combatDelErr, true);
-      return { ok: false, error: combatDelErr };
-    }
-  }
-
-  OS.inventoryItems = OS.inventoryItems.filter(function (i) {
-    if (i.id === id) return false;
-    if (boundScopeToDiscard && i.id === boundScopeToDiscard && i.attachedWeaponId === id) return false;
-    return true;
-  });
+  OS.inventoryItems = OS.inventoryItems.filter(function (i) { return i.id !== id; });
   OS.renderInventory();
   syncInvTextarea();
   syncEquipamentosTextarea({ forceRebuild: !OS.freeEdit });
