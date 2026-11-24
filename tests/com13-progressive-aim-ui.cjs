@@ -102,12 +102,37 @@ async function runPureRulesAndSqlAudit() {
   assert.equal(pShortScope.elevationBonus, 0);
   assert.equal(pShortScope.maxActions, 5);
 
-  // 6. Detecção de luneta no inventário
-  const detApr = aim.detectScopeEquipmentForLongGun({
-    inventoryItems: [{ id: "1", name: "Luneta Aprimorada" }]
-  });
-  assert.equal(detApr.hasAttachedScope, true);
-  assert.equal(detApr.hasBasicScopeOnly, false);
+  // 6. Classificação de armas (Fase D) e detecção estrita de vínculo 1:1 (Pacote 11.3B — fail-closed)
+  assert.equal(aim.classifyWeaponForAim({ name: "Winchester", group: "armas", listId: "espingardas_de_repeticao", attrs: { alcance: "60m/40q" } }).isLongFirearm, true);
+  assert.equal(aim.classifyWeaponForAim({ name: "Springfield", group: "armas", listId: "rifles", attrs: { alcance: "90m/80q" } }).isLongFirearm, true);
+  assert.equal(aim.classifyWeaponForAim({ name: "Arco Longo", group: "armas", listId: "arcos_e_bestas", attrs: { alcance: "60m/40q" } }).isLongFirearm, false);
+  assert.equal(aim.classifyWeaponForAim({ name: "Arco Longo", group: "armas", listId: "arcos_e_bestas", attrs: { alcance: "60m/40q" } }).aimCategory, "arma_longa");
+  assert.equal(aim.classifyWeaponForAim({ name: "Arco Longo", group: "armas", listId: "rifles" }).isLongFirearm, false);
+  assert.equal(aim.classifyWeaponForAim({ name: "Revólver Colt", group: "armas", listId: "rifles" }).isLongFirearm, false);
+  assert.equal(aim.classifyWeaponForAim({ name: "Engenhoca X", group: "armas", listId: "desconhecida" }).aimCategory, "desconhecida");
+
+  // AC14: Luneta Aprimorada desacoplada NUNCA concede hasAttachedScope=true
+  const detUnbound = aim.detectScopeEquipmentForLongGun({
+    inventoryItems: [
+      { id: "w1", name: "Winchester", group: "armas", listId: "espingardas_de_repeticao", equipped: true, qty: 1 },
+      { id: "s1", name: "Luneta Aprimorada", group: "equipamentos", qty: 1 }
+    ]
+  }, { weaponId: "w1" });
+  assert.equal(detUnbound.hasAttachedScope, false);
+  assert.equal(detUnbound.hasUnboundEnhancedScope, true);
+
+  // J01/J02/J03: Vínculo 1:1 válido concede apenas à arma vinculada (w1), nunca a w2 nem a arco
+  const boundSheet = {
+    inventoryItems: [
+      { id: "w1", name: "Winchester", group: "armas", listId: "espingardas_de_repeticao", equipped: true, qty: 1, installedScopeId: "s1" },
+      { id: "w2", name: "Springfield", group: "armas", listId: "rifles", equipped: true, qty: 1 },
+      { id: "wbow", name: "Arco Longo", group: "armas", listId: "arcos_e_bestas", equipped: true, qty: 1 },
+      { id: "s1", name: "Luneta Aprimorada", group: "equipamentos", qty: 1, attachedWeaponId: "w1" }
+    ]
+  };
+  assert.equal(aim.detectScopeEquipmentForLongGun(boundSheet, { weaponId: "w1" }).hasAttachedScope, true);
+  assert.equal(aim.detectScopeEquipmentForLongGun(boundSheet, { weaponId: "w2" }).hasAttachedScope, false);
+  assert.equal(aim.detectScopeEquipmentForLongGun(boundSheet, { weaponId: "wbow" }).hasAttachedScope, false);
 
   const detBasic = aim.detectScopeEquipmentForLongGun({
     inventoryItems: [{ id: "2", name: "Luneta" }]
@@ -287,8 +312,10 @@ const browserTest = async function () {
           "combate-arma-longa-d10": true,
           usedChambers: [], damagedChambers: [],
           inventoryItems: [
-            { id: "inv-scope-1", name: "Luneta Aprimorada", group: "equipamentos", equipped: true },
-            { id: "inv-rifle-1", name: "Winchester", group: "armas", equipped: true, attrs: { dano: "d8" }, slotCategory: "arma_longa" }
+            { id: "inv-scope-1", name: "Luneta Aprimorada", group: "equipamentos", storageLocation: "solto", qty: 1, attachedWeaponId: "inv-rifle-1", scopeBindingVersion: 1 },
+            { id: "inv-rifle-1", name: "Winchester", group: "armas", listId: "espingardas_de_repeticao", equipped: true, storageLocation: "solto", qty: 1, attrs: { dano: "d8", alcance: "60m/40q" }, slotCategory: "arma_longa", installedScopeId: "inv-scope-1", installedScopeName: "Luneta Aprimorada" },
+            { id: "inv-rifle-2", name: "Springfield", group: "armas", listId: "rifles", equipped: true, storageLocation: "solto", qty: 1, attrs: { dano: "d8", alcance: "90m/80q" }, slotCategory: "arma_longa" },
+            { id: "inv-bow-1", name: "Arco Longo", group: "armas", listId: "arcos_e_bestas", equipped: true, storageLocation: "solto", qty: 1, attrs: { dano: "d8", alcance: "60m/40q" }, slotCategory: "arma_longa" }
           ]
         }
       }
@@ -377,6 +404,7 @@ const browserTest = async function () {
               maxActions: prog.maxActions, aimDie: prog.aimDie, dieSides: prog.dieSides,
               hasScope, elevatedPosition: elev, elevationBonus: prog.elevationBonus,
               atMax: prog.atMax, nextActionCost: prog.nextActionCost, nextAimDie: prog.nextAimDie,
+              weaponId: params.p_weapon_id || null, weaponName: params.p_weapon_name || null,
               weaponCategory: cat, lastOpId: params.p_op_id, persistAcrossTurns: false,
               interruptionReason: null, interruptedAt: null
             };
@@ -545,8 +573,28 @@ const browserTest = async function () {
     await OS.loadMesaCombat();
     await tick(30);
 
-    check(document.getElementById("mesa-aim-weapon-category").value === "arma_longa", "T20 (I8A): Luneta Aprimorada auto-seleciona Arma Longa para Jogador B mesmo com playerSheets=[]");
-    check(document.getElementById("mesa-aim-has-scope").checked === true, "T21 (I8A): Checkbox Luneta Aprimorada auto-ativado para Jogador B via ficha própria");
+    const weaponSelB = document.getElementById("mesa-aim-weapon-select");
+    check(!!weaponSelB && weaponSelB.value === "inv-rifle-1", "T20 (I8A/11.3B): Arma vinculada à Luneta (Winchester) auto-selecionada para Jogador B mesmo com playerSheets=[]");
+    check(!document.getElementById("mesa-aim-has-scope"), "T21a (11.3B): Checkbox manual forjável #mesa-aim-has-scope foi removido da barra contextual");
+    const scopeStatusB = document.getElementById("mesa-aim-scope-status");
+    check(!!scopeStatusB && scopeStatusB.dataset.scopeActive === "true", "T21 (I8A/11.3B): Indicador autoritativo confirma Luneta Aprimorada instalada em Winchester");
+
+    // J02/J03 na UI: trocar para Arco Longo (inv-bow-1) ou 2º rifle (inv-rifle-2) NÃO transfere a luneta!
+    weaponSelB.value = "inv-bow-1";
+    weaponSelB.dispatchEvent(new Event("change", { bubbles: true }));
+    await tick(20);
+    check(document.getElementById("mesa-aim-scope-status").dataset.scopeActive === "false", "T21d (J03): Arco Longo não herda Luneta Aprimorada na UI");
+
+    document.getElementById("mesa-aim-weapon-select").value = "inv-rifle-2";
+    document.getElementById("mesa-aim-weapon-select").dispatchEvent(new Event("change", { bubbles: true }));
+    await tick(20);
+    check(document.getElementById("mesa-aim-scope-status").dataset.scopeActive === "false", "T21e (J02): Segunda arma longa (Springfield) não herda Luneta instalada em Winchester");
+
+    // Retorna para Winchester vinculada
+    document.getElementById("mesa-aim-weapon-select").value = "inv-rifle-1";
+    document.getElementById("mesa-aim-weapon-select").dispatchEvent(new Event("change", { bubbles: true }));
+    await tick(20);
+    check(document.getElementById("mesa-aim-scope-status").dataset.scopeActive === "true", "T21f (AC05): Retornar para Winchester restaura status de luneta instalada");
     check(document.getElementById("mesa-aim-elevated").disabled === true, "T21b (F1): Checkbox Posição Elevada bloqueado para jogador antes da autorização do Xerife");
 
     // Xerife autoriza posição elevada para Jogador B na Rodada 1
@@ -571,6 +619,22 @@ const browserTest = async function () {
       check(badge === scopedLabels[s], `T22.${s + 1}: Arma Longa + Luneta + Elevado exibe ${scopedLabels[s]}`);
     }
     check(document.getElementById("btn-action-bar-aim-invest").disabled, "T23: Arma Longa com Luneta bloqueia 5ª ação ao atingir 1d12 em 4 ações");
+    check(OS.combatActionController.hasActiveAimForCombatant(fichaBId, "arma_longa", "inv-rifle-1") === true, "T23b (J10): Mira ativa reconhecida apenas para a arma vinculada (Winchester)");
+    check(OS.combatActionController.hasActiveAimForCombatant(fichaBId, "arma_longa", "inv-bow-1") === false, "T23c (J10): Mira ativa de Winchester não aplica bônus em ataque com Arco Longo");
+    const crossConsume = await OS.combatActionController.consumeAndApplyActiveAimForRangedAttack({
+      combatantRef: fichaBId, weaponCategory: "arma_longa", weaponId: "inv-bow-1", weaponName: "Arco Longo"
+    });
+    check(crossConsume && crossConsume.blocked === true && crossConsume.status === "weapon_mismatch" && crossConsume.totalBonus === 0, "T23d (AC12): Consumo cruzado bloqueado no controlador sem bônus");
+
+    // Fase G: Inventário exibe badges de acoplamento e bloqueia remoção/movimentação isolada de luneta instalada
+    OS.applyInventoryState(ownFichaBDados);
+    await tick(20);
+    const scopeRow = document.querySelector('#inv-item-list .inv-item-row[data-inv-id="inv-scope-1"]');
+    const rifleRow = document.querySelector('#inv-item-list .inv-item-row[data-inv-id="inv-rifle-1"]');
+    check(!!rifleRow && !!rifleRow.querySelector(".inv-scope-bound-badge"), "T23e (Fase G): Arma exibe badge de luneta instalada no inventário");
+    check(!!scopeRow && !!scopeRow.querySelector(".inv-scope-bound-badge") && !scopeRow.querySelector(".inv-item-del-btn") && !scopeRow.querySelector(".btn-store-mochila"), "T23f (Fase G): Luneta instalada exibe arma vinculada e oculta remoção/movimentação isolada");
+    check(OS.moveInventoryItem("inv-scope-1", "mochila").ok === false, "T23g (Regra 7/8): Mover luneta instalada isoladamente é bloqueado");
+    check(OS.removeInventoryItem("inv-scope-1").ok === false, "T23h (Regra 8/9): Remover luneta instalada isoladamente é bloqueado");
 
     // T24: Reidratação após refresh preserva mira ativa 1d12 +2 (4/4) do servidor
     OS.resetMesaCombat();
