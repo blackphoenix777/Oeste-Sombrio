@@ -626,15 +626,49 @@ const browserTest = async function () {
     });
     check(crossConsume && crossConsume.blocked === true && crossConsume.status === "weapon_mismatch" && crossConsume.totalBonus === 0, "T23d (AC12): Consumo cruzado bloqueado no controlador sem bônus");
 
-    // Fase G: Inventário exibe badges de acoplamento e bloqueia remoção/movimentação isolada de luneta instalada
-    OS.applyInventoryState(ownFichaBDados);
+    // A união visual preserva as duas instâncias nas operações e no salvamento.
+    const visualInventory = ownFichaBDados.inventoryItems.map((item) => {
+      if (item.id === "inv-scope-1") return { ...item, attrs: { volume: 0.5, peso: "0,4 kg" } };
+      if (item.id === "inv-rifle-1") return { ...item, attrs: { ...item.attrs, volume: 2 } };
+      return item;
+    });
+    visualInventory.push({ id: "inv-scope-loose", name: "Luneta Aprimorada", group: "equipamentos", qty: 1 });
+    OS.applyInventoryState({ ...ownFichaBDados, inventoryItems: visualInventory });
     await tick(20);
     const scopeRow = document.querySelector('#inv-item-list .inv-item-row[data-inv-id="inv-scope-1"]');
     const rifleRow = document.querySelector('#inv-item-list .inv-item-row[data-inv-id="inv-rifle-1"]');
-    check(!!rifleRow && !!rifleRow.querySelector(".inv-scope-bound-badge"), "T23e (Fase G): Arma exibe badge de luneta instalada no inventário");
-    check(!!scopeRow && !!scopeRow.querySelector(".inv-scope-bound-badge") && !scopeRow.querySelector(".inv-item-del-btn") && !scopeRow.querySelector(".btn-store-mochila"), "T23f (Fase G): Luneta instalada exibe arma vinculada e oculta remoção/movimentação isolada");
-    check(OS.moveInventoryItem("inv-scope-1", "mochila").ok === false, "T23g (Regra 7/8): Mover luneta instalada isoladamente é bloqueado");
-    check(OS.removeInventoryItem("inv-scope-1").ok === false, "T23h (Regra 8/9): Remover luneta instalada isoladamente é bloqueado");
+    check(rifleRow?.querySelector(".inv-item-name-btn")?.textContent === "Winchester — Luneta Aprimorada"
+      && !!rifleRow.querySelector(".inv-scope-bound-badge"), "T23e: Arma e luneta têm um nome visual e indicador");
+    check(!scopeRow && !!document.querySelector('#inv-item-list [data-inv-id="inv-scope-loose"] .inv-scope-unbound-badge')
+      && !rifleRow.querySelector(".inv-item-del-btn, .btn-store-mochila"), "T23f: Apenas a luneta instalada perde a linha independente e o conjunto perde as ações de descarte e transferência");
+    check(rifleRow.querySelector(".inv-vol-badge")?.dataset.totalVolume === "2.5"
+      && OS.getContainerItems("solto").some((item) => item.id === "inv-scope-1"), "T23g: O volume visual soma os componentes sem retirar a luneta da carga real");
+    const savedInventory = OS.collectInventoryState();
+    const savedScope = savedInventory.find((item) => item.id === "inv-scope-1");
+    const savedRifle = savedInventory.find((item) => item.id === "inv-rifle-1");
+    check(savedScope?.attachedWeaponId === savedRifle?.id && savedRifle?.installedScopeId === savedScope.id
+      && savedScope.qty === 1 && savedRifle.qty === 1 && savedScope.attrs.peso === "0,4 kg",
+    "T23h: Salvamento conserva IDs, vínculos, quantidades e peso individual");
+    document.querySelector('#ficha-equip-arma-longa [data-inv-id="inv-rifle-1"] .ficha-weapon-details-btn').click();
+    check(document.getElementById("inv-detail-title").textContent === "Winchester — Luneta Aprimorada"
+      && document.getElementById("inv-scope-binding-status").textContent.includes("0,4 kg"),
+    "T23i: Os detalhes da ficha equipada incluem o componente instalado");
+    document.getElementById("inv-detail-close").click();
+    check(["inv-rifle-1", "inv-scope-1"].every((id) => !OS.moveInventoryItem(id, "mochila").ok
+      && !OS.removeInventoryItem(id).ok), "T23j: Mover e descartar o conjunto ou a luneta continuam bloqueados");
+
+    const storedInventory = visualInventory.map((item) =>
+      item.installedScopeId || item.attachedWeaponId ? { ...item, equipped: false, storageLocation: "mochila" } : item
+    );
+    OS.applyInventoryState({ ...ownFichaBDados, inventoryItems: storedInventory });
+    OS.renderTransferModal();
+    check(OS.volumeOcupado("mochila") === 2.5 && ["mochila-item-list", "transfer-mochila-list"].every((listId) => {
+      const list = document.getElementById(listId);
+      const weaponRow = list.querySelector('[data-inv-id="inv-rifle-1"]');
+      return weaponRow?.querySelector(".inv-item-name-btn")?.textContent === "Winchester — Luneta Aprimorada"
+        && !weaponRow.querySelector(".inv-row-action-btn") && !list.querySelector('[data-inv-id="inv-scope-1"]');
+    }), "T23k: Mochila e diálogo de transferência mostram o par na arma e conservam a carga");
+    OS.applyInventoryState(ownFichaBDados);
 
     // T24: Reidratação após refresh preserva mira ativa 1d12 +2 (4/4) do servidor
     OS.resetMesaCombat();

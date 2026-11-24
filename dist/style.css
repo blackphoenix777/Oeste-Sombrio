@@ -5645,6 +5645,10 @@ body.mesa-fullscreen-active .mesa-feed-list {
   cursor: default !important;
 }
 
+.ficha.ficha-readonly .ficha-weapon-details-btn {
+  pointer-events: auto;
+}
+
 /* ==========================================================================
    ETAPA 1 — REESTRUTURAÇÃO DA MESA:
    Palco Permanente do Mapa (#mesa-map-stage) + Grade 1:1,
@@ -7262,7 +7266,18 @@ body.mesa-fullscreen-active #mesa-sidebar-feed.is-resizing { transition: none; u
   border-color: rgba(140, 80, 80, 0.35);
 }
 
-/* ── COM-13 (Pacote 11.3B): Acoplamento Exclusivo de Luneta Aprimorada ── */
+/* ── COM-13: Apresentação de Luneta Aprimorada ── */
+.inv-item-row.inv-item-with-scope {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.inv-item-with-scope .inv-item-name-btn {
+  flex-basis: 12rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .inv-scope-bound-badge {
   display: inline-flex;
   align-items: center;

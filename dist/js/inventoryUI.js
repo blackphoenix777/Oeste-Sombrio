@@ -1020,7 +1020,74 @@ OS.rollUnarmedAttack = function (optSelectedChambers) {
 
 /* ─── renderização dos itens equipados na aba Ficha ──────────── */
 
-OS.renderFichaEquippedItems = function () {
+function getInventoryPresentation() {
+  var items = OS.inventoryItems || [];
+  var summary = getScopeBindingSummaryForSheet({ inventoryItems: items });
+  var itemsById = new Map();
+  items.forEach(function (item) {
+    if (!item || !item.id) return;
+    var id = String(item.id).trim();
+    // IDs ambíguos não identificam um componente seguro para ocultar.
+    itemsById.set(id, itemsById.has(id) ? null : item);
+  });
+
+  var scopeByWeapon = new Map();
+  var weaponByScope = new Map();
+  Object.values(summary.bindingsByWeaponId).forEach(function (binding) {
+    var weapon = itemsById.get(binding.weaponId);
+    var scope = itemsById.get(binding.scopeId);
+    if (!weapon || !scope) return;
+    scopeByWeapon.set(weapon, scope);
+    weaponByScope.set(scope, weapon);
+  });
+  return { scopeByWeapon, weaponByScope, eligibleLongFirearms: summary.eligibleLongFirearms };
+}
+
+function getVisualContainerItems(location, presentation) {
+  return OS.getContainerItems(location).filter(function (item) {
+    return !presentation.weaponByScope.has(item);
+  });
+}
+
+function inventoryItemLabel(item, scope) {
+  var name = scope ? item.name + " — " + scope.name : item.name;
+  return name + (item.qty > 1 ? " (x" + item.qty + ")" : "");
+}
+
+function isInstalledScopeComponent(item) {
+  return !!item.attachedWeaponId || (isEnhancedScopeItem(item) && OS.inventoryItems.some(function (weapon) {
+    return weapon && weapon.installedScopeId === item.id;
+  }));
+}
+
+function hasScopeBinding(item) {
+  return !!item.installedScopeId || isInstalledScopeComponent(item);
+}
+
+function appendInstalledScopeBadge(row, scope) {
+  if (!scope) return;
+  var badge = document.createElement("span");
+  badge.className = "inv-scope-bound-badge";
+  badge.dataset.installedScopeId = scope.id;
+  badge.textContent = "Luneta instalada";
+  row.classList.add("inv-item-with-scope");
+  row.appendChild(badge);
+}
+
+function appendInventoryItemName(row, item, scope, onActivate, title = "Ver detalhes") {
+  var nameBtn = document.createElement("button");
+  nameBtn.type = "button";
+  nameBtn.className = "inv-item-name-btn";
+  nameBtn.textContent = inventoryItemLabel(item, scope);
+  nameBtn.title = title;
+  nameBtn.addEventListener("click", onActivate || function () {
+    openInvDetailModal(item.id);
+  });
+  row.appendChild(nameBtn);
+  appendInstalledScopeBadge(row, scope);
+}
+
+OS.renderFichaEquippedItems = function (presentation = getInventoryPresentation()) {
   var containers = {
     arma_curta: document.getElementById("ficha-equip-arma-curta"),
     arma_longa: document.getElementById("ficha-equip-arma-longa"),
@@ -1038,7 +1105,7 @@ OS.renderFichaEquippedItems = function () {
     if (!container) return;
 
     var itemsInCat = OS.inventoryItems.filter(function (invItem) {
-      if (!invItem || !invItem.equipped) return false;
+      if (!invItem || !invItem.equipped || isInstalledScopeComponent(invItem)) return false;
       var cats = OS.getEquippedCategories(invItem);
       return cats.indexOf(catKey) >= 0;
     });
@@ -1101,6 +1168,7 @@ OS.renderFichaEquippedItems = function () {
     }
     itemsInCat.forEach(function (invItem) {
       var isNatural = !!invItem.isNaturalAttack;
+      var installedScope = presentation.scopeByWeapon.get(invItem);
       if (invItem.group === "armas" && !isNatural) {
         ensureWeaponAmmoInitialized(invItem);
       }
@@ -1122,12 +1190,12 @@ OS.renderFichaEquippedItems = function () {
         (isWeapon ? " ficha-weapon-roll-trigger" : "");
       var nameText = isNatural
         ? (invItem.rawLine || ("⚙ " + invItem.name))
-        : invItem.name + (invItem.qty > 1 ? " (x" + invItem.qty + ")" : "");
+        : inventoryItemLabel(invItem, installedScope);
       nameBtn.textContent = nameText;
 
       if (isWeapon) {
         var weaponDano = (invItem.attrs && invItem.attrs.dano) || invItem.damageExpr || "d6";
-        var rollTitle = "Clique para rolar " + invItem.name + " (Perícia + Dano " + weaponDano + " + 6B)";
+        var rollTitle = "Clique para rolar " + nameText + " (Perícia + Dano " + weaponDano + " + 6B)";
         nameBtn.title = rollTitle;
         row.title = rollTitle;
         nameBtn.addEventListener("click", function (e) {
@@ -1147,17 +1215,18 @@ OS.renderFichaEquippedItems = function () {
       row.appendChild(nameBtn);
 
       if (isWeapon) {
-        if (!isNatural) {
-          var fichaScopeSummary = getScopeBindingSummaryForSheet({ inventoryItems: OS.inventoryItems });
-          var fichaWeaponBinding = fichaScopeSummary.bindingsByWeaponId[invItem.id] || null;
-          if (fichaWeaponBinding) {
-            var fichaScopeBadge = document.createElement("span");
-            fichaScopeBadge.className = "inv-scope-bound-badge";
-            fichaScopeBadge.dataset.installedScopeId = fichaWeaponBinding.scopeId;
-            fichaScopeBadge.textContent = "🔭 " + fichaWeaponBinding.scopeName;
-            fichaScopeBadge.title = "Luneta instalada permanentemente nesta arma de fogo longa";
-            row.appendChild(fichaScopeBadge);
-          }
+        if (installedScope) {
+          appendInstalledScopeBadge(row, installedScope);
+          var detailsBtn = document.createElement("button");
+          detailsBtn.type = "button";
+          detailsBtn.className = "btn btn-secondary btn-small ficha-weapon-details-btn";
+          detailsBtn.textContent = "Detalhes";
+          detailsBtn.setAttribute("aria-label", "Detalhes de " + nameText);
+          detailsBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            openInvDetailModal(invItem.id);
+          });
+          row.appendChild(detailsBtn);
         }
         // No bloco de armas corpo a corpo (ou ataque natural) NÃO exibe munição; apenas em arma_curta e arma_longa
         if (catKey !== "corpo_a_corpo" && !isNatural) {
@@ -1530,8 +1599,16 @@ OS.updateStorageStatusBars = function () {
   }
 };
 
-function buildVolumeBadge(invItem) {
+function buildVolumeBadge(invItem, installedScope) {
   var badge = document.createElement("span");
+  if (installedScope &&
+      normalizeStorageLocation(invItem.storageLocation) === normalizeStorageLocation(installedScope.storageLocation)) {
+    var combinedVolume = OS.volumeOcupado([invItem, installedScope]);
+    badge.className = "inv-vol-badge";
+    badge.dataset.totalVolume = String(combinedVolume);
+    badge.textContent = "Vol. do conjunto: " + formatVolume(combinedVolume);
+    return badge;
+  }
   var info = OS.getItemVolumeInfo(invItem);
   if (info.isExempt) {
     badge.className = "inv-vol-badge inv-vol-exempt";
@@ -1579,7 +1656,7 @@ function getInvContainer() {
 }
 
 function isUpgradableItem(invItem) {
-  if (!invItem || isAnimalItem(invItem)) return false;
+  if (!invItem || isInstalledScopeComponent(invItem) || isAnimalItem(invItem)) return false;
   var g = String(invItem.group || "").toLowerCase();
   if (g === "armas" || g === "equipamentos" || g === "vestuario" || g === "itens" || g === "criados") {
     return true;
@@ -1588,10 +1665,10 @@ function isUpgradableItem(invItem) {
 }
 OS.isItemUpgradable = isUpgradableItem;
 
-OS.renderBackpackPanel = function () {
+OS.renderBackpackPanel = function (presentation = getInventoryPresentation()) {
   var listEl = document.getElementById("mochila-item-list");
   if (!listEl) return;
-  var items = OS.getContainerItems("mochila");
+  var items = getVisualContainerItems("mochila", presentation);
   if (!items.length) {
     listEl.innerHTML = '<p class="inv-empty">Mochila vazia.</p>';
     return;
@@ -1605,15 +1682,8 @@ OS.renderBackpackPanel = function () {
     row.dataset.invId = invItem.id;
     row.dataset.storageLocation = "mochila";
 
-    var nameBtn = document.createElement("button");
-    nameBtn.type = "button";
-    nameBtn.className = "inv-item-name-btn";
-    nameBtn.textContent = invItem.name + (invItem.qty > 1 ? " (x" + invItem.qty + ")" : "");
-    nameBtn.title = "Ver detalhes";
-    nameBtn.addEventListener("click", function () {
-      openInvDetailModal(invItem.id);
-    });
-    row.appendChild(nameBtn);
+    var installedScope = presentation.scopeByWeapon.get(invItem);
+    appendInventoryItemName(row, invItem, installedScope);
 
     if (invItem.upgraded) {
       var upgBadge = document.createElement("span");
@@ -1622,7 +1692,9 @@ OS.renderBackpackPanel = function () {
       row.appendChild(upgBadge);
     }
 
-    row.appendChild(buildVolumeBadge(invItem));
+    row.appendChild(buildVolumeBadge(invItem, installedScope));
+    listEl.appendChild(row);
+    if (hasScopeBinding(invItem)) return;
     var qtyInput = buildQtySelectorIfStack(invItem);
     if (qtyInput) row.appendChild(qtyInput);
 
@@ -1663,11 +1735,10 @@ OS.renderBackpackPanel = function () {
     });
     row.appendChild(delBtn);
 
-    listEl.appendChild(row);
   });
 };
 
-OS.renderMountPanel = function () {
+OS.renderMountPanel = function (presentation = getInventoryPresentation()) {
   var lockedMsg = document.getElementById("montaria-locked-msg");
   var activePanel = document.getElementById("montaria-active-panel");
   if (!lockedMsg || !activePanel) return;
@@ -1708,7 +1779,7 @@ OS.renderMountPanel = function () {
   var gearListEl = document.getElementById("montaria-gear-list");
   if (gearListEl) {
     var mountGear = (OS.inventoryItems || []).filter(function (it) {
-      return it && getMountSlotType(it) !== null;
+      return it && !isInstalledScopeComponent(it) && getMountSlotType(it) !== null;
     });
     if (!mountGear.length) {
       gearListEl.innerHTML =
@@ -1774,7 +1845,7 @@ OS.renderMountPanel = function () {
   }
 
   alforgePanel.removeAttribute("hidden");
-  var bagItems = OS.getContainerItems("alforge");
+  var bagItems = getVisualContainerItems("alforge", presentation);
   if (!bagItems.length) {
     alforgeListEl.innerHTML = '<p class="inv-empty">Alforje vazio.</p>';
     return;
@@ -1787,17 +1858,11 @@ OS.renderMountPanel = function () {
     row.dataset.invId = invItem.id;
     row.dataset.storageLocation = "alforge";
 
-    var nameBtn = document.createElement("button");
-    nameBtn.type = "button";
-    nameBtn.className = "inv-item-name-btn";
-    nameBtn.textContent = invItem.name + (invItem.qty > 1 ? " (x" + invItem.qty + ")" : "");
-    nameBtn.title = "Ver detalhes";
-    nameBtn.addEventListener("click", function () {
-      openInvDetailModal(invItem.id);
-    });
-    row.appendChild(nameBtn);
-
-    row.appendChild(buildVolumeBadge(invItem));
+    var installedScope = presentation.scopeByWeapon.get(invItem);
+    appendInventoryItemName(row, invItem, installedScope);
+    row.appendChild(buildVolumeBadge(invItem, installedScope));
+    alforgeListEl.appendChild(row);
+    if (hasScopeBinding(invItem)) return;
     var qtyInput = buildQtySelectorIfStack(invItem);
     if (qtyInput) row.appendChild(qtyInput);
 
@@ -1836,11 +1901,10 @@ OS.renderMountPanel = function () {
     });
     row.appendChild(delBtn);
 
-    alforgeListEl.appendChild(row);
   });
 };
 
-OS.renderTransferModal = function () {
+OS.renderTransferModal = function (presentation = getInventoryPresentation()) {
   var leftList = document.getElementById("transfer-mochila-list");
   var rightList = document.getElementById("transfer-alforge-list");
   if (!leftList || !rightList) return;
@@ -1859,19 +1923,20 @@ OS.renderTransferModal = function () {
       row.className = "inv-item-row";
       row.dataset.invId = invItem.id;
 
-      var qtyInput = buildQtySelectorIfStack(invItem);
-
-      var nameBtn = document.createElement("button");
-      nameBtn.type = "button";
-      nameBtn.className = "inv-item-name-btn";
-      nameBtn.textContent = invItem.name + (invItem.qty > 1 ? " (x" + invItem.qty + ")" : "");
-      nameBtn.title = "Clique para transferir " + invItem.name;
-      nameBtn.addEventListener("click", function () {
+      var installedScope = presentation.scopeByWeapon.get(invItem);
+      var bindingLocked = hasScopeBinding(invItem);
+      var qtyInput = bindingLocked ? null : buildQtySelectorIfStack(invItem);
+      appendInventoryItemName(row, invItem, installedScope, function () {
+        if (bindingLocked) {
+          OS.closeTransferModal();
+          openInvDetailModal(invItem.id);
+          return;
+        }
         OS.moveInventoryItem(invItem.id, targetLocation, readRowMoveQty(qtyInput, invItem));
-      });
-      row.appendChild(nameBtn);
-
-      row.appendChild(buildVolumeBadge(invItem));
+      }, bindingLocked ? "Ver detalhes" : "Clique para transferir " + invItem.name);
+      row.appendChild(buildVolumeBadge(invItem, installedScope));
+      listEl.appendChild(row);
+      if (bindingLocked) return;
       if (qtyInput) row.appendChild(qtyInput);
 
       var moveBtn = document.createElement("button");
@@ -1885,20 +1950,19 @@ OS.renderTransferModal = function () {
       });
       row.appendChild(moveBtn);
 
-      listEl.appendChild(row);
     });
   }
 
   renderSide(
     leftList,
-    OS.getContainerItems("mochila"),
+    getVisualContainerItems("mochila", presentation),
     "alforge",
     "→ Alforje",
     "Nenhum item na mochila."
   );
   renderSide(
     rightList,
-    OS.getContainerItems("alforge"),
+    getVisualContainerItems("alforge", presentation),
     "mochila",
     "← Mochila",
     "Nenhum item no alforje."
@@ -1946,8 +2010,9 @@ OS.renderInventory = function () {
       OS.renderMesaCombat();
     }
   }
+  var presentation = getInventoryPresentation();
   var container = getInvContainer();
-  var looseItems = OS.getContainerItems("solto");
+  var looseItems = getVisualContainerItems("solto", presentation);
   var canSendToAlforge = !!(OS.hasActiveHorse() && OS.getEquippedSaddlebag());
 
   if (container) {
@@ -1961,17 +2026,9 @@ OS.renderInventory = function () {
         row.dataset.invId = invItem.id;
         row.dataset.storageLocation = "solto";
 
-        var nameBtn = document.createElement("button");
-        nameBtn.type = "button";
-        nameBtn.className = "inv-item-name-btn";
-        var nameText = invItem.name;
-        if (invItem.qty > 1) nameText += " (x" + invItem.qty + ")";
-        nameBtn.textContent = nameText;
-        nameBtn.title = invItem.equipped ? "Equipado — ver detalhes" : "Ver detalhes";
-        nameBtn.addEventListener("click", function () {
-          openInvDetailModal(invItem.id);
-        });
-        row.appendChild(nameBtn);
+        var installedScope = presentation.scopeByWeapon.get(invItem);
+        var bindingLocked = hasScopeBinding(invItem);
+        appendInventoryItemName(row, invItem, installedScope, undefined, invItem.equipped ? "Equipado — ver detalhes" : "Ver detalhes");
 
         if (invItem.upgraded) {
           var upgBadge = document.createElement("span");
@@ -1987,26 +2044,7 @@ OS.renderInventory = function () {
           row.appendChild(eqBadge);
         }
 
-        var scopeSummaryRow = getScopeBindingSummaryForSheet({ inventoryItems: OS.inventoryItems });
-        var weaponBoundEntry = invItem.group === "armas" ? scopeSummaryRow.bindingsByWeaponId[invItem.id] || null : null;
-        var scopeBoundEntry = invItem.group !== "armas" ? scopeSummaryRow.bindingsByScopeId[invItem.id] || null : null;
-        var isUnboundEnhanced = !scopeBoundEntry && isEnhancedScopeItem(invItem);
-
-        if (weaponBoundEntry) {
-          var wbBadge = document.createElement("span");
-          wbBadge.className = "inv-scope-bound-badge";
-          wbBadge.dataset.installedScopeId = weaponBoundEntry.scopeId;
-          wbBadge.textContent = "🔭 " + weaponBoundEntry.scopeName;
-          wbBadge.title = "Componente instalado permanentemente nesta arma";
-          row.appendChild(wbBadge);
-        } else if (scopeBoundEntry) {
-          var sbBadge = document.createElement("span");
-          sbBadge.className = "inv-scope-bound-badge";
-          sbBadge.dataset.attachedWeaponId = scopeBoundEntry.weaponId;
-          sbBadge.textContent = "🔭 Instalada em: " + scopeBoundEntry.weaponName;
-          sbBadge.title = "Componente permanente da arma (transferência/remoção bloqueadas)";
-          row.appendChild(sbBadge);
-        } else if (isUnboundEnhanced) {
+        if (!bindingLocked && isEnhancedScopeItem(invItem)) {
           var ubBadge = document.createElement("span");
           ubBadge.className = "inv-scope-unbound-badge";
           ubBadge.textContent = "Desacoplada";
@@ -2014,17 +2052,16 @@ OS.renderInventory = function () {
           row.appendChild(ubBadge);
         }
 
-        row.appendChild(buildVolumeBadge(invItem));
+        row.appendChild(buildVolumeBadge(invItem, installedScope));
 
         var isAnimal = isAnimalItem(invItem);
         var mountSlot = getMountSlotType(invItem);
         var isEquippedAlforge = mountSlot === "alforge" && invItem.equipped;
-        var isBoundScopeComponent = !!scopeBoundEntry;
-        var qtyInput = !isAnimal && !isEquippedAlforge && !isBoundScopeComponent ? buildQtySelectorIfStack(invItem) : null;
+        var canStore = !isAnimal && !isEquippedAlforge && !bindingLocked;
+        var qtyInput = canStore ? buildQtySelectorIfStack(invItem) : null;
         if (qtyInput) row.appendChild(qtyInput);
 
-        // Itens de animais.json e lunetas já instaladas em arma NUNCA exibem opção de guardar isoladamente
-        if (!isAnimal && !isEquippedAlforge && !isBoundScopeComponent) {
+        if (canStore) {
           var storeBpBtn = document.createElement("button");
           storeBpBtn.type = "button";
           storeBpBtn.className = "btn btn-secondary btn-small inv-row-action-btn btn-store-mochila";
@@ -2052,7 +2089,7 @@ OS.renderInventory = function () {
           }
         }
 
-        if (isUpgradableItem(invItem) && !isBoundScopeComponent) {
+        if (isUpgradableItem(invItem)) {
           var upgBtn = document.createElement("button");
           upgBtn.type = "button";
           upgBtn.className = "btn btn-secondary btn-small btn-inv-upgrade";
@@ -2066,11 +2103,11 @@ OS.renderInventory = function () {
           row.appendChild(upgBtn);
         }
 
-        if (!isBoundScopeComponent) {
+        if (!bindingLocked) {
           var delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.className = "inv-item-del-btn";
-          delBtn.title = weaponBoundEntry ? "Descartar arma e sua luneta instalada (fora de combate)" : "Remover item";
+          delBtn.title = "Remover item";
           delBtn.setAttribute("aria-label", "Remover " + invItem.name);
           delBtn.textContent = "✕";
           delBtn.addEventListener("click", function () {
@@ -2084,14 +2121,14 @@ OS.renderInventory = function () {
     }
   }
 
-  OS.renderBackpackPanel();
-  OS.renderMountPanel();
-  OS.renderFichaEquippedItems();
+  OS.renderBackpackPanel(presentation);
+  OS.renderMountPanel(presentation);
+  OS.renderFichaEquippedItems(presentation);
   OS.updateStorageStatusBars();
 
   var transferOverlay = document.getElementById("transfer-storage-modal");
   if (transferOverlay && transferOverlay.classList.contains("open")) {
-    OS.renderTransferModal();
+    OS.renderTransferModal(presentation);
   }
 
   if (OS.updateStatsFields) {
@@ -2111,10 +2148,10 @@ OS.moveInventoryItem = function (invId, targetLocation, moveQty) {
     return { ok: true, item: invItem, movedQty: 0 };
   }
 
-  if (invItem.attachedWeaponId) {
-    var boundScopeMoveErr = "Luneta instalada acompanha sua arma vinculada e não pode ser movida isoladamente.";
-    OS.showStorageFeedback(boundScopeMoveErr, true);
-    return { ok: false, error: boundScopeMoveErr };
+  if (hasScopeBinding(invItem)) {
+    var boundMoveError = "Equipamento com luneta instalada não pode ser transferido pelo inventário.";
+    OS.showStorageFeedback(boundMoveError, true);
+    return { ok: false, error: boundMoveError };
   }
 
   if (isAnimalItem(invItem) && destLoc !== "solto") {
@@ -2157,18 +2194,10 @@ OS.moveInventoryItem = function (invId, targetLocation, moveQty) {
   }
 
   var wasEquipped = !!invItem.equipped;
-  var linkedScopeId = invItem.installedScopeId ? String(invItem.installedScopeId) : "";
   var res = transferItemStack(OS.inventoryItems, invId, destLoc, qtyToMove, uid);
   if (!res.ok) {
     OS.showStorageFeedback(res.reason || "Não foi possível mover o item.", true);
     return { ok: false, error: res.reason };
-  }
-
-  if (linkedScopeId) {
-    var linkedScope = (OS.inventoryItems || []).find(function (s) { return s && s.id === linkedScopeId && s.attachedWeaponId === invId; });
-    if (linkedScope) {
-      linkedScope.storageLocation = destLoc;
-    }
   }
 
   if (wasEquipped) {
@@ -2248,7 +2277,7 @@ OS.addInventoryItem = function (itemData, qty, group, listId, parentData, target
 function removeInventoryItem(id) {
   var target = OS.inventoryItems.find(function (i) { return i.id === id; });
   if (!target) return { ok: false, error: "Item não encontrado." };
-  if (target.attachedWeaponId || target.installedScopeId) {
+  if (hasScopeBinding(target)) {
     var boundItemError = "Equipamento com luneta instalada não pode ser descartado pelo inventário.";
     OS.showStorageFeedback(boundItemError, true);
     return { ok: false, error: boundItemError };
@@ -2523,7 +2552,7 @@ function buildDetailModal() {
 
   document.getElementById("inv-detail-close").addEventListener("click", closeInvDetailModal);
   document.getElementById("inv-detail-equip").addEventListener("click", function () {
-    if (!detailItemId) return;
+    if (!detailItemId || OS.isReadOnlySheet) return;
     toggleEquip(detailItemId);
     openInvDetailModal(detailItemId);
   });
@@ -2542,15 +2571,45 @@ function attrRow(label, val, extraCls) {
     esc(label) + '</span> <span class="catalog-attr-val">' + esc(val) + '</span></div>';
 }
 
+function describeInventoryItemVolume(item) {
+  var info = OS.getItemVolumeInfo(item);
+  if (info.isExempt) return "Isento (Companheiro / Montaria)";
+  var unit = formatVolume(info.volume) + (info.isFallback ? " (padrão)" : "");
+  if (item.qty > 1) unit += " · Total: " + formatVolume(roundVolume(info.volume * item.qty));
+  return unit;
+}
+
+function inventoryStorageLabel(location) {
+  if (location === "mochila") return "Mochila";
+  if (location === "alforge") return "Alforje do Cavalo";
+  return "Inventário (Solto)";
+}
+
+function inventoryAttributeRows(attrs) {
+  var html = isEmptyVal(attrs.preco) ? "" : attrRow(attrLabel("preco"), attrs.preco);
+  Object.keys(attrs).forEach(function (key) {
+    if (key === "preco" || key === "descricao" || key === "volume") return;
+    var val = attrs[key];
+    if (isEmptyVal(val)) return;
+    if (key === "capacidade_volumes") val = formatVolume(val) + " volumes";
+    var cls = key === "vantagem" ? " catalog-vantagem" : key === "desvantagem" ? " catalog-desvantagem" : "";
+    html += attrRow(attrLabel(key), val, cls);
+  });
+  return html;
+}
+
 function openInvDetailModal(id) {
   var invItem = OS.inventoryItems.find(function (i) { return i.id === id; });
   if (!invItem) return;
 
+  var presentation = getInventoryPresentation();
+  invItem = presentation.weaponByScope.get(invItem) || invItem;
+  var installedScope = presentation.scopeByWeapon.get(invItem);
   buildDetailModal();
-  detailItemId = id;
+  detailItemId = invItem.id;
 
   var title = document.getElementById("inv-detail-title");
-  if (title) title.textContent = invItem.name;
+  if (title) title.textContent = installedScope ? inventoryItemLabel(invItem, installedScope) : invItem.name;
 
   var body = document.getElementById("inv-detail-body");
   if (body) {
@@ -2568,61 +2627,34 @@ function openInvDetailModal(id) {
     }
 
     var loc = normalizeStorageLocation(invItem.storageLocation);
-    var locLabel = loc === "mochila" ? "Mochila" : loc === "alforge" ? "Alforje do Cavalo" : "Inventário (Solto)";
-    html += attrRow("Localização", locLabel);
+    html += attrRow("Localização", inventoryStorageLabel(loc));
 
     html += attrRow("Quantidade", invItem.qty);
 
-    var volInfo = OS.getItemVolumeInfo(invItem);
-    if (volInfo.isExempt) {
-      html += attrRow("Volume", "Isento (Companheiro / Montaria)");
-    } else {
-      var unitTxt = formatVolume(volInfo.volume) + (volInfo.isFallback ? " (padrão)" : "");
-      if (invItem.qty > 1) {
-        unitTxt += " · Total: " + formatVolume(roundVolume(volInfo.volume * invItem.qty));
-      }
-      html += attrRow("Volume", unitTxt);
-    }
-
-    if (!isEmptyVal(attrs.preco)) html += attrRow(attrLabel("preco"), attrs.preco);
-
-    Object.keys(attrs).forEach(function (key) {
-      if (key === "preco" || key === "descricao" || key === "volume") return;
-      var val = attrs[key];
-      if (isEmptyVal(val)) return;
-      if (key === "capacidade_volumes") {
-        val = formatVolume(val) + " volumes";
-      }
-      var cls = key === "vantagem" ? " catalog-vantagem" : key === "desvantagem" ? " catalog-desvantagem" : "";
-      html += attrRow(attrLabel(key), val, cls);
-    });
+    html += attrRow(installedScope ? "Volume da arma" : "Volume", describeInventoryItemVolume(invItem));
+    html += inventoryAttributeRows(attrs);
 
     if (invItem.equipped) {
       html += '<p class="inv-detail-equipped-badge">⚙ Equipado' + (getMountSlotType(invItem) ? ' no Cavalo' : '') + '</p>';
     }
 
-    // Painel de acoplamento exclusivo de Luneta Aprimorada (Fase G — Pacote 11.3B)
-    var detailScopeSummary = getScopeBindingSummaryForSheet({ inventoryItems: OS.inventoryItems });
-    var detailWeaponBinding = invItem.group === "armas" ? detailScopeSummary.bindingsByWeaponId[invItem.id] || null : null;
-    var detailScopeBinding = invItem.group !== "armas" ? detailScopeSummary.bindingsByScopeId[invItem.id] || null : null;
-    var detailIsUnboundScope = !detailScopeBinding && isEnhancedScopeItem(invItem);
-
-    if (detailWeaponBinding) {
+    if (installedScope) {
+      var scopeAttrs = installedScope.attrs || {};
+      var scopeLocation = normalizeStorageLocation(installedScope.storageLocation);
       html +=
         '<div class="inv-scope-install-box is-bound" id="inv-scope-binding-status">' +
-        '<strong>🔭 Luneta Instalada:</strong> ' + esc(detailWeaponBinding.scopeName) +
-        '<p class="inv-scope-note">Componente permanente vinculado a esta arma de fogo longa. Transferência e remoção livre estão bloqueadas.</p>' +
+        '<strong>Modificação instalada</strong> · ' + esc(installedScope.name) +
+        (!isEmptyVal(scopeAttrs.descricao) ? '<p class="catalog-detail-desc">' + esc(scopeAttrs.descricao) + '</p>' : '') +
+        attrRow("Quantidade", installedScope.qty) +
+        attrRow("Volume", describeInventoryItemVolume(installedScope)) +
+        (scopeLocation !== loc ? attrRow("Localização", inventoryStorageLabel(scopeLocation)) : "") +
+        inventoryAttributeRows(scopeAttrs) +
+        '<p class="inv-scope-note">A luneta é parte da arma. Transferência e descarte estão bloqueados no inventário.</p>' +
         '</div>';
-    } else if (detailScopeBinding) {
-      html +=
-        '<div class="inv-scope-install-box is-bound" id="inv-scope-binding-status">' +
-        '<strong>🔭 Componente Instalado em:</strong> ' + esc(detailScopeBinding.weaponName) +
-        '<p class="inv-scope-note">Esta luneta pertence exclusivamente à arma vinculada. Não há remoção ou transferência instantânea.</p>' +
-        '</div>';
-    } else if (detailIsUnboundScope) {
+    } else if (!OS.isReadOnlySheet && !hasScopeBinding(invItem) && isEnhancedScopeItem(invItem)) {
       var combatLockedNow = !!(OS.activeMesaState && OS.activeMesaState.combateAtivo && OS.activeMesaState.combateAtivo.ativo);
       var inSolto = loc === "solto";
-      var eligibleGuns = detailScopeSummary.eligibleLongFirearms || [];
+      var eligibleGuns = presentation.eligibleLongFirearms;
       var canInstallNow = !combatLockedNow && inSolto && eligibleGuns.length > 0;
       var blockMsg = combatLockedNow
         ? "Bloqueado durante combate ativo."
@@ -2664,7 +2696,7 @@ function openInvDetailModal(id) {
         Promise.resolve(OS.installScopeOnWeapon(invItem.id, targetWeaponId))
           .then(function (res) {
             if (res && res.ok) {
-              openInvDetailModal(res.scopeItemId || invItem.id);
+              openInvDetailModal(res.weaponItemId || targetWeaponId);
             } else {
               btnInstallScope.disabled = false;
             }
@@ -2679,7 +2711,7 @@ function openInvDetailModal(id) {
   var equipBtn = document.getElementById("inv-detail-equip");
   if (equipBtn) {
     var mountSlot = getMountSlotType(invItem);
-    if (isEquippable(invItem) && (!mountSlot || OS.hasActiveHorse() || invItem.equipped)) {
+    if (!OS.isReadOnlySheet && canToggleInventoryItem(invItem) && (!mountSlot || OS.hasActiveHorse() || invItem.equipped)) {
       equipBtn.style.display = "";
       equipBtn.textContent = invItem.equipped
         ? "Desequipar"
@@ -2701,9 +2733,14 @@ function closeInvDetailModal() {
 
 /* ─── equipar / desequipar (personagem e montaria) ──────────── */
 
+function canToggleInventoryItem(item) {
+  return isEquippable(item) && !isInstalledScopeComponent(item) &&
+    (!item.installedScopeId || (item.qty === 1 && normalizeStorageLocation(item.storageLocation) === "solto"));
+}
+
 function toggleEquip(id) {
   var invItem = OS.inventoryItems.find(function (i) { return i.id === id; });
-  if (!invItem || !isEquippable(invItem)) return { ok: false, error: "Item não equipável." };
+  if (!invItem || !canToggleInventoryItem(invItem)) return { ok: false, error: "Item não equipável." };
 
   var mountSlot = getMountSlotType(invItem);
   var willEquip = !invItem.equipped;
@@ -3085,7 +3122,7 @@ OS.renderUpgradeComparisonForm = function (invItem) {
 
 OS.openUpgradeItemModal = function (invId) {
   var invItem = OS.inventoryItems.find(function (i) { return i.id === invId; });
-  if (!invItem) return;
+  if (!isUpgradableItem(invItem)) return;
 
   var modal = document.getElementById("upgrade-item-modal");
   if (!modal) return;
@@ -3139,7 +3176,7 @@ OS.closeUpgradeItemModal = function () {
 OS.runUpgradeItemTest = function (forcedRollTotal) {
   var st = OS._upgradeModalState || {};
   var invItem = OS.inventoryItems.find(function (i) { return i.id === st.invId; });
-  if (!invItem) return null;
+  if (!isUpgradableItem(invItem)) return null;
 
   var skillSel = document.getElementById("upgrade-skill-select");
   var skillId = skillSel ? skillSel.value : "engenharia";
@@ -3208,7 +3245,7 @@ OS.confirmUpgradeItem = function () {
   if (!st.testPassed || !st.invId) return false;
 
   var invItem = OS.inventoryItems.find(function (i) { return i.id === st.invId; });
-  if (!invItem) return false;
+  if (!isUpgradableItem(invItem)) return false;
 
   if (!invItem.originalAttrs) {
     invItem.originalAttrs = Object.assign({}, invItem.attrs || {});
