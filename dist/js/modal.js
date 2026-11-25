@@ -901,8 +901,15 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback) {
     document.body.appendChild(overlay);
 
     OS.$("modal-confirm").addEventListener("click", function () {
-      OS.clearForm();
       overlay.classList.remove("open");
+      if (OS.isReadOnlySheet) return;
+      if (OS.hasBoundScopeEquipment && OS.hasBoundScopeEquipment()) {
+        var message = "A ficha contém equipamento com luneta instalada e não pode ser limpa.";
+        if (OS.showToast) OS.showToast(message, "error");
+        else if (OS.setStatus) OS.setStatus(message, false);
+        return;
+      }
+      OS.clearForm();
     });
 
     OS.$("modal-clear-rolls").addEventListener("click", function () {

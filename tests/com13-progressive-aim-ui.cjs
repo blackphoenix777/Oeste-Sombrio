@@ -649,13 +649,25 @@ const browserTest = async function () {
     check(savedScope?.attachedWeaponId === savedRifle?.id && savedRifle?.installedScopeId === savedScope.id
       && savedScope.qty === 1 && savedRifle.qty === 1 && savedScope.attrs.peso === "0,4 kg",
     "T23h: Salvamento conserva IDs, vínculos, quantidades e peso individual");
-    document.querySelector('#ficha-equip-arma-longa [data-inv-id="inv-rifle-1"] .ficha-weapon-details-btn').click();
+    OS.setReadOnlyMode(true);
+    const detailsButton = document.querySelector('#ficha-equip-arma-longa [data-inv-id="inv-rifle-1"] .ficha-weapon-details-btn');
+    check(detailsButton && !detailsButton.disabled && !rifleRow.querySelector(".inv-item-name-btn").disabled
+      && OS.rollEquippedWeapon("inv-rifle-1", "arma_longa") === null,
+      "T23i: Somente leitura preserva a consulta e bloqueia a ação de ataque");
+    detailsButton.click();
     check(document.getElementById("inv-detail-title").textContent === "Winchester — Luneta Aprimorada"
-      && document.getElementById("inv-scope-binding-status").textContent.includes("0,4 kg"),
-    "T23i: Os detalhes da ficha equipada incluem o componente instalado");
+      && document.getElementById("inv-scope-binding-status").textContent.includes("0,4 kg")
+      && document.getElementById("inv-detail-equip").style.display === "none",
+    "T23i.1: Os detalhes mostram o componente e não oferecem equipar em somente leitura");
     document.getElementById("inv-detail-close").click();
+    OS.setReadOnlyMode(false);
     check(["inv-rifle-1", "inv-scope-1"].every((id) => !OS.moveInventoryItem(id, "mochila").ok
       && !OS.removeInventoryItem(id).ok), "T23j: Mover e descartar o conjunto ou a luneta continuam bloqueados");
+    OS.confirmClear();
+    document.getElementById("modal-confirm").click();
+    check(OS.inventoryItems.some((item) => item.id === "inv-rifle-1")
+      && OS.inventoryItems.some((item) => item.id === "inv-scope-1"),
+    "T23j.1: Limpar ficha inteira não remove os componentes vinculados");
 
     const storedInventory = visualInventory.map((item) =>
       item.installedScopeId || item.attachedWeaponId ? { ...item, equipped: false, storageLocation: "mochila" } : item

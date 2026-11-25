@@ -713,6 +713,7 @@ OS.ensureFichaChambersReadyForWeaponRoll = function () {
 };
 
 OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers) {
+  if (OS.isReadOnlySheet) return null;
   var isPseudoUnarmed = invId === "__unarmed__";
   var isNaturalAttack = typeof invId === "string" && invId.indexOf("__natural_") === 0;
   var invItem = isPseudoUnarmed
@@ -962,6 +963,7 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
 };
 
 OS.rollEquippedWeapon = function (invId, slotCategory, optSelectedChambers) {
+  if (OS.isReadOnlySheet) return null;
   var isPseudoUnarmed = invId === "__unarmed__";
   var isNaturalAttack = typeof invId === "string" && invId.indexOf("__natural_") === 0;
   var invItem = isPseudoUnarmed
@@ -1064,6 +1066,12 @@ function hasScopeBinding(item) {
   return !!item.installedScopeId || isInstalledScopeComponent(item);
 }
 
+OS.hasBoundScopeEquipment = function () {
+  return OS.inventoryItems.some(function (item) {
+    return item && hasScopeBinding(item);
+  });
+};
+
 function appendInstalledScopeBadge(row, scope) {
   if (!scope) return;
   var badge = document.createElement("span");
@@ -1078,6 +1086,7 @@ function appendInventoryItemName(row, item, scope, onActivate, title = "Ver deta
   var nameBtn = document.createElement("button");
   nameBtn.type = "button";
   nameBtn.className = "inv-item-name-btn";
+  if (scope && !onActivate) nameBtn.classList.add("ficha-weapon-details-btn");
   nameBtn.textContent = inventoryItemLabel(item, scope);
   nameBtn.title = title;
   nameBtn.addEventListener("click", onActivate || function () {
@@ -1926,12 +1935,7 @@ OS.renderTransferModal = function (presentation = getInventoryPresentation()) {
       var installedScope = presentation.scopeByWeapon.get(invItem);
       var bindingLocked = hasScopeBinding(invItem);
       var qtyInput = bindingLocked ? null : buildQtySelectorIfStack(invItem);
-      appendInventoryItemName(row, invItem, installedScope, function () {
-        if (bindingLocked) {
-          OS.closeTransferModal();
-          openInvDetailModal(invItem.id);
-          return;
-        }
+      appendInventoryItemName(row, invItem, installedScope, bindingLocked ? undefined : function () {
         OS.moveInventoryItem(invItem.id, targetLocation, readRowMoveQty(qtyInput, invItem));
       }, bindingLocked ? "Ver detalhes" : "Clique para transferir " + invItem.name);
       row.appendChild(buildVolumeBadge(invItem, installedScope));
@@ -2139,6 +2143,7 @@ OS.renderInventory = function () {
 /* ─── mover item entre solto / mochila / alforje ─────────────── */
 
 OS.moveInventoryItem = function (invId, targetLocation, moveQty) {
+  if (OS.isReadOnlySheet) return { ok: false, error: "Ficha somente leitura." };
   var invItem = (OS.inventoryItems || []).find(function (i) { return i && i.id === invId; });
   if (!invItem) return { ok: false, error: "Item não encontrado." };
 
@@ -2275,6 +2280,7 @@ OS.addInventoryItem = function (itemData, qty, group, listId, parentData, target
 /* ─── remover item ───────────────────────────────────────────── */
 
 function removeInventoryItem(id) {
+  if (OS.isReadOnlySheet) return { ok: false, error: "Ficha somente leitura." };
   var target = OS.inventoryItems.find(function (i) { return i.id === id; });
   if (!target) return { ok: false, error: "Item não encontrado." };
   if (hasScopeBinding(target)) {
@@ -2605,6 +2611,7 @@ function openInvDetailModal(id) {
   var presentation = getInventoryPresentation();
   invItem = presentation.weaponByScope.get(invItem) || invItem;
   var installedScope = presentation.scopeByWeapon.get(invItem);
+  OS.closeTransferModal();
   buildDetailModal();
   detailItemId = invItem.id;
 
@@ -2696,7 +2703,9 @@ function openInvDetailModal(id) {
         Promise.resolve(OS.installScopeOnWeapon(invItem.id, targetWeaponId))
           .then(function (res) {
             if (res && res.ok) {
-              openInvDetailModal(res.weaponItemId || targetWeaponId);
+              if (detailItemId !== invItem.id || !detailModalOverlay.classList.contains("open")) return;
+              if (res.inventoryApplied) openInvDetailModal(res.weaponItemId || targetWeaponId);
+              else closeInvDetailModal();
             } else {
               btnInstallScope.disabled = false;
             }
@@ -2739,6 +2748,7 @@ function canToggleInventoryItem(item) {
 }
 
 function toggleEquip(id) {
+  if (OS.isReadOnlySheet) return { ok: false, error: "Ficha somente leitura." };
   var invItem = OS.inventoryItems.find(function (i) { return i.id === id; });
   if (!invItem || !canToggleInventoryItem(invItem)) return { ok: false, error: "Item não equipável." };
 
@@ -2933,20 +2943,29 @@ OS.collectInventoryState = function () {
   });
 };
 
+function getScopeInstallationFichaId(mesaState) {
+  var edit = mesaState.gmEditingSheet;
+  if (edit) return edit.mode === "custom" ? edit.customId || null : null;
+  return mesaState.playerFichaId || null;
+}
+
 /**
  * Operação controlada e autoritativa de instalação 1:1 de Luneta Aprimorada em Arma de Fogo Longa (Fase C / Pacote 11.3B).
  * Exige RPC gerenciar_acoplamento_luneta_ficha no servidor — nunca grava vínculo diretamente sem autorização do backend.
  */
 OS.installScopeOnWeapon = async function (scopeItemId, weaponItemId, options) {
   options = options || {};
-  var st = OS.activeMesaState || {};
+  if (OS.isReadOnlySheet) return { ok: false, errorCode: "READ_ONLY_SHEET" };
+  var activeMesa = OS.activeMesaState;
+  var st = activeMesa || {};
   if (st.combateAtivo && st.combateAtivo.ativo) {
     var combatMsg = "Não é permitido instalar luneta durante combate ativo.";
     OS.showStorageFeedback(combatMsg, true);
     return { ok: false, errorCode: "ACTIVE_COMBAT_BLOCKED", message: combatMsg };
   }
 
-  var fichaId = options.fichaId || st.playerFichaId || (st.gmEditingSheet && st.gmEditingSheet.id) || null;
+  var currentFichaId = getScopeInstallationFichaId(st);
+  var fichaId = options.fichaId || currentFichaId;
   var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
   if (!fichaId || !client || typeof client.rpc !== "function") {
     var unavailMsg = "Instalação autoritativa de luneta requer ficha salva na mesa conectada ao servidor.";
@@ -2954,6 +2973,10 @@ OS.installScopeOnWeapon = async function (scopeItemId, weaponItemId, options) {
     return { ok: false, unavailable: true, errorCode: "SCOPE_BINDING_RPC_UNAVAILABLE", message: unavailMsg };
   }
 
+  var editingSheetAtRequest = st.gmEditingSheet;
+  var filenameAtRequest = OS.activeCharacterFilename;
+  var itemsAtRequest = OS.inventoryItems;
+  var inventoryAtRequest = JSON.stringify(OS.collectInventoryState());
   var opId = options.opId || ("scp_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10));
   try {
     var rpcRes = await client.rpc("gerenciar_acoplamento_luneta_ficha", {
@@ -2975,7 +2998,15 @@ OS.installScopeOnWeapon = async function (scopeItemId, weaponItemId, options) {
       OS.showStorageFeedback(invMsg, true);
       return { ok: false, errorCode: "INVALID_RPC_RESPONSE", message: invMsg };
     }
-    if (data.dados && Array.isArray(data.dados.inventoryItems)) {
+    var inventoryApplied = !!(
+      currentFichaId && fichaId === currentFichaId &&
+      !OS.isReadOnlySheet && OS.activeMesaState === activeMesa &&
+      st.gmEditingSheet === editingSheetAtRequest && getScopeInstallationFichaId(st) === fichaId &&
+      OS.activeCharacterFilename === filenameAtRequest && OS.inventoryItems === itemsAtRequest &&
+      JSON.stringify(OS.collectInventoryState()) === inventoryAtRequest &&
+      data.dados && Array.isArray(data.dados.inventoryItems)
+    );
+    if (inventoryApplied) {
       OS.inventoryItems = normalizeSavedItems(data.dados.inventoryItems);
       if (st && String(st.playerFichaId || "") === String(fichaId)) {
         st._ownPlayerSheetDados = JSON.parse(JSON.stringify(data.dados));
@@ -2985,8 +3016,10 @@ OS.installScopeOnWeapon = async function (scopeItemId, weaponItemId, options) {
       syncEquipamentosTextarea();
       if (typeof OS.renderMesaCombat === "function") OS.renderMesaCombat();
     }
-    OS.showStorageFeedback("✓ " + (data.scopeName || "Luneta Aprimorada") + " instalada em " + (data.weaponName || "arma") + ".", false);
-    return data;
+    var successMsg = "✓ " + (data.scopeName || "Luneta Aprimorada") + " instalada em " + (data.weaponName || "arma") + ".";
+    if (!inventoryApplied) successMsg += " Reabra a ficha da instalação para atualizar o inventário.";
+    OS.showStorageFeedback(successMsg, false);
+    return Object.assign({}, data, { inventoryApplied: inventoryApplied });
   } catch (err) {
     var netMsg = String((err && err.message) || "Erro de rede ao instalar luneta.");
     OS.showStorageFeedback(netMsg, true);
@@ -3121,6 +3154,7 @@ OS.renderUpgradeComparisonForm = function (invItem) {
 };
 
 OS.openUpgradeItemModal = function (invId) {
+  if (OS.isReadOnlySheet) return;
   var invItem = OS.inventoryItems.find(function (i) { return i.id === invId; });
   if (!isUpgradableItem(invItem)) return;
 
@@ -3174,6 +3208,7 @@ OS.closeUpgradeItemModal = function () {
 };
 
 OS.runUpgradeItemTest = function (forcedRollTotal) {
+  if (OS.isReadOnlySheet) return null;
   var st = OS._upgradeModalState || {};
   var invItem = OS.inventoryItems.find(function (i) { return i.id === st.invId; });
   if (!isUpgradableItem(invItem)) return null;
@@ -3241,6 +3276,7 @@ OS.runUpgradeItemTest = function (forcedRollTotal) {
 };
 
 OS.confirmUpgradeItem = function () {
+  if (OS.isReadOnlySheet) return false;
   var st = OS._upgradeModalState || {};
   if (!st.testPassed || !st.invId) return false;
 
