@@ -655,8 +655,8 @@ export function normalizeCombatantAimState(raw) {
     status: isActive ? AIM_STATUS.ACTIVE : status === AIM_STATUS.ACTIVE ? AIM_STATUS.IDLE : status,
     actionsInvested: isActive ? prog.actionsInvested : (status === AIM_STATUS.CONSUMED ? prog.actionsInvested : 0),
     maxActions: prog.maxActions,
-    aimDie: isActive ? prog.aimDie : null,
-    dieSides: isActive ? prog.dieSides : 0,
+    aimDie: isActive ? (raw.generation ? raw.aimDie : prog.aimDie) : null,
+    dieSides: isActive ? (raw.generation ? Number(raw.dieSides) : prog.dieSides) : 0,
     hasScope: hasScope,
     elevatedPosition: elevatedPosition,
     elevationBonus: isActive ? prog.elevationBonus : 0,
@@ -670,8 +670,8 @@ export function normalizeCombatantAimState(raw) {
     lastOpId: raw.lastOpId ? String(raw.lastOpId) : null,
     consumedByOpId: raw.consumedByOpId ? String(raw.consumedByOpId) : null,
     consumedRollMeta: raw.consumedRollMeta && typeof raw.consumedRollMeta === "object" ? raw.consumedRollMeta : null,
-    // Campos preparados para futura COM-14 (não ativados em COM-13)
-    persistAcrossTurns: false,
+    generation: raw.generation || null,
+    persistAcrossTurns: raw.persistAcrossTurns === true,
     interruptionReason: raw.interruptionReason ? String(raw.interruptionReason) : null,
     interruptedAt: raw.interruptedAt ? String(raw.interruptedAt) : null,
     updatedAt: raw.updatedAt ? String(raw.updatedAt) : null
@@ -720,6 +720,10 @@ export function evaluateAimActionEligibility(params) {
     hasScope: requestedHasScope,
     elevatedPosition: requestedElevated
   });
+  if (isAimActive && currentAim.generation) {
+    currentProg.aimDie = currentAim.aimDie;
+    currentProg.dieSides = currentAim.dieSides;
+  }
   var nextProg = currentProg.valid && !currentProg.atMax
     ? computeAimProgression(currentActions + 1, {
         weaponCategory: requestedCategory,

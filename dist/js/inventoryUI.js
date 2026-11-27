@@ -730,10 +730,6 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
   }
 
   var isUnarmed = !!(isPseudoUnarmed || invItem.isUnarmed || /desarmad/i.test(invItem.name || ""));
-  if (!isPseudoUnarmed && !isNaturalAttack) {
-    ensureWeaponAmmoInitialized(invItem);
-  }
-
   var cats = isPseudoUnarmed
     ? ["corpo_a_corpo"]
     : isNaturalAttack
@@ -752,6 +748,11 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
     OS.combatActionController &&
     typeof OS.combatActionController.hasActiveAimForCombatant === "function" &&
     OS.combatActionController.hasActiveAimForCombatant(combatantRef, resolvedSlot, invItem.id || null);
+
+  if (hasActiveAim && !window.confirm("O atirador tem linha de visão para o disparo com " + invItem.name + "?")) {
+    return null;
+  }
+  if (!isPseudoUnarmed && !isNaturalAttack) ensureWeaponAmmoInitialized(invItem);
 
   function completeConfirmedWeaponRoll(aimEval) {
     var chamberBonus = isXerifeMode

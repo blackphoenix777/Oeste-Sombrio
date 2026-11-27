@@ -1864,6 +1864,19 @@ OS.combatActionController = {
   cancelEarlyReaction: function (req) {
     return executeReactionControllerMutation("cancel_early_reaction", req);
   },
+  interruptAim: async function (request) {
+    var st = OS.activeMesaState;
+    if (!st || !st.isMestre || st.mesaId !== request.p_mesa) {
+      return { ok: false, message: "Operação exclusiva do Xerife." };
+    }
+    var res = await OS.getSupabaseClient().rpc("interromper_mira_xerife", request);
+    if (res.error) {
+      if (st.mesaId === request.p_mesa) await OS.loadMesaCombat();
+      return { ok: false, sqlstate: res.error.code, message: res.error.message };
+    }
+    OS.acceptMesaCombatSnapshot(request.p_mesa, res.data);
+    return { ok: true };
+  },
   getAimState: function (combatantId) {
     var found = findActiveCombatItemAndEntry(combatantId);
     if (!found) return null;
@@ -2204,14 +2217,20 @@ OS.runMesaCombatAction = async function (action, extra) {
   try {
     var args = Object.assign({ p_mesa_id: mesaId, p_acao: action,
       p_versao: state ? state.versao : null, p_combate_id: state ? state.id : null }, extra || {});
-    var res = await client.rpc("gerenciar_combate", args);
+    var res = await client.rpc("gerenciar_combate_cliente", args);
     if (res.error) throw res.error;
     if (st.mesaId === mesaId) OS.acceptMesaCombatSnapshot(mesaId, res.data);
     return true;
   } catch (e) {
     if (st.mesaId === mesaId) {
-      if (e.code === "40001") await OS.loadMesaCombat();
-      tracker.error = e.message || "Não foi possível salvar a ação. Tente novamente.";
+      var message = e.message || "Não foi possível salvar a ação. Tente novamente.";
+      if (e.code === "40001") {
+        message = "Conflito de versão (40001). " + message;
+        tracker.error = message;
+        OS.renderMesaCombat();
+        await OS.loadMesaCombat();
+      }
+      if (st.mesaId === mesaId) tracker.error = message;
     }
     return false;
   } finally {
@@ -2389,6 +2408,49 @@ function resolveSelectedCombatantForBar(st, state) {
   var active = ordem[state.turno_atual_idx] || ordem[0];
   if (active) tracker.selectedTokenId = String(active.token_id);
   return active || null;
+}
+
+var aimInterruptionReasons = {
+  ataque_sofrido: "Ataque sofrido", movimento: "Movimento", deslocamento_forcado: "Deslocamento forçado",
+  recarga: "Recarga", troca_arma: "Troca de arma", acao_incompativel: "Outra ação incompatível",
+  incapacitacao: "Condição incapacitante", perda_concentracao: "Perda de concentração",
+  narrativa: "Interrupção narrativa"
+};
+
+function renderAimInterruption(box, st, state, selected, aim) {
+  if (!aim) return;
+  if (aim.status === "interrupted") {
+    var feedback = document.createElement("div");
+    feedback.setAttribute("role", "status");
+    var label = aim.interruptionReason === "oportunidade_corpo_a_corpo"
+      ? "Ataque de oportunidade corpo a corpo" : aimInterruptionReasons[aim.interruptionReason];
+    feedback.textContent = "Mira interrompida: " + (label || "Interrupção confirmada").toLowerCase() + ".";
+    box.appendChild(feedback);
+    return;
+  }
+  if (!st.isMestre || aim.status !== "active" || !aim.generation) return;
+  var reason = document.createElement("select");
+  reason.setAttribute("aria-label", "Motivo da interrupção da mira");
+  Object.keys(aimInterruptionReasons).forEach(function (key) {
+    reason.add(new Option(aimInterruptionReasons[key], key));
+  });
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-small";
+  button.textContent = "Interromper mira";
+  button.disabled = !!(tracker.busy || tracker.actionBarBusy);
+  button.addEventListener("click", function () {
+    var target = [selected.name || selected.display_name || "Combatente", aim.weaponName || aim.weaponId, "1" + aim.aimDie];
+    if (!window.confirm("Interromper mira de " + target.join(" · ") + "?\n" + aimInterruptionReasons[reason.value])) return;
+    var request = {
+      p_mesa: st.mesaId, p_combate: state.id, p_token: selected.token_id,
+      p_geracao: aim.generation, p_arma: aim.weaponId || null, p_versao: state.versao,
+      p_operacao: crypto.randomUUID(), p_motivo: reason.value
+    };
+    runActionBarCommand(function () { return OS.combatActionController.interruptAim(request); }, "Mira interrompida.");
+  });
+  box.appendChild(reason);
+  box.appendChild(button);
 }
 
 function formatActionBarResultMessage(res, okLabel) {
@@ -2705,6 +2767,7 @@ function renderContextualActionBar(st, state) {
       (aimVm.isAimActive ? " is-active" : "") +
       (aimVm.currentProgression.atMax ? " is-max" : "");
     aimBox.id = "mesa-action-bar-aim-box";
+    renderAimInterruption(aimBox, st, state, selected, rawAimNow);
     aimBox.dataset.aimStatus = aimVm.currentState.status;
     aimBox.dataset.aimActions = String(aimVm.currentProgression.actionsInvested);
     aimBox.dataset.aimMax = String(aimVm.currentProgression.maxActions);

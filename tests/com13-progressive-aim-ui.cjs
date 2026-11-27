@@ -345,6 +345,25 @@ const browserTest = async function () {
         if (fnName === "obter_combate_publico") {
           return { data: projectPublicCombatForActor(), error: null };
         }
+        if (fnName === "gerenciar_combate_cliente" && params.p_versao !== serverState.versao) {
+          return { error: { code: "40001", message: "Combate atualizado em outra sessão." } };
+        }
+        if (fnName === "interromper_mira_xerife") {
+          const entry = serverState.ordem.find(row => row.token_id === params.p_token);
+          const aim = entry.action_state.aimState;
+          if (!currentIsMestre || params.p_mesa !== mesaId || params.p_combate !== combateId
+              || params.p_geracao !== aim.generation || params.p_arma !== aim.weaponId
+              || params.p_versao !== serverState.versao || !params.p_operacao) {
+            throw new Error("Identidade da interrupção incompatível");
+          }
+          aim.status = "interrupted";
+          aim.interruptionReason = params.p_motivo;
+          aim.actionsInvested = 0;
+          aim.aimDie = null;
+          serverState.versao++;
+          serverRev++;
+          return { data: projectPublicCombatForActor() };
+        }
         if (fnName === "gerenciar_mira_combate") {
           const idx = serverState.ordem.findIndex((c) => c.token_id === params.p_token_id);
           if (idx < 0) return { data: null, error: { code: "22023", message: "Combatente fora do combate" } };
@@ -693,6 +712,46 @@ const browserTest = async function () {
     const itemAForB = OS.activeMesaState.combateAtivo.ordem.find((c) => c.token_id === tokAId);
     check(itemAForB && !itemAForB.action_state, "T25: Privacidade preservada — Jogador B não recebe action_state/aimState de Jogador A");
 
+    const b = serverState.ordem.find(row => row.token_id === tokBId);
+    const shotId = b.action_state.aimState.weaponId || "inv-rifle-1";
+    OS.inventoryItems = [{ id: shotId, name: "Winchester", group: "armas", equipped: true,
+      storageLocation: "solto", slotCategory: "arma_longa", installedScopeId: "inv-scope-1",
+      qty: 1, ammoCurrent: 4, ammoMax: 5 }];
+    check(OS.inventoryItems.some(x => x.id === shotId && x.equipped), "Arma de teste equipada " + shotId);
+    check(!OS.isReadOnlySheet && OS.combatActionController.hasActiveAimForCombatant(fichaBId, "arma_longa", shotId),
+      "Ficha editável com mira de " + shotId + " (somente leitura=" + !!OS.isReadOnlySheet + ")");
+    const beforeShot = JSON.stringify({ inventory: OS.inventoryItems, actions: b.action_state });
+    const originalConfirm = window.confirm;
+    let checkedSight = false;
+    window.confirm = message => { checkedSight = message.includes("linha de visão"); return false; };
+    try {
+      const shot = await OS.executeConfirmedWeaponRoll(shotId, "arma_longa", [0]);
+      check(checkedSight && shot === null && beforeShot === JSON.stringify({ inventory: OS.inventoryItems, actions: b.action_state }),
+        "COM-14: disparo sem linha de visão preserva mira, munição e ações");
+    } finally { window.confirm = originalConfirm; }
+    b.action_state.aimState.generation = crypto.randomUUID();
+    b.action_state.aimState.persistAcrossTurns = true;
+    currentIsMestre = true;
+    currentActorId = gmId;
+    OS.activeMesaState.isMestre = true;
+    OS.activeMesaState.currentUserId = gmId;
+    OS.authSession = { userId: gmId };
+    serverState.versao++; serverRev++;
+    await OS.loadMesaCombat();
+    OS.syncContextualActionBarSelection(tokBId);
+    const interruptButton = () => [...bar.querySelectorAll("button")].find(x => x.textContent === "Interromper mira");
+    check(!!interruptButton(), "COM-14: ação disponível ao Xerife para a mira ativa");
+    const confirmBefore = window.confirm;
+    window.confirm = () => false;
+    interruptButton().click();
+    check(b.action_state.aimState.status === "active", "COM-14: cancelamento preserva a mira");
+    window.confirm = () => true;
+    interruptButton().click();
+    await tick(50);
+    window.confirm = confirmBefore;
+    check(!interruptButton() && bar.textContent.includes("Mira interrompida: ataque sofrido."), "COM-14: razão confirmada na barra");
+    const ok = await OS.runMesaCombatAction("proximo", { p_versao: serverState.versao - 1 });
+    check(!ok && document.getElementById("mesa-tracker-feedback").textContent.includes("40001"), "COM-14: conflito 40001 visível após a releitura");
     document.getElementById("result").textContent = "PASS: " + results.length + " verificações | " + results.join(" | ");
   } catch (e) {
     document.getElementById("result").textContent = "FAIL: " + (e.stack || e.message);
@@ -700,6 +759,10 @@ const browserTest = async function () {
 };
 
 async function runBrowserSuite() {
+  const desktop = process.argv.includes("--tauri");
+  const receiptPath = "/result-" + require("node:crypto").randomUUID();
+  let receive;
+  const receipt = new Promise(resolve => { receive = resolve; });
   const testHtml = read("dist/index.html")
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
     .replace(
@@ -707,11 +770,18 @@ async function runBrowserSuite() {
       '<pre id="result" style="position:fixed;inset:0 auto auto 0;background:#17120f;color:#8f8;z-index:99999;max-width:100%;white-space:pre-wrap;font:11px monospace">Executando...</pre>' +
         '<script type="module">(' +
         browserTest.toString() +
-        ")();</script></body>"
+        ")()" + (desktop ? ".then(()=>fetch(" + JSON.stringify(receiptPath) + ",{method:'POST',body:JSON.stringify({native:!!window.__TAURI_INTERNALS__,result:document.getElementById('result').textContent})}))" : "") + ";</script></body>"
     );
 
   const server = http.createServer((req, res) => {
+    res.setHeader("Content-Security-Policy", "connect-src 'self'");
     const cleanUrl = decodeURIComponent((req.url || "/").split("?")[0]);
+    if (desktop && req.method === "POST" && cleanUrl === receiptPath) {
+      let data = "";
+      req.on("data", chunk => { if (data.length < 24000) data += chunk; });
+      req.on("end", () => { res.end(); receive(JSON.parse(data)); });
+      return;
+    }
     if (cleanUrl === "/" || cleanUrl === "/test" || cleanUrl === "/test.html") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(testHtml);
@@ -741,6 +811,26 @@ async function runBrowserSuite() {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const port = server.address().port;
   try {
+    if (desktop) {
+      const cp = require("node:child_process");
+      const url = "http://127.0.0.1:" + port;
+      const config = { identifier: "com.oestesombrio.qa.com14", build: { devUrl: url },
+        app: { windows: [{ label: "main", title: "COM-14 QA", url: url + "/test" }] },
+        plugins: { updater: { endpoints: [] } } };
+      cp.execFileSync("cargo", ["build", "--offline", "--locked", "--manifest-path", path.join(root,"src-tauri/Cargo.toml")],
+        { env: { ...process.env, TAURI_CONFIG: JSON.stringify(config) }, timeout: 480000, stdio: "inherit" });
+      const target = process.env.CARGO_TARGET_DIR || path.join(root,"src-tauri/target");
+      const child = cp.spawn(path.join(target,"debug/app.exe"), [], { windowsHide: true,
+        env: { ...process.env, WEBVIEW2_USER_DATA_FOLDER: path.join(temp,"webview"), LOCALAPPDATA: temp, APPDATA: temp } });
+      let timer;
+      try {
+        const limit = new Promise((_,reject) => { timer = setTimeout(() => reject(Error("Timeout do shell Tauri")),90000); });
+        const r = await Promise.race([receipt,limit]);
+        assert.ok(r.native && r.result.startsWith("PASS:"),r.result);
+        console.log("Tauri/WebView2", r.result);
+      } finally { clearTimeout(timer); child.kill(); }
+      return;
+    }
     const screenshot = path.join(temp, "com13-aim.png");
     const result = await require("./browser-harness.cjs")(
       `http://127.0.0.1:${port}/test`,

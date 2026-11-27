@@ -295,7 +295,8 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+module.exports = { buildSupabaseCompatBootstrap };
+if (require.main === module) main().catch((err) => {
   console.error("COM13_PG17_FATAL:", err.stack || err.message);
   process.exit(1);
 });
