@@ -20,7 +20,7 @@ OS.setReadOnlyMode = function (enabled) {
     fichaEl.classList.toggle("ficha-readonly", isRo);
     var controls = fichaEl.querySelectorAll("input, textarea, select, button");
     controls.forEach(function (el) {
-      if (el.classList && el.classList.contains("ficha-tab")) {
+      if (el.matches(".ficha-tab, .ficha-weapon-details-btn")) {
         return;
       }
       if (isRo) {

@@ -5645,6 +5645,10 @@ body.mesa-fullscreen-active .mesa-feed-list {
   cursor: default !important;
 }
 
+.ficha.ficha-readonly .ficha-weapon-details-btn {
+  pointer-events: auto;
+}
+
 /* ==========================================================================
    ETAPA 1 — REESTRUTURAÇÃO DA MESA:
    Palco Permanente do Mapa (#mesa-map-stage) + Grade 1:1,
@@ -6686,6 +6690,23 @@ body.mesa-fullscreen-active #mesa-sidebar-feed.is-resizing { transition: none; u
 .mesa-action-gm-opp-body input[type="text"], .mesa-action-gm-opp-body select { background: #2a211a; color: #f1e4cf; border: 1px solid #7e5d3d; padding: 4px 6px; font-size: 11px; }
 .mesa-action-gm-opp-checks { display: flex; gap: 10px; flex-wrap: wrap; font-size: 10.5px; }
 .mesa-action-gm-opp-checks label { flex-direction: row; align-items: center; gap: 4px; }
+.mesa-aim-box { background: #211a14; border: 1px solid #725336; padding: 6px 7px; display: flex; flex-direction: column; gap: 5px; }
+.mesa-aim-box.is-active { border-color: #e4ad5e; background: #2b2016; }
+.mesa-aim-box.is-max { border-color: #d9823b; }
+.mesa-aim-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.mesa-aim-title { font-weight: bold; font-size: 11px; color: #f4dec0; }
+.mesa-aim-die-badge { font-size: 10.5px; font-weight: bold; padding: 2px 6px; border-radius: 3px; border: 1px solid #8a643d; background: #2e2217; color: #ffd992; }
+.mesa-aim-die-badge.is-idle { color: #b7a289; border-color: #5b4531; background: #201812; font-weight: normal; }
+.mesa-aim-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.mesa-aim-steps.is-scoped { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mesa-aim-step { font-size: 9.5px; text-align: center; padding: 2px 3px; border: 1px solid #4c3827; background: #1a140f; color: #9a856b; }
+.mesa-aim-step.is-filled { border-color: #c89149; background: #462f17; color: #ffdf9e; font-weight: bold; }
+.mesa-aim-controls { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.mesa-aim-controls select { flex: 1 1 120px; min-width: 0; background: #2a211a; color: #f1e4cf; border: 1px solid #7e5d3d; padding: 4px 5px; font-size: 11px; }
+.mesa-aim-checks { display: flex; gap: 8px; flex-wrap: wrap; font-size: 10px; color: #d6bd9c; }
+.mesa-aim-checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.mesa-aim-note { font-size: 10px; color: #cbb596; line-height: 1.3; }
+.mesa-aim-note.is-blocked { color: #f0b07a; }
 .mesa-tracker-portrait { position: relative; display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; background: #110e0b; border-radius: 50%; overflow: hidden; font-size: 21px; }
 .mesa-tracker-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .mesa-tracker-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: bold; font-size: 13px; }
@@ -7243,6 +7264,96 @@ body.mesa-fullscreen-active #mesa-sidebar-feed.is-resizing { transition: none; u
   opacity: 0.42;
   cursor: not-allowed;
   border-color: rgba(140, 80, 80, 0.35);
+}
+
+/* ── COM-13: Apresentação de Luneta Aprimorada ── */
+.inv-item-row.inv-item-with-scope {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.inv-item-with-scope .inv-item-name-btn {
+  flex-basis: 12rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.inv-scope-bound-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #f6e2b3;
+  background: rgba(122, 82, 26, 0.42);
+  border: 1px solid rgba(214, 166, 86, 0.55);
+}
+
+.inv-scope-unbound-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #d8c7a8;
+  background: rgba(65, 52, 38, 0.45);
+  border: 1px dashed rgba(180, 148, 102, 0.45);
+}
+
+.inv-scope-install-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(196, 152, 84, 0.45);
+  background: rgba(28, 20, 13, 0.75);
+  color: #f0dec0;
+}
+
+.inv-scope-install-box.is-bound {
+  border-color: rgba(214, 166, 86, 0.65);
+  background: rgba(54, 38, 18, 0.58);
+}
+
+.inv-scope-note {
+  margin: 6px 0 8px;
+  font-size: 0.82rem;
+  color: rgba(232, 210, 174, 0.88);
+}
+
+.inv-scope-note.is-blocked {
+  color: #f2a99f;
+}
+
+.inv-scope-install-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.inv-scope-install-controls select {
+  flex: 1 1 200px;
+}
+
+.mesa-aim-scope-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.76rem;
+  color: rgba(226, 206, 172, 0.86);
+  background: rgba(40, 30, 20, 0.65);
+  border: 1px solid rgba(164, 132, 88, 0.35);
+}
+
+.mesa-aim-scope-pill.is-active {
+  color: #fae4b2;
+  background: rgba(126, 84, 24, 0.55);
+  border-color: rgba(226, 176, 88, 0.72);
+  font-weight: 600;
 }
 
 

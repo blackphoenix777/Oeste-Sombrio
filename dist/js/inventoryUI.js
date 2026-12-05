@@ -25,7 +25,10 @@ import {
   doesItemCountAsLooseLoad,
   countLooseLoadItems,
   evaluateOverloadState,
-  getAtletismoLevel
+  getAtletismoLevel,
+  classifyWeaponForAim,
+  isEnhancedScopeItem,
+  getScopeBindingSummaryForSheet
 } from "./rules/index.js";
 
 /* ─── grupos que permitem equipar (Armas, Vestuário e Equipamentos de Montaria — nunca Animais nem Kits) ── */
@@ -710,6 +713,7 @@ OS.ensureFichaChambersReadyForWeaponRoll = function () {
 };
 
 OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers) {
+  if (OS.isReadOnlySheet) return null;
   var isPseudoUnarmed = invId === "__unarmed__";
   var isNaturalAttack = typeof invId === "string" && invId.indexOf("__natural_") === 0;
   var invItem = isPseudoUnarmed
@@ -726,10 +730,6 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
   }
 
   var isUnarmed = !!(isPseudoUnarmed || invItem.isUnarmed || /desarmad/i.test(invItem.name || ""));
-  if (!isPseudoUnarmed && !isNaturalAttack) {
-    ensureWeaponAmmoInitialized(invItem);
-  }
-
   var cats = isPseudoUnarmed
     ? ["corpo_a_corpo"]
     : isNaturalAttack
@@ -741,173 +741,230 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
   var isMeleeSlot = resolvedSlot === "corpo_a_corpo";
   var autoReloaded = false;
 
-  var chamberBonus = isXerifeMode
-    ? (Number(OS.chamberSelectionState.consumedBonus) || 0)
-    : (OS.calculateChamberBonus ? OS.calculateChamberBonus(selectedChambers) : 0);
-  var chamberValues = isXerifeMode
-    ? (Array.isArray(OS.chamberSelectionState.consumedValues) ? OS.chamberSelectionState.consumedValues.slice() : [])
-    : selectedChambers.map(function (idx) {
-        return OS.chamberValueAt ? OS.chamberValueAt(idx) : 0;
-      });
+  var combatantRef = (OS.activeMesaState && OS.activeMesaState.playerFichaId) || null;
+  var hasActiveAim =
+    !isMeleeSlot &&
+    !isPseudoUnarmed &&
+    OS.combatActionController &&
+    typeof OS.combatActionController.hasActiveAimForCombatant === "function" &&
+    OS.combatActionController.hasActiveAimForCombatant(combatantRef, resolvedSlot, invItem.id || null);
 
-  if (!isXerifeMode && OS.consumeCylinderChambers) {
-    OS.consumeCylinderChambers(selectedChambers);
+  if (hasActiveAim && !window.confirm("O atirador tem linha de visão para o disparo com " + invItem.name + "?")) {
+    return null;
   }
-  if (OS.updateReloadButtonState) {
-    OS.updateReloadButtonState();
-  }
+  if (!isPseudoUnarmed && !isNaturalAttack) ensureWeaponAmmoInitialized(invItem);
 
-  if (!isMeleeSlot && !isPseudoUnarmed && !isNaturalAttack) {
-    invItem.ammoCurrent -= 1;
-    if (invItem.ammoCurrent <= 0) {
-      invItem.ammoCurrent = invItem.ammoMax;
-      invItem.autoReloadCount = (invItem.autoReloadCount || 0) + 1;
-      autoReloaded = true;
+  function completeConfirmedWeaponRoll(aimEval) {
+    var chamberBonus = isXerifeMode
+      ? (Number(OS.chamberSelectionState.consumedBonus) || 0)
+      : (OS.calculateChamberBonus ? OS.calculateChamberBonus(selectedChambers) : 0);
+    var chamberValues = isXerifeMode
+      ? (Array.isArray(OS.chamberSelectionState.consumedValues) ? OS.chamberSelectionState.consumedValues.slice() : [])
+      : selectedChambers.map(function (idx) {
+          return OS.chamberValueAt ? OS.chamberValueAt(idx) : 0;
+        });
+
+    if (!isXerifeMode && OS.consumeCylinderChambers) {
+      OS.consumeCylinderChambers(selectedChambers);
     }
-    invItem._justReloaded = autoReloaded;
-  }
+    if (OS.updateReloadButtonState) {
+      OS.updateReloadButtonState();
+    }
 
-  var skillRoll = OS.rollCombatSkillForWeapon(
-    resolvedSlot,
-    isNaturalAttack && invItem.naturalSkillDie ? invItem.naturalSkillDie : undefined
-  );
-  var danoStr = isPseudoUnarmed ? "Desarmado" : String((invItem.attrs && invItem.attrs.dano) || invItem.damageExpr || "d6");
-  var dmgRoll = isPseudoUnarmed
-    ? { total: 0, label: "Desarmado (0)" }
-    : OS.rollWeaponDamageString(danoStr);
+    if (!isMeleeSlot && !isPseudoUnarmed && !isNaturalAttack) {
+      invItem.ammoCurrent -= 1;
+      if (invItem.ammoCurrent <= 0) {
+        invItem.ammoCurrent = invItem.ammoMax;
+        invItem.autoReloadCount = (invItem.autoReloadCount || 0) + 1;
+        autoReloaded = true;
+      }
+      invItem._justReloaded = autoReloaded;
+    }
 
-  var attackBuffEval = OS.evaluateAndConsumeAttackBuffs
-    ? OS.evaluateAndConsumeAttackBuffs({
-        isUnarmed: isUnarmed,
-        isMelee: isMeleeSlot,
-        isProjectile: !isMeleeSlot,
-        slotCategory: resolvedSlot,
-        weaponName: invItem.name
-      })
-    : { total: 0, items: [], consumedIds: [] };
-  var attackBuffBonus = attackBuffEval.total || 0;
+    var skillRoll = OS.rollCombatSkillForWeapon(
+      resolvedSlot,
+      isNaturalAttack && invItem.naturalSkillDie ? invItem.naturalSkillDie : undefined
+    );
+    var danoStr = isPseudoUnarmed ? "Desarmado" : String((invItem.attrs && invItem.attrs.dano) || invItem.damageExpr || "d6");
+    var dmgRoll = isPseudoUnarmed
+      ? { total: 0, label: "Desarmado (0)" }
+      : OS.rollWeaponDamageString(danoStr);
 
-  var finalTotal = skillRoll.total + dmgRoll.total + chamberBonus + attackBuffBonus;
+    var attackBuffEval = OS.evaluateAndConsumeAttackBuffs
+      ? OS.evaluateAndConsumeAttackBuffs({
+          isUnarmed: isUnarmed,
+          isMelee: isMeleeSlot,
+          isProjectile: !isMeleeSlot,
+          slotCategory: resolvedSlot,
+          weaponName: invItem.name
+        })
+      : { total: 0, items: [], consumedIds: [] };
+    var attackBuffBonus = attackBuffEval.total || 0;
 
-  invItem.lastSkillRollPart = skillRoll.total;
-  invItem.lastDamageRollPart = dmgRoll.total;
-  invItem.lastChamberBonusPart = chamberBonus;
-  invItem.lastBuffBonusPart = attackBuffBonus;
-  invItem.lastWeaponRoll = finalTotal;
+    var aimBonus = aimEval && aimEval.confirmed === true && aimEval.applied && aimEval.aimRoll ? aimEval.aimRoll.totalBonus : 0;
 
-  var rollText =
-    "Perícia " +
-    skillRoll.total +
-    (isPseudoUnarmed ? "" : (" + Dano " + dmgRoll.label + "(" + dmgRoll.total + ")")) +
-    (attackBuffBonus ? (" + Buffs(+" + attackBuffBonus + ")") : "") +
-    " + 6B(+" +
-    chamberBonus +
-    ") = " +
-    finalTotal;
+    var finalTotal = skillRoll.total + dmgRoll.total + chamberBonus + attackBuffBonus + aimBonus;
 
-  if (isMeleeSlot) {
-    invItem.lastMeleeRollText = rollText;
-    invItem.lastWeaponRollText = rollText;
-  } else {
-    invItem.lastRangedRollText = rollText + (autoReloaded ? " (Recarregado!)" : "");
-    invItem.lastWeaponRollText = invItem.lastRangedRollText;
-  }
+    invItem.lastSkillRollPart = skillRoll.total;
+    invItem.lastDamageRollPart = dmgRoll.total;
+    invItem.lastChamberBonusPart = chamberBonus;
+    invItem.lastBuffBonusPart = attackBuffBonus;
+    invItem.lastAimBonusPart = aimBonus;
+    invItem.lastWeaponRoll = finalTotal;
 
-  if (isNaturalAttack && invItem.naturalKey) {
-    OS.naturalAttackRollResults[invItem.naturalKey] = {
-      text: invItem.lastWeaponRollText,
+    var rollText =
+      "Perícia " +
+      skillRoll.total +
+      (isPseudoUnarmed ? "" : (" + Dano " + dmgRoll.label + "(" + dmgRoll.total + ")")) +
+      (aimBonus > 0 ? (" + Mira " + aimEval.aimRoll.breakdown + "(+" + aimBonus + ")") : "") +
+      (attackBuffBonus ? (" + Buffs(+" + attackBuffBonus + ")") : "") +
+      " + 6B(+" +
+      chamberBonus +
+      ") = " +
+      finalTotal;
+
+    if (isMeleeSlot) {
+      invItem.lastMeleeRollText = rollText;
+      invItem.lastWeaponRollText = rollText;
+    } else {
+      invItem.lastRangedRollText = rollText + (autoReloaded ? " (Recarregado!)" : "");
+      invItem.lastWeaponRollText = invItem.lastRangedRollText;
+    }
+
+    if (isNaturalAttack && invItem.naturalKey) {
+      OS.naturalAttackRollResults[invItem.naturalKey] = {
+        text: invItem.lastWeaponRollText,
+        total: finalTotal,
+        rolled: true
+      };
+    }
+
+    if (skillRoll.rowEl) {
+      var rowOut = skillRoll.rowEl.querySelector(".roll-result");
+      if (rowOut) {
+        rowOut.textContent = invItem.name + ": " + invItem.lastWeaponRollText;
+        rowOut.classList.add("rolled");
+        rowOut.hidden = false;
+        rowOut.removeAttribute("hidden");
+      }
+    }
+
+    OS.lastSkillRollContext = {
+      rowEl: skillRoll.rowEl || null,
+      outEl: skillRoll.rowEl ? skillRoll.rowEl.querySelector(".roll-result") : null,
+      skillKey: (skillRoll.rowEl && skillRoll.rowEl.getAttribute("data-skill-key")) || "",
+      skillName: invItem.name + " (" + skillRoll.skillLabel + ")",
+      dice: skillRoll.dice,
+      results: skillRoll.results,
+      baseResult: skillRoll.total + dmgRoll.total,
+      bonus: chamberBonus,
+      buffBonus: attackBuffBonus,
+      aimBonus: aimBonus,
+      aimRoll: aimBonus > 0 ? aimEval.aimRoll : null,
+      buffItems: attackBuffEval.items || [],
+      total: finalTotal
+    };
+
+    // Rolagens de combate (armas) não usam nem exibem o bloco de Dificuldade do Teste geral
+    if (OS.syncTestCalcModalPlacement) {
+      OS.syncTestCalcModalPlacement("roll-modal-test-calc-slot", false);
+    }
+
+    // Exibir resumo detalhado no #roll-modal reaproveitado
+    var rollModal = document.getElementById("roll-modal");
+    if (rollModal) {
+      var titleEl = document.getElementById("roll-modal-title");
+      var subEl = document.getElementById("roll-modal-sub");
+      var detailsEl = document.getElementById("roll-modal-details");
+      var totalEl = document.getElementById("roll-modal-total");
+      var totalLabel = rollModal.querySelector(".roll-total-label");
+      if (titleEl) titleEl.textContent = invItem.name + " — " + skillRoll.skillLabel;
+      if (subEl) subEl.textContent = isPseudoUnarmed
+        ? "Perícia + Valores do 6B" + (attackBuffBonus ? " + Buffs" : "")
+        : "Perícia + Dano da Arma + Valores do 6B" + (attackBuffBonus ? " + Buffs" : "");
+      if (totalLabel) totalLabel.textContent = "Resultado Final";
+      if (totalEl) totalEl.textContent = String(finalTotal);
+      if (detailsEl) {
+        var buffLinesHtml = "";
+        if (attackBuffEval.items && attackBuffEval.items.length) {
+          for (var bIdx = 0; bIdx < attackBuffEval.items.length; bIdx++) {
+            buffLinesHtml +=
+              '<div class="roll-line">Buff — ' + esc(attackBuffEval.items[bIdx].detail) + '</div>';
+          }
+        }
+        var dmgLineHtml = isPseudoUnarmed
+          ? '<div class="roll-line">Dano Base (Desarmado): <strong>0</strong></div>'
+          : '<div class="roll-line">Dano da Arma (' + esc(danoStr) + '): <strong>' + dmgRoll.total + '</strong> (' + esc(dmgRoll.label) + ')</div>';
+        var aimLineHtml =
+          aimBonus > 0
+            ? '<div class="roll-line">Mira (' + esc(aimEval.aimRoll.breakdown) + '): <strong>+' + aimBonus + '</strong></div>'
+            : "";
+        detailsEl.innerHTML =
+          '<div class="roll-line">Perícia (' + esc(skillRoll.skillLabel) + '): <strong>' + skillRoll.total + '</strong></div>' +
+          dmgLineHtml +
+          aimLineHtml +
+          buffLinesHtml +
+          '<div class="roll-line">Câmaras 6B (' + chamberValues.map(function (v) { return "+" + v; }).join(", ") + '): <strong>+' + chamberBonus + '</strong></div>' +
+          '<div class="roll-line roll-line-best">Total Final: <strong>' + finalTotal + '</strong></div>';
+      }
+      rollModal.classList.add("open");
+    }
+
+    OS.renderInventory();
+    OS.scheduleSave();
+
+    return {
       total: finalTotal,
-      rolled: true
+      skillRoll: skillRoll.total,
+      damageRoll: dmgRoll.total,
+      buffBonus: attackBuffBonus,
+      aimBonus: aimBonus,
+      aimRoll: aimBonus > 0 ? aimEval.aimRoll : null,
+      aimOpId: aimEval && aimEval.opId ? aimEval.opId : null,
+      buffItems: attackBuffEval.items || [],
+      consumedBuffIds: attackBuffEval.consumedIds || [],
+      chamberBonus: chamberBonus,
+      selectedChambers: selectedChambers.slice(),
+      ammoCurrent: isPseudoUnarmed || isNaturalAttack ? null : invItem.ammoCurrent,
+      ammoMax: isPseudoUnarmed || isNaturalAttack ? null : invItem.ammoMax,
+      autoReloaded: autoReloaded,
+      autoReloadCount: isPseudoUnarmed || isNaturalAttack ? 0 : invItem.autoReloadCount,
+      isUnarmed: isUnarmed,
+      isNaturalAttack: isNaturalAttack,
+      rollText: invItem.lastWeaponRollText
     };
   }
 
-  if (skillRoll.rowEl) {
-    var rowOut = skillRoll.rowEl.querySelector(".roll-result");
-    if (rowOut) {
-      rowOut.textContent = invItem.name + ": " + invItem.lastWeaponRollText;
-      rowOut.classList.add("rolled");
-      rowOut.hidden = false;
-      rowOut.removeAttribute("hidden");
-    }
-  }
-
-  OS.lastSkillRollContext = {
-    rowEl: skillRoll.rowEl || null,
-    outEl: skillRoll.rowEl ? skillRoll.rowEl.querySelector(".roll-result") : null,
-    skillKey: (skillRoll.rowEl && skillRoll.rowEl.getAttribute("data-skill-key")) || "",
-    skillName: invItem.name + " (" + skillRoll.skillLabel + ")",
-    dice: skillRoll.dice,
-    results: skillRoll.results,
-    baseResult: skillRoll.total + dmgRoll.total,
-    bonus: chamberBonus,
-    buffBonus: attackBuffBonus,
-    buffItems: attackBuffEval.items || [],
-    total: finalTotal
-  };
-
-  // Rolagens de combate (armas) não usam nem exibem o bloco de Dificuldade do Teste geral
-  if (OS.syncTestCalcModalPlacement) {
-    OS.syncTestCalcModalPlacement("roll-modal-test-calc-slot", false);
-  }
-
-  // Exibir resumo detalhado no #roll-modal reaproveitado
-  var rollModal = document.getElementById("roll-modal");
-  if (rollModal) {
-    var titleEl = document.getElementById("roll-modal-title");
-    var subEl = document.getElementById("roll-modal-sub");
-    var detailsEl = document.getElementById("roll-modal-details");
-    var totalEl = document.getElementById("roll-modal-total");
-    var totalLabel = rollModal.querySelector(".roll-total-label");
-    if (titleEl) titleEl.textContent = invItem.name + " — " + skillRoll.skillLabel;
-    if (subEl) subEl.textContent = isPseudoUnarmed
-      ? "Perícia + Valores do 6B" + (attackBuffBonus ? " + Buffs" : "")
-      : "Perícia + Dano da Arma + Valores do 6B" + (attackBuffBonus ? " + Buffs" : "");
-    if (totalLabel) totalLabel.textContent = "Resultado Final";
-    if (totalEl) totalEl.textContent = String(finalTotal);
-    if (detailsEl) {
-      var buffLinesHtml = "";
-      if (attackBuffEval.items && attackBuffEval.items.length) {
-        for (var bIdx = 0; bIdx < attackBuffEval.items.length; bIdx++) {
-          buffLinesHtml +=
-            '<div class="roll-line">Buff — ' + esc(attackBuffEval.items[bIdx].detail) + '</div>';
+  if (hasActiveAim) {
+    // G6/G7: Aguarda confirmação autoritativa do consumo no servidor ANTES de rolar ou conceder bônus de mira
+    return OS.combatActionController
+      .consumeAndApplyActiveAimForRangedAttack({
+        combatantRef: combatantRef,
+        weaponCategory: resolvedSlot,
+        weaponId: invItem.id || null,
+        weaponName: invItem.name || null
+      })
+      .then(function (aimEval) {
+        if (!aimEval || aimEval.confirmed !== true) {
+          var errMsg = (aimEval && aimEval.message) || "Consumo de mira não confirmado pelo servidor.";
+          if (typeof OS.showToast === "function") OS.showToast(errMsg, "error");
+          return {
+            aborted: true,
+            aimBlocked: true,
+            aimBonus: 0,
+            aimEval: aimEval || null,
+            error: errMsg
+          };
         }
-      }
-      var dmgLineHtml = isPseudoUnarmed
-        ? '<div class="roll-line">Dano Base (Desarmado): <strong>0</strong></div>'
-        : '<div class="roll-line">Dano da Arma (' + esc(danoStr) + '): <strong>' + dmgRoll.total + '</strong> (' + esc(dmgRoll.label) + ')</div>';
-      detailsEl.innerHTML =
-        '<div class="roll-line">Perícia (' + esc(skillRoll.skillLabel) + '): <strong>' + skillRoll.total + '</strong></div>' +
-        dmgLineHtml +
-        buffLinesHtml +
-        '<div class="roll-line">Câmaras 6B (' + chamberValues.map(function (v) { return "+" + v; }).join(", ") + '): <strong>+' + chamberBonus + '</strong></div>' +
-        '<div class="roll-line roll-line-best">Total Final: <strong>' + finalTotal + '</strong></div>';
-    }
-    rollModal.classList.add("open");
+        return completeConfirmedWeaponRoll(aimEval);
+      });
   }
 
-  OS.renderInventory();
-  OS.scheduleSave();
-
-  return {
-    total: finalTotal,
-    skillRoll: skillRoll.total,
-    damageRoll: dmgRoll.total,
-    buffBonus: attackBuffBonus,
-    buffItems: attackBuffEval.items || [],
-    consumedBuffIds: attackBuffEval.consumedIds || [],
-    chamberBonus: chamberBonus,
-    selectedChambers: selectedChambers.slice(),
-    ammoCurrent: isPseudoUnarmed || isNaturalAttack ? null : invItem.ammoCurrent,
-    ammoMax: isPseudoUnarmed || isNaturalAttack ? null : invItem.ammoMax,
-    autoReloaded: autoReloaded,
-    autoReloadCount: isPseudoUnarmed || isNaturalAttack ? 0 : invItem.autoReloadCount,
-    isUnarmed: isUnarmed,
-    isNaturalAttack: isNaturalAttack,
-    rollText: invItem.lastWeaponRollText
-  };
+  return completeConfirmedWeaponRoll({ applied: false, confirmed: false, aimRoll: null, totalBonus: 0 });
 };
 
 OS.rollEquippedWeapon = function (invId, slotCategory, optSelectedChambers) {
+  if (OS.isReadOnlySheet) return null;
   var isPseudoUnarmed = invId === "__unarmed__";
   var isNaturalAttack = typeof invId === "string" && invId.indexOf("__natural_") === 0;
   var invItem = isPseudoUnarmed
@@ -966,7 +1023,81 @@ OS.rollUnarmedAttack = function (optSelectedChambers) {
 
 /* ─── renderização dos itens equipados na aba Ficha ──────────── */
 
-OS.renderFichaEquippedItems = function () {
+function getInventoryPresentation() {
+  var items = OS.inventoryItems || [];
+  var summary = getScopeBindingSummaryForSheet({ inventoryItems: items });
+  var itemsById = new Map();
+  items.forEach(function (item) {
+    if (!item || !item.id) return;
+    var id = String(item.id).trim();
+    // IDs ambíguos não identificam um componente seguro para ocultar.
+    itemsById.set(id, itemsById.has(id) ? null : item);
+  });
+
+  var scopeByWeapon = new Map();
+  var weaponByScope = new Map();
+  Object.values(summary.bindingsByWeaponId).forEach(function (binding) {
+    var weapon = itemsById.get(binding.weaponId);
+    var scope = itemsById.get(binding.scopeId);
+    if (!weapon || !scope) return;
+    scopeByWeapon.set(weapon, scope);
+    weaponByScope.set(scope, weapon);
+  });
+  return { scopeByWeapon, weaponByScope, eligibleLongFirearms: summary.eligibleLongFirearms };
+}
+
+function getVisualContainerItems(location, presentation) {
+  return OS.getContainerItems(location).filter(function (item) {
+    return !presentation.weaponByScope.has(item);
+  });
+}
+
+function inventoryItemLabel(item, scope) {
+  var name = scope ? item.name + " — " + scope.name : item.name;
+  return name + (item.qty > 1 ? " (x" + item.qty + ")" : "");
+}
+
+function isInstalledScopeComponent(item) {
+  return !!item.attachedWeaponId || (isEnhancedScopeItem(item) && OS.inventoryItems.some(function (weapon) {
+    return weapon && weapon.installedScopeId === item.id;
+  }));
+}
+
+function hasScopeBinding(item) {
+  return !!item.installedScopeId || isInstalledScopeComponent(item);
+}
+
+OS.hasBoundScopeEquipment = function () {
+  return OS.inventoryItems.some(function (item) {
+    return item && hasScopeBinding(item);
+  });
+};
+
+function appendInstalledScopeBadge(row, scope) {
+  if (!scope) return;
+  var badge = document.createElement("span");
+  badge.className = "inv-scope-bound-badge";
+  badge.dataset.installedScopeId = scope.id;
+  badge.textContent = "Luneta instalada";
+  row.classList.add("inv-item-with-scope");
+  row.appendChild(badge);
+}
+
+function appendInventoryItemName(row, item, scope, onActivate, title = "Ver detalhes") {
+  var nameBtn = document.createElement("button");
+  nameBtn.type = "button";
+  nameBtn.className = "inv-item-name-btn";
+  if (scope && !onActivate) nameBtn.classList.add("ficha-weapon-details-btn");
+  nameBtn.textContent = inventoryItemLabel(item, scope);
+  nameBtn.title = title;
+  nameBtn.addEventListener("click", onActivate || function () {
+    openInvDetailModal(item.id);
+  });
+  row.appendChild(nameBtn);
+  appendInstalledScopeBadge(row, scope);
+}
+
+OS.renderFichaEquippedItems = function (presentation = getInventoryPresentation()) {
   var containers = {
     arma_curta: document.getElementById("ficha-equip-arma-curta"),
     arma_longa: document.getElementById("ficha-equip-arma-longa"),
@@ -984,7 +1115,7 @@ OS.renderFichaEquippedItems = function () {
     if (!container) return;
 
     var itemsInCat = OS.inventoryItems.filter(function (invItem) {
-      if (!invItem || !invItem.equipped) return false;
+      if (!invItem || !invItem.equipped || isInstalledScopeComponent(invItem)) return false;
       var cats = OS.getEquippedCategories(invItem);
       return cats.indexOf(catKey) >= 0;
     });
@@ -1047,6 +1178,7 @@ OS.renderFichaEquippedItems = function () {
     }
     itemsInCat.forEach(function (invItem) {
       var isNatural = !!invItem.isNaturalAttack;
+      var installedScope = presentation.scopeByWeapon.get(invItem);
       if (invItem.group === "armas" && !isNatural) {
         ensureWeaponAmmoInitialized(invItem);
       }
@@ -1068,12 +1200,12 @@ OS.renderFichaEquippedItems = function () {
         (isWeapon ? " ficha-weapon-roll-trigger" : "");
       var nameText = isNatural
         ? (invItem.rawLine || ("⚙ " + invItem.name))
-        : invItem.name + (invItem.qty > 1 ? " (x" + invItem.qty + ")" : "");
+        : inventoryItemLabel(invItem, installedScope);
       nameBtn.textContent = nameText;
 
       if (isWeapon) {
         var weaponDano = (invItem.attrs && invItem.attrs.dano) || invItem.damageExpr || "d6";
-        var rollTitle = "Clique para rolar " + invItem.name + " (Perícia + Dano " + weaponDano + " + 6B)";
+        var rollTitle = "Clique para rolar " + nameText + " (Perícia + Dano " + weaponDano + " + 6B)";
         nameBtn.title = rollTitle;
         row.title = rollTitle;
         nameBtn.addEventListener("click", function (e) {
@@ -1093,6 +1225,19 @@ OS.renderFichaEquippedItems = function () {
       row.appendChild(nameBtn);
 
       if (isWeapon) {
+        if (installedScope) {
+          appendInstalledScopeBadge(row, installedScope);
+          var detailsBtn = document.createElement("button");
+          detailsBtn.type = "button";
+          detailsBtn.className = "btn btn-secondary btn-small ficha-weapon-details-btn";
+          detailsBtn.textContent = "Detalhes";
+          detailsBtn.setAttribute("aria-label", "Detalhes de " + nameText);
+          detailsBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            openInvDetailModal(invItem.id);
+          });
+          row.appendChild(detailsBtn);
+        }
         // No bloco de armas corpo a corpo (ou ataque natural) NÃO exibe munição; apenas em arma_curta e arma_longa
         if (catKey !== "corpo_a_corpo" && !isNatural) {
           var ammoSpan = document.createElement("span");
@@ -1464,8 +1609,16 @@ OS.updateStorageStatusBars = function () {
   }
 };
 
-function buildVolumeBadge(invItem) {
+function buildVolumeBadge(invItem, installedScope) {
   var badge = document.createElement("span");
+  if (installedScope &&
+      normalizeStorageLocation(invItem.storageLocation) === normalizeStorageLocation(installedScope.storageLocation)) {
+    var combinedVolume = OS.volumeOcupado([invItem, installedScope]);
+    badge.className = "inv-vol-badge";
+    badge.dataset.totalVolume = String(combinedVolume);
+    badge.textContent = "Vol. do conjunto: " + formatVolume(combinedVolume);
+    return badge;
+  }
   var info = OS.getItemVolumeInfo(invItem);
   if (info.isExempt) {
     badge.className = "inv-vol-badge inv-vol-exempt";
@@ -1513,7 +1666,7 @@ function getInvContainer() {
 }
 
 function isUpgradableItem(invItem) {
-  if (!invItem || isAnimalItem(invItem)) return false;
+  if (!invItem || isInstalledScopeComponent(invItem) || isAnimalItem(invItem)) return false;
   var g = String(invItem.group || "").toLowerCase();
   if (g === "armas" || g === "equipamentos" || g === "vestuario" || g === "itens" || g === "criados") {
     return true;
@@ -1522,10 +1675,10 @@ function isUpgradableItem(invItem) {
 }
 OS.isItemUpgradable = isUpgradableItem;
 
-OS.renderBackpackPanel = function () {
+OS.renderBackpackPanel = function (presentation = getInventoryPresentation()) {
   var listEl = document.getElementById("mochila-item-list");
   if (!listEl) return;
-  var items = OS.getContainerItems("mochila");
+  var items = getVisualContainerItems("mochila", presentation);
   if (!items.length) {
     listEl.innerHTML = '<p class="inv-empty">Mochila vazia.</p>';
     return;
@@ -1539,15 +1692,8 @@ OS.renderBackpackPanel = function () {
     row.dataset.invId = invItem.id;
     row.dataset.storageLocation = "mochila";
 
-    var nameBtn = document.createElement("button");
-    nameBtn.type = "button";
-    nameBtn.className = "inv-item-name-btn";
-    nameBtn.textContent = invItem.name + (invItem.qty > 1 ? " (x" + invItem.qty + ")" : "");
-    nameBtn.title = "Ver detalhes";
-    nameBtn.addEventListener("click", function () {
-      openInvDetailModal(invItem.id);
-    });
-    row.appendChild(nameBtn);
+    var installedScope = presentation.scopeByWeapon.get(invItem);
+    appendInventoryItemName(row, invItem, installedScope);
 
     if (invItem.upgraded) {
       var upgBadge = document.createElement("span");
@@ -1556,7 +1702,9 @@ OS.renderBackpackPanel = function () {
       row.appendChild(upgBadge);
     }
 
-    row.appendChild(buildVolumeBadge(invItem));
+    row.appendChild(buildVolumeBadge(invItem, installedScope));
+    listEl.appendChild(row);
+    if (hasScopeBinding(invItem)) return;
     var qtyInput = buildQtySelectorIfStack(invItem);
     if (qtyInput) row.appendChild(qtyInput);
 
@@ -1597,11 +1745,10 @@ OS.renderBackpackPanel = function () {
     });
     row.appendChild(delBtn);
 
-    listEl.appendChild(row);
   });
 };
 
-OS.renderMountPanel = function () {
+OS.renderMountPanel = function (presentation = getInventoryPresentation()) {
   var lockedMsg = document.getElementById("montaria-locked-msg");
   var activePanel = document.getElementById("montaria-active-panel");
   if (!lockedMsg || !activePanel) return;
@@ -1642,7 +1789,7 @@ OS.renderMountPanel = function () {
   var gearListEl = document.getElementById("montaria-gear-list");
   if (gearListEl) {
     var mountGear = (OS.inventoryItems || []).filter(function (it) {
-      return it && getMountSlotType(it) !== null;
+      return it && !isInstalledScopeComponent(it) && getMountSlotType(it) !== null;
     });
     if (!mountGear.length) {
       gearListEl.innerHTML =
@@ -1708,7 +1855,7 @@ OS.renderMountPanel = function () {
   }
 
   alforgePanel.removeAttribute("hidden");
-  var bagItems = OS.getContainerItems("alforge");
+  var bagItems = getVisualContainerItems("alforge", presentation);
   if (!bagItems.length) {
     alforgeListEl.innerHTML = '<p class="inv-empty">Alforje vazio.</p>';
     return;
@@ -1721,17 +1868,11 @@ OS.renderMountPanel = function () {
     row.dataset.invId = invItem.id;
     row.dataset.storageLocation = "alforge";
 
-    var nameBtn = document.createElement("button");
-    nameBtn.type = "button";
-    nameBtn.className = "inv-item-name-btn";
-    nameBtn.textContent = invItem.name + (invItem.qty > 1 ? " (x" + invItem.qty + ")" : "");
-    nameBtn.title = "Ver detalhes";
-    nameBtn.addEventListener("click", function () {
-      openInvDetailModal(invItem.id);
-    });
-    row.appendChild(nameBtn);
-
-    row.appendChild(buildVolumeBadge(invItem));
+    var installedScope = presentation.scopeByWeapon.get(invItem);
+    appendInventoryItemName(row, invItem, installedScope);
+    row.appendChild(buildVolumeBadge(invItem, installedScope));
+    alforgeListEl.appendChild(row);
+    if (hasScopeBinding(invItem)) return;
     var qtyInput = buildQtySelectorIfStack(invItem);
     if (qtyInput) row.appendChild(qtyInput);
 
@@ -1770,11 +1911,10 @@ OS.renderMountPanel = function () {
     });
     row.appendChild(delBtn);
 
-    alforgeListEl.appendChild(row);
   });
 };
 
-OS.renderTransferModal = function () {
+OS.renderTransferModal = function (presentation = getInventoryPresentation()) {
   var leftList = document.getElementById("transfer-mochila-list");
   var rightList = document.getElementById("transfer-alforge-list");
   if (!leftList || !rightList) return;
@@ -1793,19 +1933,15 @@ OS.renderTransferModal = function () {
       row.className = "inv-item-row";
       row.dataset.invId = invItem.id;
 
-      var qtyInput = buildQtySelectorIfStack(invItem);
-
-      var nameBtn = document.createElement("button");
-      nameBtn.type = "button";
-      nameBtn.className = "inv-item-name-btn";
-      nameBtn.textContent = invItem.name + (invItem.qty > 1 ? " (x" + invItem.qty + ")" : "");
-      nameBtn.title = "Clique para transferir " + invItem.name;
-      nameBtn.addEventListener("click", function () {
+      var installedScope = presentation.scopeByWeapon.get(invItem);
+      var bindingLocked = hasScopeBinding(invItem);
+      var qtyInput = bindingLocked ? null : buildQtySelectorIfStack(invItem);
+      appendInventoryItemName(row, invItem, installedScope, bindingLocked ? undefined : function () {
         OS.moveInventoryItem(invItem.id, targetLocation, readRowMoveQty(qtyInput, invItem));
-      });
-      row.appendChild(nameBtn);
-
-      row.appendChild(buildVolumeBadge(invItem));
+      }, bindingLocked ? "Ver detalhes" : "Clique para transferir " + invItem.name);
+      row.appendChild(buildVolumeBadge(invItem, installedScope));
+      listEl.appendChild(row);
+      if (bindingLocked) return;
       if (qtyInput) row.appendChild(qtyInput);
 
       var moveBtn = document.createElement("button");
@@ -1819,20 +1955,19 @@ OS.renderTransferModal = function () {
       });
       row.appendChild(moveBtn);
 
-      listEl.appendChild(row);
     });
   }
 
   renderSide(
     leftList,
-    OS.getContainerItems("mochila"),
+    getVisualContainerItems("mochila", presentation),
     "alforge",
     "→ Alforje",
     "Nenhum item na mochila."
   );
   renderSide(
     rightList,
-    OS.getContainerItems("alforge"),
+    getVisualContainerItems("alforge", presentation),
     "mochila",
     "← Mochila",
     "Nenhum item no alforje."
@@ -1866,8 +2001,23 @@ OS.closeTransferModal = function () {
 };
 
 OS.renderInventory = function () {
+  if (
+    OS.activeMesaState &&
+    !OS.activeMesaState.isMestre &&
+    OS.activeMesaState.playerFichaId &&
+    Array.isArray(OS.inventoryItems)
+  ) {
+    if (!OS.activeMesaState._ownPlayerSheetDados || typeof OS.activeMesaState._ownPlayerSheetDados !== "object") {
+      OS.activeMesaState._ownPlayerSheetDados = {};
+    }
+    OS.activeMesaState._ownPlayerSheetDados.inventoryItems = OS.inventoryItems.slice();
+    if (OS.activeMesaState.combateAtivo && OS.activeMesaState.combateAtivo.ativo && typeof OS.renderMesaCombat === "function") {
+      OS.renderMesaCombat();
+    }
+  }
+  var presentation = getInventoryPresentation();
   var container = getInvContainer();
-  var looseItems = OS.getContainerItems("solto");
+  var looseItems = getVisualContainerItems("solto", presentation);
   var canSendToAlforge = !!(OS.hasActiveHorse() && OS.getEquippedSaddlebag());
 
   if (container) {
@@ -1881,17 +2031,9 @@ OS.renderInventory = function () {
         row.dataset.invId = invItem.id;
         row.dataset.storageLocation = "solto";
 
-        var nameBtn = document.createElement("button");
-        nameBtn.type = "button";
-        nameBtn.className = "inv-item-name-btn";
-        var nameText = invItem.name;
-        if (invItem.qty > 1) nameText += " (x" + invItem.qty + ")";
-        nameBtn.textContent = nameText;
-        nameBtn.title = invItem.equipped ? "Equipado — ver detalhes" : "Ver detalhes";
-        nameBtn.addEventListener("click", function () {
-          openInvDetailModal(invItem.id);
-        });
-        row.appendChild(nameBtn);
+        var installedScope = presentation.scopeByWeapon.get(invItem);
+        var bindingLocked = hasScopeBinding(invItem);
+        appendInventoryItemName(row, invItem, installedScope, undefined, invItem.equipped ? "Equipado — ver detalhes" : "Ver detalhes");
 
         if (invItem.upgraded) {
           var upgBadge = document.createElement("span");
@@ -1907,16 +2049,24 @@ OS.renderInventory = function () {
           row.appendChild(eqBadge);
         }
 
-        row.appendChild(buildVolumeBadge(invItem));
+        if (!bindingLocked && isEnhancedScopeItem(invItem)) {
+          var ubBadge = document.createElement("span");
+          ubBadge.className = "inv-scope-unbound-badge";
+          ubBadge.textContent = "Desacoplada";
+          ubBadge.title = "Abra os detalhes para instalar em uma arma de fogo longa fora de combate";
+          row.appendChild(ubBadge);
+        }
+
+        row.appendChild(buildVolumeBadge(invItem, installedScope));
 
         var isAnimal = isAnimalItem(invItem);
         var mountSlot = getMountSlotType(invItem);
         var isEquippedAlforge = mountSlot === "alforge" && invItem.equipped;
-        var qtyInput = !isAnimal && !isEquippedAlforge ? buildQtySelectorIfStack(invItem) : null;
+        var canStore = !isAnimal && !isEquippedAlforge && !bindingLocked;
+        var qtyInput = canStore ? buildQtySelectorIfStack(invItem) : null;
         if (qtyInput) row.appendChild(qtyInput);
 
-        // Itens de animais.json NUNCA exibem opção de guardar na mochila ou transferir pro alforje
-        if (!isAnimal && !isEquippedAlforge) {
+        if (canStore) {
           var storeBpBtn = document.createElement("button");
           storeBpBtn.type = "button";
           storeBpBtn.className = "btn btn-secondary btn-small inv-row-action-btn btn-store-mochila";
@@ -1958,30 +2108,32 @@ OS.renderInventory = function () {
           row.appendChild(upgBtn);
         }
 
-        var delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "inv-item-del-btn";
-        delBtn.title = "Remover item";
-        delBtn.setAttribute("aria-label", "Remover " + invItem.name);
-        delBtn.textContent = "✕";
-        delBtn.addEventListener("click", function () {
-          removeInventoryItem(invItem.id);
-        });
-        row.appendChild(delBtn);
+        if (!bindingLocked) {
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "inv-item-del-btn";
+          delBtn.title = "Remover item";
+          delBtn.setAttribute("aria-label", "Remover " + invItem.name);
+          delBtn.textContent = "✕";
+          delBtn.addEventListener("click", function () {
+            removeInventoryItem(invItem.id);
+          });
+          row.appendChild(delBtn);
+        }
 
         container.appendChild(row);
       });
     }
   }
 
-  OS.renderBackpackPanel();
-  OS.renderMountPanel();
-  OS.renderFichaEquippedItems();
+  OS.renderBackpackPanel(presentation);
+  OS.renderMountPanel(presentation);
+  OS.renderFichaEquippedItems(presentation);
   OS.updateStorageStatusBars();
 
   var transferOverlay = document.getElementById("transfer-storage-modal");
   if (transferOverlay && transferOverlay.classList.contains("open")) {
-    OS.renderTransferModal();
+    OS.renderTransferModal(presentation);
   }
 
   if (OS.updateStatsFields) {
@@ -1992,6 +2144,7 @@ OS.renderInventory = function () {
 /* ─── mover item entre solto / mochila / alforje ─────────────── */
 
 OS.moveInventoryItem = function (invId, targetLocation, moveQty) {
+  if (OS.isReadOnlySheet) return { ok: false, error: "Ficha somente leitura." };
   var invItem = (OS.inventoryItems || []).find(function (i) { return i && i.id === invId; });
   if (!invItem) return { ok: false, error: "Item não encontrado." };
 
@@ -1999,6 +2152,12 @@ OS.moveInventoryItem = function (invId, targetLocation, moveQty) {
   var srcLoc = normalizeStorageLocation(invItem.storageLocation);
   if (srcLoc === destLoc) {
     return { ok: true, item: invItem, movedQty: 0 };
+  }
+
+  if (hasScopeBinding(invItem)) {
+    var boundMoveError = "Equipamento com luneta instalada não pode ser transferido pelo inventário.";
+    OS.showStorageFeedback(boundMoveError, true);
+    return { ok: false, error: boundMoveError };
   }
 
   if (isAnimalItem(invItem) && destLoc !== "solto") {
@@ -2122,8 +2281,14 @@ OS.addInventoryItem = function (itemData, qty, group, listId, parentData, target
 /* ─── remover item ───────────────────────────────────────────── */
 
 function removeInventoryItem(id) {
+  if (OS.isReadOnlySheet) return { ok: false, error: "Ficha somente leitura." };
   var target = OS.inventoryItems.find(function (i) { return i.id === id; });
   if (!target) return { ok: false, error: "Item não encontrado." };
+  if (hasScopeBinding(target)) {
+    var boundItemError = "Equipamento com luneta instalada não pode ser descartado pelo inventário.";
+    OS.showStorageFeedback(boundItemError, true);
+    return { ok: false, error: boundItemError };
+  }
 
   if (isHorseItem(target)) {
     var removedHorses = Math.max(1, parseInt(target.qty, 10) || 1);
@@ -2335,6 +2500,15 @@ function normalizeSavedItems(list) {
       item.storageLocation = "solto";
     }
     item.equipped = !!raw.equipped && isEquippable(item) && item.storageLocation === "solto";
+    if (raw.slotCategory) item.slotCategory = String(raw.slotCategory);
+    if (Array.isArray(raw.slotCategories)) item.slotCategories = raw.slotCategories.slice();
+    if (raw.attachedWeaponId) item.attachedWeaponId = String(raw.attachedWeaponId);
+    if (raw.scopeBindingVersion !== undefined && raw.scopeBindingVersion !== null) item.scopeBindingVersion = raw.scopeBindingVersion;
+    if (raw.scopeAttachedAt) item.scopeAttachedAt = String(raw.scopeAttachedAt);
+    if (raw.scopeAttachedBy) item.scopeAttachedBy = String(raw.scopeAttachedBy);
+    if (raw.installedScopeId) item.installedScopeId = String(raw.installedScopeId);
+    if (raw.installedScopeName) item.installedScopeName = String(raw.installedScopeName);
+    if (raw.scopeName) item.scopeName = String(raw.scopeName);
     if (item.group === "armas") {
       var maxAmmo = getWeaponMaxAmmo(item);
       item.ammoMax = typeof raw.ammoMax === "number" && raw.ammoMax > 0 ? raw.ammoMax : maxAmmo;
@@ -2385,7 +2559,7 @@ function buildDetailModal() {
 
   document.getElementById("inv-detail-close").addEventListener("click", closeInvDetailModal);
   document.getElementById("inv-detail-equip").addEventListener("click", function () {
-    if (!detailItemId) return;
+    if (!detailItemId || OS.isReadOnlySheet) return;
     toggleEquip(detailItemId);
     openInvDetailModal(detailItemId);
   });
@@ -2404,15 +2578,46 @@ function attrRow(label, val, extraCls) {
     esc(label) + '</span> <span class="catalog-attr-val">' + esc(val) + '</span></div>';
 }
 
+function describeInventoryItemVolume(item) {
+  var info = OS.getItemVolumeInfo(item);
+  if (info.isExempt) return "Isento (Companheiro / Montaria)";
+  var unit = formatVolume(info.volume) + (info.isFallback ? " (padrão)" : "");
+  if (item.qty > 1) unit += " · Total: " + formatVolume(roundVolume(info.volume * item.qty));
+  return unit;
+}
+
+function inventoryStorageLabel(location) {
+  if (location === "mochila") return "Mochila";
+  if (location === "alforge") return "Alforje do Cavalo";
+  return "Inventário (Solto)";
+}
+
+function inventoryAttributeRows(attrs) {
+  var html = isEmptyVal(attrs.preco) ? "" : attrRow(attrLabel("preco"), attrs.preco);
+  Object.keys(attrs).forEach(function (key) {
+    if (key === "preco" || key === "descricao" || key === "volume") return;
+    var val = attrs[key];
+    if (isEmptyVal(val)) return;
+    if (key === "capacidade_volumes") val = formatVolume(val) + " volumes";
+    var cls = key === "vantagem" ? " catalog-vantagem" : key === "desvantagem" ? " catalog-desvantagem" : "";
+    html += attrRow(attrLabel(key), val, cls);
+  });
+  return html;
+}
+
 function openInvDetailModal(id) {
   var invItem = OS.inventoryItems.find(function (i) { return i.id === id; });
   if (!invItem) return;
 
+  var presentation = getInventoryPresentation();
+  invItem = presentation.weaponByScope.get(invItem) || invItem;
+  var installedScope = presentation.scopeByWeapon.get(invItem);
+  OS.closeTransferModal();
   buildDetailModal();
-  detailItemId = id;
+  detailItemId = invItem.id;
 
   var title = document.getElementById("inv-detail-title");
-  if (title) title.textContent = invItem.name;
+  if (title) title.textContent = installedScope ? inventoryItemLabel(invItem, installedScope) : invItem.name;
 
   var body = document.getElementById("inv-detail-body");
   if (body) {
@@ -2430,46 +2635,93 @@ function openInvDetailModal(id) {
     }
 
     var loc = normalizeStorageLocation(invItem.storageLocation);
-    var locLabel = loc === "mochila" ? "Mochila" : loc === "alforge" ? "Alforje do Cavalo" : "Inventário (Solto)";
-    html += attrRow("Localização", locLabel);
+    html += attrRow("Localização", inventoryStorageLabel(loc));
 
     html += attrRow("Quantidade", invItem.qty);
 
-    var volInfo = OS.getItemVolumeInfo(invItem);
-    if (volInfo.isExempt) {
-      html += attrRow("Volume", "Isento (Companheiro / Montaria)");
-    } else {
-      var unitTxt = formatVolume(volInfo.volume) + (volInfo.isFallback ? " (padrão)" : "");
-      if (invItem.qty > 1) {
-        unitTxt += " · Total: " + formatVolume(roundVolume(volInfo.volume * invItem.qty));
-      }
-      html += attrRow("Volume", unitTxt);
-    }
-
-    if (!isEmptyVal(attrs.preco)) html += attrRow(attrLabel("preco"), attrs.preco);
-
-    Object.keys(attrs).forEach(function (key) {
-      if (key === "preco" || key === "descricao" || key === "volume") return;
-      var val = attrs[key];
-      if (isEmptyVal(val)) return;
-      if (key === "capacidade_volumes") {
-        val = formatVolume(val) + " volumes";
-      }
-      var cls = key === "vantagem" ? " catalog-vantagem" : key === "desvantagem" ? " catalog-desvantagem" : "";
-      html += attrRow(attrLabel(key), val, cls);
-    });
+    html += attrRow(installedScope ? "Volume da arma" : "Volume", describeInventoryItemVolume(invItem));
+    html += inventoryAttributeRows(attrs);
 
     if (invItem.equipped) {
       html += '<p class="inv-detail-equipped-badge">⚙ Equipado' + (getMountSlotType(invItem) ? ' no Cavalo' : '') + '</p>';
     }
 
+    if (installedScope) {
+      var scopeAttrs = installedScope.attrs || {};
+      var scopeLocation = normalizeStorageLocation(installedScope.storageLocation);
+      html +=
+        '<div class="inv-scope-install-box is-bound" id="inv-scope-binding-status">' +
+        '<strong>Modificação instalada</strong> · ' + esc(installedScope.name) +
+        (!isEmptyVal(scopeAttrs.descricao) ? '<p class="catalog-detail-desc">' + esc(scopeAttrs.descricao) + '</p>' : '') +
+        attrRow("Quantidade", installedScope.qty) +
+        attrRow("Volume", describeInventoryItemVolume(installedScope)) +
+        (scopeLocation !== loc ? attrRow("Localização", inventoryStorageLabel(scopeLocation)) : "") +
+        inventoryAttributeRows(scopeAttrs) +
+        '<p class="inv-scope-note">A luneta é parte da arma. Transferência e descarte estão bloqueados no inventário.</p>' +
+        '</div>';
+    } else if (!OS.isReadOnlySheet && !hasScopeBinding(invItem) && isEnhancedScopeItem(invItem)) {
+      var combatLockedNow = !!(OS.activeMesaState && OS.activeMesaState.combateAtivo && OS.activeMesaState.combateAtivo.ativo);
+      var inSolto = loc === "solto";
+      var eligibleGuns = presentation.eligibleLongFirearms;
+      var canInstallNow = !combatLockedNow && inSolto && eligibleGuns.length > 0;
+      var blockMsg = combatLockedNow
+        ? "Bloqueado durante combate ativo."
+        : !inSolto
+        ? "Retire a Luneta Aprimorada para o Inventário (Solto) antes de instalar."
+        : eligibleGuns.length === 0
+        ? "Nenhuma arma de fogo longa elegível solta sem luneta disponível (arcos, bestas e armas curtas não são elegíveis)."
+        : "";
+      html +=
+        '<div class="inv-scope-install-box" id="inv-scope-install-section">' +
+        '<strong>🔭 Instalação Exclusiva (Luneta Aprimorada)</strong>' +
+        '<p class="inv-scope-note">Selecione uma arma de fogo longa para instalar esta luneta permanentemente. Após instalada, não poderá ser transferida livremente.</p>';
+      if (canInstallNow) {
+        html +=
+          '<div class="inv-scope-install-controls">' +
+          '<select id="inv-scope-target-weapon" class="field-line" aria-label="Arma de fogo longa para acoplar luneta">';
+        eligibleGuns.forEach(function (g) {
+          html += '<option value="' + esc(g.id) + '">' + esc(g.name) + (g.equipped ? " (Equipada)" : "") + '</option>';
+        });
+        html +=
+          '</select>' +
+          '<button type="button" class="btn btn-primary btn-small" id="btn-inv-scope-install" data-scope-id="' + esc(invItem.id) + '">Instalar na Arma</button>' +
+          '</div>';
+      } else {
+        html += '<p class="inv-scope-note is-blocked" id="inv-scope-install-blocked">' + esc(blockMsg) + '</p>';
+      }
+      html += '</div>';
+    }
+
     body.innerHTML = html;
+
+    var btnInstallScope = document.getElementById("btn-inv-scope-install");
+    if (btnInstallScope) {
+      btnInstallScope.addEventListener("click", function () {
+        var selEl = document.getElementById("inv-scope-target-weapon");
+        var targetWeaponId = selEl ? selEl.value : "";
+        if (!targetWeaponId) return;
+        btnInstallScope.disabled = true;
+        Promise.resolve(OS.installScopeOnWeapon(invItem.id, targetWeaponId))
+          .then(function (res) {
+            if (res && res.ok) {
+              if (detailItemId !== invItem.id || !detailModalOverlay.classList.contains("open")) return;
+              if (res.inventoryApplied) openInvDetailModal(res.weaponItemId || targetWeaponId);
+              else closeInvDetailModal();
+            } else {
+              btnInstallScope.disabled = false;
+            }
+          })
+          .catch(function () {
+            btnInstallScope.disabled = false;
+          });
+      });
+    }
   }
 
   var equipBtn = document.getElementById("inv-detail-equip");
   if (equipBtn) {
     var mountSlot = getMountSlotType(invItem);
-    if (isEquippable(invItem) && (!mountSlot || OS.hasActiveHorse() || invItem.equipped)) {
+    if (!OS.isReadOnlySheet && canToggleInventoryItem(invItem) && (!mountSlot || OS.hasActiveHorse() || invItem.equipped)) {
       equipBtn.style.display = "";
       equipBtn.textContent = invItem.equipped
         ? "Desequipar"
@@ -2491,9 +2743,15 @@ function closeInvDetailModal() {
 
 /* ─── equipar / desequipar (personagem e montaria) ──────────── */
 
+function canToggleInventoryItem(item) {
+  return isEquippable(item) && !isInstalledScopeComponent(item) &&
+    (!item.installedScopeId || (item.qty === 1 && normalizeStorageLocation(item.storageLocation) === "solto"));
+}
+
 function toggleEquip(id) {
+  if (OS.isReadOnlySheet) return { ok: false, error: "Ficha somente leitura." };
   var invItem = OS.inventoryItems.find(function (i) { return i.id === id; });
-  if (!invItem || !isEquippable(invItem)) return { ok: false, error: "Item não equipável." };
+  if (!invItem || !canToggleInventoryItem(invItem)) return { ok: false, error: "Item não equipável." };
 
   var mountSlot = getMountSlotType(invItem);
   var willEquip = !invItem.equipped;
@@ -2661,7 +2919,19 @@ OS.collectInventoryState = function () {
       originalAttrs: i.originalAttrs ? Object.assign({}, i.originalAttrs) : null,
       attrs: Object.assign({}, i.attrs)
     };
+    if (i.attachedWeaponId) entry.attachedWeaponId = String(i.attachedWeaponId);
+    if (i.scopeBindingVersion !== undefined && i.scopeBindingVersion !== null) entry.scopeBindingVersion = i.scopeBindingVersion;
+    if (i.scopeAttachedAt) entry.scopeAttachedAt = String(i.scopeAttachedAt);
+    if (i.scopeAttachedBy) entry.scopeAttachedBy = String(i.scopeAttachedBy);
     if (i.group === "armas") {
+      var eqCats = OS.getEquippedCategories ? OS.getEquippedCategories(i) : [];
+      if (i.slotCategory) entry.slotCategory = String(i.slotCategory);
+      else if (eqCats.length) entry.slotCategory = eqCats[eqCats.length - 1];
+      if (Array.isArray(i.slotCategories) && i.slotCategories.length) entry.slotCategories = i.slotCategories.slice();
+      else if (eqCats.length) entry.slotCategories = eqCats.slice();
+      if (i.installedScopeId) entry.installedScopeId = String(i.installedScopeId);
+      if (i.installedScopeName) entry.installedScopeName = String(i.installedScopeName);
+      if (i.scopeName) entry.scopeName = String(i.scopeName);
       entry.ammoCurrent = i.ammoCurrent;
       entry.ammoMax = i.ammoMax;
       entry.autoReloadCount = i.autoReloadCount || 0;
@@ -2672,6 +2942,90 @@ OS.collectInventoryState = function () {
     }
     return entry;
   });
+};
+
+function getScopeInstallationFichaId(mesaState) {
+  var edit = mesaState.gmEditingSheet;
+  if (edit) return edit.mode === "custom" ? edit.customId || null : null;
+  return mesaState.playerFichaId || null;
+}
+
+/**
+ * Operação controlada e autoritativa de instalação 1:1 de Luneta Aprimorada em Arma de Fogo Longa (Fase C / Pacote 11.3B).
+ * Exige RPC gerenciar_acoplamento_luneta_ficha no servidor — nunca grava vínculo diretamente sem autorização do backend.
+ */
+OS.installScopeOnWeapon = async function (scopeItemId, weaponItemId, options) {
+  options = options || {};
+  if (OS.isReadOnlySheet) return { ok: false, errorCode: "READ_ONLY_SHEET" };
+  var activeMesa = OS.activeMesaState;
+  var st = activeMesa || {};
+  if (st.combateAtivo && st.combateAtivo.ativo) {
+    var combatMsg = "Não é permitido instalar luneta durante combate ativo.";
+    OS.showStorageFeedback(combatMsg, true);
+    return { ok: false, errorCode: "ACTIVE_COMBAT_BLOCKED", message: combatMsg };
+  }
+
+  var currentFichaId = getScopeInstallationFichaId(st);
+  var fichaId = options.fichaId || currentFichaId;
+  var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
+  if (!fichaId || !client || typeof client.rpc !== "function") {
+    var unavailMsg = "Instalação autoritativa de luneta requer ficha salva na mesa conectada ao servidor.";
+    OS.showStorageFeedback(unavailMsg, true);
+    return { ok: false, unavailable: true, errorCode: "SCOPE_BINDING_RPC_UNAVAILABLE", message: unavailMsg };
+  }
+
+  var editingSheetAtRequest = st.gmEditingSheet;
+  var filenameAtRequest = OS.activeCharacterFilename;
+  var itemsAtRequest = OS.inventoryItems;
+  var inventoryAtRequest = JSON.stringify(OS.collectInventoryState());
+  var opId = options.opId || ("scp_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10));
+  try {
+    var rpcRes = await client.rpc("gerenciar_acoplamento_luneta_ficha", {
+      p_ficha_id: fichaId,
+      p_operacao: "install",
+      p_scope_item_id: String(scopeItemId || ""),
+      p_weapon_item_id: String(weaponItemId || ""),
+      p_op_id: opId,
+      p_reason: options.reason || "Instalação explícita de Luneta Aprimorada pelo inventário"
+    });
+    if (rpcRes && rpcRes.error) {
+      var errMsg = String(rpcRes.error.message || "Falha ao instalar luneta no servidor.");
+      OS.showStorageFeedback(errMsg, true);
+      return { ok: false, errorCode: String(rpcRes.error.code || "RPC_ERROR"), message: errMsg };
+    }
+    var data = rpcRes && rpcRes.data ? rpcRes.data : null;
+    if (!data || data.ok !== true) {
+      var invMsg = "Resposta inválida do servidor ao instalar luneta.";
+      OS.showStorageFeedback(invMsg, true);
+      return { ok: false, errorCode: "INVALID_RPC_RESPONSE", message: invMsg };
+    }
+    var inventoryApplied = !!(
+      currentFichaId && fichaId === currentFichaId &&
+      !OS.isReadOnlySheet && OS.activeMesaState === activeMesa &&
+      st.gmEditingSheet === editingSheetAtRequest && getScopeInstallationFichaId(st) === fichaId &&
+      OS.activeCharacterFilename === filenameAtRequest && OS.inventoryItems === itemsAtRequest &&
+      JSON.stringify(OS.collectInventoryState()) === inventoryAtRequest &&
+      data.dados && Array.isArray(data.dados.inventoryItems)
+    );
+    if (inventoryApplied) {
+      OS.inventoryItems = normalizeSavedItems(data.dados.inventoryItems);
+      if (st && String(st.playerFichaId || "") === String(fichaId)) {
+        st._ownPlayerSheetDados = JSON.parse(JSON.stringify(data.dados));
+      }
+      OS.renderInventory();
+      syncInvTextarea();
+      syncEquipamentosTextarea();
+      if (typeof OS.renderMesaCombat === "function") OS.renderMesaCombat();
+    }
+    var successMsg = "✓ " + (data.scopeName || "Luneta Aprimorada") + " instalada em " + (data.weaponName || "arma") + ".";
+    if (!inventoryApplied) successMsg += " Reabra a ficha da instalação para atualizar o inventário.";
+    OS.showStorageFeedback(successMsg, false);
+    return Object.assign({}, data, { inventoryApplied: inventoryApplied });
+  } catch (err) {
+    var netMsg = String((err && err.message) || "Erro de rede ao instalar luneta.");
+    OS.showStorageFeedback(netMsg, true);
+    return { ok: false, errorCode: "NETWORK_ERROR", message: netMsg };
+  }
 };
 
 OS.applyInventoryState = function (state) {
@@ -2801,8 +3155,9 @@ OS.renderUpgradeComparisonForm = function (invItem) {
 };
 
 OS.openUpgradeItemModal = function (invId) {
+  if (OS.isReadOnlySheet) return;
   var invItem = OS.inventoryItems.find(function (i) { return i.id === invId; });
-  if (!invItem) return;
+  if (!isUpgradableItem(invItem)) return;
 
   var modal = document.getElementById("upgrade-item-modal");
   if (!modal) return;
@@ -2854,9 +3209,10 @@ OS.closeUpgradeItemModal = function () {
 };
 
 OS.runUpgradeItemTest = function (forcedRollTotal) {
+  if (OS.isReadOnlySheet) return null;
   var st = OS._upgradeModalState || {};
   var invItem = OS.inventoryItems.find(function (i) { return i.id === st.invId; });
-  if (!invItem) return null;
+  if (!isUpgradableItem(invItem)) return null;
 
   var skillSel = document.getElementById("upgrade-skill-select");
   var skillId = skillSel ? skillSel.value : "engenharia";
@@ -2921,11 +3277,12 @@ OS.runUpgradeItemTest = function (forcedRollTotal) {
 };
 
 OS.confirmUpgradeItem = function () {
+  if (OS.isReadOnlySheet) return false;
   var st = OS._upgradeModalState || {};
   if (!st.testPassed || !st.invId) return false;
 
   var invItem = OS.inventoryItems.find(function (i) { return i.id === st.invId; });
-  if (!invItem) return false;
+  if (!isUpgradableItem(invItem)) return false;
 
   if (!invItem.originalAttrs) {
     invItem.originalAttrs = Object.assign({}, invItem.attrs || {});

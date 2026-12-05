@@ -286,6 +286,9 @@ function stableAttrsKey(attrs) {
 export function canMergeInventoryStacks(a, b) {
   if (!a || !b || a.id === b.id) return false;
   if (a.equipped || b.equipped) return false;
+  if (a.attachedWeaponId || b.attachedWeaponId || a.installedScopeId || b.installedScopeId) {
+    return false;
+  }
   if (!!a.upgraded !== !!b.upgraded) return false;
   if (normalizeStorageLocation(a.storageLocation) !== normalizeStorageLocation(b.storageLocation)) {
     return false;

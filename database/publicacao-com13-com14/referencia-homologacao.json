@@ -1,0 +1,1833 @@
+{
+  "projeto": "igyupxczhczidfgtjiws",
+  "origem": "Pré-verificação em snapshot somente leitura, consulta de 01/12/2026. Comparar por assinatura e nome de objeto. OIDs e ACLs históricas dependem do ambiente.",
+  "ambiente": [
+    {
+      "banco": "postgres",
+      "versao": "17.12",
+      "instante": "2026-12-01T15:56:33.356042+00:00",
+      "operador": "postgres",
+      "somente_leitura": "on"
+    }
+  ],
+  "historico": [
+    {
+      "name": "homologacao_144_mapas_notas",
+      "partes": 1,
+      "version": "20261116214200",
+      "sha_texto_normalizado": "381025d3f2df010b485602eb5043c3191ada4fb2ce028f146e5bf48b89abf555"
+    },
+    {
+      "name": "xerife_6b_foundation",
+      "partes": 34,
+      "version": "20261117151310",
+      "sha_texto_normalizado": "807528fa8a8cd64155551bdb09d9b2c69fcea902598f83a454e3a4f905a847ed"
+    },
+    {
+      "name": "xerife_6b_instance_combat",
+      "partes": 51,
+      "version": "20261118101800",
+      "sha_texto_normalizado": "303b391e39e8a61dde6b8e650974cb0d0f482737fe33d2acb26952d32d9f41c6"
+    },
+    {
+      "name": "xerife_6b_instance_conflict_pt409",
+      "partes": 9,
+      "version": "20261118153000",
+      "sha_texto_normalizado": "51fd7f3de1777ab7d7d5943e42bf32754899af599a5f456c10d5479470e7badf"
+    },
+    {
+      "name": "com09_com12_reactions_and_opportunities",
+      "partes": 1,
+      "version": "20261119121535",
+      "sha_texto_normalizado": "169363a55b39d76a5f00a92ca602d42828c596bf94053dd66ef24dd8224eb830"
+    },
+    {
+      "name": "com13_progressive_aim",
+      "partes": 1,
+      "version": "20261119170417",
+      "sha_texto_normalizado": "3d4804fd3751005a6c0ebff213204669b60a00292a0691cd657dd134f65b048a"
+    },
+    {
+      "name": "com13_aim_integrity_hardening",
+      "partes": 1,
+      "version": "20261119201624",
+      "sha_texto_normalizado": "c3f4d7980d8c6a72164c14f70015ba4ca930cd8ef88776701098d6749b6bcdfe"
+    },
+    {
+      "name": "com13_aim_weapon_catalog_classification",
+      "partes": 1,
+      "version": "20261119203504",
+      "sha_texto_normalizado": "a05bea8961d7f583002099e435a24bb85f2645ceacd82da3ce76792499bae667"
+    },
+    {
+      "name": "com13_aim_scope_weapon_binding",
+      "partes": 1,
+      "version": "20261120145258",
+      "sha_texto_normalizado": "fa5cbffaf18fb6855e757b520f1c99aa4677f0dc48c860a66cf9436bac3024f3"
+    },
+    {
+      "name": "com13_aim_legacy_save_integrity",
+      "partes": 1,
+      "version": "20261126223006",
+      "sha_texto_normalizado": "461f65c74608be7eaeccf6d2b697d7ba5d888646fac171d472b3bf586b3d85e8"
+    },
+    {
+      "name": "com13_active_combat_sheet_integrity",
+      "partes": 1,
+      "version": "20261126223045",
+      "sha_texto_normalizado": "b85d0339a3c30958bea5369839519b4cd2ebdc26d4a22231acc594b37ceee050"
+    },
+    {
+      "name": "com14_persistencia_interrupcao_mira",
+      "partes": 1,
+      "version": "20261127172811",
+      "sha_texto_normalizado": "d1ac45f85cad9a06654b63480726f46bc6018969a1e70ac948a5f4abdbbb6911"
+    },
+    {
+      "name": "com14_conflito_versao_cliente",
+      "partes": 1,
+      "version": "20261127173607",
+      "sha_texto_normalizado": "e7e03b6044b2ca9abb936d84e14960bef1f51b1cc2a22c0f4dd8264dce4ed45b"
+    }
+  ],
+  "roles": [
+    {
+      "rolname": "anon"
+    },
+    {
+      "rolname": "authenticated"
+    },
+    {
+      "rolname": "service_role"
+    }
+  ],
+  "prerequisitos": [
+    {
+      "sinais": "public.mesa_combate_sinais",
+      "auth_uid": "auth.uid()",
+      "auth_role": "auth.role()",
+      "usuarios_auth": "auth.users"
+    }
+  ],
+  "contagens": [
+    {
+      "mesas": 2,
+      "fichas": 4,
+      "tokens": 9,
+      "membros": 4,
+      "combates_ativos": 0,
+      "estados_inesperados": 0
+    }
+  ],
+  "integridade_tokens": [
+    {
+      "tokens_pessoais_sem_ficha_ou_titular_compativel": 0
+    }
+  ],
+  "tabelas": [
+    {
+      "dono": "postgres",
+      "relacl": [
+        "postgres=arwdDxtm/postgres"
+      ],
+      "nspname": "com13_integridade",
+      "relname": "escrita_ordem",
+      "uso_anon": false,
+      "leitura_anon": false,
+      "insert_servico": false,
+      "relrowsecurity": true,
+      "uso_autenticado": false,
+      "leitura_autenticada": false,
+      "relforcerowsecurity": false
+    },
+    {
+      "dono": "postgres",
+      "relacl": [
+        "postgres=arwdDxtm/postgres"
+      ],
+      "nspname": "com13_integridade",
+      "relname": "operacoes_luneta",
+      "uso_anon": false,
+      "leitura_anon": false,
+      "insert_servico": false,
+      "relrowsecurity": true,
+      "uso_autenticado": false,
+      "leitura_autenticada": false,
+      "relforcerowsecurity": false
+    },
+    {
+      "dono": "postgres",
+      "relacl": [
+        "postgres=arwdDxtm/postgres"
+      ],
+      "nspname": "com14",
+      "relname": "interrupcoes",
+      "uso_anon": false,
+      "leitura_anon": false,
+      "insert_servico": false,
+      "relrowsecurity": true,
+      "uso_autenticado": false,
+      "leitura_autenticada": false,
+      "relforcerowsecurity": false
+    },
+    {
+      "dono": "postgres",
+      "relacl": [
+        "postgres=arwdDxtm/postgres",
+        "anon=arwdDxtm/postgres",
+        "authenticated=arwdDxtm/postgres",
+        "service_role=arwdDxtm/postgres"
+      ],
+      "nspname": "public",
+      "relname": "fichas",
+      "uso_anon": true,
+      "leitura_anon": true,
+      "insert_servico": true,
+      "relrowsecurity": true,
+      "uso_autenticado": true,
+      "leitura_autenticada": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "dono": "postgres",
+      "relacl": [
+        "postgres=arwdDxtm/postgres",
+        "anon=arwdDxtm/postgres",
+        "authenticated=arwdDxtm/postgres",
+        "service_role=arwdDxtm/postgres"
+      ],
+      "nspname": "public",
+      "relname": "membros_mesa",
+      "uso_anon": true,
+      "leitura_anon": true,
+      "insert_servico": true,
+      "relrowsecurity": true,
+      "uso_autenticado": true,
+      "leitura_autenticada": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "dono": "postgres",
+      "relacl": [
+        "postgres=arwdDxtm/postgres",
+        "service_role=arwdDxtm/postgres",
+        "authenticated=r/postgres"
+      ],
+      "nspname": "public",
+      "relname": "mesa_combate_sinais",
+      "uso_anon": true,
+      "leitura_anon": false,
+      "insert_servico": true,
+      "relrowsecurity": true,
+      "uso_autenticado": true,
+      "leitura_autenticada": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "dono": "postgres",
+      "relacl": [
+        "postgres=arwdDxtm/postgres",
+        "anon=arwdDxtm/postgres",
+        "authenticated=arwdDxtm/postgres",
+        "service_role=arwdDxtm/postgres"
+      ],
+      "nspname": "public",
+      "relname": "mesa_tokens",
+      "uso_anon": true,
+      "leitura_anon": true,
+      "insert_servico": true,
+      "relrowsecurity": true,
+      "uso_autenticado": true,
+      "leitura_autenticada": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "dono": "postgres",
+      "relacl": [
+        "postgres=arwdDxtm/postgres",
+        "anon=arwdDxtm/postgres",
+        "authenticated=arwdDxtm/postgres",
+        "service_role=arwdDxtm/postgres"
+      ],
+      "nspname": "public",
+      "relname": "mesas",
+      "uso_anon": true,
+      "leitura_anon": true,
+      "insert_servico": true,
+      "relrowsecurity": true,
+      "uso_autenticado": true,
+      "leitura_autenticada": true,
+      "relforcerowsecurity": false
+    }
+  ],
+  "funcoes": [
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "efccd0f11c7ac24707867114187ee9afae9ce424552748dba6aac05f250eabd7",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "com13_integridade.exigir_inventario_explicito()",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "746a5719709d9ecb8c459d092eb42337cfc13d21484d7bd5491ed62055697299",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "com13_integridade.gerenciar_acoplamento_luneta_ficha(uuid,text,text,text,text,text)",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "ab2bc8b6c0f4f350282defc8b965816515311ea031f288c89a6e1ec95407c56c",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "com13_integridade.gravar_estado_combate(uuid,text,jsonb)",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "c5ffda98db328d24b2e14c46ca69ae9c604e0da31fce53d82571b77bd98009e0",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "com13_integridade.identidades_ordem(jsonb)",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "e39357e08504ea9e1394bc920fcc874f60a8d4aeb462679619a9b8463fc09d9d",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "com13_integridade.inventario(jsonb)",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "c431a1f0ead7e45df241dfe48614b5a7277ff589d07bebf9962958130bdd8bad",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "com13_integridade.mesas_sem_combate(uuid,uuid,uuid)",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "3c71f071dcc7aa86b47dbac85ca77eadc567c19422f478fc917cc0de738647c7",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "com13_integridade.metadados_item(jsonb)",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "e24a74c0fc2a9f03dea311b449c5f464d7ad090b2b4c69d32d2ab1feeadb7d12",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "com13_integridade.proteger_exclusao_mesa()",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "4390c0fcf1addb0711c3661cb7d84718c631858f607fb6285e549f0dde970dd7",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "com13_integridade.proteger_ficha()",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "d0bb8063f2ae1ff946c5f9efef992513970cf75edc36eba2a0d568f524ca7ebf",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "com13_integridade.proteger_ordem()",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "662ac7a5c8b5f27ac91dc1b84ea6d5dc33101ea791d91668f8b5dff64d5cb4cb",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "com13_integridade.proteger_reuso_ficha()",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "6e062b2a924a6800cc5ff9e0045eee1e925241858b139512ad27f352bdda899e",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "com13_integridade.proteger_truncate_combate()",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "85be49b86ed697b78e5b9090633f8076487f7f44a0883293a577640c87c0e06a",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "com13_integridade.sincronizar_ficha_token()",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "428935aa46c0d73e375da5b12ca6313ce2a4c9b9f78f3c189dfbc68fa39a39d4",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "com13_integridade.usuario_na_mesa(uuid,uuid)",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "d30521850aa2da5d52c4e5e71a7eb1a75aa7bb8099f5db8f0bd8f4096eba032d",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "com13_integridade.verificar_formato_ordem(jsonb)",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "24902a2b209c70e9c0d7d3c13d03cac43716d4d239cef3b2c9272762bf611229",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "com13_integridade.verificar_par(jsonb,jsonb,uuid)",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "3655baadff97806295a4e3c64abdcd64fb052e75c18c1716486e35694d9d13db",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "com14.continuar_mira(jsonb,jsonb)",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "b6021b6e0b2c707f6c066653c6d512ca10824438c14df041a04d259a0a9dbbfc",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "com14.escrita_controlada()",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "74d16a8a27999d1774307ed35d62727fe597105612cfd8e5bccb8b5ca12e6c6f",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "com14.evento_atual(uuid,uuid,text,text)",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "21d8bbf85a61bb56ea2cab4cfd1763e2d82009fabc92fb281ac5dcd9be4efe77",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "com14.ficha_alterada()",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "db8fa62124d2ef49b6638dee3e51ff1a93d801e71169c1c0dc57942a1590878e",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "com14.incapacitacoes(jsonb)",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "ffa07c75e5298c64f84aad232bbde0775e8f9cf9a80d8889b89c48342da771b1",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "com14.interromper(uuid,uuid,uuid,uuid,text,uuid,bigint,text,text)",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres"
+      ],
+      "sha_ddl": "1fe8d1651879abd3801ef00ed1a3eff62eba872f9114e54695941ec4d072bb36",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "com14.movimento()",
+      "exec_servico": false,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "957c2e12f2b4dcf280715929e4560fd27813a6e282c4949ffb0b63643263406f",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.ajustar_fadiga_6b_instancia(uuid,uuid,bigint,integer,text)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "b42b576d2ee029e661411dc668c631bef29b2f280f6e64836e8acdea1048ae82",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.aplicar_dano_6b_instancia(uuid,uuid,bigint,integer,integer[],text)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "d1c58d67d4acda798b9ddd90f4c72d921df106e7102f70d588d235526a5f9227",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "public.atualizar_resumo_combate(uuid,jsonb)",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "4e124b7cd97d9cbc69fee57073277ec9dcad5bdb4166390b7671aee42adbe118",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.calcular_dado_mira_combate(integer,text,boolean)",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "7aa24bf47aaa04c9af4bf261800a78e86b3aead87d2c58a1d11c1496747dde12",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.calcular_fase_turno_combate(jsonb,jsonb,integer)",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "6de4229bc0fa8b92a934b4e3328dfadecf445ee15cbfddce8727a40f09175b2a",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "public.calcular_orcamento_inicial_combate(public.mesas,public.mesa_tokens,integer)",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "a4250938d811ec1e063a2f76f80602fec6b3f77d169641804b9964c18697ec18",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.classificar_arma_mira_combate(jsonb)",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "e5281439cc6f999ab7e2e6cf7c2a90bb7cc5cedde1f15204826874fecf57f1bb",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.consumir_6b_instancia(uuid,uuid,bigint,integer[],text)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "4e74b78a8a1183585a056605b9b71415cadb70a424237dbd6eea37186ac905dc",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.consumir_6b_xerife(uuid,text,bigint,integer[])",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "a38492794ad26d41a04107d130bbdb6bddececc7055b63790703f88fdaa4fd9e",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "public.criar_action_state_combate(public.mesas,uuid,uuid,integer,public.mesa_tokens,integer)",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "94ff9d514f7ff041810a44086c84147e939c74fe99ff0b0132274ad6e20e247b",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.curar_dano_6b_instancia(uuid,uuid,bigint,integer[],text)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "53e8196f58bdac5285833215692174be73f1779c48f8ed7193d10bf5b588c762",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.custo_canonico_acao_combate(text,integer,boolean,text)",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "33df93ce1e1467d89de399372c2c6bd31868a97f116273a520ce05167b384fe9",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.eh_item_luneta_aprimorada_mira(jsonb)",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "2979c9be43214721a6f56da8b08c86606c9c1c362aa861886b9984e9765ebca9",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.extrair_vinculos_luneta_ficha(jsonb)",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "f70b6a1ff1a9d37278464aa5e403b19e8c0fd18d931323e40f01abdd5de06b76",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "public.gerenciar_acao_combate(uuid,uuid,uuid,text,text,text,integer,text,boolean,boolean,uuid,integer,bigint,text)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "41705526e53720e24707eaf4e03724ccd20fd4234e9afc49631db9925b1f29f4",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "public.gerenciar_acoplamento_luneta_ficha(uuid,text,text,text,text,text)",
+      "exec_servico": false,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "d4587cfed1682388cce05bf82f9f624f386f5b6a1ac1b9762453bc32aa505ddb",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.gerenciar_combate_cliente(uuid,text,bigint,jsonb,uuid,uuid)",
+      "exec_servico": false,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "11ee8b65962e0c7e77b7279ffe6b5a9dac933e5f0ae01e135e6b695d3c18a64b",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "public.gerenciar_combate(uuid,text,bigint,jsonb,uuid,uuid)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "255cc9f1c69c87ec7525605c34d781868242c2b88c084a0daae6eac4a293d5a5",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "public.gerenciar_mira_combate(uuid,uuid,uuid,text,text,text,text,text,boolean,boolean,uuid,jsonb,uuid,integer,bigint,bigint,text)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "01317105b91c48dc9dae4efd4210f48d94744cdb8768bffc2e6a10595b098f61",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "public.gerenciar_reacao_combate(uuid,uuid,uuid,text,text,text,integer,text,text,uuid,numeric,boolean,text,boolean,boolean,text,uuid,integer,bigint,bigint,text)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "ef5284ab79cc821e1431bd7fccb020b819adcd2b2e1cee492a176a96c37d274b",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.inicializar_6b_instancia(uuid,uuid,integer[],text,uuid,uuid,text,text,integer,integer[],integer[],integer[])",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "54083958ee630b4070506b073bc17dabbf5b35381ddafd73e2d955c0da6e5553",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.inspecionar_equipamento_mira_combate(jsonb,text,text)",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "32635e7a56ddb5f12bf8bba11d97e8545758755aee77951f64bfca2754a1139a",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "public.interromper_mira_xerife(uuid,uuid,uuid,uuid,text,uuid,bigint,text)",
+      "exec_servico": false,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "daa283ba43c5efd16db07e7c43dd88175f62e03204f52dd8baf1d51e25026bdf",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.item_combate_v2(public.mesa_tokens,integer,integer,text,boolean,jsonb)",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "3d7b26fd9db7464f7816fc71618214bb51d977d028fdd027d8abbf98239575bb",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.item_combate(public.mesa_tokens,integer,text,boolean)",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "b20dbdf04ce45efc21ae5d4df20f86196324289d57e34a7e7cb303d996da6964",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.ler_6b_instancia(uuid,uuid)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "2d51e8c6a4deba69941478f2408fa9abf29ddf6cd23103d6b3b45a9145f39cc6",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.ler_6b_xerife(uuid,text)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "663723287017a23123720ce32af00fa3d30031fcf84a45f621d7a49a627959ae",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "public.obter_combate_publico(uuid)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "d9c3ce23d772f8677f8719fb2b39503ccf2375ce7afbc7c93a7d6a9483f0f3a3",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.presenca_6b_xerife(uuid,uuid,uuid,boolean)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "ccf21955f139e54c3fded18e89b0f03d3aee9c6399fa1e382875b6296dc777da",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.remover_6b_instancia(uuid,uuid)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "b6670d5e6a992aae8b46bc327a3c0ea26653b80df8c66232f76c51a49db30825",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.renovar_6b_instancia(uuid,uuid,bigint,text,boolean)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "bbf0f25f4ebe5079109696205699ebb79fbf5daedac94ad4baee3d643edc40c3",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.renovar_6b_xerife(uuid,text,bigint)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "fd80e40dffeb9f0be5cd999dc3311984a4890cbfdc0f64357d8a176affd13e42",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.rolar_6b_instancia(uuid,uuid,bigint,text)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres",
+        "authenticated=X/postgres"
+      ],
+      "sha_ddl": "61df671bdca73fd64e9b755ef160eb7dbc9e00f1c0ff1fed4b5e249a3f4a35bc",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.rolar_6b_xerife(uuid,text,bigint)",
+      "exec_servico": true,
+      "exec_autenticado": true
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "da88da3651054d7b98dfcfa6354d0c7c2996b35d40104021e24e9ca1cf48c5ae",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "public.sinalizar_mudanca_combate()",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "6eaee38d2c2d16d78ae0891aa52ef083c95f3b13874a3a80128c236f42d16ac7",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": false,
+      "assinatura": "public.validar_estrutura_vinculos_luneta(jsonb)",
+      "exec_servico": true,
+      "exec_autenticado": false
+    },
+    {
+      "dono": "postgres",
+      "proacl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "sha_ddl": "b9cfe0019fbd4234054ffe9e17cfb60848bac05397828b8014a5ab1ec1616eaf",
+      "exec_anon": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "prosecdef": true,
+      "assinatura": "public.validar_integridade_acoplamento_luneta_ficha()",
+      "exec_servico": true,
+      "exec_autenticado": false
+    }
+  ],
+  "triggers": [
+    {
+      "tabela": "public.mesas",
+      "tgname": "combate_estado_sinal",
+      "definicao": "CREATE TRIGGER combate_estado_sinal AFTER UPDATE OF combate_ativo ON public.mesas FOR EACH ROW EXECUTE FUNCTION public.sinalizar_mudanca_combate()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesas",
+      "tgname": "sincronizar_iniciativa_cena_tokens",
+      "definicao": "CREATE TRIGGER sincronizar_iniciativa_cena_tokens AFTER UPDATE OF cena_ativa ON public.mesas FOR EACH ROW EXECUTE FUNCTION public.sincronizar_iniciativa_cena_tokens()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesas",
+      "tgname": "status_cena_fonte",
+      "definicao": "CREATE TRIGGER status_cena_fonte AFTER UPDATE OF cena_ativa ON public.mesas FOR EACH ROW EXECUTE FUNCTION public.atualizar_status_tokens_trigger()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesas",
+      "tgname": "trg_com13_proteger_exclusao_mesa",
+      "definicao": "CREATE TRIGGER trg_com13_proteger_exclusao_mesa BEFORE DELETE ON public.mesas FOR EACH ROW EXECUTE FUNCTION com13_integridade.proteger_exclusao_mesa()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesas",
+      "tgname": "trg_com13_proteger_ordem",
+      "definicao": "CREATE TRIGGER trg_com13_proteger_ordem BEFORE INSERT OR UPDATE OF combate_ativo, id ON public.mesas FOR EACH ROW EXECUTE FUNCTION com13_integridade.proteger_ordem()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesas",
+      "tgname": "trg_com13_proteger_truncate",
+      "definicao": "CREATE TRIGGER trg_com13_proteger_truncate BEFORE TRUNCATE ON public.mesas FOR EACH STATEMENT EXECUTE FUNCTION com13_integridade.proteger_truncate_combate()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesas",
+      "tgname": "trg_z_com14_escrita",
+      "definicao": "CREATE TRIGGER trg_z_com14_escrita BEFORE UPDATE OF combate_ativo ON public.mesas FOR EACH ROW WHEN ((old.combate_ativo IS DISTINCT FROM new.combate_ativo)) EXECUTE FUNCTION com14.escrita_controlada()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesas",
+      "tgname": "trigger_sinalizar_mapa",
+      "definicao": "CREATE TRIGGER trigger_sinalizar_mapa AFTER INSERT OR UPDATE OF mapas, mapa_ativo_jogadores_id ON public.mesas FOR EACH ROW EXECUTE FUNCTION public.sinalizar_mudanca_mapa()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesas",
+      "tgname": "validar_mapas_mesa",
+      "definicao": "CREATE TRIGGER validar_mapas_mesa BEFORE INSERT OR UPDATE OF mapas, mapa_ativo_jogadores_id ON public.mesas FOR EACH ROW EXECUTE FUNCTION public.validar_mapas_mesa()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesas",
+      "tgname": "validar_notas_mestre",
+      "definicao": "CREATE TRIGGER validar_notas_mestre BEFORE UPDATE OF notas_mestre ON public.mesas FOR EACH ROW EXECUTE FUNCTION public.validar_notas_mestre()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.fichas",
+      "tgname": "com13_requer_inventario_explicito",
+      "definicao": "CREATE TRIGGER com13_requer_inventario_explicito BEFORE UPDATE ON public.fichas FOR EACH ROW WHEN (((jsonb_typeof((old.dados -> 'inventoryItems'::text)) = 'array'::text) AND (jsonb_typeof((new.dados -> 'inventoryItems'::text)) IS DISTINCT FROM 'array'::text))) EXECUTE FUNCTION com13_integridade.exigir_inventario_explicito()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.fichas",
+      "tgname": "preservar_recibos_inventario",
+      "definicao": "CREATE TRIGGER preservar_recibos_inventario BEFORE UPDATE OF dados ON public.fichas FOR EACH ROW EXECUTE FUNCTION public.preservar_recibos_inventario()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.fichas",
+      "tgname": "sincronizar_iniciativa_ficha_token",
+      "definicao": "CREATE TRIGGER sincronizar_iniciativa_ficha_token AFTER INSERT OR UPDATE OF dados, mesa_id ON public.fichas FOR EACH ROW EXECUTE FUNCTION public.sincronizar_iniciativa_ficha_token()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.fichas",
+      "tgname": "status_ficha_fonte",
+      "definicao": "CREATE TRIGGER status_ficha_fonte AFTER INSERT OR UPDATE OF dados ON public.fichas FOR EACH ROW EXECUTE FUNCTION public.atualizar_status_tokens_trigger()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.fichas",
+      "tgname": "trg_com13_proteger_reuso_ficha",
+      "definicao": "CREATE TRIGGER trg_com13_proteger_reuso_ficha AFTER INSERT ON public.fichas FOR EACH ROW EXECUTE FUNCTION com13_integridade.proteger_reuso_ficha()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.fichas",
+      "tgname": "trg_com13_proteger_truncate",
+      "definicao": "CREATE TRIGGER trg_com13_proteger_truncate BEFORE TRUNCATE ON public.fichas FOR EACH STATEMENT EXECUTE FUNCTION com13_integridade.proteger_truncate_combate()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.fichas",
+      "tgname": "trg_com14_ficha",
+      "definicao": "CREATE TRIGGER trg_com14_ficha AFTER UPDATE OF dados ON public.fichas FOR EACH ROW WHEN ((((old.dados -> 'activeConditions'::text) IS DISTINCT FROM (new.dados -> 'activeConditions'::text)) OR ((old.dados -> 'inventoryItems'::text) IS DISTINCT FROM (new.dados -> 'inventoryItems'::text)))) EXECUTE FUNCTION com14.ficha_alterada()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.fichas",
+      "tgname": "trg_validar_acoplamento_luneta_ficha",
+      "definicao": "CREATE TRIGGER trg_validar_acoplamento_luneta_ficha BEFORE INSERT OR DELETE OR UPDATE ON public.fichas FOR EACH ROW EXECUTE FUNCTION com13_integridade.proteger_ficha()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "tgname": "combate_token_sinal",
+      "definicao": "CREATE TRIGGER combate_token_sinal AFTER INSERT OR DELETE OR UPDATE ON public.mesa_tokens FOR EACH ROW EXECUTE FUNCTION public.sinalizar_mudanca_combate()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "tgname": "inicializar_iniciativa_jogador_token",
+      "definicao": "CREATE TRIGGER inicializar_iniciativa_jogador_token BEFORE INSERT ON public.mesa_tokens FOR EACH ROW EXECUTE FUNCTION public.inicializar_iniciativa_jogador_token()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "tgname": "mapa_token_sinal",
+      "definicao": "CREATE TRIGGER mapa_token_sinal AFTER INSERT OR DELETE OR UPDATE ON public.mesa_tokens FOR EACH ROW EXECUTE FUNCTION public.sinalizar_mudanca_mapa()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "tgname": "proteger_campos_token",
+      "definicao": "CREATE TRIGGER proteger_campos_token BEFORE UPDATE ON public.mesa_tokens FOR EACH ROW EXECUTE FUNCTION public.proteger_campos_token()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "tgname": "status_token_fonte",
+      "definicao": "CREATE TRIGGER status_token_fonte AFTER INSERT OR UPDATE OF mapa_id, owner_ref, owner_type ON public.mesa_tokens FOR EACH ROW EXECUTE FUNCTION public.atualizar_status_tokens_trigger()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "tgname": "trg_com13_proteger_truncate",
+      "definicao": "CREATE TRIGGER trg_com13_proteger_truncate BEFORE TRUNCATE ON public.mesa_tokens FOR EACH STATEMENT EXECUTE FUNCTION com13_integridade.proteger_truncate_combate()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "tgname": "trg_com13_sincronizar_ficha_token",
+      "definicao": "CREATE TRIGGER trg_com13_sincronizar_ficha_token BEFORE INSERT OR DELETE OR UPDATE OF id, mesa_id, mapa_id, owner_type, owner_ref, owner_user_id ON public.mesa_tokens FOR EACH ROW EXECUTE FUNCTION com13_integridade.sincronizar_ficha_token()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "tgname": "trg_com14_movimento",
+      "definicao": "CREATE TRIGGER trg_com14_movimento AFTER UPDATE ON public.mesa_tokens FOR EACH ROW WHEN ((((old.grid_x IS DISTINCT FROM new.grid_x) OR (old.grid_y IS DISTINCT FROM new.grid_y)) OR (old.mapa_id IS DISTINCT FROM new.mapa_id))) EXECUTE FUNCTION com14.movimento()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "tgname": "trg_mesa_tokens_sync_6b_instancia",
+      "definicao": "CREATE TRIGGER trg_mesa_tokens_sync_6b_instancia AFTER INSERT OR UPDATE OF mapa_id, owner_ref, owner_type ON public.mesa_tokens FOR EACH ROW EXECUTE FUNCTION xerife_6b.sincronizar_vinculo_token_instancia()",
+      "tgenabled": "O"
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "tgname": "validar_mapa_token",
+      "definicao": "CREATE TRIGGER validar_mapa_token BEFORE INSERT OR UPDATE OF mapa_id, mesa_id ON public.mesa_tokens FOR EACH ROW EXECUTE FUNCTION public.validar_mapa_token()",
+      "tgenabled": "O"
+    }
+  ],
+  "constraints": [
+    {
+      "tabela": "public.mesas",
+      "conname": "mesas_codigo_convite_key",
+      "definicao": "UNIQUE (codigo_convite)",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.mesas",
+      "conname": "mesas_mestre_id_fkey",
+      "definicao": "FOREIGN KEY (mestre_id) REFERENCES public.usuarios(id) ON DELETE CASCADE",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.mesas",
+      "conname": "mesas_pkey",
+      "definicao": "PRIMARY KEY (id)",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.membros_mesa",
+      "conname": "membros_mesa_mesa_id_fkey",
+      "definicao": "FOREIGN KEY (mesa_id) REFERENCES public.mesas(id) ON DELETE CASCADE",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.membros_mesa",
+      "conname": "membros_mesa_mesa_id_usuario_id_key",
+      "definicao": "UNIQUE (mesa_id, usuario_id)",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.membros_mesa",
+      "conname": "membros_mesa_pkey",
+      "definicao": "PRIMARY KEY (id)",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.membros_mesa",
+      "conname": "membros_mesa_usuario_id_fkey",
+      "definicao": "FOREIGN KEY (usuario_id) REFERENCES public.usuarios(id) ON DELETE CASCADE",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.fichas",
+      "conname": "fichas_mesa_id_fkey",
+      "definicao": "FOREIGN KEY (mesa_id) REFERENCES public.mesas(id) ON DELETE SET NULL",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.fichas",
+      "conname": "fichas_pkey",
+      "definicao": "PRIMARY KEY (id)",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.fichas",
+      "conname": "fichas_usuario_id_fkey",
+      "definicao": "FOREIGN KEY (usuario_id) REFERENCES public.usuarios(id) ON DELETE CASCADE",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "conname": "mesa_tokens_mesa_id_fkey",
+      "definicao": "FOREIGN KEY (mesa_id) REFERENCES public.mesas(id) ON DELETE CASCADE",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "conname": "mesa_tokens_mesa_mapa_owner_unique",
+      "definicao": "UNIQUE (mesa_id, mapa_id, owner_type, owner_ref)",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "conname": "mesa_tokens_owner_type_check",
+      "definicao": "CHECK (((owner_type)::text = ANY (ARRAY[('player'::character varying)::text, ('creature'::character varying)::text])))",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "conname": "mesa_tokens_owner_user_id_fkey",
+      "definicao": "FOREIGN KEY (owner_user_id) REFERENCES public.usuarios(id) ON DELETE CASCADE",
+      "convalidated": true
+    },
+    {
+      "tabela": "public.mesa_tokens",
+      "conname": "mesa_tokens_pkey",
+      "definicao": "PRIMARY KEY (id)",
+      "convalidated": true
+    },
+    {
+      "tabela": "com13_integridade.operacoes_luneta",
+      "conname": "operacoes_luneta_check",
+      "definicao": "CHECK (((resultado IS NULL) OR (transacao_pendente IS NULL)))",
+      "convalidated": true
+    },
+    {
+      "tabela": "com13_integridade.operacoes_luneta",
+      "conname": "operacoes_luneta_ficha_id_fkey",
+      "definicao": "FOREIGN KEY (ficha_id) REFERENCES public.fichas(id) ON DELETE CASCADE",
+      "convalidated": true
+    },
+    {
+      "tabela": "com13_integridade.operacoes_luneta",
+      "conname": "operacoes_luneta_pkey",
+      "definicao": "PRIMARY KEY (ficha_id, op_id)",
+      "convalidated": true
+    },
+    {
+      "tabela": "com13_integridade.escrita_ordem",
+      "conname": "escrita_ordem_acao_check",
+      "definicao": "CHECK ((acao = ANY (ARRAY['iniciar'::text, 'adicionar'::text, 'encerrar'::text])))",
+      "convalidated": true
+    },
+    {
+      "tabela": "com13_integridade.escrita_ordem",
+      "conname": "escrita_ordem_pkey",
+      "definicao": "PRIMARY KEY (mesa_id)",
+      "convalidated": true
+    },
+    {
+      "tabela": "com14.interrupcoes",
+      "conname": "interrupcoes_mesa_fkey",
+      "definicao": "FOREIGN KEY (mesa) REFERENCES public.mesas(id) ON DELETE CASCADE",
+      "convalidated": true
+    },
+    {
+      "tabela": "com14.interrupcoes",
+      "conname": "interrupcoes_pkey",
+      "definicao": "PRIMARY KEY (mesa, operacao)",
+      "convalidated": true
+    }
+  ],
+  "politicas": [
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "fichas",
+      "permissive": "PERMISSIVE",
+      "policyname": "Criar ficha própria",
+      "schemaname": "public",
+      "with_check": "(auth.uid() = usuario_id)"
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "(auth.uid() = usuario_id)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "fichas",
+      "permissive": "PERMISSIVE",
+      "policyname": "Deletar apenas ficha própria",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "(auth.uid() = usuario_id)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "fichas",
+      "permissive": "PERMISSIVE",
+      "policyname": "Editar apenas ficha própria",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "((usuario_id = ( SELECT auth.uid() AS uid)) OR ((mesa_id IS NOT NULL) AND public.is_mestre_da_mesa(mesa_id)))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "fichas",
+      "permissive": "PERMISSIVE",
+      "policyname": "Jogadores leem suas fichas",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "((usuario_id = auth.uid()) OR public.is_mestre_da_mesa(mesa_id))",
+      "roles": [
+        "public"
+      ],
+      "tablename": "membros_mesa",
+      "permissive": "PERMISSIVE",
+      "policyname": "membros_delete_self_or_mestre",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "membros_mesa",
+      "permissive": "PERMISSIVE",
+      "policyname": "membros_insert_mestre_self",
+      "schemaname": "public",
+      "with_check": "((usuario_id = ( SELECT auth.uid() AS uid)) AND ((cargo)::text = 'mestre'::text) AND public.is_mestre_da_mesa(mesa_id))"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "((usuario_id = auth.uid()) OR public.is_mestre_da_mesa(mesa_id))",
+      "roles": [
+        "public"
+      ],
+      "tablename": "membros_mesa",
+      "permissive": "PERMISSIVE",
+      "policyname": "membros_select_own_or_mestre",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(public.is_mestre_da_mesa(mesa_id) OR (mesa_id IN ( SELECT mm.mesa_id\n   FROM public.membros_mesa mm\n  WHERE (mm.usuario_id = ( SELECT auth.uid() AS uid)))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mesa_combate_sinais",
+      "permissive": "PERMISSIVE",
+      "policyname": "combate_sinais_select_membros",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "public.is_mestre_da_mesa(mesa_id)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mesa_tokens",
+      "permissive": "PERMISSIVE",
+      "policyname": "mesa_tokens_delete_mestre_only",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mesa_tokens",
+      "permissive": "PERMISSIVE",
+      "policyname": "mesa_tokens_insert_mestre_only",
+      "schemaname": "public",
+      "with_check": "public.is_mestre_da_mesa(mesa_id)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(public.is_mestre_da_mesa(mesa_id) OR (public.mapa_visivel_ao_usuario(mesa_id, mapa_id) AND (visible_to_players OR (owner_user_id = auth.uid()))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mesa_tokens",
+      "permissive": "PERMISSIVE",
+      "policyname": "mesa_tokens_select_members_or_mestre",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "(public.is_mestre_da_mesa(mesa_id) OR (public.mapa_visivel_ao_usuario(mesa_id, mapa_id) AND ((owner_type)::text = 'player'::text) AND (owner_user_id = auth.uid())))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mesa_tokens",
+      "permissive": "PERMISSIVE",
+      "policyname": "mesa_tokens_update_mestre_or_owner",
+      "schemaname": "public",
+      "with_check": "(public.is_mestre_da_mesa(mesa_id) OR (public.mapa_visivel_ao_usuario(mesa_id, mapa_id) AND ((owner_type)::text = 'player'::text) AND (owner_user_id = auth.uid())))"
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "(mestre_id = auth.uid())",
+      "roles": [
+        "public"
+      ],
+      "tablename": "mesas",
+      "permissive": "PERMISSIVE",
+      "policyname": "mesas_delete_only_mestre",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "public"
+      ],
+      "tablename": "mesas",
+      "permissive": "PERMISSIVE",
+      "policyname": "mesas_insert_as_mestre",
+      "schemaname": "public",
+      "with_check": "(mestre_id = auth.uid())"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(mestre_id = ( SELECT auth.uid() AS uid))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mesas",
+      "permissive": "PERMISSIVE",
+      "policyname": "mesas_select_mestre",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "(mestre_id = auth.uid())",
+      "roles": [
+        "public"
+      ],
+      "tablename": "mesas",
+      "permissive": "PERMISSIVE",
+      "policyname": "mesas_update_only_mestre",
+      "schemaname": "public",
+      "with_check": null
+    }
+  ],
+  "realtime": [
+    {
+      "tablename": "eventos_mesa",
+      "schemaname": "public"
+    },
+    {
+      "tablename": "fichas",
+      "schemaname": "public"
+    },
+    {
+      "tablename": "itens_entregues_pendentes",
+      "schemaname": "public"
+    },
+    {
+      "tablename": "mesa_6b_aberto",
+      "schemaname": "public"
+    },
+    {
+      "tablename": "mesa_6b_instancia",
+      "schemaname": "public"
+    },
+    {
+      "tablename": "mesa_combate_sinais",
+      "schemaname": "public"
+    },
+    {
+      "tablename": "mesa_mapa_sinais",
+      "schemaname": "public"
+    },
+    {
+      "tablename": "mesa_token_status",
+      "schemaname": "public"
+    },
+    {
+      "tablename": "mesa_tokens",
+      "schemaname": "public"
+    },
+    {
+      "tablename": "mesas",
+      "schemaname": "public"
+    }
+  ],
+  "esperas": [
+    {
+      "esperas_nas_tabelas": 0
+    }
+  ],
+  "avisos": [
+    {
+      "codigo": "rls_enabled_no_policy",
+      "nivel": "INFO",
+      "quantidade": 6,
+      "objetos": [
+        "escrita_ordem",
+        "operacoes_luneta",
+        "interrupcoes",
+        "conjuntos",
+        "instancia_operacoes",
+        "presencas"
+      ],
+      "referencia": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+    },
+    {
+      "codigo": "anon_security_definer_function_executable",
+      "nivel": "WARN",
+      "quantidade": 4,
+      "objetos": [
+        "entrar_mesa_por_codigo",
+        "handle_new_user",
+        "iniciar_nova_sessao_mesa",
+        "is_mestre_da_mesa"
+      ],
+      "referencia": "https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable"
+    },
+    {
+      "codigo": "authenticated_security_definer_function_executable",
+      "nivel": "WARN",
+      "quantidade": 22,
+      "objetos": [
+        "confirmar_entrega_item",
+        "definir_visibilidade_token",
+        "entrar_mesa_por_codigo",
+        "entrar_na_mesa_por_codigo",
+        "enviar_item_para_jogador",
+        "gerenciar_acao_combate",
+        "gerenciar_acoplamento_luneta_ficha",
+        "gerenciar_combate",
+        "gerenciar_mapas",
+        "gerenciar_mira_combate",
+        "gerenciar_reacao_combate",
+        "handle_new_user",
+        "iniciar_nova_sessao_mesa",
+        "interromper_mira_xerife",
+        "is_mestre_da_mesa",
+        "listar_mesas_acessiveis",
+        "mapa_visivel_ao_usuario",
+        "obter_cena_publica",
+        "obter_combate_publico",
+        "obter_mapa_publico",
+        "pode_ler_arquivo_mapa",
+        "sincronizar_token_status"
+      ],
+      "referencia": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable"
+    },
+    {
+      "codigo": "auth_leaked_password_protection",
+      "nivel": "WARN",
+      "quantidade": 1,
+      "objetos": [
+        "auth_leaked_password_protection"
+      ],
+      "referencia": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+    }
+  ]
+}

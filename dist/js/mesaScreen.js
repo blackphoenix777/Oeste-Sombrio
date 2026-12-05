@@ -5,7 +5,7 @@
  * Compilado de Magias somente leitura e Modal de Resumo de Regras (#regras-modal).
  */
 import { OS } from "./app.js";
-import { computeTurnActionBudget, resolveIndividual6BInitiative, resolveCombatantInitiativeMode, computeCascadeInitiatives, extractMonsterFixedActions, inspectCombatConditionsForActions, evaluateSheetOverloadForActions, CANONICAL_ACTION_COSTS, ALLOWED_REACTION_ACTION_TYPES, resolveCanonicalActionCost, createCombatantActionState, computeAvailableActionsFromState, hasPendingActionReservations, applyActionControllerOperation, GRID_SQUARE_METERS, DEFAULT_MELEE_REACH_METERS, CONTEXTUAL_ACTION_CATALOG, getContextualActionSpec, deriveCombatantTurnPhase, getTurnPhaseLabel, summarizeCombatantActionEconomy, computeGridDistanceBetweenTokens, inspectPassiveSkillForReaction, evaluateContextualOpportunity, evaluateContextualBarCommands, applyFatigueCascadeToInstanceRoll, createOwn6BInstanceStateContract, validateAndProjectOwn6BInstanceCommand, extractOwn6BTemplate, entityHasExplicitOwn6B } from "./rules/index.js";
+import { computeTurnActionBudget, resolveIndividual6BInitiative, resolveCombatantInitiativeMode, computeCascadeInitiatives, extractMonsterFixedActions, inspectCombatConditionsForActions, evaluateSheetOverloadForActions, CANONICAL_ACTION_COSTS, ALLOWED_REACTION_ACTION_TYPES, resolveCanonicalActionCost, createCombatantActionState, computeAvailableActionsFromState, hasPendingActionReservations, applyActionControllerOperation, GRID_SQUARE_METERS, DEFAULT_MELEE_REACH_METERS, CONTEXTUAL_ACTION_CATALOG, getContextualActionSpec, deriveCombatantTurnPhase, getTurnPhaseLabel, summarizeCombatantActionEconomy, computeGridDistanceBetweenTokens, inspectPassiveSkillForReaction, evaluateContextualOpportunity, evaluateContextualBarCommands, AIM_PROGRESSION_DICE, AIM_MIN_ACTIONS, AIM_MAX_ACTIONS_STANDARD, AIM_MAX_ACTIONS_SCOPED_LONG_GUN, AIM_ELEVATED_LONG_GUN_BONUS, AIM_ACTION_COST_PER_STEP, AIM_ELIGIBLE_WEAPON_CATEGORIES, AIM_STATUS, normalizeAimWeaponCategory, isRangedWeaponEligibleForAim, classifyWeaponForAim, isEnhancedScopeItem, getScopeBindingSummaryForSheet, getEquippedRangedWeaponsForAim, detectScopeEquipmentForLongGun, getAimMaxActions, computeAimProgression, normalizeCombatantAimState, evaluateAimActionEligibility, rollAimBonusDie, applyAimBonusToRangedAttack, applyFatigueCascadeToInstanceRoll, createOwn6BInstanceStateContract, validateAndProjectOwn6BInstanceCommand, extractOwn6BTemplate, entityHasExplicitOwn6B } from "./rules/index.js";
 
 var BESTIARIO_INDEX_URL = "data/bestiario/bestiario-index.json";
 var SCENE_LS_PREFIX = "oesteSombrioMesaScene_";
@@ -923,6 +923,24 @@ if (typeof evaluateContextualOpportunity === "function") {
 if (typeof evaluateContextualBarCommands === "function") {
   OS.evaluateContextualBarCommands = evaluateContextualBarCommands;
 }
+if (typeof AIM_PROGRESSION_DICE !== "undefined") OS.AIM_PROGRESSION_DICE = AIM_PROGRESSION_DICE;
+if (typeof AIM_MAX_ACTIONS_STANDARD !== "undefined") OS.AIM_MAX_ACTIONS_STANDARD = AIM_MAX_ACTIONS_STANDARD;
+if (typeof AIM_MAX_ACTIONS_SCOPED_LONG_GUN !== "undefined") OS.AIM_MAX_ACTIONS_SCOPED_LONG_GUN = AIM_MAX_ACTIONS_SCOPED_LONG_GUN;
+if (typeof AIM_ELEVATED_LONG_GUN_BONUS !== "undefined") OS.AIM_ELEVATED_LONG_GUN_BONUS = AIM_ELEVATED_LONG_GUN_BONUS;
+if (typeof AIM_STATUS !== "undefined") OS.AIM_STATUS = AIM_STATUS;
+if (typeof normalizeAimWeaponCategory === "function") OS.normalizeAimWeaponCategory = normalizeAimWeaponCategory;
+if (typeof isRangedWeaponEligibleForAim === "function") OS.isRangedWeaponEligibleForAim = isRangedWeaponEligibleForAim;
+if (typeof classifyWeaponForAim === "function") OS.classifyWeaponForAim = classifyWeaponForAim;
+if (typeof isEnhancedScopeItem === "function") OS.isEnhancedScopeItem = isEnhancedScopeItem;
+if (typeof getScopeBindingSummaryForSheet === "function") OS.getScopeBindingSummaryForSheet = getScopeBindingSummaryForSheet;
+if (typeof getEquippedRangedWeaponsForAim === "function") OS.getEquippedRangedWeaponsForAim = getEquippedRangedWeaponsForAim;
+if (typeof detectScopeEquipmentForLongGun === "function") OS.detectScopeEquipmentForLongGun = detectScopeEquipmentForLongGun;
+if (typeof getAimMaxActions === "function") OS.getAimMaxActions = getAimMaxActions;
+if (typeof computeAimProgression === "function") OS.computeAimProgression = computeAimProgression;
+if (typeof normalizeCombatantAimState === "function") OS.normalizeCombatantAimState = normalizeCombatantAimState;
+if (typeof evaluateAimActionEligibility === "function") OS.evaluateAimActionEligibility = evaluateAimActionEligibility;
+if (typeof rollAimBonusDie === "function") OS.rollAimBonusDie = rollAimBonusDie;
+if (typeof applyAimBonusToRangedAttack === "function") OS.applyAimBonusToRangedAttack = applyAimBonusToRangedAttack;
 if (typeof applyFatigueCascadeToInstanceRoll === "function" && !OS.applyFatigueCascadeToInstanceRoll) {
   OS.applyFatigueCascadeToInstanceRoll = applyFatigueCascadeToInstanceRoll;
 }
@@ -3781,8 +3799,10 @@ OS.subscribeMesaRealtimeChannel = function (mesaId, opts) {
     if (!st || OS.activeMesaChannel !== channel) return;
     if (!st.isMestre && st.playerFichaId && String(st.playerFichaId) === String(updatedFicha.id)) {
       if (updatedFicha.dados && typeof updatedFicha.dados === "object") {
+        st._ownPlayerSheetDados = deepClone(updatedFicha.dados);
         OS.applyState(updatedFicha.dados, { readOnlyMode: false });
         if (OS.renderFateTokens) OS.renderFateTokens();
+        if (OS.renderMesaCombat) OS.renderMesaCombat();
       }
     }
     if (st.isMestre && Array.isArray(st.playerSheets)) {
@@ -4512,6 +4532,7 @@ OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
   var dados = deepClone(existingDados);
   dados.freeEdit = false;
   dados.mesa_id = mesaId;
+  OS.activeMesaState._ownPlayerSheetDados = deepClone(dados);
   OS.clearForm({ freeEdit: false });
   OS.applyState(dados, { readOnlyMode: false });
   if (fichaRow.nome_personagem && !dados.nome) {
@@ -4523,6 +4544,7 @@ OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
   OS.activeCharacterFilename = OS.toCharacterFilename(charName);
   OS.activeCharacterMesaId = mesaId;
   OS.initCylinder();
+  if (OS.renderMesaCombat) OS.renderMesaCombat();
 };
 
 OS.leaveMesaScreen = async function () {
@@ -4576,6 +4598,8 @@ OS.leaveMesaScreen = async function () {
   OS.activeMesaState._isFlushingSceneRemote = false;
   OS.activeMesaState.gmEditingSheet = null;
   OS.activeMesaState.playerFichaId = null;
+  OS.activeMesaState._ownPlayerSheetDados = null;
+  OS.activeMesaState._ownPlayerFichaRow = null;
   OS.activeMesaState.playerSheets = [];
   OS.activeMesaState.feedEvents = [];
   if (OS.renderMesaMapTokens) OS.renderMesaMapTokens();
@@ -4625,7 +4649,13 @@ OS.saveActivePlayerMesaSheet = async function (stateArg) {
     })
     .eq("id", OS.activeMesaState.playerFichaId);
   if (res && res.error) { console.warn("[saveActivePlayerMesaSheet]", res.error); return false; }
-  if (OS.activeMesaState.mesaId === mesaId) await OS.loadMesaTokens(mesaId);
+  if (OS.activeMesaState.mesaId === mesaId) {
+    if (state && typeof state === "object") {
+      OS.activeMesaState._ownPlayerSheetDados = deepClone(state);
+    }
+    await OS.loadMesaTokens(mesaId);
+    if (OS.renderMesaCombat) OS.renderMesaCombat();
+  }
   return true;
 };
 
@@ -5731,172 +5761,225 @@ OS.getSceneCreatureAttacks = function (instOrData) {
 
 function executeCreatureAttackRoll(entity, atk, chosenChambers, chamberValues, chamberBonus, isXerife6B, afterUpdate) {
   var d = entity.data;
-  var skillDie = atk.skillDie || getSlotSelectedDieFromData(d, atk.slotCategory);
-  var skillTotal = 0;
-  var skillBreakdown = "";
-  if (skillDie) {
-    var sRoll = OS.rollSelectedDiceDetailed
-      ? OS.rollSelectedDiceDetailed([skillDie])
-      : {
-          results: [
-            OS.generateDiceResult
-              ? OS.generateDiceResult(skillDie)
-              : Math.floor(Math.random() * 6) + 1
-          ],
-          details: []
-        };
-    skillTotal = OS.getHighestRoll ? OS.getHighestRoll(sRoll.results) : sRoll.results[0];
-    skillBreakdown = "1" + skillDie + "(" + skillTotal + ")";
-  } else {
-    var rawD4 = OS.generateDiceResult
-      ? OS.generateDiceResult("d4")
-      : Math.floor(Math.random() * 4) + 1;
-    skillTotal = rawD4 - 2;
-    skillBreakdown = "1d4(" + rawD4 + ")-2";
-  }
+  var combatantRef = entity.instanceId || entity.id || null;
+  var atkSlot = atk.slotCategory || "corpo_a_corpo";
+  var hasActiveAim =
+    OS.combatActionController &&
+    typeof OS.combatActionController.hasActiveAimForCombatant === "function" &&
+    OS.combatActionController.hasActiveAimForCombatant(combatantRef, atkSlot);
 
-  var dmgExpr = atk.damageExpr || "d6";
-  var dmgRoll = OS.rollWeaponDamageString
-    ? OS.rollWeaponDamageString(dmgExpr)
-    : { total: 1, label: dmgExpr };
+  function completeCreatureAttackRoll(aimEval) {
+    var skillDie = atk.skillDie || getSlotSelectedDieFromData(d, atk.slotCategory);
+    var skillTotal = 0;
+    var skillBreakdown = "";
+    if (skillDie) {
+      var sRoll = OS.rollSelectedDiceDetailed
+        ? OS.rollSelectedDiceDetailed([skillDie])
+        : {
+            results: [
+              OS.generateDiceResult
+                ? OS.generateDiceResult(skillDie)
+                : Math.floor(Math.random() * 6) + 1
+            ],
+            details: []
+          };
+      skillTotal = OS.getHighestRoll ? OS.getHighestRoll(sRoll.results) : sRoll.results[0];
+      skillBreakdown = "1" + skillDie + "(" + skillTotal + ")";
+    } else {
+      var rawD4 = OS.generateDiceResult
+        ? OS.generateDiceResult("d4")
+        : Math.floor(Math.random() * 4) + 1;
+      skillTotal = rawD4 - 2;
+      skillBreakdown = "1d4(" + rawD4 + ")-2";
+    }
 
-  var finalTotal = skillTotal + dmgRoll.total + chamberBonus;
-  var rollText =
-    "Perícia " +
-    skillTotal +
-    " + Dano " +
-    dmgRoll.label +
-    "(" +
-    dmgRoll.total +
-    ") + " +
-    (isXerife6B ? "6B Xerife" : "6B") +
-    "(+" +
-    chamberBonus +
-    ") = " +
-    finalTotal;
+    var dmgExpr = atk.damageExpr || "d6";
+    var dmgRoll = OS.rollWeaponDamageString
+      ? OS.rollWeaponDamageString(dmgExpr)
+      : { total: 1, label: dmgExpr };
 
-  if (!d.sceneAttackRolls || typeof d.sceneAttackRolls !== "object") {
-    d.sceneAttackRolls = {};
-  }
-  d.sceneAttackRolls[atk.key] = {
-    text: rollText,
-    total: finalTotal,
-    rolled: true,
-    updatedAt: new Date().toISOString()
-  };
+    var aimBonus =
+      aimEval && aimEval.confirmed === true && aimEval.applied && aimEval.aimRoll
+        ? aimEval.aimRoll.totalBonus
+        : 0;
 
-  if (!d.skillRollResults || typeof d.skillRollResults !== "object") {
-    d.skillRollResults = {};
-  }
-  d.skillRollResults[atk.key] = {
-    text: rollText,
-    total: finalTotal,
-    rolled: true
-  };
-  var slotRollKey =
-    "combate-" + String(atk.slotCategory || "corpo_a_corpo").replace(/_/g, "-");
-  d.skillRollResults[slotRollKey] = {
-    text: atk.name + ": " + rollText,
-    rolled: true
-  };
+    var finalTotal = skillTotal + dmgRoll.total + chamberBonus + aimBonus;
+    var rollText =
+      "Perícia " +
+      skillTotal +
+      " + Dano " +
+      dmgRoll.label +
+      "(" +
+      dmgRoll.total +
+      ")" +
+      (aimBonus > 0 ? " + Mira " + aimEval.aimRoll.breakdown + "(+" + aimBonus + ")" : "") +
+      " + " +
+      (isXerife6B ? "6B Xerife" : "6B") +
+      "(+" +
+      chamberBonus +
+      ") = " +
+      finalTotal;
 
-  if (atk.invId && Array.isArray(d.inventoryItems)) {
-    var matchInv = d.inventoryItems.find(function (it) {
-      return it && it.id === atk.invId;
-    });
-    if (matchInv) {
-      matchInv.lastWeaponRoll = finalTotal;
-      matchInv.lastWeaponRollText = rollText;
-      if (atk.slotCategory === "corpo_a_corpo") {
-        matchInv.lastMeleeRollText = rollText;
-      } else {
-        matchInv.lastRangedRollText = rollText;
+    if (!d.sceneAttackRolls || typeof d.sceneAttackRolls !== "object") {
+      d.sceneAttackRolls = {};
+    }
+    d.sceneAttackRolls[atk.key] = {
+      text: rollText,
+      total: finalTotal,
+      rolled: true,
+      updatedAt: new Date().toISOString()
+    };
+
+    if (!d.skillRollResults || typeof d.skillRollResults !== "object") {
+      d.skillRollResults = {};
+    }
+    d.skillRollResults[atk.key] = {
+      text: rollText,
+      total: finalTotal,
+      rolled: true
+    };
+    var slotRollKey =
+      "combate-" + String(atk.slotCategory || "corpo_a_corpo").replace(/_/g, "-");
+    d.skillRollResults[slotRollKey] = {
+      text: atk.name + ": " + rollText,
+      rolled: true
+    };
+
+    if (atk.invId && Array.isArray(d.inventoryItems)) {
+      var matchInv = d.inventoryItems.find(function (it) {
+        return it && it.id === atk.invId;
+      });
+      if (matchInv) {
+        matchInv.lastWeaponRoll = finalTotal;
+        matchInv.lastWeaponRollText = rollText;
+        if (atk.slotCategory === "corpo_a_corpo") {
+          matchInv.lastMeleeRollText = rollText;
+        } else {
+          matchInv.lastRangedRollText = rollText;
+        }
       }
     }
-  }
 
-  entity.updatedAt = new Date().toISOString();
-  if (typeof afterUpdate === "function") {
-    afterUpdate();
-  }
-
-  var rollModal = document.getElementById("roll-modal");
-  if (rollModal) {
-    if (OS.syncTestCalcModalPlacement) {
-      OS.syncTestCalcModalPlacement("roll-modal-test-calc-slot", false);
+    entity.updatedAt = new Date().toISOString();
+    if (typeof afterUpdate === "function") {
+      afterUpdate();
     }
-    var creatureTitle = entity.name || d.nome || "Criatura";
-    var titleEl = document.getElementById("roll-modal-title");
-    var subEl = document.getElementById("roll-modal-sub");
-    var detailsEl = document.getElementById("roll-modal-details");
-    var totalEl = document.getElementById("roll-modal-total");
-    var totalLabel = rollModal.querySelector(".roll-total-label");
-    if (titleEl) titleEl.textContent = creatureTitle + " — " + atk.name;
-    if (subEl) subEl.textContent = isXerife6B ? "Perícia + Dano + 6B Aberto do Xerife" : "Perícia + Dano + Valores do 6B";
-    if (totalLabel) totalLabel.textContent = "Resultado Final";
-    if (totalEl) totalEl.textContent = String(finalTotal);
-    if (detailsEl) {
-      detailsEl.innerHTML =
-        '<div class="roll-line">Perícia (' +
-        escHtml(skillDie || "d4-2") +
-        "): <strong>" +
-        skillTotal +
-        "</strong> (" +
-        escHtml(skillBreakdown) +
-        ")</div>" +
-        '<div class="roll-line">Dano (' +
-        escHtml(dmgExpr) +
-        "): <strong>" +
-        dmgRoll.total +
-        "</strong> (" +
-        escHtml(dmgRoll.label) +
-        ")</div>" +
-        '<div class="roll-line">' +
-        (isXerife6B ? "6B Aberto do Xerife" : "Câmaras 6B") +
-        " (" +
-        (chamberValues.length
-          ? chamberValues
-              .map(function (v) {
-                return "+" + v;
-              })
-              .join(", ")
-          : "0") +
-        "): <strong>+" +
-        chamberBonus +
-        "</strong></div>" +
-        '<div class="roll-line roll-line-best">Total Final: <strong>' +
-        finalTotal +
-        "</strong></div>";
+
+    var rollModal = document.getElementById("roll-modal");
+    if (rollModal) {
+      if (OS.syncTestCalcModalPlacement) {
+        OS.syncTestCalcModalPlacement("roll-modal-test-calc-slot", false);
+      }
+      var creatureTitle = entity.name || d.nome || "Criatura";
+      var titleEl = document.getElementById("roll-modal-title");
+      var subEl = document.getElementById("roll-modal-sub");
+      var detailsEl = document.getElementById("roll-modal-details");
+      var totalEl = document.getElementById("roll-modal-total");
+      var totalLabel = rollModal.querySelector(".roll-total-label");
+      if (titleEl) titleEl.textContent = creatureTitle + " — " + atk.name;
+      if (subEl) subEl.textContent = isXerife6B ? "Perícia + Dano + 6B Aberto do Xerife" : "Perícia + Dano + Valores do 6B";
+      if (totalLabel) totalLabel.textContent = "Resultado Final";
+      if (totalEl) totalEl.textContent = String(finalTotal);
+      if (detailsEl) {
+        detailsEl.innerHTML =
+          '<div class="roll-line">Perícia (' +
+          escHtml(skillDie || "d4-2") +
+          "): <strong>" +
+          skillTotal +
+          "</strong> (" +
+          escHtml(skillBreakdown) +
+          ")</div>" +
+          '<div class="roll-line">Dano (' +
+          escHtml(dmgExpr) +
+          "): <strong>" +
+          dmgRoll.total +
+          "</strong> (" +
+          escHtml(dmgRoll.label) +
+          ")</div>" +
+          (aimBonus > 0
+            ? '<div class="roll-line">Mira (' +
+              escHtml(aimEval.aimRoll.breakdown) +
+              "): <strong>+" +
+              aimBonus +
+              "</strong></div>"
+            : "") +
+          '<div class="roll-line">' +
+          (isXerife6B ? "6B Aberto do Xerife" : "Câmaras 6B") +
+          " (" +
+          (chamberValues.length
+            ? chamberValues
+                .map(function (v) {
+                  return "+" + v;
+                })
+                .join(", ")
+            : "0") +
+          "): <strong>+" +
+          chamberBonus +
+          "</strong></div>" +
+          '<div class="roll-line roll-line-best">Total Final: <strong>' +
+          finalTotal +
+          "</strong></div>";
+      }
+      rollModal.classList.add("open");
     }
-    rollModal.classList.add("open");
+
+    if (OS.sendMesaFeedEvent && OS.activeMesaState && OS.activeMesaState.mesaId) {
+      var visSel = OS.$("mesa-feed-visibilidade");
+      var vis = visSel && visSel.value ? visSel.value : "todos";
+      var feedText =
+        "🎲 " +
+        (entity.name || d.nome || "Criatura") +
+        " rolou " +
+        atk.name +
+        ": " +
+        rollText;
+      OS.sendMesaFeedEvent(feedText, vis, "rolagem").catch(function (err) {
+        console.warn("[rollCreatureEntityAttack feed]", err);
+      });
+    }
+
+    return {
+      instanceId: entity.instanceId || entity.mesaNpcId,
+      attackKey: atk.key,
+      attackName: atk.name,
+      skillRoll: skillTotal,
+      damageRoll: dmgRoll.total,
+      aimBonus: aimBonus,
+      aimRoll: aimBonus > 0 ? aimEval.aimRoll : null,
+      aimOpId: aimEval && aimEval.opId ? aimEval.opId : null,
+      chamberBonus: chamberBonus,
+      selectedChambers: chosenChambers,
+      total: finalTotal,
+      rollText: rollText
+    };
   }
 
-  if (OS.sendMesaFeedEvent && OS.activeMesaState && OS.activeMesaState.mesaId) {
-    var visSel = OS.$("mesa-feed-visibilidade");
-    var vis = visSel && visSel.value ? visSel.value : "todos";
-    var feedText =
-      "🎲 " +
-      (entity.name || d.nome || "Criatura") +
-      " rolou " +
-      atk.name +
-      ": " +
-      rollText;
-    OS.sendMesaFeedEvent(feedText, vis, "rolagem").catch(function (err) {
-      console.warn("[rollCreatureEntityAttack feed]", err);
-    });
+  if (hasActiveAim) {
+    // G6/G7: Aguarda confirmação autoritativa no servidor ANTES de aplicar o dado de mira à rolagem
+    return OS.combatActionController
+      .consumeAndApplyActiveAimForRangedAttack({
+        combatantRef: combatantRef,
+        weaponCategory: atkSlot,
+        weaponId: atk.invId || null,
+        weaponName: atk.name || null
+      })
+      .then(function (aimEval) {
+        if (!aimEval || aimEval.confirmed !== true) {
+          var errMsg = (aimEval && aimEval.message) || "Consumo de mira não confirmado pelo servidor.";
+          if (typeof OS.showToast === "function") OS.showToast(errMsg, "error");
+          return {
+            aborted: true,
+            aimBlocked: true,
+            aimBonus: 0,
+            aimEval: aimEval || null,
+            error: errMsg
+          };
+        }
+        return completeCreatureAttackRoll(aimEval);
+      });
   }
 
-  return {
-    instanceId: entity.instanceId || entity.mesaNpcId,
-    attackKey: atk.key,
-    attackName: atk.name,
-    skillRoll: skillTotal,
-    damageRoll: dmgRoll.total,
-    chamberBonus: chamberBonus,
-    selectedChambers: chosenChambers,
-    total: finalTotal,
-    rollText: rollText
-  };
+  return completeCreatureAttackRoll({ applied: false, confirmed: false, aimRoll: null, totalBonus: 0 });
 }
 
 function rollCreatureEntityAttack(entity, attackSpec, optSelectedChambers, onReload6B, afterUpdate) {
