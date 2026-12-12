@@ -12,7 +12,7 @@
       "pontos_de_iniciativa_por_acao_extra": 5,
       "descricao": "Cada personagem começa com 1 ação por turno. Para cada 5 pontos na Iniciativa, o personagem ganha +1 ação adicional."
     },
-    "nota_importante": "A Fadiga deve ser aplicada antes de calcular a Defesa e a Iniciativa.",
+    "nota_importante": "A distribuição para Defesa e Iniciativa usa os resultados efetivos após a Fadiga. Se a Fadiga zera um dado, aquela posição sofre um ferimento permanente até a recuperação de dano. A penalidade excedente passa ao próximo maior valor elegível.",
     "regra_recalculo": "Quando o jogador precisa rolar novamente seu 6B (após o esgotamento dos valores), os pontos de fadiga são descontados da nova rolagem e o jogador escolhe novamente 3 valores para a Defesa e o restante para a Iniciativa."
   },
   "estrutura_do_turno": {
@@ -86,30 +86,40 @@
       "regra_acumulo": "É possível mirar ao longo de vários turnos, acumulando o bônus, desde que o personagem não seja interrompido ou atacado."
     },
     "regras_de_esforco_ataques_corpo_a_corpo": {
-      "descricao": "Nos combates corpo a corpo, o esforço físico do personagem é representado pela quantidade de valores do 6B que ele decide gastar no ataque, gerando um dado extra de dano.",
+      "descricao": "Somente personagens dos jogadores podem usar esforço, em ataques corpo a corpo, inclusive desarmados. Todos os valores investidos somam ao bônus normal do 6B. O primeiro cobre o ataque normal. Cada valor adicional conta como um de esforço.",
       "tabela_progressao_por_valores_6b_gastos": [
         {
           "valores_6b_gastos": 1,
-          "dado_bonus_dano": "d4"
+          "esforco": 0,
+          "dado_adicional_ataque": null
         },
         {
           "valores_6b_gastos": 2,
-          "dado_bonus_dano": "d6"
+          "esforco": 1,
+          "dado_adicional_ataque": "d4"
         },
         {
           "valores_6b_gastos": 3,
-          "dado_bonus_dano": "d8"
+          "esforco": 2,
+          "dado_adicional_ataque": "d6"
         },
         {
           "valores_6b_gastos": 4,
-          "dado_bonus_dano": "d10"
+          "esforco": 3,
+          "dado_adicional_ataque": "d8"
         },
         {
-          "valores_6b_gastos": "5 ou 6",
-          "dado_bonus_dano": "d12"
+          "valores_6b_gastos": 5,
+          "esforco": 4,
+          "dado_adicional_ataque": "d10"
+        },
+        {
+          "valores_6b_gastos": 6,
+          "esforco": 5,
+          "dado_adicional_ataque": "d12"
         }
       ],
-      "nota_importante": "Apenas o dado de perícia pode explodir; os dados extras de esforço nunca explodem."
+      "nota_importante": "O dado de esforço tem teto de 1d12, é rolado uma vez sem explosão e soma ao total do ataque comparado à Defesa. O ataque mantém seu custo normal. O dano à vida é de um ponto."
     },
     "regras_de_criticos_e_falhas": {
       "sucesso_critico": {
@@ -153,7 +163,7 @@
         "resumo": "1 ação mirando adiciona 1d4 ao ataque; cada ação extra aumenta o dado em uma categoria, até 1d12 com 5 ações; o bônus pode ser acumulado em turnos."
       },
       "corpo_a_corpo": {
-        "descricao": "Ataques corpo a corpo recebem um dado extra de dano conforme o esforço.",
+        "descricao": "Personagens dos jogadores podem somar um dado de esforço ao ataque corpo a corpo ao investir pelo menos dois valores do 6B.",
         "referencia": "Ver 'estrutura_do_turno.regras_de_esforco_ataques_corpo_a_corpo' para a tabela completa."
       }
     }

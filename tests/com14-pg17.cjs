@@ -10,7 +10,7 @@ const name = "os-com14-" + process.pid;
 const pg = ["exec","-i",name,"psql","-XqAt","-U","postgres","-v","ON_ERROR_STOP=1","-v","VERBOSITY=verbose"];
 const docker = (args,input) => execFileSync("docker",args,{input,encoding:"utf8",timeout:45000,stdio:["pipe","pipe","pipe"]}).trim();
 const sql = q => docker(pg,q);
-const file = f => sql(fs.readFileSync(path.join(root,f),"utf8"));
+const file = f => sql(fs.readFileSync(path.join(root,f),"utf8").replace(/\r\n/g,"\n"));
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const quote = s => "'" + String(s).replaceAll("'","''") + "'";
 const id = () => quote(randomUUID());

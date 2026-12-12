@@ -2,6 +2,7 @@
  * Modais — abrir/fechar, renderização e animações
  */
 import { OS } from "./app.js";
+import { sheetMeleeSelection, sheetUsesMeleeSelection, snapshotPreview } from "./meleeEffort.js";
 import { getMisticismoLevel, calculateRemMax, levelToDice, diceToLevel } from "./rules/index.js";
 
 var modalEventsBound = false;
@@ -324,6 +325,7 @@ var finalTotal = highest + bonus;
     var modal = OS.$("defense-modal");
     if (!modal) return;
     modal.classList.remove("open");
+    if (OS.defenseRollState.distribute) { OS.defenseRollState.distribute = null; return; }
     
     // Ao encerrar combate, limitar REM ao REM Máximo
     var remAtualEl = OS.$("rem-atual");
@@ -444,7 +446,7 @@ var finalTotal = highest + bonus;
         hint.textContent = message;
       } else if (canConfirm) {
         hint.textContent =
-          "Perfeito. Confirmar aplica no tambor: selecionados → câmaras 6, 5 e 4.";
+          "A Defesa usa os três valores selecionados. Os demais compõem a Iniciativa.";
       } else {
         hint.textContent = "Selecionados: " + selected.length + "/3.";
       }
@@ -479,6 +481,8 @@ function getXerifePoolBonus(selectedIndices) {
 }
 
 OS.openChamberSelectionModal = function (baseTotal, dice, results, rowEl, outEl, skillName, subtitle) {
+  OS.chamberSelectionState.selectionClosed = false;
+  OS.chamberSelectionState.readMeleeSelection = null;
   var modal = OS.$("chamber-modal");
   if (!modal) return;
 
@@ -493,6 +497,7 @@ OS.openChamberSelectionModal = function (baseTotal, dice, results, rowEl, outEl,
   OS.chamberSelectionState.baseTotal = baseTotal || 0;
   OS.chamberSelectionState.dice      = dice || [];
   OS.chamberSelectionState.results   = results || [];
+  OS.chamberSelectionState.individualVersion = Number(OS.activeMesaState?._ownPlayerSheetDados?.versao6B || 0);
   OS.chamberSelectionState.selectedChambers = [];
   OS.chamberSelectionState.rowEl     = rowEl;
   OS.chamberSelectionState.outEl     = outEl;
@@ -561,6 +566,7 @@ OS.openWeaponChamberSelectionModal = function (invItem, slotCategory, skillLabel
   OS.chamberSelectionState.baseTotal = 0;
   OS.chamberSelectionState.dice = (skillDice || []).slice();
   OS.chamberSelectionState.results = [];
+  OS.chamberSelectionState.individualVersion = Number(OS.activeMesaState?._ownPlayerSheetDados?.versao6B || 0);
   OS.chamberSelectionState.selectedChambers = [];
   OS.chamberSelectionState.rowEl = null;
   OS.chamberSelectionState.outEl = null;
@@ -569,6 +575,9 @@ OS.openWeaponChamberSelectionModal = function (invItem, slotCategory, skillLabel
   OS.chamberSelectionState.isWeaponRoll = true;
   OS.chamberSelectionState.requireMinOneChamber = !xerifeMode;
   OS.chamberSelectionState.weaponInvId = invItem.id;
+  OS.chamberSelectionState.selectionClosed = false;
+  OS.chamberSelectionState.readMeleeSelection = sheetUsesMeleeSelection(slotCategory) ? sheetMeleeSelection : null;
+  OS.chamberSelectionState.selectionOrigin = OS.chamberSelectionState.readMeleeSelection?.([]);
   OS.chamberSelectionState.weaponSlotCategory = slotCategory;
   OS.chamberSelectionState.weaponSkillLabel = skillLabel || "Combate";
   OS.chamberSelectionState.weaponDamageStr = danoStr || "d6";
@@ -601,7 +610,7 @@ OS.openWeaponChamberSelectionModal = function (invItem, slotCategory, skillLabel
   OS.updateChamberModalUi();
 };
 
-OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback) {
+OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback, validateSelection) {
   var modal = OS.$("chamber-modal");
   if (!modal || !entity || !atk) return false;
 
@@ -616,6 +625,7 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback) {
   OS.chamberSelectionState.baseTotal = 0;
   OS.chamberSelectionState.dice = [];
   OS.chamberSelectionState.results = [];
+  OS.chamberSelectionState.individualVersion = Number(OS.activeMesaState?._ownPlayerSheetDados?.versao6B || 0);
   OS.chamberSelectionState.selectedChambers = [];
   OS.chamberSelectionState.rowEl = null;
   OS.chamberSelectionState.outEl = null;
@@ -628,6 +638,10 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback) {
   OS.chamberSelectionState.xerifePoolMode = true;
   OS.chamberSelectionState.isCreaturePopupAttack = true;
   OS.chamberSelectionState.creatureAttackCallback = onConfirmCallback;
+  OS.chamberSelectionState.selectionClosed = false;
+  OS.chamberSelectionState.readMeleeSelection = validateSelection ? indices =>
+    snapshotPreview(OS.getXerife6BSnapshot("aberto"), indices, "aberto", entity.instanceId || entity.mesaNpcId || entity.id) : null;
+  OS.chamberSelectionState.selectionOrigin = OS.chamberSelectionState.readMeleeSelection?.([]);
   OS.chamberSelectionState.consumedValues = [];
   OS.chamberSelectionState.consumedBonus = 0;
 
@@ -664,11 +678,22 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback) {
   };
 
   OS.closeChamberModal = function () {
+    if (OS.chamberSelectionState?.readMeleeSelection && OS.chamberSelectionState._consumingXerife) return;
     var modal = OS.$("chamber-modal");
     if (!modal) return;
     modal.classList.remove("open");
     if (OS.chamberSelectionState) {
+      if (OS.chamberSelectionState.readMeleeSelection) {
+        OS.chamberSelectionState.selectionClosed = true;
+        OS.chamberSelectionState.isWeaponRoll = false;
+        OS.chamberSelectionState.isCreaturePopupAttack = false;
+        OS.chamberSelectionState.individualVersion = Number(OS.activeMesaState?._ownPlayerSheetDados?.versao6B || 0);
+  OS.chamberSelectionState.selectedChambers = [];
+      }
       OS.chamberSelectionState.creatureAttackCallback = null;
+      OS.chamberSelectionState.readMeleeSelection = null;
+      OS.chamberSelectionState.meleeSelection = null;
+      OS.chamberSelectionState.selectionOrigin = null;
     }
   };
 
@@ -678,8 +703,9 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback) {
     grid.innerHTML = "";
 
     var st = OS.chamberSelectionState || {};
-    if (st.xerifePoolMode) {
-      var snap = OS.getXerife6BSnapshot ? OS.getXerife6BSnapshot("aberto") : null;
+    var own = st.readMeleeSelection && st.selectionOrigin?.source === "instancia";
+    if (st.xerifePoolMode || own) {
+      var snap = own ? OS.activeMesaState?.instance6BStates?.[st.selectionOrigin.actor] : OS.getXerife6BSnapshot?.("aberto");
       var dice = (snap && Array.isArray(snap.dados)) ? snap.dados : [];
       var resultados = (snap && Array.isArray(snap.resultados)) ? snap.resultados : [];
       var usados = (snap && Array.isArray(snap.usados)) ? snap.usados : [];
@@ -687,7 +713,7 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback) {
       if (!dice.length) {
         var emptyMsg = document.createElement("p");
         emptyMsg.className = "mesa-xerife-status";
-        emptyMsg.textContent = "Nenhum jogador ativo com ficha válida para compor o 6B Aberto.";
+        emptyMsg.textContent = own ? "O 6B próprio está indisponível." : "Nenhum jogador ativo com ficha válida para compor o 6B Aberto.";
         grid.appendChild(emptyMsg);
         return;
       }
@@ -708,6 +734,10 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback) {
           OS.updateChamberModalUi();
         });
         grid.appendChild(unrolledMsg);
+        if (own) {
+          unrolledMsg.textContent = "Role o 6B próprio na ficha da instância.";
+          return;
+        }
         grid.appendChild(rollNowBtn);
         return;
       }
@@ -719,8 +749,8 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback) {
         pBtn.type = "button";
         pBtn.className = "chamber-pill" + (spent ? " disabled" : "");
         pBtn.setAttribute("data-index", String(xi));
-        pBtn.setAttribute("aria-label", "6B Aberto dado " + (xi + 1) + (spent ? " (já usado)" : ": " + val));
-        pBtn.disabled = spent || val == null;
+        pBtn.setAttribute("aria-label", (own ? "6B próprio dado " : "6B Aberto dado ") + (xi + 1) + (spent ? " (já usado)" : ": " + val));
+        pBtn.disabled = spent || val == null || (own && val <= 0);
 
         var valSp = document.createElement("span");
         valSp.className = "chamber-pill-value";
@@ -741,7 +771,7 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback) {
         grid.appendChild(pBtn);
       }
 
-      if (usados.length >= dice.length) {
+      if (!own && usados.length >= dice.length) {
         var renewBtn = document.createElement("button");
         renewBtn.type = "button";
         renewBtn.className = "btn btn-secondary btn-small";
@@ -798,6 +828,7 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback) {
   };
 
   OS.toggleChamberSelection = function (index) {
+    if (OS.chamberSelectionState.readMeleeSelection && OS.chamberSelectionState._consumingXerife) return;
     var selected = OS.chamberSelectionState.selectedChambers || [];
     var pos = selected.indexOf(index);
 
@@ -831,6 +862,28 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback) {
     var total = (st.baseTotal || 0) + bonus;
     var base = st.baseTotal;
     var requireMin = !!st.requireMinOneChamber;
+    if (st.readMeleeSelection) {
+      var preview = st.readMeleeSelection(selected);
+      var origin = st.selectionOrigin;
+      if (preview.valid && (!origin?.valid || preview.room !== origin.room ||
+          preview.actor !== origin.actor || preview.source !== origin.source)) {
+        preview = { valid: false, reason: "A origem do 6B mudou. Reabra o ataque." };
+      }
+      st.meleeSelection = preview;
+      if (confirmBtn) confirmBtn.disabled = !preview.valid || !!st._consumingXerife || (requireMin && !selected.length);
+      if (hint) {
+        if (!preview.valid) hint.textContent = preview.reason;
+        else {
+          const effort = preview.effortPreview;
+          const parts = ["Valores do 6B: " + (preview.values.join(", ") || "nenhum"), "Bônus do 6B: +" + preview.bonus];
+          if (effort) parts.push("Valores de esforço: " + effort.effort,
+            effort.die ? "Adicional ao ataque: 1" + effort.die + " sem explosão" : "Sem dado adicional");
+          if (requireMin && !selected.length) parts.push("Selecione ao menos um valor para atacar");
+          hint.textContent = parts.join(" · ") + ".";
+        }
+      }
+      return;
+    }
 
     if (confirmBtn) {
       confirmBtn.disabled = !!st._consumingXerife || (requireMin && selected.length < 1);
@@ -1570,9 +1623,22 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback) {
 
     var defenseConfirm = OS.$("defense-confirm");
     if (defenseConfirm) {
-      defenseConfirm.addEventListener("click", function () {
+      defenseConfirm.addEventListener("click", async function () {
         if ((OS.defenseRollState.selected || []).length !== 3) {
           OS.updateDefenseModalUi("Selecione exatamente 3 resultados para confirmar.");
+          return;
+        }
+        if (OS.defenseRollState.distribute) {
+          if (!OS.defenseRollState.distribute(OS.defenseRollState.selected)) {
+            OS.updateDefenseModalUi("A ficha mudou. Feche e reabra a distribuição.");
+            return;
+          }
+          OS.closeDefenseModal();
+          return;
+        }
+        if (OS.individual6BConnected?.()) {
+          if (!await OS.commandIndividual6B("DEFESA",OS.defenseRollState.selected,{}, {}, OS.defenseRollState.version)) return;
+          OS.closeDefenseModal();
           return;
         }
         OS.applyCylinderResults();

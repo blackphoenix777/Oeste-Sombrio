@@ -1,3 +1,5 @@
+import { projectFatigueTransition, cumulativeSheetPenalty, distributeEffective6B } from "./rules/fatigueRules.js";
+import { eligibleDamageIndices, validateDamageChoice, changeSheetWound, consumedSheetIndices } from "./rules/vitalityRules.js";
 /**
  * Tela de Mesa dividida entre Mestre e Jogador (#mesa-screen),
  * Bestiário Oficial (dist/data/bestiario/), NPCs Customizados (public.fichas com mesa_id = NULL),
@@ -5,6 +7,8 @@
  * Compilado de Magias somente leitura e Modal de Resumo de Regras (#regras-modal).
  */
 import { OS } from "./app.js";
+import { previewMeleeSelection, supportsMeleeEffort, usesMeleeSelection, rollMeleeEffort } from "./rules/effortRules.js";
+import { snapshotPreview, consumeInstanceSelection, isPlayerCharacterSheet } from "./meleeEffort.js";
 import { computeTurnActionBudget, resolveIndividual6BInitiative, resolveCombatantInitiativeMode, computeCascadeInitiatives, extractMonsterFixedActions, inspectCombatConditionsForActions, evaluateSheetOverloadForActions, CANONICAL_ACTION_COSTS, ALLOWED_REACTION_ACTION_TYPES, resolveCanonicalActionCost, createCombatantActionState, computeAvailableActionsFromState, hasPendingActionReservations, applyActionControllerOperation, GRID_SQUARE_METERS, DEFAULT_MELEE_REACH_METERS, CONTEXTUAL_ACTION_CATALOG, getContextualActionSpec, deriveCombatantTurnPhase, getTurnPhaseLabel, summarizeCombatantActionEconomy, computeGridDistanceBetweenTokens, inspectPassiveSkillForReaction, evaluateContextualOpportunity, evaluateContextualBarCommands, AIM_PROGRESSION_DICE, AIM_MIN_ACTIONS, AIM_MAX_ACTIONS_STANDARD, AIM_MAX_ACTIONS_SCOPED_LONG_GUN, AIM_ELEVATED_LONG_GUN_BONUS, AIM_ACTION_COST_PER_STEP, AIM_ELIGIBLE_WEAPON_CATEGORIES, AIM_STATUS, normalizeAimWeaponCategory, isRangedWeaponEligibleForAim, classifyWeaponForAim, isEnhancedScopeItem, getScopeBindingSummaryForSheet, getEquippedRangedWeaponsForAim, detectScopeEquipmentForLongGun, getAimMaxActions, computeAimProgression, normalizeCombatantAimState, evaluateAimActionEligibility, rollAimBonusDie, applyAimBonusToRangedAttack, applyFatigueCascadeToInstanceRoll, createOwn6BInstanceStateContract, validateAndProjectOwn6BInstanceCommand, extractOwn6BTemplate, entityHasExplicitOwn6B } from "./rules/index.js";
 
 var BESTIARIO_INDEX_URL = "data/bestiario/bestiario-index.json";
@@ -58,6 +62,14 @@ OS.activeMesaState = {
   instance6BBusy: {}
 };
 
+var mesaRealtimeGeneration=0;
+var mesaNavigationGeneration=0;
+var mesaReadInFlight=false;
+var mesaReadQueued=null;
+function mesaSessionKey() {
+  const s=OS.activeMesaState;
+  return s?.mesaId && s.currentUserId ? JSON.stringify([s.mesaId,s.currentUserId,!!s.isMestre,mesaNavigationGeneration]) : "";
+}
 var mesaRealtimeReconnectTimer = null;
 var mesaRealtimeReconnectAttempts = 0;
 
@@ -554,7 +566,7 @@ OS.sanitizeCreature6BData = function (data, options) {
     }
   }
 
-  if (Array.isArray(data.damagedChambers)) {
+  if (n > 0 && Array.isArray(data.damagedChambers)) {
     var wounds = data.damagedChambers.filter(function (i) { return Number.isInteger(i) && i >= 0 && i < n; });
     if (wounds.length !== data.damagedChambers.length) { data.damagedChambers = wounds; mutated = true; }
   }
@@ -968,10 +980,9 @@ function isUserAuthorizedForInstance6B(instanceId, mode) {
     return tokens.some(function (t) {
       return (
         t &&
-        t.owner_type === "creature" &&
+        t.owner_type === "creature" && (!t.mesa_id || t.mesa_id === st.mesaId) &&
         String(t.owner_ref) === String(instanceId) &&
-        t.owner_user_id &&
-        String(t.owner_user_id) === String(st.currentUserId)
+        (t.owner_user_id ? String(t.owner_user_id) === String(st.currentUserId) : t.is_own === true)
       );
     });
   }
@@ -1059,7 +1070,7 @@ function normalizeRawInstance6BSnapshot(raw, fallbackMesaId) {
     ? (raw.zeradosPorFadiga || raw.zerados_fadiga).map(Number)
     : [];
 
-  if (orig.length === n && OS.applyFatigueCascadeToInstanceRoll) {
+  if (orig.length === n && (res.length !== n || !Array.isArray(raw.zeradosPorFadiga || raw.zerados_fadiga)) && OS.applyFatigueCascadeToInstanceRoll) {
     var casc = OS.applyFatigueCascadeToInstanceRoll(orig, bloqueados, fadiga);
     res = casc.values;
     zerados = casc.zeroedByFatigue;
@@ -1107,6 +1118,7 @@ function normalizeRawInstance6BSnapshot(raw, fallbackMesaId) {
     bloqueados: bloqueados,
     zeradosPorFadiga: zerados,
     usados: usados,
+    fatigueAbsorbed6B: raw.fatigueAbsorbed6B ?? raw.fadiga_absorvida,
     fadiga: fadiga,
     esgotado: esgotado,
     lastOpId: raw.lastOpId || raw.last_op_id || null,
@@ -1119,8 +1131,9 @@ OS.syncInstanceDataFromOwn6BState = function (instance, stateSnapshot) {
   if (!instance || !instance.data || !stateSnapshot) return null;
   var st = OS.activeMesaState;
   var norm = normalizeRawInstance6BSnapshot(stateSnapshot, st && st.mesaId);
-  if (!norm) return null;
+  if (!norm || norm.instanceId !== instance.instanceId || (st?.mesaId && norm.mesaId !== st.mesaId)) return null;
 
+  if (st?.instance6BStates?.[norm.instanceId]?.versao > norm.versao) return null;
   if (st && st.instance6BStates) {
     st.instance6BStates[norm.instanceId] = deepClone(norm);
     // Limpa seleções de consumo que não estejam mais disponíveis
@@ -1145,6 +1158,7 @@ OS.syncInstanceDataFromOwn6BState = function (instance, stateSnapshot) {
 
   var d = instance.data;
   var n = norm.dados.length;
+  d.fatigueAbsorbed6B = norm.fatigueAbsorbed6B;
   d.damagedChambers = norm.bloqueados.slice();
   d.consumedChambers = norm.consumidos.slice();
   d.fatigueZeroedChambers = norm.zeradosPorFadiga.slice();
@@ -1317,16 +1331,8 @@ OS.ensureInstanceOwn6BState = function (instanceOrId, options) {
         : { values: rawOrig.slice(), zeroedByFatigue: [] };
       contract.resultados = cascHydrate.values;
       contract.zeradosPorFadiga = cascHydrate.zeroedByFatigue;
-      var rawUsed = Array.isArray(d.usedChambers) ? d.usedChambers.map(Number) : [];
-      contract.consumidos = rawUsed.filter(function (idx) {
-        return (
-          Number.isInteger(idx) &&
-          idx >= 0 &&
-          idx < n &&
-          contract.bloqueados.indexOf(idx) === -1 &&
-          contract.zeradosPorFadiga.indexOf(idx) === -1
-        );
-      });
+      contract.consumidos = consumedSheetIndices({ ...d, fatigueZeroedChambers: contract.zeradosPorFadiga }, damaged)
+        .filter(idx => Number.isInteger(idx) && idx >= 0 && idx < n);
       contract.versao = 1;
     } else {
       contract.usados = contract.bloqueados.slice();
@@ -1363,6 +1369,22 @@ OS.getInstanceOwn6BState = function (instanceId) {
   return copy;
 };
 
+// A capacidade remota só pode ser reconhecida em uma resposta oficial da mesa.
+const fatigueContractBySession = new WeakMap();
+function observeInstanceFatigueContract(st, room, snapshot) {
+  if (OS.activeMesaState !== st || room !== st.mesaId || !snapshot) return;
+  const instance = snapshot.instanceId || snapshot.instance_id;
+  if (!instance || (snapshot.mesaId || snapshot.mesa_id) !== room) return;
+  let record = fatigueContractBySession.get(st);
+  if (!record || record.room !== room || record.user !== st.currentUserId) {
+    record = {room, user:st.currentUserId, instances:new Set()};
+    fatigueContractBySession.set(st, record);
+  }
+  const absorbed = snapshot.fatigueAbsorbed6B ?? snapshot.fadiga_absorvida;
+  if (Number.isInteger(absorbed) && absorbed >= 0) record.instances.add(instance);
+  else record.instances.delete(instance);
+}
+
 OS.initInstanceOwn6BOnServer = async function (instanceOrId, options) {
   options = options || {};
   var st = OS.activeMesaState;
@@ -1375,9 +1397,16 @@ OS.initInstanceOwn6BOnServer = async function (instanceOrId, options) {
   if (!localState || !localState.enabled || !localState.dados.length) return null;
 
   var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
-  if (!client || typeof client.rpc !== "function") return localState;
+  if (!client || typeof client.rpc !== "function") return null;
 
   try {
+    var room = st.mesaId;
+    const existing=await client.rpc("ler_6b_instancia",{p_mesa:room,p_instance:inst.instanceId});
+    if (OS.activeMesaState!==st || room!==st.mesaId) return null;
+    if (!existing.error && (existing.data?.instanceId || existing.data?.instance_id)===inst.instanceId) {
+      observeInstanceFatigueContract(st,room,existing.data);
+      return OS.syncInstanceDataFromOwn6BState(inst,existing.data);
+    }
     var opId = options.opId || "init_" + inst.instanceId;
     var res = await client.rpc("inicializar_6b_instancia", {
       p_mesa: st.mesaId,
@@ -1396,12 +1425,12 @@ OS.initInstanceOwn6BOnServer = async function (instanceOrId, options) {
       p_bloqueados_iniciais: localState.bloqueados.slice()
     });
     if (res && !res.error && res.data && typeof res.data === "object" && !Array.isArray(res.data) && (res.data.instanceId || res.data.instance_id)) {
+      if (OS.activeMesaState !== st || room !== st.mesaId) return null;
+      observeInstanceFatigueContract(st, room, res.data);
       return OS.syncInstanceDataFromOwn6BState(inst, res.data);
     }
-  } catch (e) {
-    /* fallback local quando RPC ainda não estiver publicada */
-  }
-  return localState;
+  } catch (e) { OS.showToast?.("Inicialização da instância sem confirmação.","error"); }
+  return null;
 };
 
 OS.refreshInstanceOwn6B = async function (instanceId) {
@@ -1411,8 +1440,10 @@ OS.refreshInstanceOwn6B = async function (instanceId) {
   if (!instanceId && !st.isMestre) {
     // Jogador comum só sincroniza instâncias das quais seja defensor explícito
     var anyOwned = Array.isArray(st.mesaTokens) && st.mesaTokens.some(function (t) {
-      return t && t.owner_type === "creature" && t.owner_user_id && String(t.owner_user_id) === String(st.currentUserId);
+      return t && t.owner_type === "creature" && isUserAuthorizedForInstance6B(t.owner_ref,"read");
     });
+    const owned=new Set((st.mesaTokens||[]).filter(t=>t.owner_type==="creature" && isUserAuthorizedForInstance6B(t.owner_ref,"read")).map(t=>t.owner_ref));
+    for(const id of Object.keys(st.instance6BStates||{})) if(!owned.has(id))delete st.instance6BStates[id];
     if (!anyOwned) return [];
   }
 
@@ -1421,18 +1452,20 @@ OS.refreshInstanceOwn6B = async function (instanceId) {
     return instanceId ? OS.getInstanceOwn6BState(instanceId) : [];
   }
 
-  var room = st.mesaId;
+  var room = st.mesaId, key=mesaSessionKey(), map=st.activeMapId, epoch=mesaRealtimeGeneration;
   try {
     var res = await client.rpc("ler_6b_instancia", {
       p_mesa: room,
       p_instance: instanceId || null
     });
-    if (OS.activeMesaState !== st || st.mesaId !== room) return null;
-    if (res && res.error) return null;
+    if (OS.activeMesaState !== st || key!==mesaSessionKey() || map!==st.activeMapId || epoch!==mesaRealtimeGeneration) return null;
+    if (res && res.error) {if(res.error.code==="42501")OS.invalidateMesaAuthority();return null;}
 
     if (instanceId) {
+      if(!isUserAuthorizedForInstance6B(instanceId,"read"))return null;
       var singleData = res && res.data;
       if (singleData && typeof singleData === "object" && !Array.isArray(singleData) && (singleData.instanceId || singleData.instance_id)) {
+        observeInstanceFatigueContract(st, room, singleData);
         var targetInst = OS.getSceneCreatureById(instanceId);
         if (targetInst) {
           OS.syncInstanceDataFromOwn6BState(targetInst, singleData);
@@ -1448,16 +1481,20 @@ OS.refreshInstanceOwn6B = async function (instanceId) {
     }
 
     var list = res && Array.isArray(res.data) ? res.data : [];
+    const permitted=new Set(list.map(i=>String(i.instanceId || i.instance_id)));
+    for(const id of Object.keys(st.instance6BStates||{})) if(!permitted.has(id)) delete st.instance6BStates[id];
     var synced = [];
     list.forEach(function (item) {
       if (!item || typeof item !== "object" || !(item.instanceId || item.instance_id)) return;
       var iId = String(item.instanceId || item.instance_id);
+      observeInstanceFatigueContract(st, room, item);
       var instObj = OS.getSceneCreatureById(iId);
       if (instObj) {
         var s = OS.syncInstanceDataFromOwn6BState(instObj, item);
         if (s) synced.push(s);
       } else {
         st.instance6BStates = st.instance6BStates || {};
+        if(!isUserAuthorizedForInstance6B(iId,"read"))return;
         var normItem = normalizeRawInstance6BSnapshot(item, room);
         if (normItem) {
           st.instance6BStates[iId] = normItem;
@@ -1492,6 +1529,7 @@ OS.handleRealtimeInstance6BChange = function (payload) {
 
   var inst = OS.getSceneCreatureById(instId);
   if (inst) {
+    observeInstanceFatigueContract(st, st.mesaId, row);
     OS.syncInstanceDataFromOwn6BState(inst, row);
     if (st.isMestre) {
       OS.persistMesaSceneImmediateLocal();
@@ -1503,6 +1541,40 @@ OS.handleRealtimeInstance6BChange = function (payload) {
   if (OS.renderMesaSceneCards) OS.renderMesaSceneCards();
   if (OS.renderMesaFloatingPopups) OS.renderMesaFloatingPopups();
 };
+
+// O diário contém somente o pedido daquela instância. Uma reemissão conserva o UUID.
+async function sendInstanceCommand(client, name, args, st) {
+  const allowed = ["rolar_6b_instancia","renovar_6b_instancia","ajustar_fadiga_6b_instancia",
+    "consumir_6b_instancia","aplicar_dano_6b_instancia","curar_dano_6b_instancia"];
+  if (!allowed.includes(name)) return {error:{code:"22023",message:"Comando de instância desconhecido."}};
+  const prefix="oeste.instancia.pendente."+st.currentUserId+"."+args.p_mesa+"."+args.p_instance+".";
+  const pending=Object.keys(localStorage).filter(k=>k.startsWith(prefix));
+  for (const key of pending) {
+    const prev=JSON.parse(localStorage.getItem(key));
+    if (!allowed.includes(prev.name) || prev.args.p_mesa!==args.p_mesa || prev.args.p_instance!==args.p_instance || key!==prefix+prev.args.p_op_id)
+      return {error:{code:"22023",message:"Pedido pendente incompatível."}};
+    const user=st.currentUserId;
+    const receipt=await client.rpc("consultar_registros_operacao",{p_mesa:args.p_mesa,p_recurso:"instancia",
+      p_entidade:args.p_instance,p_op:prev.args.p_op_id});
+    if (OS.activeMesaState!==st || st.currentUserId!==user || st.mesaId!==args.p_mesa ||
+        receipt.error || !receipt.data?.some(r=>r.op===prev.args.p_op_id && r.versao===prev.args.p_versao+1))
+      return {error:{code:"UNCERTAIN",message:"Recibo da instância sem confirmação. Conserve o pedido anterior."}};
+    const recovered=await client.rpc("ler_6b_instancia",{p_mesa:args.p_mesa,p_instance:args.p_instance});
+    if (recovered.error || (recovered.data?.instanceId || recovered.data?.instance_id)!==args.p_instance ||
+        OS.activeMesaState!==st || st.currentUserId!==user || st.mesaId!==args.p_mesa)
+      return {error:{code:"UNCERTAIN",message:"Releitura da instância pendente."}};
+    localStorage.removeItem(key);
+    return {data:{...recovered.data,idempotentReplay:true}};
+  }
+  const key=prefix+args.p_op_id;
+  localStorage.setItem(key,JSON.stringify({name,args}));
+  const res=await client.rpc(name,args);
+  const confirmed=(res.data?.instanceId || res.data?.instance_id)===args.p_instance &&
+    (res.data?.lastOpId || res.data?.last_op_id)===args.p_op_id;
+  if (confirmed || ["PT409","P0409","40001","42501","22023","55000","55P03","PGRST202","42883","0A000"].includes(res.error?.code)) localStorage.removeItem(key);
+  if (!res.error && !confirmed) return {error:{code:"UNCERTAIN",message:"Resposta sem o UUID da instância."}};
+  return res;
+}
 
 OS.executeInstanceOwn6BCommand = async function (instanceId, command, rpcSpec) {
   var st = OS.activeMesaState;
@@ -1547,12 +1619,18 @@ OS.executeInstanceOwn6BCommand = async function (instanceId, command, rpcSpec) {
 
   st.instance6BBusy = st.instance6BBusy || {};
   st.instance6BFeedback = st.instance6BFeedback || {};
+  if (st.instance6BBusy[instanceId]) return {ok:false,errorMessage:"Operação em andamento."};
   st.instance6BBusy[instanceId] = true;
 
-  var room = st.mesaId;
+  var room = st.mesaId, actor = st.currentUserId;
   var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
 
   try {
+    const contract = fatigueContractBySession.get(st);
+    if (client && st.legacy6BRoom !== room &&
+        !(contract?.room === room && contract.user === st.currentUserId && contract.instances.has(instanceId))) {
+      return {ok: false, errorCode: "55000", errorMessage: "O servidor ainda não confirmou o contrato de ferimentos por fadiga."};
+    }
     if (client && typeof client.rpc === "function" && rpcSpec && rpcSpec.name) {
       var rpcArgs = Object.assign({}, rpcSpec.args || {}, {
         p_mesa: room,
@@ -1560,8 +1638,8 @@ OS.executeInstanceOwn6BCommand = async function (instanceId, command, rpcSpec) {
         p_versao: expectedVer,
         p_op_id: opId
       });
-      var rpcRes = await client.rpc(rpcSpec.name, rpcArgs);
-      if (OS.activeMesaState !== st || st.mesaId !== room) {
+      var rpcRes = await sendInstanceCommand(client, rpcSpec.name, rpcArgs, st);
+      if (OS.activeMesaState !== st || st.mesaId !== room || st.currentUserId !== actor || !isUserAuthorizedForInstance6B(instanceId,authMode)) {
         return { ok: false, errorCode: "ABORTED", reason: "SESSION_CHANGED" };
       }
 
@@ -1601,7 +1679,12 @@ OS.executeInstanceOwn6BCommand = async function (instanceId, command, rpcSpec) {
         !Array.isArray(rpcRes.data) &&
         (rpcRes.data.instanceId || rpcRes.data.instance_id)
       ) {
+        if (rpcRes.data.idempotentReplay || Number(rpcRes.data.versao)<Number(st.instance6BStates?.[instanceId]?.versao || 0)) {
+          await OS.refreshInstanceOwn6B(instanceId);
+          return {ok:false,idempotentReplay:!!rpcRes.data.idempotentReplay,reason:"RECONCILED",errorMessage:"Estado reconciliado. Confira o 6B."};
+        }
         var syncedRpcState = OS.syncInstanceDataFromOwn6BState(inst, rpcRes.data);
+        if (!syncedRpcState) return {ok: false, reason: "INVALID_RPC_SNAPSHOT", errorCode: "55000"};
         st.instance6BFeedback[instanceId] = {
           text: rpcSpec.successMessage || "",
           isError: false
@@ -1635,6 +1718,9 @@ OS.executeInstanceOwn6BCommand = async function (instanceId, command, rpcSpec) {
       }
     }
 
+    if (st.mesaId || command.requireRemote) {
+      return { ok: false, reason: "RPC_UNAVAILABLE", errorCode: "55000", errorMessage: "Não foi possível confirmar a operação na mesa." };
+    }
     // Projeção local usando o contrato puro XER-05/XER-06
     var latestState = (st.instance6BStates && st.instance6BStates[instanceId]) || curState;
     var localCmd = Object.assign({}, command, {
@@ -1685,6 +1771,9 @@ OS.executeInstanceOwn6BCommand = async function (instanceId, command, rpcSpec) {
     return Object.assign({}, proj, {
       state: OS.getInstanceOwn6BState(instanceId)
     });
+  } catch (e) {
+    st.instance6BFeedback[instanceId]={text:"Pedido sem confirmação. Reconcilie a instância.",isError:true};
+    return {ok:false,errorMessage:st.instance6BFeedback[instanceId].text};
   } finally {
     if (st && st.instance6BBusy) {
       st.instance6BBusy[instanceId] = false;
@@ -1719,6 +1808,7 @@ OS.consumeInstanceOwn6B = async function (instanceId, indices, options) {
     instanceId,
     {
       type: "CONSUME",
+      requireRemote: options.requireRemote === true,
       expectedVersion: options.expectedVersion,
       opId: options.opId,
       indices: cleanIndices
@@ -1733,14 +1823,17 @@ OS.consumeInstanceOwn6B = async function (instanceId, indices, options) {
 
 OS.applyDamageInstanceOwn6B = async function (instanceId, damagePoints, chosenIndices, options) {
   options = options || {};
-  var cleanChosen = Array.isArray(chosenIndices)
-    ? chosenIndices.map(function (i) { return Number(i); })
-    : [];
-  var dmg = Math.trunc(Number(damagePoints || 0));
+  if (!Number.isSafeInteger(damagePoints) || damagePoints < 1 || !Array.isArray(chosenIndices) ||
+      !chosenIndices.length || !chosenIndices.every(Number.isInteger) || new Set(chosenIndices).size !== chosenIndices.length) {
+    return {ok: false, errorCode: "22023", reason: "INVALID_DEFENDER_DAMAGE_CHOICE"};
+  }
+  const cleanChosen = chosenIndices.slice();
+  const dmg = damagePoints;
   return OS.executeInstanceOwn6BCommand(
     instanceId,
     {
       type: "APPLY_DAMAGE",
+      requireRemote: options.requireRemote === true,
       expectedVersion: options.expectedVersion,
       opId: options.opId,
       damagePoints: dmg,
@@ -1759,13 +1852,14 @@ OS.applyDamageInstanceOwn6B = async function (instanceId, damagePoints, chosenIn
 
 OS.healDamageInstanceOwn6B = async function (instanceId, healedIndices, options) {
   options = options || {};
-  var cleanHeal = Array.isArray(healedIndices)
-    ? healedIndices.map(function (i) { return Number(i); })
-    : [];
+  if (!Array.isArray(healedIndices) || !healedIndices.length || !healedIndices.every(Number.isInteger) ||
+      new Set(healedIndices).size !== healedIndices.length) return {ok:false, errorCode:"22023", reason:"INVALID_HEAL_INDICES"};
+  const cleanHeal = healedIndices.slice();
   return OS.executeInstanceOwn6BCommand(
     instanceId,
     {
       type: "HEAL_DAMAGE",
+      requireRemote: options.requireRemote === true,
       expectedVersion: options.expectedVersion,
       opId: options.opId,
       healedIndices: cleanHeal
@@ -1785,6 +1879,7 @@ OS.setFatigueInstanceOwn6B = async function (instanceId, newFatigue, options) {
     instanceId,
     {
       type: "SET_FATIGUE",
+      requireRemote: options.requireRemote === true,
       expectedVersion: options.expectedVersion,
       opId: options.opId,
       fatigue: fat
@@ -1864,7 +1959,8 @@ function renderDefenderDamageModalUi() {
   var confirmBtn = OS.$("defender-damage-confirm");
   var ptsInp = OS.$("defender-damage-points-input");
 
-  var state = OS.getInstanceOwn6BState(defenderDamageModalState.instanceId);
+  const { sheet, instanceId } = defenderDamageModalState;
+  var state = sheet ? sheet.read() : OS.getInstanceOwn6BState(instanceId);
   if (!state || !state.enabled) {
     if (grid) grid.innerHTML = "";
     if (confirmBtn) confirmBtn.disabled = true;
@@ -1872,10 +1968,7 @@ function renderDefenderDamageModalUi() {
   }
 
   var n = state.dados.length;
-  var intactIndices = [];
-  for (var i = 0; i < n; i++) {
-    if (state.bloqueados.indexOf(i) === -1) intactIndices.push(i);
-  }
+  var intactIndices = eligibleDamageIndices(n, state.bloqueados);
   var maxDmg = Math.max(1, intactIndices.length);
   var dmgPts = Math.max(1, Math.min(15, parseInt(ptsInp ? ptsInp.value : defenderDamageModalState.damagePoints, 10) || 1));
   defenderDamageModalState.damagePoints = dmgPts;
@@ -1947,13 +2040,26 @@ function renderDefenderDamageModalUi() {
   }
 }
 
+OS.openSheetDamageChoice = function (points, read, apply, onConfirmed) {
+  return openDamageChoice(null, points, onConfirmed, { read, apply });
+};
+
 OS.openDefenderDamageModal = function (instanceId, initialDamagePoints, onConfirmed) {
   if (!isUserAuthorizedForInstance6B(instanceId, "defender")) return false;
+  return openDamageChoice(instanceId, initialDamagePoints, onConfirmed, null);
+};
+
+function openDamageChoice(instanceId, initialDamagePoints, onConfirmed, sheet) {
   var modal = OS.$("defender-damage-modal");
   if (!modal) return false;
-  var inst = OS.getSceneCreatureById(instanceId);
-  var state = OS.getInstanceOwn6BState(instanceId);
-  if (!inst || !state || !state.enabled) return false;
+  var inst = !sheet && OS.getSceneCreatureById(instanceId);
+  var state = sheet ? sheet.read() : OS.getInstanceOwn6BState(instanceId);
+  if ((!sheet && !inst) || !state?.enabled || defenderDamageModalState.busy) return false;
+  defenderDamageModalState.sheet = sheet;
+  defenderDamageModalState.payload = null;
+  defenderDamageModalState.version = state.versao;
+  defenderDamageModalState.room = OS.activeMesaState?.mesaId;
+  defenderDamageModalState.opId = generateUuidV4();
 
   defenderDamageModalState.instanceId = instanceId;
   defenderDamageModalState.damagePoints = Math.max(1, Math.min(15, parseInt(initialDamagePoints || 1, 10) || 1));
@@ -1962,10 +2068,11 @@ OS.openDefenderDamageModal = function (instanceId, initialDamagePoints, onConfir
 
   var titleEl = OS.$("defender-damage-modal-title");
   if (titleEl) {
-    titleEl.textContent = "Escolha do Defensor — " + (inst.name || (inst.data && inst.data.nome) || "Instância");
+    titleEl.textContent = "Escolha do Defensor — " + (inst?.name || inst?.data?.nome || "Ficha");
   }
   var ptsInp = OS.$("defender-damage-points-input");
   if (ptsInp) {
+    ptsInp.disabled = !!sheet;
     ptsInp.value = String(defenderDamageModalState.damagePoints);
     if (!ptsInp._bound) {
       ptsInp._bound = true;
@@ -1999,7 +2106,9 @@ OS.openDefenderDamageModal = function (instanceId, initialDamagePoints, onConfir
 
 OS.closeDefenderDamageModal = function () {
   var modal = OS.$("defender-damage-modal");
+  if (defenderDamageModalState.busy) return;
   if (modal) modal.classList.remove("open");
+  defenderDamageModalState.sheet = null;
   defenderDamageModalState.instanceId = null;
   defenderDamageModalState.selectedIndices = [];
   defenderDamageModalState.onConfirmed = null;
@@ -2007,11 +2116,27 @@ OS.closeDefenderDamageModal = function () {
 
 OS.confirmDefenderDamageModal = async function () {
   var instId = defenderDamageModalState.instanceId;
-  if (!instId) return null;
+  const sheet = defenderDamageModalState.sheet;
+  if ((!instId && !sheet) || defenderDamageModalState.busy || defenderDamageModalState.room !== OS.activeMesaState?.mesaId) return null;
   var dmg = defenderDamageModalState.damagePoints;
   var chosen = defenderDamageModalState.selectedIndices.slice();
   var cb = defenderDamageModalState.onConfirmed;
-  var res = await OS.applyDamageInstanceOwn6B(instId, dmg, chosen);
+  const state = sheet ? sheet.read() : OS.getInstanceOwn6BState(instId);
+  const payload = JSON.stringify([dmg, chosen]);
+  const retry = !sheet && defenderDamageModalState.payload === payload;
+  if (!state || (!retry && !validateDamageChoice(state.dados.length, state.bloqueados, dmg, chosen).ok)) return null;
+  if (!sheet && !isUserAuthorizedForInstance6B(instId, "defender")) return null;
+  if (defenderDamageModalState.payload !== payload) defenderDamageModalState.opId = generateUuidV4();
+  defenderDamageModalState.payload = payload;
+  defenderDamageModalState.busy = true;
+  let res;
+  try {
+    res = sheet ? await sheet.apply(dmg, chosen) : await OS.applyDamageInstanceOwn6B(instId, dmg, chosen, {
+      expectedVersion: defenderDamageModalState.version, opId: defenderDamageModalState.opId, requireRemote: true
+    });
+  } catch {
+    res = {ok: false, errorMessage: "Sem confirmação da mesa. Retome a mesma escolha para consultar a operação."};
+  } finally { defenderDamageModalState.busy = false; }
   if (res && res.ok) {
     OS.closeDefenderDamageModal();
     if (cb) cb(res);
@@ -2224,7 +2349,7 @@ OS.readAccessibleMesa = async function (mesaId) {
   var res = await client.rpc("listar_mesas_acessiveis", { p_mesa_id: mesaId });
   if (res.error) return res;
   var mesa = (res.data || [])[0];
-  if (!mesa) return { data: null, error: { message: "Mesa não encontrada ou acesso negado" } };
+  if (!mesa) return { data: null, error: { code:"42501", message: "Mesa não encontrada ou acesso negado" } };
   if (String(mesa.mestre_id) === String(await OS.getCurrentUserId())) {
     return client.from("mesas").select("*").eq("id", mesaId).single();
   }
@@ -2309,6 +2434,7 @@ OS.fetchUserMesas = async function () {
       npcs_mesa: Array.isArray(mesa.npcs_mesa) ? mesa.npcs_mesa : [],
       grid_cols: parseInt(String(mesa.grid_cols || 24), 10) || 24,
       cena_ativa: mesa.cena_ativa,
+      versao_cena_6b: mesa.versao_cena_6b,
       created_at: mesa.created_at,
       membro: membro,
       isMestre: isMestre,
@@ -2677,10 +2803,7 @@ OS.joinMesaByCode = async function (codeArg) {
 
 OS.calculateIsMestre = function (mesa, membro, currentUserId) {
   if (!mesa || !currentUserId) return false;
-  return (
-    mesa.mestre_id === currentUserId ||
-    !!(membro && membro.cargo === "mestre")
-  );
+  return mesa.mestre_id === currentUserId;
 };
 
 function moveFichaIntoMesaSlot() {
@@ -3385,6 +3508,7 @@ function buildMesaMapTokenElement(token, metricsArg) {
 }
 
 OS.renderSingleMesaMapToken = function (token) {
+  OS.refreshAttackPreparation?.();
   var layerEl = OS.$("mesa-map-tokens-layer");
   if (!layerEl || !token || !token.id) return null;
   var existingNode = layerEl.querySelector(
@@ -3404,6 +3528,7 @@ OS.renderSingleMesaMapToken = function (token) {
 };
 
 OS.renderMesaMapTokens = function () {
+  OS.refreshAttackPreparation?.();
   OS.dispatchMesaCombatantsChange();
   var layerEl = OS.$("mesa-map-tokens-layer");
   if (!layerEl) return;
@@ -3562,9 +3687,13 @@ OS.refreshMesaStageAndTokens = async function () {
   var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
   if (!client) return;
 
-  var refreshId = st.mesaId;
-  var mesaRes = await OS.readAccessibleMesa(refreshId);
-  if (st.mesaId !== refreshId) return;
+  var refreshId = st.mesaId, key=mesaSessionKey(), sequence=st._stageRead=(st._stageRead||0)+1;
+  var [mesaRes] = await Promise.all([
+    OS.readAccessibleMesa(refreshId),
+    OS.refreshIndividual6BProtocol?.(refreshId, true)
+  ]);
+  if (key!==mesaSessionKey() || sequence!==st._stageRead) return;
+  if (mesaRes?.error?.code==="42501" || (mesaRes?.data && (mesaRes.data.mestre_id===st.currentUserId)!==!!st.isMestre)) { OS.invalidateMesaAuthority();return; }
 
   if (mesaRes && mesaRes.data) {
     var m = mesaRes.data;
@@ -3610,6 +3739,7 @@ OS.setMesaRealtimeStatusUi = function (statusKey, customLabel) {
   var st = OS.activeMesaState;
   if (st) {
     st.realtimeStatus = statusKey || "idle";
+    OS.refreshAttackPreparation?.();
   }
   var hintEl = OS.$("mesa-map-sync-hint");
   if (!hintEl) return;
@@ -3630,9 +3760,9 @@ OS.setMesaRealtimeStatusUi = function (statusKey, customLabel) {
 };
 
 OS.teardownMesaRealtimeChannel = async function (opts) {
-  clearInterval(OS.publicSceneTimer);
-  OS.publicSceneTimer = null;
+  ++mesaRealtimeGeneration;
   opts = opts || {};
+  if(!opts.preserveAttempts){clearInterval(OS.publicSceneTimer);OS.publicSceneTimer=null;}
   if (!opts.keepTimer && mesaRealtimeReconnectTimer) {
     clearTimeout(mesaRealtimeReconnectTimer);
     mesaRealtimeReconnectTimer = null;
@@ -3647,6 +3777,7 @@ OS.teardownMesaRealtimeChannel = async function (opts) {
 
   var removals = [];
   if (ch) {
+    clearTimeout(ch._joinDeadline);clearInterval(ch._guardRead);
     ch._intentionalClose = true;
     if (client && typeof client.removeChannel === "function") {
       try {
@@ -3660,25 +3791,6 @@ OS.teardownMesaRealtimeChannel = async function (opts) {
       } catch (unsubErr) {
         /* ignore */
       }
-    }
-  }
-
-  if (client && typeof client.getChannels === "function" && typeof client.removeChannel === "function") {
-    try {
-      var openChs = client.getChannels() || [];
-      openChs.slice().forEach(function (c) {
-        if (!c || c === ch) return;
-        var topicStr = String(c.topic || "");
-        if (
-          topicStr.indexOf("realtime:mesa-") === 0 ||
-          topicStr.indexOf("mesa-") === 0
-        ) {
-          c._intentionalClose = true;
-          removals.push(Promise.resolve(client.removeChannel(c)));
-        }
-      });
-    } catch (listErr) {
-      /* ignore */
     }
   }
 
@@ -3699,7 +3811,8 @@ OS.scheduleMesaRealtimeReconnect = function (mesaIdArg) {
   }
   if (mesaRealtimeReconnectTimer) return;
 
-  var delays = [800, 1600, 3000, 5000];
+  const sessionKey=mesaSessionKey(), generation=mesaRealtimeGeneration;
+  var delays = [800, 1600, 3000, 5000, 10000, 30000];
   var delayMs =
     delays[Math.min(mesaRealtimeReconnectAttempts, delays.length - 1)];
   mesaRealtimeReconnectAttempts++;
@@ -3707,7 +3820,7 @@ OS.scheduleMesaRealtimeReconnect = function (mesaIdArg) {
   mesaRealtimeReconnectTimer = setTimeout(function () {
     mesaRealtimeReconnectTimer = null;
     var curSt = OS.activeMesaState;
-    if (!curSt || String(curSt.mesaId) !== String(targetMesaId)) return;
+    if (!curSt || generation!==mesaRealtimeGeneration || sessionKey!==mesaSessionKey() || String(curSt.mesaId) !== String(targetMesaId)) return;
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       OS.setMesaRealtimeStatusUi("reconnecting");
       OS.scheduleMesaRealtimeReconnect(targetMesaId);
@@ -3717,6 +3830,27 @@ OS.scheduleMesaRealtimeReconnect = function (mesaIdArg) {
   }, delayMs);
 };
 
+OS.invalidateMesaAuthority=function(skipNavigation){
+  ++mesaNavigationGeneration;
+  const room=OS.activeMesaState.mesaId;
+  if(room && typeof localStorage!=="undefined"){
+    const mirror=getSceneLocalStorageKey(room);
+    for(const key of Object.keys(localStorage)) if(key===mirror || key.startsWith(mirror+"_conflito_")) localStorage.removeItem(key);
+  }
+  OS.teardownMesaRealtimeChannel();OS.clearXerife6B?.();OS.closeAllGmPopups?.();OS.clearMesaNotes?.();
+  OS.attackResolution?.reset();OS.attackConsequences?.reset?.();OS.attackReview?.reset();
+  const s=OS.activeMesaState;
+  clearInterval(OS.deliveryTimer);clearTimeout(s.sceneSaveTimer);s.sceneSaveTimer=null;
+  clearTimeout(OS.saveTimer);
+  OS.clearMesaMaps?.();
+  OS.activeCharacterFilename=null;OS.activeCharacterName=null;OS.activeCharacterMesaId=null;
+  Object.assign(s,{mesaId:null,currentUserId:null,mesa:null,membro:null,isMestre:false,playerFichaId:null,gmEditingSheet:null,
+    supernaturalAmmo:[],instance6BStates:{},activeMapId:null,mapas:[],mapaUrl:"",sceneCreatures:[],playerSheets:[],npcsMesa:[],gmPopups:[],mesaTokens:[],feedEvents:[],tokenStatus:{},_ownPlayerSheetDados:null,_ownPlayerFichaRow:null});
+  OS.clearForm?.({freeEdit:false});
+  OS.renderMesaFeedEvents?.([]);OS.renderMesaPlayersCards?.();OS.renderMesaMapStage?.();
+  OS.renderMesaSceneCards?.();OS.renderMesaNpcsList?.();OS.renderMesaFloatingPopups?.();
+  OS.resetMesaCombat?.();OS.$("mesa-attack-review")?.close?.();if(!skipNavigation)OS.showHomeScreen({tab:"mesas"});
+};
 OS.reconnectMesaRealtimeNow = async function (mesaIdArg) {
   var st = OS.activeMesaState;
   var targetMesaId = mesaIdArg || (st && st.mesaId);
@@ -3725,7 +3859,11 @@ OS.reconnectMesaRealtimeNow = async function (mesaIdArg) {
   }
   st._needsResyncOnSubscribe = true;
   OS.setMesaRealtimeStatusUi("reconnecting");
-  await OS.teardownMesaRealtimeChannel({ preserveAttempts: true });
+  const key=mesaSessionKey();
+  const teardown=OS.teardownMesaRealtimeChannel({preserveAttempts:true});
+  const generation=mesaRealtimeGeneration;
+  await teardown;
+  if(generation!==mesaRealtimeGeneration || mesaSessionKey()!==key)return null;
   if (!OS.activeMesaState || String(OS.activeMesaState.mesaId) !== String(targetMesaId)) {
     return null;
   }
@@ -3742,6 +3880,7 @@ OS.subscribeMesaRealtimeChannel = function (mesaId, opts) {
     var prev = OS.activeMesaChannel;
     prev._intentionalClose = true;
     OS.activeMesaChannel = null;
+    clearTimeout(prev._joinDeadline);clearInterval(prev._guardRead);
     if (typeof client.removeChannel === "function") {
       try {
         client.removeChannel(prev);
@@ -3753,184 +3892,104 @@ OS.subscribeMesaRealtimeChannel = function (mesaId, opts) {
 
   OS.setMesaRealtimeStatusUi(opts.isReconnect ? "reconnecting" : "connecting");
 
-  var channel = client.channel("mesa-" + mesaId);
+  const generation=++mesaRealtimeGeneration, key=mesaSessionKey();
+  var channel = client.channel("mesa-" + mesaId + "-" + generation);
+  const current=()=>generation===mesaRealtimeGeneration && key===mesaSessionKey() && OS.activeMesaChannel===channel && !channel._intentionalClose;
   channel._mesaId = mesaId;
   channel._intentionalClose = false;
   OS.activeMesaChannel = channel;
-  if (OS.subscribeMesaTokenStatus) OS.subscribeMesaTokenStatus(channel, mesaId);
-  if (OS.subscribeMesaDeliveries) OS.subscribeMesaDeliveries(channel);
-
-  ["INSERT", "UPDATE"].forEach(function (evName) {
-    channel.on(
-      "postgres_changes",
-      {
-        event: evName,
-        schema: "public",
-        table: "mesa_6b_instancia",
-        filter: "mesa_id=eq." + mesaId
-      },
-      function (payload) {
-        if (OS.activeMesaChannel === channel && OS.handleRealtimeInstance6BChange) {
-          OS.handleRealtimeInstance6BChange(payload);
+  // Eventos apenas invalidam a leitura. Uma invalidação durante uma leitura exige outra passagem.
+  let reading=false, dirty=false, joined=false, refused=false, changesReady=false;
+  let statusEpoch=0;
+  async function sync(probe){
+    if(!current() || (probe!==true && (!joined || refused)))return;
+    dirty=true;
+    if(reading)return;
+    if(mesaReadInFlight){mesaReadQueued=()=>sync(true);return;}
+    mesaReadInFlight=true;reading=true;
+    const epoch=statusEpoch;
+    try{
+      do{
+        dirty=false;
+        const st=OS.activeMesaState, map=st.activeMapId;
+        const access=await OS.readAccessibleMesa(mesaId);
+        if(!current() || epoch!==statusEpoch)return;
+        if(access.error || !access.data){
+          if(["42501","PGRST116"].includes(access.error?.code)){OS.invalidateMesaAuthority();return;}
+          throw Error("Leitura autorizada indisponível");
         }
-      }
-    );
-  });
-
-  channel.on("postgres_changes", { event: "*", schema: "public", table: "mesa_mapa_sinais", filter: "mesa_id=eq." + mesaId }, function (payload) {
-    var st = OS.activeMesaState;
-    if (OS.activeMesaChannel !== channel || !payload.new || payload.new.mesa_id !== st.mesaId) return;
-    if (!st.isMestre && payload.new.mapa_ativo_id !== st.activeMapId && OS.cancelMapTokenDrag) OS.cancelMapTokenDrag();
-    if (OS.loadMesaMapView) OS.loadMesaMapView(st.activeMapId, { refresh: st.isMestre });
-  });
-  // Sinal sem dados privados: jogadores não podem assinar o conteúdo completo de mesas.
-  channel.on("postgres_changes", {
-    event: "*", schema: "public", table: "mesa_combate_sinais", filter: "mesa_id=eq." + mesaId
-  }, function (payload) {
-    if (OS.activeMesaChannel === channel && payload.new && payload.new.mesa_id === mesaId && OS.loadMesaCombat) OS.loadMesaCombat();
-  });
-
-  channel.on("postgres_changes", {
-    event: "UPDATE", schema: "public", table: "fichas", filter: "mesa_id=eq." + mesaId
-  }, function (payload) {
-    var updatedFicha = payload && payload.new;
-    if (!updatedFicha) return;
-    var st = OS.activeMesaState;
-    if (!st || OS.activeMesaChannel !== channel) return;
-    if (!st.isMestre && st.playerFichaId && String(st.playerFichaId) === String(updatedFicha.id)) {
-      if (updatedFicha.dados && typeof updatedFicha.dados === "object") {
-        st._ownPlayerSheetDados = deepClone(updatedFicha.dados);
-        OS.applyState(updatedFicha.dados, { readOnlyMode: false });
-        if (OS.renderFateTokens) OS.renderFateTokens();
-        if (OS.renderMesaCombat) OS.renderMesaCombat();
-      }
+        if((access.data.mestre_id===st.currentUserId)!==!!st.isMestre){OS.invalidateMesaAuthority();return;}
+        if (!st.isMestre && st.playerFichaId) {
+          const sheet=st.playerFichaId;
+          const owner=await client.from("fichas").select("id").eq("id",sheet)
+            .eq("mesa_id",mesaId).eq("usuario_id",st.currentUserId).maybeSingle();
+          if (!current() || epoch!==statusEpoch) return;
+          if (sheet!==st.playerFichaId) {dirty=true;continue;}
+          if (owner.error && owner.error.code!=="42501") throw Error("Titularidade indisponível");
+          if (!owner.data) {OS.invalidateMesaAuthority();return;}
+        }
+        if(map!==st.activeMapId){dirty=true;continue;}
+        st.mesa=access.data;
+        if(st.isMestre){
+          st.npcsMesa=deepClone(access.data.npcs_mesa||[]);
+          // Uma releitura de sinal jamais publica a cópia local da cena.
+          if(!st.gmEditingSheet && !st.sceneSaveTimer && !st._isFlushingSceneRemote && !st.sceneVersionConflict)
+            await OS.restoreMesaSceneState(access.data,true);
+        }
+        if(!current() || epoch!==statusEpoch)return;
+        if(!st._requestedMapId)await OS.loadMesaMapView?.(map,{refresh:st.isMestre,strict:true});
+        if(!current() || epoch!==statusEpoch)return;
+        const loaded=await Promise.allSettled([OS.loadMesaFeedEvents(mesaId,true),OS.attackResolution?.refresh(mesaId),
+          st.isMestre ? OS.loadMesaPlayersSheets(mesaId,true) : (OS.attackResolution?.enabled() && OS.refreshOwnInventoryReceipt?.(true)),
+          OS.refreshInstanceOwn6B?.(),OS.refreshXerife6B?.(),OS.refreshMesaEconomia?.(),
+          client.rpc("ler_municao_sobrenatural",{p_mesa:mesaId}).then(res=>{
+            if(current() && epoch===statusEpoch)st.supernaturalAmmo=res.data||[];
+          })]);
+        if(loaded.some(r=>r.status==="rejected"))throw Error("Releitura indisponível");
+        if(!current() || epoch!==statusEpoch)return;
+      }while(dirty);
+      if(joined && !refused && changesReady){mesaRealtimeReconnectAttempts=0;OS.setMesaRealtimeStatusUi("live");}
+    }catch(e){if(current() && epoch===statusEpoch)failed();}
+    finally{
+      reading=false;mesaReadInFlight=false;
+      const next=mesaReadQueued || (current() && dirty && joined && !refused ? sync : null);
+      mesaReadQueued=null;
+      if(next)Promise.resolve().then(next);
     }
-    if (st.isMestre && Array.isArray(st.playerSheets)) {
-      var idx = st.playerSheets.findIndex(function (r) {
-        return r && String(r.id) === String(updatedFicha.id);
-      });
-      if (idx >= 0) {
-        st.playerSheets[idx] = updatedFicha;
-        if (OS.renderMesaSceneCards) OS.renderMesaSceneCards();
-        if (OS.renderMesaFloatingPopups) OS.renderMesaFloatingPopups();
-      }
-    }
-  });
-
-  // Jogadores escutam somente sinais autorizados; DELETE de Postgres Changes não aplica RLS.
-  if (OS.activeMesaState.isMestre) {
-  // Nota: em Supabase Realtime com RLS, eventos DELETE enviam apenas a PK (payload.old = { id })
-  // e não aceitam filtro por coluna não-PK (filter: mesa_id=eq.<uuid>). Por isso escutamos
-  // event: "*" filtrado por mesa_id (INSERT/UPDATE) + event: "DELETE" sem filtro na mesma
-  // tabela mesa_tokens dentro deste único canal, descartando de forma idempotente IDs ausentes.
-  channel
-    .on(
-      "postgres_changes",
-      {
-        event: "*",
-        schema: "public",
-        table: "mesa_tokens",
-        filter: "mesa_id=eq." + mesaId
-      },
-      function (payload) {
-        OS.handleRealtimeTokenChange(payload);
-      }
-    )
-    .on(
-      "postgres_changes",
-      {
-        event: "DELETE",
-        schema: "public",
-        table: "mesa_tokens"
-      },
-      function (payload) {
-        OS.handleRealtimeTokenChange(payload);
-      }
-    )
-;
   }
-  channel
-    .on(
-      "postgres_changes",
-      {
-        event: "UPDATE",
-        schema: "public",
-        table: "mesas",
-        filter: "id=eq." + mesaId
-      },
-      function (payload) {
-        OS.handleRealtimeMesaChange(payload);
-      }
-    )
-    .on(
-      "postgres_changes",
-      {
-        event: "INSERT",
-        schema: "public",
-        table: "eventos_mesa",
-        filter: "mesa_id=eq." + mesaId
-      },
-      function (payload) {
-        OS.handleRealtimeEventoMesa(payload);
-      }
-    )
-    ;
-  var onStatus = function (status) {
-      if (channel._intentionalClose) return;
-      if (OS.activeMesaChannel !== channel) return;
-      var curSt = OS.activeMesaState;
-      if (!curSt || String(curSt.mesaId) !== String(mesaId)) return;
-
-      if (status === "SUBSCRIBED") {
-        mesaRealtimeReconnectAttempts = 0;
-        if (mesaRealtimeReconnectTimer) {
-          clearTimeout(mesaRealtimeReconnectTimer);
-          mesaRealtimeReconnectTimer = null;
-        }
-        var shouldResync = !!(
-          opts.isReconnect ||
-          curSt._needsResyncOnSubscribe ||
-          curSt._hasSubscribedOnce
-        );
-        curSt._hasSubscribedOnce = true;
-        curSt._needsResyncOnSubscribe = false;
-        OS.setMesaRealtimeStatusUi("live");
-        if (OS.processMesaDeliveries) OS.processMesaDeliveries();
-        if (OS.loadMesaCombat) OS.loadMesaCombat();
-        if (OS.refreshInstanceOwn6B) OS.refreshInstanceOwn6B();
-        if (shouldResync || OS.loadMesaMapView) {
-          Promise.all([
-            OS.refreshMesaStageAndTokens(),
-            OS.loadMesaFeedEvents(mesaId)
-          ]).catch(function (resyncErr) {
-            console.warn(
-              "[Realtime] Erro na re-sincronização pós-reconexão:",
-              resyncErr
-            );
-          });
-        }
-      } else if (
-        status === "CHANNEL_ERROR" ||
-        status === "TIMED_OUT" ||
-        status === "CLOSED"
-      ) {
-        curSt._needsResyncOnSubscribe = true;
-        OS.setMesaRealtimeStatusUi("reconnecting");
-        OS.scheduleMesaRealtimeReconnect(mesaId);
-      }
-    };
-  // Sincroniza o JWT antes do join; SUBSCRIBED sempre reconcilia a janela entre leitura e assinatura.
-  if (client.auth && client.realtime && client.realtime.setAuth) {
-    client.auth.getSession().then(function (res) {
-      if (res.error || !res.data.session) throw Error("Sessão Realtime indisponível");
-      return client.realtime.setAuth(res.data.session.access_token);
-    }).then(function () {
-      if (OS.activeMesaChannel === channel && !channel._intentionalClose) channel.subscribe(onStatus);
-    }).catch(function () {
-      if (OS.activeMesaChannel === channel) onStatus("CHANNEL_ERROR");
-    });
-  } else channel.subscribe(onStatus);
-
+  function failed(){
+    if(!current() || refused)return;
+    refused=true;joined=false;++statusEpoch;
+    OS.activeMesaState._needsResyncOnSubscribe=true;OS.attackConsequences?.offline();
+    OS.setMesaRealtimeStatusUi("reconnecting");OS.scheduleMesaRealtimeReconnect(mesaId);
+    Promise.resolve().then(()=>sync(true));
+  }
+  for(const table of ["mesa_mapa_sinais","mesa_combate_sinais"]){
+    for(const event of ["INSERT","UPDATE"])
+      channel.on("postgres_changes",{event,schema:"public",table,filter:"mesa_id=eq."+mesaId},sync);
+  }
+  channel._guardRead=setInterval(()=>sync(true),30000);
+  channel.on("system",{},event=>{
+    if(!current())return;
+    if(event?.status==="error")failed();
+    else if(event?.extension==="postgres_changes" && event?.status==="ok"){changesReady=true;sync();}
+  });
+  // Abrange também join sem callback e socket aberto sem confirmação do Postgres Changes.
+  channel._joinDeadline=setTimeout(()=>{if(current() && !(joined && changesReady))failed();},15000);
+  function onStatus(status){
+    if(!current() || refused)return;
+    if(status==="SUBSCRIBED"){joined=true;OS.activeMesaState._hasSubscribedOnce=true;sync();}
+    else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(status))failed();
+  }
+  Promise.resolve().then(async()=>{
+    if(client.auth && client.realtime?.setAuth){
+      const res=await client.auth.getSession();
+      if(!current())return;
+      if(res.error || res.data?.session?.user?.id!==OS.activeMesaState.currentUserId)throw Error("Sessão da mesa alterada");
+      await client.realtime.setAuth(res.data.session.access_token);
+    }
+    if(current())channel.subscribe(onStatus);
+  }).catch(failed);
   return channel;
 };
 
@@ -4037,7 +4096,9 @@ OS.handleRealtimeMesaChange = function (payload) {
       st.isMestre &&
       (st.sceneSaveTimer || st._isFlushingSceneRemote)
     );
-    if (remoteCenaJson !== localCenaJson && !gmHasUnsavedLocalDebounce) {
+    if (Number.isInteger(m.versao_cena_6b) && Number.isInteger(st.sceneBaseVersion) && m.versao_cena_6b<st.sceneBaseVersion) return;
+    if (!gmHasUnsavedLocalDebounce && !st.sceneVersionConflict && m.versao_cena_6b!=null) st.sceneBaseVersion=m.versao_cena_6b;
+    if (remoteCenaJson !== localCenaJson && !gmHasUnsavedLocalDebounce && !st.sceneVersionConflict) {
       st.sceneCreatures = incomingCena;
       if (st.isMestre) {
         OS.persistMesaSceneImmediateLocal();
@@ -4225,6 +4286,8 @@ OS.switchMesaSidebarTab = function (tabName) {
 };
 
 OS.openMesa = async function (mesaId) {
+  const navigation=++mesaNavigationGeneration;
+  const visiting=()=>navigation===mesaNavigationGeneration;
   if (OS.clearXerife6B) OS.clearXerife6B();
   if (OS.flushMesaNotes && !(await OS.flushMesaNotes())) return false;
   if (OS.activeMesaState.deliveryTask) await OS.activeMesaState.deliveryTask;
@@ -4253,11 +4316,13 @@ OS.openMesa = async function (mesaId) {
     .eq("usuario_id", uid)
     .maybeSingle();
 
+  if(!visiting() || OS.authSession?.userId!==uid)return false;
   var mesa = mesaRes.data;
   var membro = (membroRes && membroRes.data) || null;
   var isMestre = OS.calculateIsMestre(mesa, membro, uid);
 
   if (OS.clearMesaMaps) OS.clearMesaMaps();
+  OS.activeMesaState.legacy6BRoom = null;
   OS.activeMesaState.mesaId = mesa.id;
   if (OS.cancelMapTokenDrag) OS.cancelMapTokenDrag();
   OS.resetMapCamera();
@@ -4266,6 +4331,9 @@ OS.openMesa = async function (mesaId) {
   OS.activeMesaState.membro = membro;
   OS.activeMesaState.currentUserId = uid;
   OS.activeMesaState.isMestre = isMestre;
+  OS.attackResolution?.reset();
+  OS.attackResolution?.refresh(mesa.id);
+  void OS.refreshIndividual6BProtocol?.(mesa.id);
   OS.activeMesaState.mapaUrl = OS.loadMesaMapView ? "" : (mesa.mapa_url || "");
   if (OS.loadMesaMapView) { OS.activeMesaState.mapas = isMestre ? (mesa.mapas || []) : []; OS.activeMesaState.playerMapId = mesa.mapa_ativo_jogadores_id; }
   OS.activeMesaState.gridCols = Math.max(
@@ -4291,6 +4359,7 @@ OS.openMesa = async function (mesaId) {
   OS.activeMesaState.gmEditingSheet = null;
   OS.activeMesaState.playerFichaId = null;
   OS.activeMesaState.instance6BStates = {};
+  OS.activeMesaState.supernaturalAmmo = [];
   OS.activeMesaState.instance6BSelected = {};
   OS.activeMesaState.instance6BFeedback = {};
   OS.activeMesaState.instance6BBusy = {};
@@ -4394,6 +4463,7 @@ OS.openMesa = async function (mesaId) {
       OS.loadMesaPlayersSheets(mesa.id),
       OS.loadMesaTokens(mesa.id)
     ]);
+    if(!visiting())return false;
     await OS.reconcileSceneCreaturesWithTokens();
     if (OS.loadGmPopupsStateLocal) {
       OS.loadGmPopupsStateLocal();
@@ -4425,6 +4495,7 @@ OS.openMesa = async function (mesaId) {
       OS.loadPlayerSheetForMesa(mesa.id, uid),
       OS.loadMesaTokens(mesa.id)
     ]);
+    if(!visiting())return false;
     OS.renderMesaSceneCards();
     if (OS.renderMesaFloatingPopups) {
       OS.renderMesaFloatingPopups();
@@ -4433,12 +4504,15 @@ OS.openMesa = async function (mesaId) {
     OS.renderMesaMapStage();
   }
 
+  if(!visiting())return false;
   if (OS.initMesaNotes) OS.initMesaNotes();
   if (OS.initXerife6B) await OS.initXerife6B();
+  if(!visiting())return false;
   if (OS.refreshInstanceOwn6B) await OS.refreshInstanceOwn6B();
   clearInterval(OS.deliveryTimer);
   if (!isMestre && OS.processMesaDeliveries) {
     await OS.processMesaDeliveries();
+    if(!visiting())return false;
     OS.deliveryTimer = setInterval(function () { OS.processMesaDeliveries(); }, 8000);
   }
   await OS.loadMesaFeedEvents(mesa.id);
@@ -4447,19 +4521,8 @@ OS.openMesa = async function (mesaId) {
     return false;
   }
   if (OS.loadMesaCombat) await OS.loadMesaCombat();
+  if(!visiting())return false;
   OS.subscribeMesaRealtimeChannel(mesa.id, { isReconnect: false });
-  if (!isMestre) {
-    // UPDATE que oculta uma linha pode deixar de ser entregue por RLS.
-    // Releitura também atualiza metadados do mapa, agora privados no Realtime de mesas.
-    clearInterval(OS.publicSceneTimer);
-    var polling = false;
-    OS.publicSceneTimer = setInterval(async function () {
-      if (polling || OS.activeMesaState.mesaId !== mesa.id || OS.activeMesaState.isDraggingLocal) return;
-      polling = true;
-      try { await OS.refreshMesaStageAndTokens(); }
-      finally { polling = false; }
-    }, 2000);
-  }
   return true;
 };
 
@@ -4485,6 +4548,7 @@ OS.isBlankPlayerMesaSheet = function (dados) {
 };
 
 OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
+  const key=mesaSessionKey();
   var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
   if (!client || !mesaId || !userId) return;
 
@@ -4496,6 +4560,7 @@ OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
     .order("updated_at", { ascending: false })
     .limit(1);
 
+  if (key!==mesaSessionKey() || mesaId !== OS.activeMesaState.mesaId || userId !== OS.activeMesaState.currentUserId || OS.activeMesaState.isMestre || res.error) return;
   var fichaRow =
     res && Array.isArray(res.data) && res.data.length ? res.data[0] : null;
 
@@ -4548,6 +4613,7 @@ OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
 };
 
 OS.leaveMesaScreen = async function () {
+  ++mesaNavigationGeneration;
   if (OS.clearXerife6B) OS.clearXerife6B();
   if (OS.flushMesaNotes && !(await OS.flushMesaNotes())) return false;
   clearInterval(OS.deliveryTimer);
@@ -4576,6 +4642,7 @@ OS.leaveMesaScreen = async function () {
   await channelTeardownPromise;
 
   OS.activeMesaState.mesaId = null;
+  OS.attackResolution?.reset();
   if (OS.resetMesaCombat) OS.resetMesaCombat();
   OS.activeMesaState.mesa = null;
   OS.activeMesaState.membro = null;
@@ -4633,13 +4700,27 @@ OS.saveActivePlayerMesaSheet = async function (stateArg) {
     return false;
   }
   var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
-  var state = stateArg || OS.collectState();
+  const baseline=OS.activeMesaState._ownPlayerSheetDados || {};
+  var state = {...baseline,...(stateArg || OS.collectState())};
   state.mesa_id = OS.activeMesaState.mesaId;
   state.freeEdit = false;
   if (!client) return false;
 
-  var mesaId = OS.activeMesaState.mesaId;
-  var res = await client
+  var mesaId = OS.activeMesaState.mesaId, fichaId=OS.activeMesaState.playerFichaId, userId=OS.activeMesaState.currentUserId;
+  const latest=await client.from("fichas").select("dados,updated_at").eq("id",fichaId).eq("usuario_id",userId).maybeSingle();
+  if (latest.error || !latest.data || OS.activeMesaState.mesaId!==mesaId || OS.activeMesaState.playerFichaId!==fichaId) {
+    OS.showToast?.("A ficha precisa ser sincronizada antes de salvar.","error"); return false;
+  }
+  const remote=latest.data.dados || {};
+  const merged={...remote};
+  for (const key of Object.keys(state)) {
+    const wanted=JSON.stringify(state[key]), was=JSON.stringify(baseline[key]), now=JSON.stringify(remote[key]);
+    if (wanted===was || wanted===now) continue;
+    if (now!==was) { OS.showToast?.("O campo "+key+" mudou em outra sessão. Reabra a ficha.","error"); return false; }
+    merged[key]=state[key];
+  }
+  state=merged;
+  var query = client
     .from("fichas")
     .update({
       nome_personagem: state.nome || "Personagem",
@@ -4647,11 +4728,16 @@ OS.saveActivePlayerMesaSheet = async function (stateArg) {
       dados: state,
       updated_at: new Date().toISOString()
     })
-    .eq("id", OS.activeMesaState.playerFichaId);
-  if (res && res.error) { console.warn("[saveActivePlayerMesaSheet]", res.error); return false; }
-  if (OS.activeMesaState.mesaId === mesaId) {
+    .eq("id", fichaId).eq("usuario_id",userId);
+  query=latest.data.updated_at==null ? query.is("updated_at",null) : query.eq("updated_at",latest.data.updated_at);
+  var res=await query.select("id,dados").maybeSingle();
+  if (res?.error || !res?.data) { OS.showToast?.(res?.error?.message || "Ficha sem confirmação de salvamento.","error"); return false; }
+  state=res.data.dados;
+  if (OS.activeMesaState.mesaId === mesaId && OS.activeMesaState.playerFichaId===fichaId && OS.activeMesaState.currentUserId===userId &&
+      Number(state.versao6B || 0)>=Number(OS.activeMesaState._ownPlayerSheetDados?.versao6B || 0)) {
     if (state && typeof state === "object") {
       OS.activeMesaState._ownPlayerSheetDados = deepClone(state);
+      OS.refreshAttackPreparation?.();
     }
     await OS.loadMesaTokens(mesaId);
     if (OS.renderMesaCombat) OS.renderMesaCombat();
@@ -4919,12 +5005,12 @@ function getSceneLocalStorageKey(mesaId) {
 }
 
 OS.readMesaSceneLocal = function (mesaId) {
-  if (!mesaId) return null;
+  if (!mesaId || OS.activeMesaState.mesaId!==mesaId || !OS.activeMesaState.isMestre) return null;
   try {
     var raw = localStorage.getItem(getSceneLocalStorageKey(mesaId));
     if (!raw) return null;
     var parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return null;
+    if (!parsed || typeof parsed !== "object" || parsed.usuario!==OS.activeMesaState.currentUserId) return null;
     return parsed;
   } catch (e) {
     return null;
@@ -4942,6 +5028,7 @@ OS.persistMesaSceneImmediateLocal = function () {
     mesaId: st.mesaId,
     updatedAt: nowIso,
     sceneTerrorLevel: terrorLv,
+    versaoBase: st.sceneBaseVersion, usuario: st.currentUserId,
     cena_ativa: deepClone(st.sceneCreatures || [])
   };
   try {
@@ -4952,7 +5039,7 @@ OS.persistMesaSceneImmediateLocal = function () {
   return envelope;
 };
 
-OS.flushMesaSceneRemoteSave = async function () {
+OS.flushMesaSceneRemoteSave = async function (woundEdit) {
   var st = OS.activeMesaState;
   if (!st || !st.mesaId || !st.isMestre) return false;
   if (st.sceneSaveTimer) {
@@ -4966,23 +5053,70 @@ OS.flushMesaSceneRemoteSave = async function () {
   if (statusEl) statusEl.textContent = "Salvando cena…";
 
   var payload = deepClone(st.sceneCreatures || []);
-  if (st.mesa) {
-    st.mesa.cena_ativa = deepClone(payload);
+  if (woundEdit) {
+    const target=payload.find(i=>i.instanceId===woundEdit.instance);
+    if (!target || !applyEntityWound(target,woundEdit.wound,woundEdit.count)) return false;
+  }
+  if (st._isFlushingSceneRemote) return false;
+  const room=st.mesaId, user=st.currentUserId, map=st.activeMapId;
+  const legacyKey="oeste.cena.pendente."+room+"."+user;
+  const prefix=legacyKey+"."+map+".";
+
+  if (!Number.isSafeInteger(st.sceneBaseVersion) || !map) {
+    if (statusEl) statusEl.textContent="A cena precisa de uma versão confirmada pelo servidor.";
+    return false;
   }
   st._isFlushingSceneRemote = true;
   try {
-    var res = await client
-      .from("mesas")
-      .update({ cena_ativa: payload })
-      .eq("id", st.mesaId);
-
-    if (res && !res.error) {
-      if (statusEl) statusEl.textContent = "Cena sincronizada";
-      return true;
-    } else {
-      if (statusEl) statusEl.textContent = "Salvo localmente (espelho)";
+    const legacy=JSON.parse(localStorage.getItem(legacyKey) || "null");
+    const key=legacy?.p_mapa===map ? legacyKey : Object.keys(localStorage).find(k=>k.startsWith(prefix)) || prefix+crypto.randomUUID();
+    const previous=localStorage.getItem(key);
+    if (previous) {
+      const marker=JSON.parse(previous);
+      if (marker.p_mesa!==room || marker.p_mapa!==map || !marker.p_op || (key!==legacyKey && key!==prefix+marker.p_op))
+        throw Error("Contexto do pedido divergente.");
+      localStorage.setItem(key,JSON.stringify({p_mesa:room,p_mapa:map,p_op:marker.p_op}));
+      const read=await client.rpc("consultar_registros_operacao",{p_mesa:room,p_recurso:"cena",p_op:marker.p_op});
+      if (OS.activeMesaState!==st || st.currentUserId!==user || st.mesaId!==room || st.activeMapId!==map) return false;
+      if (read.error || !read.data?.some(r=>r.op===marker.p_op)) throw Error("Cena sem confirmação. Concilie o registro.");
+      localStorage.removeItem(key);
+      st.sceneVersionConflict=true;
+      if (statusEl) statusEl.textContent="Gravação anterior confirmada. Reabra a mesa antes de editar.";
       return false;
     }
+    const args={p_mesa:room,p_mapa:map,p_op:key.slice(prefix.length),p_versao:st.sceneBaseVersion,p_cena:payload,p_entidade:woundEdit?.instance || null,p_token:woundEdit?.token || null};
+    localStorage.setItem(key,JSON.stringify({p_mesa:room,p_mapa:map,p_op:args.p_op}));
+    const res=await client.rpc("salvar_cena_6b",args);
+    if (OS.activeMesaState!==st || st.mesaId!==room || st.currentUserId!==user) return false;
+    if (res.error) {
+      if (!previous && ["PT409","42501","22023","PGRST202"].includes(res.error.code)) {
+        localStorage.removeItem(key);
+        if (res.error.code==="PT409") st.sceneVersionConflict=true;
+      }
+      if (statusEl) statusEl.textContent="Cena sem confirmação · "+res.error.message;
+      return false;
+    }
+    if (!Number.isSafeInteger(res.data) || ![args.p_versao,args.p_versao+1].includes(res.data))
+      throw Error("Resposta sem a versão da cena.");
+    localStorage.removeItem(key);
+    if (st.sceneBaseVersion!==args.p_versao && st.sceneBaseVersion!==Number(res.data)) {
+      if (statusEl) statusEl.textContent="A cena mudou. Reabra a mesa antes de editar.";
+      return false;
+    }
+    if (args.p_entidade) {
+      const confirmed=args.p_cena.find(i=>i.instanceId===args.p_entidade);
+      const target=st.sceneCreatures?.find(i=>i.instanceId===args.p_entidade);
+      if (target && confirmed) target.data.damagedChambers=confirmed.data.damagedChambers.slice();
+    }
+    st.sceneBaseVersion=Number(res.data);
+    if (st.mesa) st.mesa.cena_ativa=deepClone(args.p_cena);
+    OS.persistMesaSceneImmediateLocal();
+    if (JSON.stringify(st.sceneCreatures)!==JSON.stringify(args.p_cena)) OS.scheduleMesaSceneSave();
+    if (statusEl) statusEl.textContent="Cena sincronizada";
+    return true;
+  } catch (e) {
+    if (statusEl) statusEl.textContent="Sincronização pendente · "+e.message;
+    return false;
   } finally {
     st._isFlushingSceneRemote = false;
   }
@@ -5004,7 +5138,7 @@ OS.scheduleMesaSceneSave = function () {
   }, SCENE_SAVE_DEBOUNCE_MS);
 };
 
-OS.restoreMesaSceneState = async function (mesaRow) {
+OS.restoreMesaSceneState = async function (mesaRow,readOnlySignal) {
   var mesaId = mesaRow && mesaRow.id;
   if (!mesaId) return [];
 
@@ -5025,6 +5159,11 @@ OS.restoreMesaSceneState = async function (mesaRow) {
     if (!isNaN(rTs)) remoteMaxTs = rTs;
   }
 
+  if(readOnlySignal){
+    OS.activeMesaState.sceneCreatures=remoteList;
+    OS.activeMesaState.sceneBaseVersion=mesaRow.versao_cena_6b??null;
+    OS.renderMesaSceneCards?.();return remoteList;
+  }
   var localList =
     localMirror && Array.isArray(localMirror.cena_ativa)
       ? deepClone(localMirror.cena_ativa)
@@ -5038,7 +5177,14 @@ OS.restoreMesaSceneState = async function (mesaRow) {
   var chosenList = remoteList;
   var shouldSyncLocalToRemote = false;
 
-  if (localList && (localTs >= remoteMaxTs || (!remoteList.length && localList.length))) {
+  OS.activeMesaState.sceneBaseVersion=mesaRow.versao_cena_6b ?? null;
+  OS.activeMesaState.sceneVersionConflict=false;
+  if (localList && JSON.stringify(localList)!==JSON.stringify(remoteList) &&
+      (localMirror.versaoBase!==mesaRow.versao_cena_6b || localMirror.usuario!==OS.activeMesaState.currentUserId)) {
+    localStorage.setItem(getSceneLocalStorageKey(mesaId)+"_conflito_"+String(localMirror.updatedAt),JSON.stringify(localMirror));
+  }
+  if (localList && Number.isSafeInteger(mesaRow.versao_cena_6b) && localMirror.versaoBase===mesaRow.versao_cena_6b &&
+      localMirror.usuario===OS.activeMesaState.currentUserId && localTs>=remoteMaxTs) {
     chosenList = localList;
     if (localTs > remoteMaxTs) {
       shouldSyncLocalToRemote = true;
@@ -5200,6 +5346,7 @@ OS.addCreatureToScene = function (sourceEntry, options) {
     sourceType: sourceEntry.sourceType || "oficial",
     sourceCategory: sourceEntry.sourceCategory || sourceEntry.category || null,
     sourceId: sourceEntry.mesaNpcId || sourceEntry.id || null,
+    bestiaryId: sourceEntry.sourceType === "oficial" ? (sourceEntry.sourceId || sourceEntry.id || null) : null,
     isCriatura: instanceModeChoice,
     operationalMode:
       instanceModeChoice === true
@@ -5312,6 +5459,70 @@ function setFadigaInState(data, newCount) {
   }
 }
 
+function refreshSheetFatigue(data, count, commitFatigue = false) {
+  if (!count || !Array.isArray(data.originalChambers) || data.originalChambers.length < count) return;
+  const raw = data.originalChambers.slice(0, count).map(Number);
+  const blocked = OS.getRealDamagedChambers?.(data, count) || data.damagedChambers || [];
+  const consumed = consumedSheetIndices(data, blocked);
+  const fatigue = countFadigaFromState(data); // Normaliza fichas anteriores a activeConditions.
+  const penalty = cumulativeSheetPenalty(data.activeConditions);
+  const cascade = projectFatigueTransition(raw, fatigue, Math.max(0, penalty - fatigue), blocked, data.fatigueAbsorbed6B);
+  if (commitFatigue) data.fatigueAbsorbed6B = cascade.absorbed;
+  data.consumedChambers = consumed;
+  data.fatigueZeroedChambers = commitFatigue ? cascade.temporaryZeros : cascade.zeroedIndices;
+  data.damagedChambers = commitFatigue ? cascade.damaged : blocked.slice();
+  data.markedChambers = [...new Set([...data.damagedChambers, ...data.fatigueZeroedChambers])].sort((a, b) => a - b);
+  data.usedChambers = [...new Set([...consumed, ...data.markedChambers])].sort((a, b) => a - b);
+  cascade.values.forEach((v, i) => {
+    data["chamber-" + i] = String(v);
+    data["chamber-" + i + "-mark"] = data.markedChambers.includes(i);
+  });
+}
+
+function canChoosePlayerWound(row) {
+  const mesa = OS.activeMesaState;
+  return !!row && !!mesa?.mesaId && !!mesa.currentUserId && (!row.mesa_id || row.mesa_id === mesa.mesaId) &&
+    (row.usuario_id ? row.usuario_id === mesa.currentUserId : row.id === mesa.playerFichaId);
+}
+
+function vitalityCount(entity, count) {
+  if (count > 0) return count;
+  const mesa = OS.activeMesaState;
+  const token = entity.instanceId && mesa?.mesaTokens?.find(t => t.owner_ref === entity.instanceId &&
+    t.owner_type === "creature" && t.mesa_id === mesa.mesaId && t.mapa_id === mesa.activeMapId);
+  const status = token && mesa.tokenStatus?.[token.id];
+  return status && status.mesa_id === mesa.mesaId && status.mapa_id === mesa.activeMapId ? status.six_b_total : 0;
+}
+
+function applyEntityWound(entity, wound, rollCount) {
+  const count = vitalityCount(entity, rollCount);
+  const damaged = OS.getRealDamagedChambers?.(entity.data, count) || entity.data.damagedChambers || [];
+  if (JSON.stringify(damaged) !== wound.before) return false;
+  const next = changeSheetWound({ ...entity.data, damagedChambers: damaged }, count, wound.operation, wound.index);
+  if (!next) return false;
+  if (rollCount) {
+    Object.assign(entity.data, next);
+    refreshSheetFatigue(entity.data, rollCount);
+  } else entity.data.damagedChambers = next.damagedChambers;
+  return true;
+}
+
+function woundControls(count, damaged, allowed) {
+  if (!allowed || !count) return "";
+  const options = Array.from({ length: count }, (_, i) => '<option value="' + i + '">#' + (i + 1) +
+    (damaged.includes(i) ? ' — ferida' : ' — intacta') + '</option>').join("");
+  return '<label class="field-label">Posição do defensor <select class="wound-position"><option value="">Escolher</option>' +
+    options + '</select></label> <button type="button" class="btn btn-small" data-action="apply-wound">Aplicar dano</button> ' +
+    '<button type="button" class="btn btn-small" data-action="heal-wound">Recuperar posição</button>';
+}
+
+function submitWound(body, act, damaged, version, callbacks) {
+  const value = body.querySelector(".wound-position")?.value;
+  if (!value) return;
+  callbacks.onUpdateStats?.({ wound: { operation: act === "apply-wound" ? "APPLY_DAMAGE" : "HEAL_DAMAGE",
+    index: Number(value), before: JSON.stringify(damaged), version, opId: generateUuidV4() } });
+}
+
 function applyCreatureStatsChanges(entity, changes) {
   if (!entity || !entity.data) return false;
   changes = changes || {};
@@ -5386,23 +5597,7 @@ function applyCreatureStatsChanges(entity, changes) {
       if (fatProj && fatProj.ok) {
         OS.syncInstanceDataFromOwn6BState(entity, fatProj.state);
       }
-    } else if (Array.isArray(d.originalChambers) && d.originalChambers.length > 0 && OS.applyFatigueCascadeToInstanceRoll) {
-      var origNums = d.originalChambers.slice(0, maxChambers).map(function (v) { return parseInt(String(v || "0"), 10) || 0; });
-      var dmgList = OS.getRealDamagedChambers ? OS.getRealDamagedChambers(d, maxChambers) : (d.damagedChambers || []);
-      var cascRes = OS.applyFatigueCascadeToInstanceRoll(origNums, dmgList, nextFad);
-      d.fatigueZeroedChambers = cascRes.zeroedByFatigue;
-      for (var fi = 0; fi < cascRes.values.length; fi++) {
-        d["chamber-" + fi] = String(cascRes.values[fi]);
-      }
-      var prevCons = Array.isArray(d.consumedChambers)
-        ? d.consumedChambers
-        : (d.usedChambers || []).filter(function (u) { return dmgList.indexOf(u) === -1; });
-      var unionUsed = {};
-      prevCons.forEach(function (u) { unionUsed[u] = true; });
-      dmgList.forEach(function (u) { unionUsed[u] = true; });
-      cascRes.zeroedByFatigue.forEach(function (u) { unionUsed[u] = true; });
-      d.usedChambers = Object.keys(unionUsed).map(Number).sort(function (a, b) { return a - b; });
-    }
+    } else refreshSheetFatigue(d, maxChambers, true);
   }
   if (changes.addCondition) {
     if (!Array.isArray(d.activeConditions)) {
@@ -5437,6 +5632,7 @@ function applyCreatureStatsChanges(entity, changes) {
         var pos = d.usedChambers.indexOf(chIdx);
         if (pos >= 0) d.usedChambers.splice(pos, 1);
         else d.usedChambers.push(chIdx);
+        d.consumedChambers = consumedSheetIndices(d);
         if (
           entity.instanceId &&
           OS.activeMesaState &&
@@ -5457,47 +5653,8 @@ function applyCreatureStatsChanges(entity, changes) {
     // Notes on a creature remain separate from the GM notebook.
     d.notas = String(changes.notas);
   }
-  if (changes.damageIndices !== undefined && Array.isArray(changes.damageIndices)) {
-    var chosenDmg = Array.from(new Set(changes.damageIndices.map(Number))).filter(function (i) {
-      return Number.isInteger(i) && i >= 0 && i < maxChambers;
-    });
-    if (
-      entity.instanceId &&
-      OS.activeMesaState &&
-      OS.activeMesaState.instance6BStates &&
-      OS.activeMesaState.instance6BStates[entity.instanceId] &&
-      OS.validateAndProjectOwn6BInstanceCommand
-    ) {
-      var stDmg = OS.activeMesaState.instance6BStates[entity.instanceId];
-      var newBlocked = chosenDmg.filter(function (i) { return stDmg.bloqueados.indexOf(i) === -1; });
-      if (newBlocked.length > 0) {
-        var dmgProj = OS.validateAndProjectOwn6BInstanceCommand(stDmg, {
-          type: "APPLY_DAMAGE",
-          damagePoints: newBlocked.length,
-          chosenIndices: newBlocked
-        });
-        if (dmgProj && dmgProj.ok) {
-          OS.syncInstanceDataFromOwn6BState(entity, dmgProj.state);
-        }
-      }
-    } else {
-      d.damagedChambers = chosenDmg.sort(function (a, b) { return a - b; });
-    }
-  } else if (changes.damageCount !== undefined) {
-    var wounds = Math.max(0, Math.min(maxChambers, parseInt(changes.damageCount, 10) || 0));
-    d.damagedChambers = Array.from({ length: wounds }, function (_, i) { return i; });
-    if (
-      entity.instanceId &&
-      OS.activeMesaState &&
-      OS.activeMesaState.instance6BStates &&
-      OS.activeMesaState.instance6BStates[entity.instanceId]
-    ) {
-      var stCnt = OS.activeMesaState.instance6BStates[entity.instanceId];
-      stCnt.bloqueados = d.damagedChambers.slice();
-      stCnt.versao += 1;
-      OS.syncInstanceDataFromOwn6BState(entity, stCnt);
-    }
-  }
+  if ((changes.addCondition || changes.removeConditionIndex !== undefined) && !entity.instanceId) refreshSheetFatigue(d, maxChambers);
+  if (changes.wound && !applyEntityWound(entity, changes.wound, maxChambers)) return false;
   if (changes.isCriatura !== undefined) {
     if (changes.isCriatura === true) {
       d.isCriatura = true;
@@ -5529,7 +5686,35 @@ OS.updateSceneCreatureStats = function (instanceId, changes) {
   if (!OS.activeMesaState || !OS.activeMesaState.isMestre) return null;
   var inst = OS.getSceneCreatureById(instanceId);
   if (!inst || !inst.data) return null;
-  applyCreatureStatsChanges(inst, changes);
+  const hasRuntimePool = OS.entityHasOwn6B(inst) || (inst.data.hasOwn6B !== false && OS.activeMesaState.instance6BStates?.[instanceId]?.enabled);
+  if (changes?.fadiga !== undefined && hasRuntimePool) {
+    const state = OS.getInstanceOwn6BState(instanceId);
+    if (!state?.enabled || (changes.expectedVersion != null && changes.expectedVersion !== state.versao)) return null;
+    return OS.setFatigueInstanceOwn6B(instanceId, changes.fadiga, {expectedVersion: state.versao, requireRemote: true});
+  }
+  if (changes?.wound && hasRuntimePool) {
+    const w = changes.wound;
+    const state = OS.activeMesaState.instance6BStates?.[instanceId];
+    if (!state || state.versao !== w.version || !Number.isInteger(w.index)) return null;
+    const opts = { expectedVersion: w.version, opId: w.opId, requireRemote: true };
+    if (w.operation === "APPLY_DAMAGE") return OS.applyDamageInstanceOwn6B(instanceId, 1, [w.index], opts);
+    if (w.operation === "HEAL_DAMAGE") return OS.healDamageInstanceOwn6B(instanceId, [w.index], opts);
+    return null;
+  }
+  if (changes?.wound && !hasRuntimePool) {
+    const st=OS.activeMesaState;
+    const tok=st.mesaTokens?.find(t=>t.mesa_id===st.mesaId && t.mapa_id===st.activeMapId && t.owner_ref===instanceId && t.owner_type==="creature");
+    if (!tok || st.sceneVersionConflict) return null;
+    return OS.flushMesaSceneRemoteSave({instance:instanceId,token:tok.id,wound:changes.wound,count:0}).then(ok=>{
+      if (ok) { OS.renderMesaSceneCards?.(); OS.renderMesaFloatingPopups?.(); }
+      return ok;
+    });
+  }
+  if (hasRuntimePool && changes?.toggleChamber!==undefined) {
+    const snap=OS.activeMesaState.instance6BStates?.[instanceId];
+    return snap && OS.consumeInstanceOwn6B(instanceId,[Number(changes.toggleChamber)],{expectedVersion:snap.versao,requireRemote:true});
+  }
+  if (!applyCreatureStatsChanges(inst, changes)) return null;
   var st = OS.activeMesaState;
   if (st.combateAtivo && st.combateAtivo.ativo) {
     if (changes && changes.iniciativa !== undefined && OS.recordNextRoundInitiative) {
@@ -5556,7 +5741,7 @@ OS.updateMesaNpcStats = function (mesaNpcId, changes) {
   if (!OS.activeMesaState || !OS.activeMesaState.isMestre) return null;
   var item = OS.getMesaNpcById(mesaNpcId);
   if (!item || !item.data) return null;
-  applyCreatureStatsChanges(item, changes);
+  if (!applyCreatureStatsChanges(item, changes)) return null;
   OS.renderMesaNpcsList();
   if (OS.renderMesaFloatingPopups) OS.renderMesaFloatingPopups();
   OS.saveMesaNpcsRemote();
@@ -5570,6 +5755,7 @@ function rollCreatureEntity6B(entity, forcedValues) {
   var forced = Array.isArray(forcedValues) ? forcedValues : null;
   var d = entity.data;
   var maxChambers = diceList.length;
+  if (!maxChambers) return null;
   var blocked = OS.getRealDamagedChambers
     ? OS.getRealDamagedChambers(d, maxChambers)
     : Array.isArray(d.damagedChambers)
@@ -5591,11 +5777,10 @@ function rollCreatureEntity6B(entity, forcedValues) {
   }
 
   var fadigaCount = countFadigaFromState(d);
-  var casc = OS.applyFatigueCascadeToInstanceRoll
-    ? OS.applyFatigueCascadeToInstanceRoll(rawRolls, blocked, fadigaCount)
-    : applyFatigueTo6BValues(rawRolls, fadigaCount);
-  var effVals = casc.values || rawRolls;
-  var fatZeroed = casc.zeroedByFatigue || casc.zeroedIndices || [];
+  const cascade = projectFatigueTransition(rawRolls, fadigaCount, Math.max(0, cumulativeSheetPenalty(d.activeConditions) - fadigaCount), blocked);
+  const effVals = cascade.values, fatZeroed = cascade.temporaryZeros;
+  d.fatigueAbsorbed6B = cascade.absorbed;
+  blocked = d.damagedChambers = cascade.damaged;
 
   var prevOrigLen = Array.isArray(d.originalChambers) ? d.originalChambers.length : 0;
   var nextOrig = rawRolls.map(function (v) { return String(v); });
@@ -5623,6 +5808,7 @@ function rollCreatureEntity6B(entity, forcedValues) {
     instSt.dados = diceList.map(function (dt) {
       return parseInt(String(dt).replace(/\D/g, ""), 10) || 6;
     });
+    instSt.fatigueAbsorbed6B = cascade.absorbed;
     instSt.resultadosOriginais = rawRolls.slice();
     instSt.resultados = effVals.slice();
     instSt.consumidos = [];
@@ -5655,6 +5841,13 @@ function rollCreatureEntity6B(entity, forcedValues) {
 OS.rollSceneCreature6B = function (instanceId, forcedValues) {
   var inst = OS.getSceneCreatureById(instanceId);
   if (!inst || !inst.data) return null;
+  if (OS.activeMesaState?.mesaId && OS.entityHasOwn6B(inst)) {
+    if (forcedValues) return null;
+    const pool=OS.activeMesaState.instance6BStates?.[instanceId];
+    if (!pool?.enabled) return null;
+    return pool.resultados?.length ? OS.renewInstanceOwn6B(instanceId,{expectedVersion:pool.versao}) :
+      OS.rollInstanceOwn6B(instanceId,{expectedVersion:pool.versao});
+  }
   rollCreatureEntity6B(inst, forcedValues);
   var st = OS.activeMesaState;
   if (
@@ -5759,11 +5952,12 @@ OS.getSceneCreatureAttacks = function (instOrData) {
   return out;
 };
 
-function executeCreatureAttackRoll(entity, atk, chosenChambers, chamberValues, chamberBonus, isXerife6B, afterUpdate) {
+function executeCreatureAttackRoll(entity, atk, chosenChambers, chamberValues, chamberBonus, isXerife6B, afterUpdate, withEffort) {
   var d = entity.data;
   var combatantRef = entity.instanceId || entity.id || null;
   var atkSlot = atk.slotCategory || "corpo_a_corpo";
   var hasActiveAim =
+    !withEffort &&
     OS.combatActionController &&
     typeof OS.combatActionController.hasActiveAimForCombatant === "function" &&
     OS.combatActionController.hasActiveAimForCombatant(combatantRef, atkSlot);
@@ -5803,7 +5997,9 @@ function executeCreatureAttackRoll(entity, atk, chosenChambers, chamberValues, c
         ? aimEval.aimRoll.totalBonus
         : 0;
 
-    var finalTotal = skillTotal + dmgRoll.total + chamberBonus + aimBonus;
+    const effortRoll = withEffort ? rollMeleeEffort(chamberValues, OS.generateDiceResult) : null;
+    const effortText = effortRoll?.die ? "Esforço 1" + effortRoll.die + " (+" + effortRoll.total + ")" : "";
+    var finalTotal = skillTotal + dmgRoll.total + chamberBonus + aimBonus + (effortRoll?.total || 0);
     var rollText =
       "Perícia " +
       skillTotal +
@@ -5813,6 +6009,7 @@ function executeCreatureAttackRoll(entity, atk, chosenChambers, chamberValues, c
       dmgRoll.total +
       ")" +
       (aimBonus > 0 ? " + Mira " + aimEval.aimRoll.breakdown + "(+" + aimBonus + ")" : "") +
+      (effortText ? " + " + effortText : "") +
       " + " +
       (isXerife6B ? "6B Xerife" : "6B") +
       "(+" +
@@ -5916,6 +6113,7 @@ function executeCreatureAttackRoll(entity, atk, chosenChambers, chamberValues, c
           "): <strong>+" +
           chamberBonus +
           "</strong></div>" +
+          (effortText ? '<div class="roll-line">' + effortText + '</div>' : '') +
           '<div class="roll-line roll-line-best">Total Final: <strong>' +
           finalTotal +
           "</strong></div>";
@@ -5949,6 +6147,7 @@ function executeCreatureAttackRoll(entity, atk, chosenChambers, chamberValues, c
       aimOpId: aimEval && aimEval.opId ? aimEval.opId : null,
       chamberBonus: chamberBonus,
       selectedChambers: chosenChambers,
+      effortRoll: effortRoll,
       total: finalTotal,
       rollText: rollText
     };
@@ -5982,7 +6181,7 @@ function executeCreatureAttackRoll(entity, atk, chosenChambers, chamberValues, c
   return completeCreatureAttackRoll({ applied: false, confirmed: false, aimRoll: null, totalBonus: 0 });
 }
 
-function rollCreatureEntityAttack(entity, attackSpec, optSelectedChambers, onReload6B, afterUpdate) {
+function rollCreatureEntityAttack(entity, attackSpec, optSelectedChambers, onReload6B, afterUpdate, playerCharacter = false) {
   if (!entity || !entity.data) return null;
 
   var attacks = OS.getSceneCreatureAttacks(entity);
@@ -6043,8 +6242,46 @@ function rollCreatureEntityAttack(entity, attackSpec, optSelectedChambers, onRel
             (entity.data.own6B && entity.data.own6B.enabled === true))
       );
 
+  const info = entity.ownerType === "player"
+    ? OS.resolveCombatantOperationalInfo(entity.data, { isPlayer: playerCharacter })
+    : OS.resolveCombatantOperationalInfo(entity);
+  const validateSelection = attacks.includes(atk) && usesMeleeSelection(info, atk.slotCategory);
+  const withEffort = validateSelection && playerCharacter && supportsMeleeEffort(info, atk.slotCategory);
+  const supplied = optSelectedChambers ?? attackSpec?.selectedChambers;
+  if (validateSelection || (entity.instanceId && OS.activeMesaState?.mesaId)) {
+    if (entity.instanceId && !attacks.includes(atk)) return null;
+    const mesa = OS.activeMesaState;
+    const room = mesa?.mesaId;
+    const isPlayer = entity.ownerType === "player";
+    if (!mesa || (!isPlayer && !mesa.isMestre) || (supplied != null && !Array.isArray(supplied))) return null;
+    const finish = (indices, values, bonus, shared) =>
+      executeCreatureAttackRoll(entity, atk, indices, values, bonus, shared, afterUpdate, false);
+    if (!isPlayer && !entityUsesOwn6B) {
+      if (!OS.isXerife6BAvailable?.()) return null;
+      if (!supplied) {
+        OS.openXerife6BCreatureAttackModal(entity, atk, (i, v, b) => finish(i, v, b, true), true);
+        return null;
+      }
+      const selection = snapshotPreview(OS.getXerife6BSnapshot("aberto"), supplied, "aberto", entity.instanceId || entity.mesaNpcId);
+      if (!selection.valid) return null;
+      if (!supplied.length) return finish([], [], 0, true);
+      return OS.consumeXerife6B("aberto", selection.indices, selection.version).then(ok =>
+        ok && OS.activeMesaState === mesa && mesa.mesaId === room
+          ? finish(selection.indices, selection.values, selection.values.reduce((a, b) => a + b, 0), true) : null);
+    }
+    if (!isPlayer && entity.instanceId) {
+      const pool = mesa.instance6BStates?.[entity.instanceId];
+      if (!pool?.enabled || !Array.isArray(pool.resultados)) return null;
+      const first = pool.resultados.findIndex((v, i) => v > 0 && !pool.usados.includes(i));
+      const selection = snapshotPreview(pool, supplied ?? [first], "instancia", entity.instanceId);
+      if (!selection.valid || !selection.indices.length) return null;
+      return consumeInstanceSelection(selection).then(ok =>
+        ok ? finish(selection.indices, selection.values, selection.values.reduce((a, b) => a + b, 0), false) : null);
+    }
+  }
+
   if (
-    !hasExplicitChambers &&
+    !validateSelection && !hasExplicitChambers &&
     !entityUsesOwn6B &&
     OS.isXerife6BAvailable &&
     OS.isXerife6BAvailable() &&
@@ -6074,7 +6311,7 @@ function rollCreatureEntityAttack(entity, attackSpec, optSelectedChambers, onRel
   };
 
   var availIndices = getAvailableChamberIndices();
-  if (!availIndices.length) {
+  if (!availIndices.length && !validateSelection) {
     if (typeof onReload6B === "function") {
       onReload6B();
     } else {
@@ -6100,6 +6337,15 @@ function rollCreatureEntityAttack(entity, attackSpec, optSelectedChambers, onRel
     chosenChambers = [0];
   }
 
+  if (validateSelection) {
+    chosenChambers = supplied ?? chosenChambers;
+    const selection = previewMeleeSelection({
+      source: "ficha", room: OS.activeMesaState.mesaId, actor: entity.id || entity.mesaNpcId,
+      results: Array.from({ length: maxChambers }, (_, i) => Number(d["chamber-" + i])),
+      unavailable: Array.from({ length: maxChambers }, (_, i) => i).filter(i => !availIndices.includes(i))
+    }, chosenChambers);
+    if (!selection.valid || !chosenChambers.length) return null;
+  }
   var chamberValues = [];
   var chamberBonus = 0;
   var consumedNow = [];
@@ -6118,6 +6364,7 @@ function rollCreatureEntityAttack(entity, attackSpec, optSelectedChambers, onRel
     }
   });
 
+  d.consumedChambers = consumedSheetIndices(d);
   if (
     consumedNow.length > 0 &&
     entity.instanceId &&
@@ -6136,13 +6383,29 @@ function rollCreatureEntityAttack(entity, attackSpec, optSelectedChambers, onRel
     }
   }
 
-  return executeCreatureAttackRoll(entity, atk, chosenChambers, chamberValues, chamberBonus, false, afterUpdate);
+  return executeCreatureAttackRoll(entity, atk, chosenChambers, chamberValues, chamberBonus, false, afterUpdate, withEffort);
 }
 
 OS.rollSceneCreatureAttack = function (instanceId, attackSpec, optSelectedChambers) {
   var inst = OS.getSceneCreatureById(instanceId);
   if (!inst || !inst.data) return null;
-  return rollCreatureEntityAttack(
+  const st=OS.activeMesaState;
+  if(st?.mesaId && st.combateAtivo?.ativo && OS.getSupabaseClient && OS.attackResolution) {
+    const key=mesaSessionKey(), map=st.activeMapId, combat=st.combateAtivo.id;
+    return OS.getSupabaseClient().rpc("ler_resolucao_ataque",{p_mesa:st.mesaId}).then(reply=>{
+      if(key!==mesaSessionKey() || !st.isMestre || st.activeMapId!==map || st.combateAtivo?.id!==combat)return null;
+      if(reply.data?.ativo===true){
+        const attacks=OS.getSceneCreatureAttacks(inst);
+        const attack=typeof attackSpec==="object"?attackSpec:attacks.find(a=>a.key===attackSpec || a.name===attackSpec || a.index===attackSpec);
+        if(!OS.prepareCreatureAttack?.(instanceId,attack))OS.showToast?.("Selecione o participante desta instância no Turn Tracker.");
+        return null;
+      }
+      if(reply.data?.ativo===false || reply.error?.code==="PGRST202")return local();
+      OS.showToast?.("A autorização do combate está indisponível.");return null;
+    });
+  }
+  return local();
+  function local(){return rollCreatureEntityAttack(
     inst,
     attackSpec,
     optSelectedChambers,
@@ -6154,7 +6417,7 @@ OS.rollSceneCreatureAttack = function (instanceId, attackSpec, optSelectedChambe
       if (OS.renderMesaFloatingPopups) OS.renderMesaFloatingPopups();
       OS.scheduleMesaSceneSave();
     }
-  );
+  );}
 };
 
 OS.rollMesaNpcAttack = function (mesaNpcId, attackSpec, optSelectedChambers) {
@@ -6457,35 +6720,6 @@ function resolvePlayerFichaRow(fichaId) {
   return fichaRow || null;
 }
 
-function applyFatigueTo6BValues(results, fatigue) {
-  if (typeof OS.applyFatigueTo6BRoll === "function") {
-    return OS.applyFatigueTo6BRoll(results, fatigue);
-  }
-  var values = (results || []).slice();
-  var remaining = Math.max(0, fatigue || 0);
-  var zeroedIndices = [];
-  while (remaining > 0) {
-    var highestValue = -1;
-    var highestIndex = -1;
-    for (var i = 0; i < values.length; i++) {
-      var val = values[i] || 0;
-      if (val <= 0) continue;
-      if (val > highestValue) {
-        highestValue = val;
-        highestIndex = i;
-      }
-    }
-    if (highestIndex === -1 || highestValue <= 0) break;
-    var reduction = Math.min(remaining, highestValue);
-    values[highestIndex] = highestValue - reduction;
-    remaining -= reduction;
-    if (values[highestIndex] === 0 && zeroedIndices.indexOf(highestIndex) === -1) {
-      zeroedIndices.push(highestIndex);
-    }
-  }
-  return { values: values, zeroedIndices: zeroedIndices };
-}
-
 /**
  * Constrói o corpo de combate do jogador para exibição na ficha flutuante (.mesa-floating-popup).
  */
@@ -6605,12 +6839,7 @@ OS.buildPlayerCombatCardBody = function (fichaRow, callbacks) {
     chambersHtml +
     '  </div>' +
     '</div>' +
-    '<div class="scene-damage-row" style="display:flex; gap:8px; align-items:center; margin-top:4px;">' +
-    '  <label class="field-label" style="margin:0; flex:1;">Dano real (câmaras bloqueadas): ' +
-    '    <input type="number" class="field-line player-damage-count" min="0" max="' + chamberCount + '" value="' + damagedChambers.length + '" style="width:50px; display:inline-block; margin-left:6px;">' +
-    '  </label>' +
-    '  <button type="button" class="btn btn-secondary btn-small" data-action="save-damage">Aplicar</button>' +
-    '</div>' +
+    woundControls(chamberCount, damagedChambers, canChoosePlayerWound(fichaRow)) +
     '<div class="scene-card-conds-block">' +
     '  <div class="scene-conds-list">' + condsHtml + '</div>' +
     '  <div class="scene-cond-add-row">' +
@@ -6640,11 +6869,8 @@ OS.buildPlayerCombatCardBody = function (fichaRow, callbacks) {
     var btn = e.target.closest("[data-action]");
     if (!btn) return;
     var act = btn.getAttribute("data-action");
-    if (act === "save-damage") {
-      var damageInput = bodyEl.querySelector(".player-damage-count");
-      if (damageInput && damageInput.reportValidity() && callbacks.onUpdateStats) {
-        callbacks.onUpdateStats({ damageCount: damageInput.value });
-      }
+    if (act === "apply-wound" || act === "heal-wound") {
+      submitWound(bodyEl, act, damagedChambers, Number(d.versao6B || 0), callbacks);
     } else if (act === "fadiga-minus") {
       if (typeof callbacks.onUpdateStats === "function") {
         callbacks.onUpdateStats({ fadiga: Math.max(0, fadigaCount - 1) });
@@ -6723,6 +6949,22 @@ OS.updatePlayerSheetStats = function (fichaId, changes) {
   var fichaRow = resolvePlayerFichaRow(fichaId);
   if (!fichaRow || !fichaRow.dados) return null;
   var d = fichaRow.dados;
+  const protectedChange=changes.wound || changes.toggleChamber!==undefined || changes.fadiga!==undefined;
+  const removed=d.activeConditions?.[changes.removeConditionIndex];
+  const name=String(changes.addCondition || removed?.nome || removed?.name || removed || "").toLowerCase();
+  if (st.mesaId && st.legacy6BRoom !== st.mesaId && (protectedChange || ["fatigado","envenenado","doente"].includes(name))) {
+    if (fichaId!==st.playerFichaId || !OS.individual6BConnected?.() || !canChoosePlayerWound(fichaRow)) { OS.showToast?.("Operação reservada ao titular na mesa.","error"); return null; }
+    const versao=Number(d.versao6B || 0);
+    if (changes.wound) {
+      if (changes.wound.version!==versao || changes.wound.before!==JSON.stringify(OS.getRealDamagedChambers?.(d,6) || [])) return null;
+      return OS.commandIndividual6B(changes.wound.operation==="HEAL_DAMAGE"?"CURA":"DANO",[changes.wound.index],{}, {},versao);
+    }
+    if (changes.toggleChamber!==undefined) return OS.commandIndividual6B("CONSUMO",[Number(changes.toggleChamber)],{}, {},versao);
+    return OS.commandIndividual6B("CONDICAO",[],{nome:changes.fadiga!==undefined?"Fatigado":name[0].toUpperCase()+name.slice(1),grau:changes.fadiga ?? (changes.addCondition?1:0)}, {},versao);
+  }
+  const previousFatigue = countFadigaFromState(d);
+  const distribution = () => distributeEffective6B(Array.from({ length: 6 }, (_, i) => d["chamber-" + i]), d.defenseIndices6B);
+  const before = distribution();
   var info6B = OS.getCreature6BDisplayInfo(d, { isPlayer: true });
   var maxChambers = info6B.count;
 
@@ -6734,18 +6976,21 @@ OS.updatePlayerSheetStats = function (fichaId, changes) {
   }
   if (changes.fadiga !== undefined) {
     setFadigaInState(d, changes.fadiga);
+    refreshSheetFatigue(d, maxChambers, true);
   }
-  if (changes.damageCount !== undefined) {
-    var wounds = Math.max(0, Math.min(maxChambers, parseInt(changes.damageCount, 10) || 0));
-    d.damagedChambers = Array.from({ length: wounds }, function (_, i) { return i; });
+  if (changes.wound) {
+    if (!canChoosePlayerWound(fichaRow) || !applyEntityWound({ data: d }, changes.wound, maxChambers)) return null;
   }
   if (changes.toggleChamber !== undefined) {
     var chIdx = parseInt(String(changes.toggleChamber), 10);
     if (!isNaN(chIdx) && chIdx >= 0 && chIdx < maxChambers) {
+      const blocked = OS.getRealDamagedChambers?.(d, maxChambers) || d.damagedChambers || [];
+      if (blocked.includes(chIdx) || d.fatigueZeroedChambers?.includes(chIdx)) return null;
       if (!Array.isArray(d.usedChambers)) d.usedChambers = [];
       var pos = d.usedChambers.indexOf(chIdx);
       if (pos >= 0) d.usedChambers.splice(pos, 1);
       else d.usedChambers.push(chIdx);
+      d.consumedChambers = consumedSheetIndices(d);
     }
   }
   if (changes.addCondition) {
@@ -6767,8 +7012,17 @@ OS.updatePlayerSheetStats = function (fichaId, changes) {
     }
   }
 
+  if (changes.addCondition || changes.removeConditionIndex !== undefined) refreshSheetFatigue(d, maxChambers, previousFatigue !== countFadigaFromState(d));
+
+  const statsChanged = (changes.fadiga !== undefined || changes.wound || changes.addCondition || changes.removeConditionIndex !== undefined)
+    && Array.isArray(d.originalChambers) && d.originalChambers.length === 6 && maxChambers === 6 && !d.freeEdit;
+  if (statsChanged) {
+    const after = distribution();
+    if (changes.defesa === undefined && after.defense !== before.defense) d.defesa = String((Number(d.defesa) || 0) + after.defense - before.defense);
+    if (changes.iniciativa === undefined && after.initiative !== before.initiative) d.iniciativa = String(resolveIndividual6BInitiative(d, {fromChambersOnly:true}));
+  }
   if (st.combateAtivo && st.combateAtivo.ativo) {
-    if (changes.iniciativa !== undefined && OS.recordNextRoundInitiative) {
+    if ((changes.iniciativa !== undefined || (statsChanged && distribution().initiative !== before.initiative)) && OS.recordNextRoundInitiative) {
       OS.recordNextRoundInitiative(fichaRow.id, d.iniciativa);
     }
     if (
@@ -6807,6 +7061,7 @@ OS.updatePlayerSheetStats = function (fichaId, changes) {
 };
 
 OS.rollPlayerPopup6B = function (fichaId) {
+  if (OS.activeMesaState?.mesaId && OS.activeMesaState.legacy6BRoom !== OS.activeMesaState.mesaId) return fichaId===OS.activeMesaState.playerFichaId && OS.individual6BConnected?.() ? OS.rollCylinderDice() : null;
   var st = OS.activeMesaState;
   if (!st) return null;
   var fichaRow = resolvePlayerFichaRow(fichaId);
@@ -6835,6 +7090,10 @@ OS.rollPlayerPopup6B = function (fichaId) {
 
   if (!rolledViaCylinder) {
     var info6B = OS.getCreature6BDisplayInfo(d, { isPlayer: true });
+    if (!eligibleDamageIndices(info6B.count, info6B.damagedChambers).length) return null;
+    const previouslyRolled = d.hasPerformedInitialReload !== false && (d.originalChambers || []).some(v => Number(v) > 0);
+    if (previouslyRolled && info6B.availableValues.length) return null;
+    if (previouslyRolled) setFadigaInState(d, countFadigaFromState(d) + 1);
     var diceList = info6B.diceList;
     var rawRolls = [];
     for (var c = 0; c < diceList.length; c++) {
@@ -6844,17 +7103,35 @@ OS.rollPlayerPopup6B = function (fichaId) {
         : Math.floor(Math.random() * (parseInt(dieStr.slice(1), 10) || 6)) + 1;
       rawRolls.push(parseInt(rolled, 10) || 0);
     }
-    var fatigueLevel = countFadigaFromState(d);
-    var fatigueRes = applyFatigueTo6BValues(rawRolls, fatigueLevel);
-    var afterFatigue = fatigueRes.values || rawRolls;
-
-    d.originalChambers = rawRolls.map(function (v) { return String(v); });
-    for (var i = 0; i < diceList.length; i++) {
-      d["chamber-" + i] = String(afterFatigue[i] !== undefined ? afterFatigue[i] : rawRolls[i]);
-    }
+    d.originalChambers = rawRolls.map(String);
+    d.consumedChambers = [];
     d.usedChambers = [];
-    d.markedChambers = [];
+    d.fatigueZeroedChambers = [];
+    d.fatigueAbsorbed6B = 0;
+    refreshSheetFatigue(d, diceList.length, true);
+    const values = diceList.map((_, i) => Number(d["chamber-" + i]));
+    const allocation = distributeEffective6B(values, d.defenseIndices6B);
+    d.defesa = String(allocation.defense);
+    d.iniciativa = String(resolveIndividual6BInitiative(d, {fromChambersOnly:true}));
+    if (st.combateAtivo?.ativo) OS.recordNextRoundInitiative?.(fichaId,d.iniciativa);
     d.hasPerformedInitialReload = true;
+    if (diceList.length === 6 && OS.openDefenseModal && OS.defenseRollState) {
+      const room = st.mesaId, user = st.currentUserId;
+      const raw = d.originalChambers.slice();
+      Object.assign(OS.defenseRollState, {originalRoll:rawRolls, roll:values, selected:[], distribute(indices) {
+        if (OS.activeMesaState !== st || room !== st.mesaId || user !== st.currentUserId) return false;
+        const latest = resolvePlayerFichaRow(fichaId);
+        if (!latest || JSON.stringify(latest.dados.originalChambers) !== JSON.stringify(raw) ||
+            values.some((v,i)=>Number(latest.dados["chamber-"+i]) !== v)) return false;
+        const before = distributeEffective6B(values, latest.dados.defenseIndices6B);
+        const after = distributeEffective6B(values, indices);
+        latest.dados.defenseIndices6B = indices.slice();
+        OS.updatePlayerSheetStats(fichaId, {defesa:Number(latest.dados.defesa) + after.defense - before.defense,
+          iniciativa:resolveIndividual6BInitiative(latest.dados,{fromChambersOnly:true})});
+        return true;
+      }});
+      OS.openDefenseModal();
+    }
   }
 
   OS.updatePlayerSheetStats(fichaId, {});
@@ -6862,6 +7139,16 @@ OS.rollPlayerPopup6B = function (fichaId) {
 };
 
 OS.rollPlayerPopupAttack = function (fichaId, attackSpec, optSelectedChambers) {
+  if (OS.activeMesaState?.mesaId && OS.activeMesaState.legacy6BRoom !== OS.activeMesaState.mesaId) {
+    if (OS.activeMesaState.playerFichaId!==fichaId || !OS.individual6BConnected?.()) return null;
+    const row=resolvePlayerFichaRow(fichaId);
+    const attacks=OS.getSceneCreatureAttacks(row?.dados || {});
+    const atk=Number.isInteger(attackSpec) ? attacks[attackSpec] : attacks.find(a=>a.key===attackSpec);
+    if (!atk) return null;
+    const natural=atk.key.match(/^natural-([0-9]+)$/);
+    const id=natural ? "__natural_"+natural[1]+"__" : atk.key.startsWith("inv-") ? atk.key.slice(4) : null;
+    return id ? OS.rollEquippedWeapon(id,atk.slotCategory,optSelectedChambers) : null;
+  }
   var st = OS.activeMesaState;
   if (!st) return null;
   var fichaRow = resolvePlayerFichaRow(fichaId);
@@ -6869,6 +7156,7 @@ OS.rollPlayerPopupAttack = function (fichaId, attackSpec, optSelectedChambers) {
   OS.getCreature6BDisplayInfo(fichaRow.dados, { isPlayer: true });
   var pseudoEntity = {
     id: fichaRow.id,
+    ownerType: "player",
     name: fichaRow.dados.nome || fichaRow.nome_personagem || "Jogador",
     data: fichaRow.dados
   };
@@ -6881,7 +7169,8 @@ OS.rollPlayerPopupAttack = function (fichaId, attackSpec, optSelectedChambers) {
     },
     function () {
       OS.updatePlayerSheetStats(fichaId, {});
-    }
+    },
+    isPlayerCharacterSheet(fichaRow.dados, fichaRow.classe)
   );
 };
 
@@ -6906,10 +7195,10 @@ OS.buildCreatureCombatCardBody = function (target, callbacks) {
 
   var fadigaCount = inst6BState ? inst6BState.fadiga : countFadigaFromState(d);
   var usedChambers = Array.isArray(d.usedChambers) ? d.usedChambers : [];
-  var damagedChambers = inst6BState
+  var damagedChambers = inst6BState?.enabled
     ? inst6BState.bloqueados
     : OS.getRealDamagedChambers
-    ? OS.getRealDamagedChambers(d, chamberCount)
+    ? OS.getRealDamagedChambers(d, vitalityCount(target, chamberCount))
     : Array.isArray(d.damagedChambers)
     ? d.damagedChambers
     : [];
@@ -7170,8 +7459,7 @@ OS.buildCreatureCombatCardBody = function (target, callbacks) {
     instanceActionsHtml +
     instanceFeedbackHtml +
     "</div>" +
-    '<label class="field-label">Dano real (câmaras bloqueadas) <input type="number" class="field-line scene-damage-count" min="0" max="' + chamberCount + '" value="' + (OS.getRealDamagedChambers ? OS.getRealDamagedChambers(d, chamberCount).length : 0) + '"></label>' +
-    '<button type="button" class="btn btn-secondary btn-small" data-action="save-damage">Aplicar dano / cura</button>' +
+    woundControls(vitalityCount(target, chamberCount), damagedChambers, OS.activeMesaState?.isMestre) +
     '<div class="scene-card-conds-block">' +
     '  <div class="scene-conds-list">' +
     condsHtml +
@@ -7208,9 +7496,8 @@ OS.buildCreatureCombatCardBody = function (target, callbacks) {
     var btn = e.target.closest("[data-action]");
     if (!btn) return;
     var act = btn.getAttribute("data-action");
-    if (act === "save-damage") {
-      var damageInput = bodyEl.querySelector(".scene-damage-count");
-      if (damageInput && damageInput.reportValidity() && callbacks.onUpdateStats) callbacks.onUpdateStats({ damageCount: damageInput.value });
+    if (act === "apply-wound" || act === "heal-wound") {
+      submitWound(bodyEl, act, damagedChambers, inst6BState?.versao, callbacks);
     } else if (act === "save-6b-config") {
       var configInput = bodyEl.querySelector(".scene-config-6b-input");
       if (configInput && configInput.reportValidity() && typeof callbacks.onUpdateStats === "function") {
@@ -7218,11 +7505,11 @@ OS.buildCreatureCombatCardBody = function (target, callbacks) {
       }
     } else if (act === "fadiga-minus") {
       if (typeof callbacks.onUpdateStats === "function") {
-        callbacks.onUpdateStats({ fadiga: Math.max(0, fadigaCount - 1) });
+        callbacks.onUpdateStats({ fadiga: Math.max(0, fadigaCount - 1), expectedVersion: inst6BState?.versao });
       }
     } else if (act === "fadiga-plus") {
       if (typeof callbacks.onUpdateStats === "function") {
-        callbacks.onUpdateStats({ fadiga: Math.min(40, fadigaCount + 1) });
+        callbacks.onUpdateStats({ fadiga: Math.min(40, fadigaCount + 1), expectedVersion: inst6BState?.versao });
       }
     } else if (act === "roll-6b") {
       if (typeof callbacks.onRoll6B === "function") {
@@ -7299,6 +7586,7 @@ function getCombatantModeBadgeMeta(opInfo) {
 }
 
 OS.renderMesaSceneCards = function () {
+  OS.refreshAttackPreparation?.();
   var grid = OS.$("mesa-em-cena-list");
   if (!OS.activeMesaState || !OS.activeMesaState.isMestre) {
     if (grid) grid.innerHTML = "";
@@ -7448,7 +7736,9 @@ OS.renderMesaSceneCards = function () {
     var info6B = norm ? norm.sixBInfo : OS.getCreature6BDisplayInfo(d);
     var chamberCount = info6B.count;
     var damagedChambers = info6B.damagedChambers;
-    var vidaText = info6B.vidaText;
+    const totalVida = vitalityCount(inst, chamberCount);
+    const feridas = OS.getRealDamagedChambers?.(d, totalVida) || damagedChambers;
+    var vidaText = totalVida ? (totalVida - feridas.length) + "/" + totalVida : "—";
     var activeConds = Array.isArray(d.condicoes) ? d.condicoes : (Array.isArray(d.activeConditions) ? d.activeConditions : []);
 
     var card = document.createElement("article");
@@ -7531,7 +7821,7 @@ OS.toggleAllSceneCreatureCards = function () {
 
 /* ─── 4d. Jogadores da Mesa (Visualização Somente Leitura pelo Mestre) ─── */
 
-OS.loadMesaPlayersSheets = async function (mesaIdArg) {
+OS.loadMesaPlayersSheets = async function (mesaIdArg,strict) {
   var mesaId =
     mesaIdArg || (OS.activeMesaState && OS.activeMesaState.mesaId);
   if (!mesaId) return [];
@@ -7543,6 +7833,7 @@ OS.loadMesaPlayersSheets = async function (mesaIdArg) {
     return [];
   }
 
+  const member=mesaSessionKey(),state=OS.activeMesaState,request=state._sheetsRead=(state._sheetsRead||0)+1;
   try {
     var res = await client
       .from("fichas")
@@ -7550,6 +7841,8 @@ OS.loadMesaPlayersSheets = async function (mesaIdArg) {
       .eq("mesa_id", mesaId)
       .order("updated_at", { ascending: false });
 
+    if(member!==mesaSessionKey() || state._sheetsRead!==request)return [];
+    if(res.error)throw res.error;
     var rows = (res && Array.isArray(res.data)) ? res.data : [];
     var filtered = rows.filter(function (row) {
       var d = row.dados && typeof row.dados === "object" ? row.dados : {};
@@ -7569,6 +7862,8 @@ OS.loadMesaPlayersSheets = async function (mesaIdArg) {
     }
     return filtered;
   } catch (err) {
+    if(member!==mesaSessionKey() || state._sheetsRead!==request)return [];
+    if(strict===true)throw err;
     console.warn("[mesaScreen] Erro ao carregar fichas dos jogadores da mesa:", err);
     OS.activeMesaState.playerSheets = [];
     OS.renderMesaPlayersCards();
@@ -8428,6 +8723,7 @@ function bindGmPopupHeaderDrag(popupEl, headerEl, popupState) {
 }
 
 OS.renderMesaFloatingPopups = function () {
+  OS.refreshAttackPreparation?.();
   var layer = OS.$("mesa-floating-popups-layer");
   var st = OS.activeMesaState;
   if (!layer) return;
@@ -8918,11 +9214,13 @@ OS.saveActiveGmEditedSheet = function (stateArg) {
   if (OS.activeMesaState && OS.activeMesaState.mesaId && !OS.activeMesaState.isMestre) {
     return Promise.resolve(null);
   }
+  const editingRoom=OS.activeMesaState.mesaId, editingUser=OS.activeMesaState.currentUserId;
   var capturedState = stateArg ? deepClone(stateArg) : OS.collectState();
 
   gmSheetSaveChain = gmSheetSaveChain
     .catch(function () {})
     .then(async function () {
+      if (OS.activeMesaState.mesaId!==editingRoom || OS.activeMesaState.currentUserId!==editingUser || OS.activeMesaState.gmEditingSheet!==editCtx) return null;
       var state = deepClone(capturedState);
       state.freeEdit = true;
       OS.sanitizeCreature6BData(state);
@@ -8960,7 +9258,9 @@ OS.saveActiveGmEditedSheet = function (stateArg) {
             typeof inst.data.sceneAttackRolls === "object"
               ? deepClone(inst.data.sceneAttackRolls)
               : {};
+          const snap=OS.activeMesaState.instance6BStates?.[inst.instanceId];
           inst.data = deepClone(state);
+          if (snap?.enabled) OS.syncInstanceDataFromOwn6BState(inst,snap);
           inst.isCriatura = editedModeChoice;
           inst.operationalMode =
             editedModeChoice === true
@@ -9109,7 +9409,7 @@ OS.onSheetSavedHook = async function (state) {
     !OS.activeMesaState.isMestre &&
     (OS.activeMesaState.playerFichaId || OS.activeMesaState._pendingPlayerSheetUpsert)
   ) {
-    await OS.saveActivePlayerMesaSheet(state);
+    return OS.saveActivePlayerMesaSheet(state);
   } else if (state && !state.freeEdit && state.nome) {
     // Quando o jogador salva sua ficha na Home (ex: após upload de retrato),
     // sincroniza também com a linha correspondente em public.fichas (se houver)
@@ -9128,7 +9428,8 @@ OS.onSheetSavedHook = async function (state) {
           var row = res.data[0];
           var copyState = deepClone(state);
           if (row.mesa_id) copyState.mesa_id = row.mesa_id;
-          await client
+          if (row.mesa_id || copyState.versao6B != null) { OS.showToast?.("Salve a ficha vinculada pela mesa.","error"); return; }
+          const saved = await client
             .from("fichas")
             .update({
               nome_personagem: copyState.nome || "Personagem",
@@ -9137,9 +9438,10 @@ OS.onSheetSavedHook = async function (state) {
               updated_at: new Date().toISOString()
             })
             .eq("id", row.id);
+          if (saved.error) OS.showToast?.(saved.error.message,"error");
         }
       } catch (e) {
-        /* ignore background sync error */
+        OS.showToast?.("Falha ao sincronizar a ficha.","error");
       }
     }
   }
@@ -9802,7 +10104,7 @@ OS.renderRegrasModal = function () {
 
 /* ─── Feed Lateral (#mesa-sidebar-feed / public.eventos_mesa) ─── */
 
-OS.loadMesaFeedEvents = async function (mesaIdArg) {
+OS.loadMesaFeedEvents = async function (mesaIdArg,strict) {
   var mesaId =
     mesaIdArg || (OS.activeMesaState && OS.activeMesaState.mesaId);
   var feedListEl = OS.$("mesa-feed-list");
@@ -9811,14 +10113,15 @@ OS.loadMesaFeedEvents = async function (mesaIdArg) {
   var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
   if (!client) return [];
 
-  var res = await client
-    .from("eventos_mesa")
-    .select("*")
-    .eq("mesa_id", mesaId)
-    .order("created_at", { ascending: true })
+  const member=mesaSessionKey(), state=OS.activeMesaState, request=state._feedRead=(state._feedRead||0)+1;
+  let query=client.from("eventos_mesa").select("*").eq("mesa_id",mesaId);
+  if(!state.isMestre)query=query.eq("visivel_para","todos");
+  var res = await query.order("created_at", { ascending: true })
     .limit(100);
 
   var isMestre = !!(OS.activeMesaState && OS.activeMesaState.isMestre);
+  if(member!==mesaSessionKey() || state._feedRead!==request)return [];
+  if(res.error){if(strict)throw res.error;return [];}
   var rawEvents = (res && Array.isArray(res.data)) ? res.data : [];
 
   // Respeitar visivel_para ('todos' vs 'mestre' — só renderizado se isMestre=true)

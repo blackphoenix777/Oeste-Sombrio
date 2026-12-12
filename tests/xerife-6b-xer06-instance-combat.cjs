@@ -127,6 +127,23 @@ const test = async () => {
     const bossAId = bossA.instanceId;
     const bossBId = bossB.instanceId;
 
+    const transport = {rpc: async (name,p) => {
+      const base=OS.getInstanceOwn6BState(p.p_instance);
+      if (name==="ler_6b_instancia") return {data:{...base,fatigueAbsorbed6B:base.fatigueAbsorbed6B ?? 0}};
+      const spec={
+        rolar_6b_instancia:{type:"ROLL_INITIAL",rolls:p.p_instance===bossAId?[11,9,7,5,3]:[12,10,8,6,4]},
+        renovar_6b_instancia:{type:"RENEW",rolls:[10,1,8,6,1],applyFatigue:p.p_aplicar_fadiga},
+        consumir_6b_instancia:{type:"CONSUME",indices:p.p_indices},
+        curar_dano_6b_instancia:{type:"HEAL_DAMAGE",healedIndices:p.p_indices_curados},
+        aplicar_dano_6b_instancia:{type:"APPLY_DAMAGE",chosenIndices:p.p_indices_escolhidos,damagePoints:p.p_dano},
+        ajustar_fadiga_6b_instancia:{type:"SET_FATIGUE",fatigue:p.p_nova_fadiga}
+      }[name];
+      const r=own6BRules.validateAndProjectOwn6BInstanceCommand(OS.activeMesaState.instance6BStates[p.p_instance],{...spec,opId:p.p_op_id,expectedVersion:p.p_versao});
+      return r.ok ? {data:{...r.state,idempotentReplay:r.idempotentReplay,consumedBonus:r.consumedBonus,consumedValues:r.consumedValues,consumedIndices:r.consumedIndices}} :
+        {error:{code:r.errorCode,message:r.reason}};
+    }};
+    OS.getSupabaseClient=()=>transport;
+    for (const id of [bossAId,bossBId]) await OS.refreshInstanceOwn6B(id);
     const rollA1 = await OS.rollInstanceOwn6B(bossAId, {
       opId: "op-roll-a1",
       rolls: [11, 9, 7, 5, 3]
@@ -184,7 +201,21 @@ const test = async () => {
       "XER06-3c: Seleção de 2 dados habilita botão de confirmação com contagem exata (2 / 2)"
     );
 
+    OS.getSupabaseClient=()=>null;
+    const noReceipt = await OS.confirmDefenderDamageModal();
+    check(!noReceipt.ok && OS.getInstanceOwn6BState(bossAId).bloqueados.length === 0,
+      "COM16: falta de RPC preserva a escolha pendente e os dados da instância");
+    OS.getSupabaseClient = () => ({ rpc: async (name, args) => {
+      check(name === "aplicar_dano_6b_instancia" && args.p_instance === bossAId && args.p_mesa === mesaId,
+        "COM16: comando vinculado à instância e mesa do defensor");
+      const projected = own6BRules.validateAndProjectOwn6BInstanceCommand(OS.activeMesaState.instance6BStates[bossAId], {
+        type: "APPLY_DAMAGE", damagePoints: args.p_dano, chosenIndices: args.p_indices_escolhidos,
+        expectedVersion: args.p_versao, opId: args.p_op_id
+      });
+      return projected.ok ? {data: projected.state} : {error: {code: projected.errorCode}};
+    }});
     const confirmRes = await OS.confirmDefenderDamageModal();
+    OS.getSupabaseClient = () => transport;
     const stateAfterDamage = OS.getInstanceOwn6BState(bossAId);
     check(
       !!confirmRes &&
@@ -220,12 +251,15 @@ const test = async () => {
       fatRes.ok === true &&
         fatRes.state.fadiga === 11 &&
         fatRes.state.resultados[0] === 0 &&
-        fatRes.state.zeradosPorFadiga.includes(0) &&
-        JSON.stringify(fatRes.state.bloqueados) === JSON.stringify([1, 4]),
-      "XER06-4: Fadiga 11 zera o maior dado intacto (câmara 0: 11 -> 0) em zeradosPorFadiga sem alterar bloqueados ([1, 4])"
+        !fatRes.state.zeradosPorFadiga.includes(0) &&
+        JSON.stringify(fatRes.state.bloqueados) === JSON.stringify([0, 1, 4]),
+      "XER06-4: Fadiga 11 zera o maior dado intacto (câmara 0: 11 -> 0) e registra um ferimento permanente nessa posição"
     );
 
     await OS.setFatigueInstanceOwn6B(bossAId, 0, { opId: "op-fat-0" });
+
+    check(OS.getInstanceOwn6BState(bossAId).bloqueados.includes(0),"COM16: reduzir a fadiga preserva a ferida");
+    await OS.healDamageInstanceOwn6B(bossAId,[0],{opId:"cura-ferimento-fadiga"});
 
     /* ─── 5. Renovação do Pool (Exige Esgotamento + Preserva Dano + Incrementa Fadiga) ─── */
     const earlyRenew = await OS.renewInstanceOwn6B(bossAId, { opId: "op-renew-early" });
@@ -274,11 +308,11 @@ const test = async () => {
 
     /* ─── 6. Idempotência por opId e Retenção Limitada do Ledger (64 operações) ─── */
     const verBeforeReplay = OS.getInstanceOwn6BState(bossAId).versao;
-    const replayRenew = await OS.renewInstanceOwn6B(bossAId, { opId: "op-renew-ok" });
+    const replayRenew = await OS.renewInstanceOwn6B(bossAId, { opId: "op-renew-ok",expectedVersion:verBeforeReplay-1 });
     check(
-      replayRenew.ok === true &&
+      replayRenew.ok === false &&
         replayRenew.idempotentReplay === true &&
-        replayRenew.state.versao === verBeforeReplay,
+        OS.getInstanceOwn6BState(bossAId).versao === verBeforeReplay,
       "XER06-6a: Replay do mesmo opId ('op-renew-ok') retorna idempotentReplay: true sem incrementar versão"
     );
 
@@ -352,6 +386,7 @@ const test = async () => {
               instanceId: params.p_instance,
               mesaId: params.p_mesa,
               dados: [12, 10, 8, 6, 4],
+              fatigueAbsorbed6B: 0,
               resultadosOriginais: [12, 10, 8, 6, 4],
               resultados: [11, 0, 8, 6, 0],
               consumidos: [2],
@@ -385,6 +420,12 @@ const test = async () => {
     let mockScenario = "pt409";
     OS.getSupabaseClient = () => ({
       rpc: async (fnName, params) => {
+        if (fnName==="consultar_registros_operacao" && params.p_op==="op-http409-nocode") {
+          return {data:mockScenario==="receipt409" ? [{op:params.p_op,versao:27}] : [],error:null};
+        }
+        if(fnName==="consultar_registros_operacao" && mockScenario==="retry_ok"){
+          return {data:params.p_op==="op-504"?[{op:"op-504",versao:28}]:[],error:null};
+        }
         if (fnName === "ler_6b_instancia") {
           refreshCalls += 1;
           return {
@@ -392,6 +433,7 @@ const test = async () => {
               instanceId: params.p_instance,
               mesaId: params.p_mesa,
               dados: [12, 10, 8, 6, 4],
+              fatigueAbsorbed6B: 0,
               resultadosOriginais: [12, 10, 8, 6, 4],
               resultados: [11, 0, 8, 6, 0],
               consumidos: [2],
@@ -464,7 +506,8 @@ const test = async () => {
                 instanceId: params.p_instance,
                 mesaId: params.p_mesa,
                 dados: [12, 10, 8, 6, 4],
-                resultadosOriginais: [12, 10, 8, 6, 4],
+                fatigueAbsorbed6B: 0,
+              resultadosOriginais: [12, 10, 8, 6, 4],
                 resultados: [11, 0, 8, 0, 0],
                 consumidos: [2, 3],
                 bloqueados: [1, 4],
@@ -513,6 +556,11 @@ const test = async () => {
       "XER06-8b: HTTP 409 sem SQLSTATE explícito classifica como conflito e sincroniza versão (27)"
     );
 
+    const unresolved = await OS.consumeInstanceOwn6B(bossAId, [3], {opId:"op-incompativel"});
+    check(!unresolved.ok && consumeCalls === 1, "HTTP 409 sem recibo conserva o pedido original e bloqueia nova cobrança");
+    mockScenario = "receipt409";
+    const recovered409 = await OS.consumeInstanceOwn6B(bossAId, [3], {opId:"op-http409-nocode"});
+    check(!recovered409.ok && recovered409.idempotentReplay && consumeCalls === 1, "Recibo tardio confirma a operação original sem nova cobrança");
     mockScenario = "hist_40001";
     const hist40001Res = await OS.consumeInstanceOwn6B(bossAId, [3], { opId: "op-40001" });
     mockScenario = "hist_P0409";
@@ -545,11 +593,10 @@ const test = async () => {
     mockScenario = "retry_ok";
     const manualRetryRes = await OS.consumeInstanceOwn6B(bossAId, [3], { opId: "op-manual-retry" });
     check(
-      manualRetryRes.ok === true &&
-        consumeCalls === 1 &&
-        manualRetryRes.state?.versao === 29 &&
-        manualRetryRes.state?.consumidos.includes(3),
-      "XER06-8e: Retry manual explícito após sincronização aplica a operação na versão atualizada (versao 29)"
+      manualRetryRes.ok === false && manualRetryRes.idempotentReplay &&
+        consumeCalls === 0 &&
+        OS.getInstanceOwn6BState(bossAId)?.versao === 28,
+      "XER06-8e: A próxima tentativa reconcilia o pedido incerto e não autoriza uma nova rolagem"
     );
 
     document.getElementById("result").textContent =

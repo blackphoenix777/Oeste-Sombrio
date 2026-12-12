@@ -12,7 +12,7 @@ OS.clearMesaMaps = function () {
   if (OS.cancelMapTokenDrag) OS.cancelMapTokenDrag();
   OS.stopMapPan();
   if (st._mapBlobUrl) URL.revokeObjectURL(st._mapBlobUrl);
-  st._mapBlobUrl = null; st._mapAssetKey = null; st.activeMapId = null;
+  st._requestedMapId=null; st._mapBlobUrl = null; st._mapAssetKey = null; st.activeMapId = null;
   st.mapas = []; st.mapCameras = {}; st.mapRevision = -1; st.playerMapId = null;
   st.mapaUrl = ""; st.mesaTokens = [];
   var dialog = OS.$("mesa-map-settings"); if (dialog && dialog.open) dialog.close();
@@ -36,6 +36,8 @@ OS.loadMesaMapView = async function (mapId, options) {
   options = options || {};
   var st = OS.activeMesaState, room = st.mesaId;
   if (!room) return [];
+  const user=st.currentUserId, sheriff=st.isMestre;
+  const stale=()=>st.mesaId!==room || st.currentUserId!==user || st.isMestre!==sheriff || st._mapReadId!==request;
   st.mapCameras = st.mapCameras || {};
   var client = OS.getSupabaseClient(), request = st._mapReadId = (st._mapReadId || 0) + 1;
   var map, rows, snapshot, changed, oldMapId = st.activeMapId;
@@ -44,7 +46,7 @@ OS.loadMesaMapView = async function (mapId, options) {
       if (options.refresh || !st.mapas || !st.mapas.length) {
         var roomRes = await client.from("mesas").select("mapas,mapa_ativo_jogadores_id").eq("id", room).single();
         if (roomRes.error) throw roomRes.error;
-        if (st.mesaId !== room || st._mapReadId !== request) return [];
+        if (stale()) return [];
         st.mapas = roomRes.data.mapas; st.playerMapId = roomRes.data.mapa_ativo_jogadores_id;
       }
       map = st.mapas.find(function (m) { return m.id === (mapId || st.activeMapId); }) || st.mapas[0];
@@ -59,7 +61,7 @@ OS.loadMesaMapView = async function (mapId, options) {
       if (!map) throw Error("Mapa indisponível.");
       rows = rows.map(function (t) { return Object.assign({}, t, { id: t.token_id, mesa_id: room, mapa_id: map.id }); });
     }
-    if (st.mesaId !== room || st._mapReadId !== request) return [];
+    if (stale()) return [];
     changed = oldMapId !== map.id;
     if (changed && oldMapId) st.mapCameras[oldMapId] = { zoom: OS.mapCamera.zoom, panX: OS.mapCamera.panX, panY: OS.mapCamera.panY };
     if (changed) {
@@ -79,11 +81,11 @@ OS.loadMesaMapView = async function (mapId, options) {
         var preload = new Image(); preload.src = blobUrl;
         try { await preload.decode(); } catch (decodeError) { URL.revokeObjectURL(blobUrl); throw decodeError; }
       } else if (map.url) throw Error("Imagem legada fora do Storage: envie a imagem novamente neste slot.");
-      if (st.mesaId !== room || st._mapReadId !== request) { if (blobUrl) URL.revokeObjectURL(blobUrl); return []; }
+      if (stale()) { if (blobUrl) URL.revokeObjectURL(blobUrl); return []; }
       if (st._mapBlobUrl) URL.revokeObjectURL(st._mapBlobUrl);
       st._mapBlobUrl = blobUrl; st._mapAssetKey = assetKey;
     }
-    if (st.mesaId !== room || st._mapReadId !== request) return [];
+    if (stale()) return [];
     if (snapshot) { st.mapas = [map]; st.playerMapId = map.id; st.mapRevision = snapshot.revisao; }
     st.activeMapId = map.id; st.mapaUrl = blobUrl || ""; st.gridCols = Number(map.grid_cols) || 24;
     // Refresh da mesma cena preserva a prévia/eco de movimentação local.
@@ -94,10 +96,19 @@ OS.loadMesaMapView = async function (mapId, options) {
         t.grid_x = old.grid_x; t.grid_y = old.grid_y;
       }
     });
+    if(!st.isMestre && !changed && st.mesaTokens.some(old=>old.is_own &&
+        !rows.some(t=>t.id===old.id && t.owner_ref===old.owner_ref && t.is_own))){
+      OS.invalidateMesaAuthority();return [];
+    }
     st.mesaTokens = rows; st._tokensLoadedOk = true;
+    if(!st.isMestre){
+      const permitted=new Set(rows.filter(t=>t.is_own && t.owner_type==="creature").map(t=>t.owner_ref));
+      for(const cache of [st.instance6BStates,st.instance6BSelected,st.instance6BFeedback])
+        for(const key of Object.keys(cache||{})) if(!permitted.has(key)) delete cache[key];
+    }
     if (changed) st.tokenStatus = {};
-    if (OS.loadMesaTokenStatus) await OS.loadMesaTokenStatus();
-    if (st.mesaId !== room || st._mapReadId !== request) return [];
+    if (OS.loadMesaTokenStatus) await OS.loadMesaTokenStatus(options.strict);
+    if (stale()) return [];
     OS.renderMesaMapStage(); OS.renderMesaMapTabs(); OS.renderMesaSceneCards(); OS.renderMesaPlayersCards();
     OS.dispatchMesaCombatantsChange();
     if (changed) {
@@ -107,22 +118,26 @@ OS.loadMesaMapView = async function (mapId, options) {
         OS.resetMapCamera();
         var image = OS.$("mesa-map-image");
         if (image && st.mapaUrl) { try { await image.decode(); } catch (_) { /* será indicado pelo backdrop */ } }
-        if (st.mesaId === room && st._mapReadId === request) OS.fitMapCamera();
+        if (!stale()) OS.fitMapCamera();
       }
     }
-    if (OS.loadMesaCombat) await OS.loadMesaCombat();
+    if (!stale() && OS.loadMesaCombat) await OS.loadMesaCombat(options.strict);
     return rows;
   } catch (error) {
-    if (st.mesaId !== room || st._mapReadId !== request) return [];
+    if (stale()) return [];
     if (changed || !st.isMestre) { st.mesaTokens = []; st.mapaUrl = ""; OS.renderMesaMapStage(); }
     st._tokensLoadedOk = false; mapStatus("Falha ao carregar mapa: " + error.message, true);
+    if(options.strict)throw error;
     console.warn("[mapas]", error); return [];
   }
 };
 
 OS.changeMesaMap = async function (mapId) {
   if (!OS.activeMesaState.isMestre) return;
-  await OS.loadMesaMapView(mapId);
+  const st=OS.activeMesaState;
+  st._requestedMapId=mapId;
+  try { await OS.loadMesaMapView(mapId); }
+  finally {if(st._requestedMapId===mapId)st._requestedMapId=null;}
 };
 OS.mutateMesaMap = async function (action, mapId, data) {
   var st = OS.activeMesaState, room = st.mesaId;

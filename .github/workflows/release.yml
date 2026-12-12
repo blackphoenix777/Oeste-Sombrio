@@ -31,6 +31,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verificar liberação da candidata
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath 'database/com16-fadiga-dano/BLOQUEIO-PUBLICACAO') {
+            throw 'A integridade transacional do 6B individual está pendente. Consulte o relatório COM-16.'
+          }
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:

@@ -266,6 +266,20 @@
             <button type="button" id="btn-mesa-tab-fichas" class="mesa-sidebar-tab-btn" data-mesa-tab="fichas" role="tab" aria-selected="false">👤 Fichas</button>
           </div>
 
+          <section id="mesa-attack-consequences" aria-label="Confirmações de ferimento" aria-live="polite" hidden></section>
+          <dialog id="mesa-attack-review" class="mesa-combat-dialog" aria-labelledby="mesa-review-title">
+            <h2 id="mesa-review-title">Histórico dos ataques</h2>
+            <form id="mesa-review-filters"></form>
+            <p id="mesa-review-message" role="status"></p>
+            <div id="mesa-review-list"></div>
+            <button type="button" id="mesa-review-close" class="btn btn-secondary btn-small">Fechar</button>
+          </dialog>
+          <dialog id="mesa-wound-dialog" class="mesa-combat-dialog" aria-labelledby="mesa-wound-title">
+            <h2 id="mesa-wound-title">Confirmações de ferimento</h2>
+            <div id="mesa-wound-list"></div>
+            <button type="button" id="mesa-wound-close" class="btn btn-secondary btn-small">Fechar</button>
+          </dialog>
+
           <!-- Painel 1: Feed / Chat da Mesa -->
           <div id="mesa-sidebar-panel-chat" class="mesa-sidebar-panel">
             <div class="mesa-feed-header">
@@ -367,6 +381,7 @@
         <p id="mesa-tracker-current" class="mesa-tracker-status" aria-live="polite"></p>
         <ol id="mesa-tracker-order" class="mesa-tracker-order"></ol>
         <section id="mesa-tracker-action-bar" class="mesa-tracker-action-bar" aria-label="Barra contextual de ações" hidden></section>
+        <section id="mesa-attack-resolution" class="mesa-tracker-action-bar" aria-label="Resultado do ataque" aria-live="polite" hidden></section>
         <p id="mesa-tracker-feedback" class="mesa-tracker-status" role="status"></p>
         <footer id="mesa-tracker-footer" hidden><button type="button" id="btn-tracker-next" class="btn btn-primary">Próximo Turno ➔</button></footer>
       </section>

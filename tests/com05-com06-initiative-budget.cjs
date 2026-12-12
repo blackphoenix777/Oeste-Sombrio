@@ -326,7 +326,7 @@ const browserTest = async function () {
         if (name === "listar_mesas_acessiveis") {
           return { data: clone(db.mesas), error: null };
         }
-        if (name === "gerenciar_combate") {
+        if (name === "gerenciar_combate_cliente" || name === "gerenciar_combate") {
           if (!OS.activeMesaState.isMestre) {
             return { error: { code: "42501", message: "Apenas o Mestre pode controlar o combate" } };
           }
@@ -789,7 +789,7 @@ const browserTest = async function () {
     OS.hasPerformedInitialReload = true;
     OS.usedChambers = [0, 1, 2, 3, 4, 5];
     OS.rollCylinderDice([6, 6, 5, 2, 2, 2]);
-    // Seleciona as 3 últimas câmaras (2,2,2 -> Defesa 6) clicando nos botões reais do modal e sobram [6,6,5] -> Iniciativa 17
+    // Seleciona as 3 últimas câmaras (2,2,2 -> Defesa 6) clicando nos botões reais do modal e sobram [5,6,5] após a fadiga da renovação -> Iniciativa 16
     for (const pillIdx of [3, 4, 5]) {
       const pillBtn = document.querySelector('#defense-roll-grid .roll-pill[data-index="' + pillIdx + '"]');
       if (pillBtn) pillBtn.click();
@@ -797,13 +797,15 @@ const browserTest = async function () {
     OS.$("defense-confirm").click();
     const stateHeroA = OS.getCombatantInitiativeState("tok-pa");
     check(
-      OS.$("iniciativa").value === "17" &&
+      OS.defenseRollState.originalRoll.join() === "6,6,5,2,2,2" &&
+        OS.defenseRollState.roll.join() === "5,6,5,2,2,2" &&
+        OS.$("iniciativa").value === "16" &&
         stateHeroA.currentInitiative === 18 &&
-        stateHeroA.nextRoundInitiative === 17 &&
+        stateHeroA.nextRoundInitiative === 16 &&
         OS.getCombatantActionBudget("tok-pa").initialBudget === 4,
-      "T8c: confirmar #defense-modal no meio do round grava nextRoundInitiative=17 mantendo 18 e 4 ações"
+      "T8c: a fadiga da renovação prepara iniciativa 16 mantendo 18 e 4 ações na rodada"
     );
-    tokPA.iniciativa = 17;
+    tokPA.iniciativa = 16;
     OS.activeMesaState.playerFichaId = null;
 
     // T10: Entradas tardias via OS.appendCombatJoinButton (tokPLate e criatura oculta) + checa filtro de outro mapa (T16)
@@ -842,9 +844,9 @@ const browserTest = async function () {
         stateR2PB.currentInitiative === 22 &&
         stateR2PB.nextRoundInitiative === null &&
         budR2PB.initialBudget === 5 &&
-        stateR2PA.currentInitiative === 17 &&
+        stateR2PA.currentInitiative === 16 &&
         OS.getCombatantActionBudget("tok-pa").initialBudget === 4,
-      "T9b: virada para round 2 promove iniciativas preparadas (22->5 ações, 17->4 ações), sobe tardio ficha e mantém tardio criatura por último"
+      "T9b: virada para round 2 promove iniciativas preparadas (22->5 ações, 16->4 ações), sobe tardio ficha e mantém tardio criatura por último"
     );
 
     // T16b: Sigilo de ocultos e bloqueio de jogador no Turn Tracker

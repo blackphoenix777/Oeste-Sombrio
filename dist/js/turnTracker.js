@@ -1,4 +1,6 @@
 import { OS } from "./app.js";
+import { attackContext } from "./attackPreparation.js";
+import { createAttackPreparation } from "./attackPreparationUI.js";
 
 // Estado de apresentação é local; ordem e mutações autoritativas pertencem ao servidor.
 var COMBAT_CANONICAL_LS_PREFIX = "oesteSombrioCombatCanonical_";
@@ -1197,7 +1199,7 @@ function executeActionControllerMutation(operation, req) {
     }
 
     try {
-      var rpcRes = await client.rpc("gerenciar_acao_combate", {
+      var rpcRes = await sendTrackerCommand(client,"gerenciar_acao_combate", {
         p_mesa_id: st.mesaId,
         p_combate_id: req.combateId !== undefined && req.combateId !== null ? req.combateId : state.id,
         p_token_id: found.tokenId,
@@ -1212,7 +1214,7 @@ function executeActionControllerMutation(operation, req) {
         p_round: req.round !== undefined ? req.round : (state.round || 1),
         p_expected_version: req.expectedVersion !== undefined ? req.expectedVersion : null,
         p_justificativa: reasonText || null
-      });
+      },st);
       var rpcErr = rpcRes && rpcRes.error;
       if (rpcErr) {
         var errCode = rpcErr.code || rpcErr.status || rpcErr.details || "RPC_ERROR";
@@ -1485,7 +1487,7 @@ function executeReactionControllerMutation(operation, req) {
     }
 
     try {
-      var rpcRes = await client.rpc("gerenciar_reacao_combate", {
+      var rpcRes = await sendTrackerCommand(client,"gerenciar_reacao_combate", {
         p_mesa_id: st.mesaId,
         p_combate_id: req.combateId !== undefined && req.combateId !== null ? req.combateId : state.id,
         p_token_id: found ? found.tokenId : (resolvedTokenId || null),
@@ -1507,7 +1509,7 @@ function executeReactionControllerMutation(operation, req) {
         p_expected_combat_version: req.expectedCombatVersion !== undefined ? req.expectedCombatVersion : null,
         p_expected_action_version: req.expectedActionVersion !== undefined ? req.expectedActionVersion : null,
         p_justificativa: (req.reason || req.justificativa || "").trim() || null
-      });
+      },st);
 
       var rpcErr = rpcRes && rpcRes.error;
       if (rpcErr) {
@@ -1657,7 +1659,7 @@ function executeAimControllerMutation(operation, req) {
         : req.weaponCategory || null;
 
     try {
-      var rpcRes = await client.rpc("gerenciar_mira_combate", {
+      var rpcRes = await sendTrackerCommand(client,"gerenciar_mira_combate", {
         p_mesa_id: st.mesaId,
         p_combate_id: req.combateId !== undefined && req.combateId !== null ? req.combateId : state.id,
         p_token_id: found.tokenId,
@@ -1675,7 +1677,7 @@ function executeAimControllerMutation(operation, req) {
         p_expected_combat_version: req.expectedCombatVersion !== undefined ? req.expectedCombatVersion : null,
         p_expected_action_version: req.expectedActionVersion !== undefined ? req.expectedActionVersion : null,
         p_reason: req.reason || null
-      });
+      },st);
       var rpcErr = rpcRes && rpcRes.error;
       if (rpcErr) {
         var errCode = String(rpcErr.code || rpcErr.status || rpcErr.details || "RPC_ERROR");
@@ -1758,6 +1760,78 @@ function executeAimControllerMutation(operation, req) {
 
   actionControllerChain = job;
   return job;
+}
+
+function trackerScope(st,room,combat,token) {
+  return ["oeste.tracker.pendente",st.currentUserId,st.isMestre ? "gm" : "jogador",room,combat,token || "mesa",""].join(".");
+}
+
+async function queryTracker(client,st,room,combat,token,op=null,after=null) {
+  const identity=trackerScope(st,room,combat,token);
+  const res=await client.rpc("consultar_registros_operacao",{p_mesa:room,p_recurso:"tracker",p_entidade:token,
+    p_combate:combat,p_op:op,p_apos:after});
+  if (OS.activeMesaState!==st || st.mesaId!==room || trackerScope(st,room,combat,token)!==identity ||
+      res.error || !Array.isArray(res.data)) throw Error("Consulta indisponível.");
+  return res.data;
+}
+
+function trackerPendingKind(value) {
+  return value?.split("|",1)[0];
+}
+
+// Registra a identidade do pedido sem persistir a justificativa privada.
+async function trackerActionMarker(args) {
+  const bytes=new TextEncoder().encode(JSON.stringify(args));
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  return args.p_operacao+"|"+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+
+async function sendTrackerCommand(client,name,args,st) {
+  const room=args.p_mesa_id || args.p_mesa, combat=args.p_combate_id || args.p_combate;
+  const token=args.p_token_id || args.p_token || null;
+  let op=args.p_op_id || args.p_operacao;
+  if (!st.currentUserId || !room || !combat || !op) throw Error("Identidade da operação indisponível.");
+  const prefix=trackerScope(st,room,combat,token);
+  const budget=name==="gerenciar_acao_combate";
+  const kind=name==="interromper_mira_xerife" ? "interromper" : args.p_operacao;
+  const pending=Object.keys(localStorage).filter(k=>k.startsWith(prefix));
+  let retryMarker=null;
+  for (const key of pending) {
+    const previous=key.slice(prefix.length);
+    const marker=localStorage.getItem(key);
+    const rows=await queryTracker(client,st,room,combat,token,previous);
+    const confirmed=rows.some(r=>r.op===previous && r.tipo===trackerPendingKind(marker));
+    if (budget && pending.length===1 && (!confirmed || previous===op)) {
+      const original={...args,p_op_id:previous};
+      if (marker===await trackerActionMarker(original) && localStorage.getItem(key)===marker) {
+        args=original;
+        op=previous;
+        retryMarker=marker;
+        break;
+      }
+    }
+    if (confirmed) {
+      localStorage.removeItem(key);
+      OS.loadMesaCombat?.();
+      return {error:{code:"RECONCILED",message:"Pedido anterior confirmado. Confira o orçamento."}};
+    }
+    return {error:{code:"UNCERTAIN",message:"Pedido "+previous+" sem confirmação suficiente. Consulte os registros do combatente."}};
+  }
+  const key=prefix+op;
+  const marker=retryMarker || (budget ? await trackerActionMarker(args) : kind);
+  const remaining=Object.keys(localStorage).filter(k=>k.startsWith(prefix));
+  if (OS.activeMesaState!==st || room!==st.mesaId || trackerScope(st,room,combat,token)!==prefix ||
+      remaining.length!==(retryMarker ? 1 : 0) || localStorage.getItem(key)!==retryMarker)
+    throw Error("O contexto do pedido mudou.");
+  localStorage.setItem(key,marker);
+  const res=await client.rpc(name,args);
+  if (OS.activeMesaState!==st || room!==st.mesaId || trackerScope(st,room,combat,token)!==prefix)
+    throw Error("A sessão mudou durante a operação.");
+  const accepted=name==="interromper_mira_xerife" ? res.data?.revisao!=null : res.data?.result?.opId===op;
+  if (accepted || (!retryMarker && ["PT409","P0409","40001","55P03","42501","22023","55000","PGRST202","42883"].includes(res.error?.code)))
+    localStorage.removeItem(key);
+  else if (!res.error) throw Error("Resposta sem identidade confirmada.");
+  return res;
 }
 
 OS.combatActionController = {
@@ -1869,7 +1943,7 @@ OS.combatActionController = {
     if (!st || !st.isMestre || st.mesaId !== request.p_mesa) {
       return { ok: false, message: "Operação exclusiva do Xerife." };
     }
-    var res = await OS.getSupabaseClient().rpc("interromper_mira_xerife", request);
+    var res = await sendTrackerCommand(OS.getSupabaseClient(),"interromper_mira_xerife",request,st);
     if (res.error) {
       if (st.mesaId === request.p_mesa) await OS.loadMesaCombat();
       return { ok: false, sqlstate: res.error.code, message: res.error.message };
@@ -2173,25 +2247,26 @@ OS.combatActionController = {
   }
 };
 
-OS.loadMesaCombat = async function () {
+OS.loadMesaCombat = async function (strict) {
   var st = OS.activeMesaState, mesaId = st && st.mesaId;
   if (!mesaId) return;
   if (tracker.mesaId !== mesaId) { OS.resetMesaCombat(); tracker.mesaId = mesaId; }
   var client = OS.getSupabaseClient && OS.getSupabaseClient();
   if (!client) return;
-  var request = ++tracker.request;
+  var request = ++tracker.request, user=st.currentUserId, sheriff=st.isMestre;
   try {
     var res = await client.rpc("obter_combate_publico", { p_mesa_id: mesaId });
-    if (st.mesaId !== mesaId || request !== tracker.request) return;
+    if (st.mesaId !== mesaId || user!==st.currentUserId || sheriff!==st.isMestre || request !== tracker.request) return;
     if (res.error) throw res.error;
     tracker.error = "";
     OS.acceptMesaCombatSnapshot(mesaId, res.data);
   } catch (e) {
-    if (st.mesaId !== mesaId || request !== tracker.request) return;
+    if (st.mesaId !== mesaId || user!==st.currentUserId || sheriff!==st.isMestre || request !== tracker.request) return;
     // Uma sessão que perdeu acesso não conserva o resumo antigo na interface.
     if (e.code === "42501" || e.code === "PGRST301") st.combateAtivo = null;
     tracker.error = "Não foi possível atualizar o combate. Tente atualizar a mesa.";
     OS.renderMesaCombat();
+    if(strict===true)throw e;
     console.warn("[TurnTracker]", e);
   }
 };
@@ -2485,7 +2560,24 @@ function runActionBarCommand(fn, okLabel) {
     });
 }
 
+const attackPreparation = createAttackPreparation(() => {
+  const st = OS.activeMesaState;
+  const found = findActiveCombatItemAndEntry(tracker.selectedTokenId);
+  if (!found || !isActorAuthorizedForCombatant(found, resolveActorUserIdSync())) return null;
+  return attackContext(st, found.item, () => resolveCombatantSheetAnd6B(found).sheetData,
+    tracker.roundState.opportunities, tracker.roundState.requests, tracker.busy || tracker.actionBarBusy);
+}, () => OS.attackResolution);
+OS.prepareCreatureAttack = function(instance,attack) {
+  const st=OS.activeMesaState, token=st.mesaTokens?.find(t=>t.owner_ref===instance && t.owner_type==="creature" && t.mapa_id===st.activeMapId);
+  if(!st.isMestre || !token)return false;
+  OS.syncContextualActionBarSelection(token.id);
+  return attackPreparation.selectAttack(instance,attack?.invId||attack?.key,attack?.name);
+};
+OS.getPreparedAttackPreview = attackPreparation.preview;
+OS.refreshAttackPreparation = attackPreparation.refresh;
+
 function renderContextualActionBar(st, state) {
+  attackPreparation.refresh();
   var bar = $combat("mesa-tracker-action-bar");
   if (!bar) return;
   if (!st || !st.mesaId || !state || !state.ativo) {
@@ -2530,10 +2622,43 @@ function renderContextualActionBar(st, state) {
     return;
   }
 
+  const historyBox=document.createElement("div");
+  const historyButton=document.createElement("button");
+  historyButton.type="button"; historyButton.className="btn btn-small";
+  historyButton.textContent="Consultar operações do combatente";
+  const room=st.mesaId, token=selected.token_id, combat=state.id;
+  async function showOperations(after=null) {
+    try {
+      const rows=await queryTracker(OS.getSupabaseClient(),st,room,combat,token,null,after);
+      if (!historyBox.isConnected) return;
+      historyBox.replaceChildren();
+      const prefix=trackerScope(st,room,combat,token);
+      for (const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix))) {
+        const op=key.slice(prefix.length), kind=trackerPendingKind(localStorage.getItem(key));
+        const confirmed=rows.some(r=>r.op===op && r.tipo===kind);
+        if (confirmed) localStorage.removeItem(key);
+        const message=document.createElement("p");
+        message.textContent=(confirmed ? "Confirmado · " : "A conciliar · ")+op;
+        historyBox.append(message);
+      }
+      for (const row of rows) {
+        const line=document.createElement("p");
+        line.textContent=row.tipo+" · "+row.op; historyBox.append(line);
+      }
+      if (!rows.length) historyBox.append(document.createTextNode("Nenhum registro nesta consulta."));
+      if (rows.length===25) {
+        const more=document.createElement("button"); more.type="button"; more.textContent="Próximos registros";
+        more.onclick=()=>showOperations(rows.at(-1).op); historyBox.append(more);
+      }
+    } catch {historyBox.textContent="Consulta indisponível. Os pedidos continuam pendentes.";}
+  }
+  historyButton.onclick=()=>showOperations();
+  bar.append(historyButton,historyBox);
+
   var catalog = Array.isArray(OS.CONTEXTUAL_ACTION_CATALOG) && OS.CONTEXTUAL_ACTION_CATALOG.length
     ? OS.CONTEXTUAL_ACTION_CATALOG
     : [
-        { key: "atacar", label: "Atacar", category: "ordinary", cost: 1, resources: "1 ação · arma ou ataque natural + 6B" },
+        { key: "atacar", label: "Atacar", category: "ordinary", cost: 1, resources: "1 ação · arma ou ataque natural + 6B · esforço apenas no corpo a corpo de personagens dos jogadores" },
         { key: "mover", label: "Mover", category: "ordinary", cost: 1, resources: "1 ação · deslocamento tático" },
         { key: "mirar", label: "Mirar", category: "ordinary", cost: 1, resources: "1 ação · arma à distância" },
         { key: "recarregar", label: "Recarregar", category: "ordinary", cost: 1, resources: "1 ação · munição" },
@@ -2634,6 +2759,16 @@ function renderContextualActionBar(st, state) {
   });
   controlsRow.append(sel, btnReserve);
   bar.appendChild(controlsRow);
+  const preparationBox = document.createElement("div");
+  preparationBox.className = "mesa-action-meta";
+  bar.appendChild(preparationBox);
+  attackPreparation.mount(preparationBox);
+  if(st.isMestre && selected.owner_type==="creature" && OS.attackResolution?.enabled() && OS.attackReview){
+    const skills=document.createElement("button");
+    skills.type="button";skills.className="btn btn-secondary btn-small";skills.textContent="Habilidades da criatura";
+    skills.onclick=()=>OS.attackReview.open(selected.owner_ref);
+    bar.appendChild(skills);
+  }
 
   var metaEl = document.createElement("div");
   metaEl.className = "mesa-action-meta";
@@ -3125,8 +3260,13 @@ function renderContextualActionBar(st, state) {
         btnExec.type = "button";
         btnExec.className = "btn btn-primary btn-small";
         btnExec.dataset.cmd = "execute-opportunity";
-        btnExec.textContent = "Confirmar Reação";
+        const prepareAttack = oppRaw.actionType === "ataque_oportunidade" && OS.attackResolution?.enabled();
+        btnExec.textContent = prepareAttack ? "Preparar ataque de oportunidade" : "Confirmar Reação";
         btnExec.addEventListener("click", function () {
+          if (prepareAttack) {
+            attackPreparation.prepareOpportunity(oppCmd.opportunityId);
+            return;
+          }
           runActionBarCommand(function () {
             return OS.combatActionController.executeOpportunityReaction({
               combatantId: selected.token_id,
@@ -3284,6 +3424,10 @@ function renderContextualActionBar(st, state) {
           }, "Reação antecipada negada");
         });
         btns.append(btnApp, btnDeny);
+        if (OS.attackReview?.approvalControls(btns,state,reqItem)) {
+          btnApp.hidden = reqItem.actionType === "ataque_oportunidade";
+          if (!btnApp.hidden) btnApp.textContent = "Aprovar reação sem ataque";
+        }
       }
 
       var targetForCancel = findActiveCombatItemAndEntry(reqItem.combatantId);

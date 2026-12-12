@@ -483,6 +483,7 @@ const browserTest = async function () {
     OS.getSupabaseClient = () => mockClient;
     OS.authSession = { userId: playerAId };
     OS.activeMesaState.mesaId = mesaId;
+    OS.activeMesaState.legacy6BRoom = mesaId; // Mesa de regressão com o protocolo inativo.
     OS.activeMesaState.activeMapId = map1Id;
     OS.activeMesaState.currentUserId = playerAId;
     OS.activeMesaState.isMestre = false;
@@ -589,6 +590,7 @@ const browserTest = async function () {
     OS.activeMesaState._ownPlayerSheetDados = ownFichaBDados;
     OS.resetMesaCombat();
     OS.activeMesaState.mesaId = mesaId;
+    OS.activeMesaState.legacy6BRoom = mesaId; // Mesa de regressão com o protocolo inativo.
     await OS.loadMesaCombat();
     await tick(30);
 
@@ -704,6 +706,7 @@ const browserTest = async function () {
     // T24: Reidratação após refresh preserva mira ativa 1d12 +2 (4/4) do servidor
     OS.resetMesaCombat();
     OS.activeMesaState.mesaId = mesaId;
+    OS.activeMesaState.legacy6BRoom = mesaId; // Mesa de regressão com o protocolo inativo.
     await OS.loadMesaCombat();
     await tick(30);
     check(document.querySelector('[data-aim-stat="die"]').textContent === "1d12 +2 (4/4)", "T24: Reconexão/refresh reidrata estado autoritativo da mira do servidor");

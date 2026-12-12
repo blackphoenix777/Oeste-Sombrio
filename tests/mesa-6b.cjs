@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'darkwest-6b-'));
-const scripts = ['dist/js/magiasUI.js', 'dist/js/mesaScreen.js']
+const scripts = require('./bl-com03-rules-fixture.cjs')+'\n'+['dist/js/magiasUI.js', 'dist/js/mesaScreen.js']
   .map(file => read(file).replace(/^import .*;\r?\n/gm, '')).join('\n');
 const test = async function () {
   const results = [];
@@ -17,7 +17,7 @@ const test = async function () {
     OS.scheduleMesaSceneSave = () => saves++;
     OS.saveMesaNpcsRemote = async () => { saves++; };
     const st = OS.activeMesaState;
-    Object.assign(st, { mesaId: 'test', currentUserId: 'test', isMestre: true });
+    Object.assign(st, { mesaId: 'test', legacy6BRoom: 'test', currentUserId: 'test', isMestre: true });
     const creature = { instanceId: 'scene-test', name: 'NPC 7 dados', collapsed: false,
       data: { nome: 'NPC 7 dados', 'config-6b': '7d6', config6B: { d6: 6 } } };
     const npc = { mesaNpcId: 'npc-test', name: 'NPC contaminado',

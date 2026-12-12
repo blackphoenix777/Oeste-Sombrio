@@ -307,7 +307,7 @@ export function canMergeInventoryStacks(a, b) {
  * Move total ou parcialmente (1 <= moveQty <= item.qty) um item para targetLocation,
  * dividindo a linha de origem ou fazendo merge em pilha idêntica no destino, preservando attrs.
  */
-export function transferItemStack(itemsList, invId, targetLocation, moveQty, makeIdFn) {
+export function transferItemStack(itemsList, invId, targetLocation, moveQty, makeIdFn, preserveIdentity = false) {
   if (!Array.isArray(itemsList)) return { ok: false, reason: "Lista inválida." };
   var destLoc = normalizeStorageLocation(targetLocation);
   var idx = -1;
@@ -337,6 +337,13 @@ export function transferItemStack(itemsList, invId, targetLocation, moveQty, mak
       : function () {
           return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
         };
+
+  if (preserveIdentity) {
+    if (qtyToMove!==totalQty) return {ok:false,reason:"Divisão de arma conectada exige origem individual."};
+    src.storageLocation=destLoc;
+    if (destLoc!=="solto") src.equipped=false;
+    return {ok:true,item:src,movedQty:totalQty,merged:false,split:false};
+  }
 
   var probe = Object.assign({}, src, {
     id: "__probe__",

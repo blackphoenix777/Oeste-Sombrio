@@ -34,12 +34,66 @@ function sanitizeSelection(s, type, snapshot) {
   s.selected[type] = Array.from(new Set(next)).sort((a, b) => a - b);
   return s.selected[type];
 }
+const markerPrefix = (s,type) => ["oeste.conjunto",s.user,s.room,type,""].join(".");
+const markers = (s,type) => Object.keys(localStorage).filter(k => k.startsWith(markerPrefix(s,type)));
+
+async function reconcilePool(s,type,key) {
+  if (!current(s) || !s.gm || s.busy || s.loading || !markers(s,type).includes(key)) return;
+  const op = key.slice(markerPrefix(s,type).length);
+  s.busy = true;
+  try {
+    const res = await rpcClient().rpc("reconciliar_6b_xerife",{p_mesa:s.room,p_tipo:type,p_op:op});
+    if (!current(s)) return;
+    if (res.error || res.data?.operacao !== op || typeof res.data.confirmado !== "boolean") throw Error();
+    localStorage.removeItem(key);
+    s.notice[type] = res.data.confirmado ? "Operação recuperada · " + op : "Pedido encerrado sem efeito · " + op;
+  } catch {
+    if (current(s)) s.notice[type] = "Resposta incerta. Reconcilie novamente o mesmo UUID.";
+  } finally {
+    s.busy = false;
+    if (current(s)) await OS.refreshXerife6B();
+  }
+}
+async function poolHistory(s,type,before=null) {
+  if (!current(s) || !s.gm || s.busy || s.loading) return;
+  s.busy = true;
+  try {
+    const res = await rpcClient().rpc("historico_6b_xerife",{p_mesa:s.room,p_tipo:type,p_antes:before});
+    if (!current(s)) return;
+    if (res.error || !Array.isArray(res.data)) throw Error();
+    s.history[type] = res.data;
+    s.notice[type] = "Histórico para conferência. Um pedido sem UUID permanece sem associação.";
+  } catch {
+    if (current(s)) { delete s.history[type]; s.notice[type] = "Histórico indisponível."; }
+  } finally { s.busy = false; if (current(s)) render(s); }
+}
 function render(s) {
+  OS.refreshAttackPreparation?.();
   if (!current(s)) return;
   for (const type of s.gm ? ["aberto", "secreto"] : ["aberto"]) {
     const panel = s.panels[type], snapshot = s.snapshots[type];
     panel.body.replaceChildren();
     panel.body.append(element("p", "mesa-xerife-status", s.errors[type] || (snapshot ? "" : "Carregando…")));
+    if (s.gm) {
+      for (const key of markers(s,type)) {
+        const button = element("button","btn btn-secondary btn-small","Reconciliar pedido " + key.slice(-8));
+        button.type = "button"; button.disabled = s.busy || s.loading;
+        button.onclick = () => reconcilePool(s,type,key);
+        panel.body.append(button);
+      }
+      const history = element("button","btn btn-secondary btn-small","Consultar operações do conjunto");
+      history.type = "button"; history.disabled = s.busy || s.loading;
+      history.onclick = () => poolHistory(s,type);
+      panel.body.append(history);
+      if (s.notice[type]) panel.body.append(element("p","mesa-xerife-status",s.notice[type]));
+      for (const row of s.history[type] || []) panel.body.append(element("p","mesa-xerife-status",
+        row.acao + " · versão " + row.versao + " · " + row.op));
+      if (s.history[type]?.length === 25) {
+        const more = element("button","btn btn-secondary btn-small","Operações anteriores");
+        more.type = "button"; more.onclick = () => poolHistory(s,type,s.history[type].at(-1).versao);
+        panel.body.append(more);
+      }
+    }
     if (!snapshot) continue;
     const dice = snapshot.dados || [], values = snapshot.resultados || [], spent = snapshot.usados || [];
     const selected = s.gm ? sanitizeSelection(s, type, snapshot) : [];
@@ -129,67 +183,55 @@ OS.refreshXerife6B = async function () {
     for (const type of s.gm ? ["aberto", "secreto"] : ["aberto"]) {
       const result = await client.rpc("ler_6b_xerife", { p_mesa: s.room, p_tipo: type });
       if (!current(s)) return false;
-      if (result.error) { s.snapshots[type] = null; s.errors[type] = statusFor(result.error, "read"); }
+      if (result.error) { delete s.history[type]; s.snapshots[type] = null; s.errors[type] = statusFor(result.error, "read"); }
       else { s.snapshots[type] = result.data; s.errors[type] = ""; }
     }
     render(s); return true;
   } catch (_) {
-    if (current(s)) { s.snapshots = {}; for (const type of Object.keys(s.panels)) s.errors[type] = statusFor(null, "read"); render(s); }
+    if (current(s)) { s.history = {}; s.snapshots = {}; for (const type of Object.keys(s.panels)) s.errors[type] = statusFor(null, "read"); render(s); }
     return false;
   } finally { s.loading = false; render(s); }
 };
-OS.rollXerife6B = async function (type) {
+async function changePool(name,type,indices,expectedVersion) {
   const s = session, client = rpcClient();
-  if (!s || !current(s) || !s.gm || !["aberto", "secreto"].includes(type) || !client || s.busy || s.loading || !s.snapshots[type] || s.errors[type]) return false;
-  s.busy = true; render(s);
+  if (!s || !current(s) || !s.gm || !["aberto","secreto"].includes(type) || !client ||
+      s.busy || s.loading || !s.snapshots[type] || s.errors[type]) return false;
+  const version = s.snapshots[type].versao;
+  if (expectedVersion !== undefined && expectedVersion !== version) return false;
+  s.busy = true;
   try {
-    const result = await client.rpc("rolar_6b_xerife", { p_mesa: s.room, p_tipo: type, p_versao: s.snapshots[type].versao });
+    if (markers(s,type).length) {
+      s.notice[type] = "Reconcilie o pedido pendente antes de alterar o conjunto.";
+      return false;
+    }
+    const op = crypto.randomUUID(), key = markerPrefix(s,type) + op;
+    const args = {p_mesa:s.room,p_tipo:type,p_versao:version,p_op:op};
+    if (indices) args.p_indices = indices;
+    localStorage.setItem(key,"1");
+    const reply = await client.rpc(name,args);
     if (!current(s)) return false;
-    if (result.error) { s.errors[type] = statusFor(result.error, "roll"); return false; }
-    s.snapshots[type] = result.data; s.selected[type] = []; s.errors[type] = ""; return true;
-  } catch (_) { if (current(s)) s.errors[type] = statusFor(null, "roll"); return false; }
-  finally { s.busy = false; render(s); }
-};
-OS.consumeXerife6B = async function (type, indices) {
-  const s = session, client = rpcClient();
-  if (!s || !current(s) || !s.gm || !["aberto", "secreto"].includes(type) || !client || s.busy || s.loading || !s.snapshots[type] || s.errors[type]) return false;
-  const cleanIndices = Array.from(new Set((indices || []).map(Number))).filter(i => Number.isInteger(i) && i >= 0);
-  if (!cleanIndices.length) return false;
-  s.busy = true; render(s);
-  try {
-    const result = await client.rpc("consumir_6b_xerife", {
-      p_mesa: s.room,
-      p_tipo: type,
-      p_versao: s.snapshots[type].versao,
-      p_indices: cleanIndices
-    });
-    if (!current(s)) return false;
-    if (result.error) { s.errors[type] = statusFor(result.error, "consume"); return false; }
-    s.snapshots[type] = result.data;
+    if (reply.error) {
+      if (["40001","22023","42501","55000","0A000","55P03","PGRST202","42883"].includes(reply.error.code))
+        localStorage.removeItem(key);
+      s.errors[type] = statusFor(reply.error,name.startsWith("renovar") ? "renew" : "");
+      return false;
+    }
+    if (reply.data?.operacao !== op || reply.data.resultado?.versao !== version+1) throw Error();
+    localStorage.removeItem(key);
+    s.snapshots[type] = reply.data.resultado;
     s.selected[type] = [];
-    s.errors[type] = "";
+    s.notice[type] = "";
     return true;
-  } catch (_) { if (current(s)) s.errors[type] = statusFor(null, "consume"); return false; }
-  finally { s.busy = false; render(s); }
-};
-OS.renewXerife6B = async function (type) {
-  const s = session, client = rpcClient();
-  if (!s || !current(s) || !s.gm || !["aberto", "secreto"].includes(type) || !client || s.busy || s.loading || !s.snapshots[type] || s.errors[type]) return false;
-  s.busy = true; render(s);
-  try {
-    const result = await client.rpc("renovar_6b_xerife", {
-      p_mesa: s.room,
-      p_tipo: type,
-      p_versao: s.snapshots[type].versao
-    });
-    if (!current(s)) return false;
-    if (result.error) { s.errors[type] = statusFor(result.error, "renew"); return false; }
-    s.snapshots[type] = result.data;
-    s.selected[type] = [];
-    s.errors[type] = "";
-    return true;
-  } catch (_) { if (current(s)) s.errors[type] = statusFor(null, "renew"); return false; }
-  finally { s.busy = false; render(s); }
+  } catch {
+    if (current(s)) s.notice[type] = "Sem confirmação. Consulte os pedidos antes de continuar.";
+    return false;
+  } finally { s.busy = false; if (current(s)) render(s); }
+}
+OS.rollXerife6B = type => changePool("rolar_6b_xerife",type);
+OS.renewXerife6B = type => changePool("renovar_6b_xerife",type);
+OS.consumeXerife6B = (type,indices,expectedVersion) => {
+  const clean = Array.from(new Set((indices || []).map(Number))).filter(i => Number.isInteger(i) && i >= 0);
+  return clean.length ? changePool("consumir_6b_xerife",type,clean,expectedVersion) : Promise.resolve(false);
 };
 OS.isXerife6BAvailable = function () {
   const s = session;
@@ -215,7 +257,7 @@ OS.initXerife6B = async function () {
   const st = OS.activeMesaState, host = document.getElementById("mesa-sidebar-feed"), client = rpcClient();
   if (!st || !st.mesaId || !st.currentUserId || !host || !client) return false;
   const root = element("section", "mesa-xerife-pools"); root.id = "mesa-xerife-pools";
-  const s = session = { room: st.mesaId, user: st.currentUserId, gm: !!st.isMestre, connection: crypto.randomUUID(), root, panels: {}, snapshots: {}, errors: {}, selected: { aberto: [], secreto: [] }, busy: false, loading: false, present: false };
+  const s = session = { room: st.mesaId, user: st.currentUserId, gm: !!st.isMestre, connection: crypto.randomUUID(), root, panels: {}, snapshots: {}, errors: {}, notice: {}, history: {}, selected: { aberto: [], secreto: [] }, busy: false, loading: false, present: false };
   for (const type of s.gm ? ["aberto", "secreto"] : ["aberto"]) {
     const panel = element("details", "mesa-xerife-panel"); panel.dataset.pool = type;
     const summary = element("summary", "section-title", type === "aberto" ? "6B Aberto" : "6B Secreto");
@@ -226,17 +268,6 @@ OS.initXerife6B = async function () {
   await OS.refreshXerife6B();
   if (!current(s)) return false;
   // Segredo nunca é inscrito em Realtime, nem enviado em canais de mesa ou eventos.
-  if (client.channel && client.auth && client.realtime) {
-    try {
-      const auth = await client.auth.getSession();
-      if (!current(s) || !auth.data.session) return false;
-      await client.realtime.setAuth(auth.data.session.access_token);
-      if (!current(s)) return false;
-      s.channel = client.channel("xerife-aberto-" + s.room);
-      for (const event of ["INSERT", "UPDATE"]) s.channel.on("postgres_changes", { event, schema: "public", table: "mesa_6b_aberto", filter: "mesa_id=eq." + s.room }, () => { if (current(s)) OS.refreshXerife6B(); });
-      s.channel.subscribe(status => { if (current(s) && status === "SUBSCRIBED") OS.refreshXerife6B(); });
-    } catch (_) { /* Poll autenticado também recupera eventos perdidos. */ }
-  }
   s.timer = setInterval(() => { if (current(s)) OS.refreshXerife6B(); else OS.clearXerife6B(); }, 30000);
   return true;
 };

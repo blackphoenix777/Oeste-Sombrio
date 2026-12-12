@@ -434,6 +434,12 @@ const browserTest = async function () {
         return { on() { return this; }, subscribe() { return this; } };
       },
       rpc: async (name, args) => {
+        if (name === "consultar_registros_operacao" && args.p_recurso === "tracker") {
+          const item = combat.ordem.find(entry => entry.token_id === args.p_entidade);
+          const entries = item?.action_state?.auditLog || [];
+          const rows = entries.filter(entry => entry.opId === args.p_op && entry.actorUserId === currentAuthUid);
+          return { data: rows.map(entry => ({op: entry.opId, tipo: entry.operation, versao: entry.version})), error: null };
+        }
         if (name === "obter_combate_publico") {
           return { data: snapshotForCaller(OS.activeMesaState.isMestre, OS.activeMesaState.currentUserId), error: null };
         }
@@ -525,7 +531,7 @@ const browserTest = async function () {
             error: null
           };
         }
-        if (name === "gerenciar_combate") {
+        if (name === "gerenciar_combate_cliente" || name === "gerenciar_combate") {
           if (!OS.activeMesaState.isMestre || String(currentAuthUid) !== String(gmId)) {
             return { error: { code: "42501", message: "Apenas o Mestre pode controlar o combate" } };
           }
@@ -1358,16 +1364,23 @@ const browserTest = async function () {
     dropRpcBeforeCommitOnce = true;
     const beforeDropAvail = OS.combatActionController.getAvailableActions(tokB.id);
     const dropBeforeCommitRes = await OS.combatActionController.reserveAction({
-      opId: "sec-drop-before",
-      combatantId: tokB.id,
-      actionType: "atacar"
-    });
-    // Reserva normal após reconexão + queda APÓS commit (timeout na resposta) + retry idempotente
-    const srvRes = await OS.combatActionController.reserveAction({
       opId: "srv-op-1",
       combatantId: tokB.id,
       actionType: "atacar"
     });
+    const incompatible = await OS.combatActionController.reserveAction({
+      opId: "srv-op-1",
+      combatantId: tokB.id,
+      actionType: "mover"
+    });
+    check(!incompatible.ok && incompatible.sqlstate === "UNCERTAIN", "S8: pedido diferente bloqueado durante a incerteza");
+    // A interface gera outro identificador ao clicar de novo. A RPC deve reutilizar o original.
+    const srvRes = await OS.combatActionController.reserveAction({
+      opId: "sec-repetir-reserva",
+      combatantId: tokB.id,
+      actionType: "atacar"
+    });
+    check(srvRes.opId === "srv-op-1", "S8: repetição manual conserva a identidade da reserva");
     dropRpcResponseOnce = true;
     const srvCommitDrop = await OS.combatActionController.commitReservation({
       opId: "srv-commit-1",

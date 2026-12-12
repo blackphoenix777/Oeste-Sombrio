@@ -14,7 +14,7 @@ const test=async function(){
   const client={from(table){let payload,filters={};const q={update(p){payload=clone(p);return q;},select(){return q;},eq(k,v){filters[k]=v;return q;},order(){return q;},single(){return q;},then(resolve){
    if(table==='mesas'){saves++;if(conflict)return resolve({data:[]});if(payload){savedNotes=payload.notas_mestre;version++;}return resolve({data:[{notas_mestre_versao:version}]});}
    if(table==='itens_entregues_pendentes')return resolve({data:delivery&&!delivery.entregue?[clone(delivery)]:[]});
-   return resolve({data:[]});}};return q;},rpc:async(name,args)=>{calls.push({name,args});if(name==='confirmar_entrega_item'){acks++;delivery.entregue=true;}return {data:{success:true,id:args.p_entrega_id}};}};
+   return resolve({data:[]});}};return q;},rpc:async(name,args)=>{calls.push({name,args});if(name==='salvar_cena_6b') return {data:args.p_versao+1};if(name==='confirmar_entrega_item'){acks++;delivery.entregue=true;}return {data:{success:true,id:args.p_entrega_id}};}};
   OS.getSupabaseClient=()=>client;
   Object.assign(st,{mesaId:room,activeMapId:map,isMestre:true,currentUserId:'gm',mesa:{notas_mestre:[],notas_mestre_versao:1},playerSheets:[{id:sheet,nome_personagem:'Clara'}],mesaTokens:[],pendingLocalTokenUpdates:{}});
   document.body.classList.add('mesa-fullscreen-active');document.getElementById('mesa-screen').style.display='';
@@ -65,11 +65,37 @@ const test=async function(){
   s.rem_max=0;OS.renderMesaTokenBars(p,pt);check(!p.querySelector('.mesa-token-bar-rem'),'REM zero é omitido completamente');
   check(OS.getRealDamagedChambers({usedChambers:[0,1,2],damagedChambers:[]},6).length===0,'tiros não são interpretados como dano');
   check(OS.getRealDamagedChambers({markedChambers:[0,1],originalChambers:[1,6],activeConditions:[{nome:'Fatigado',grau:2}]},6).join()==='1','importação legada exclui zero identificável por fadiga');
+  const source={tipo_ficha:'npc',hasOwn6B:false,freeEdit:true,damagedChambers:[]};
+  const a=crypto.randomUUID(),b=crypto.randomUUID(),ta=crypto.randomUUID();
+  st.sceneCreatures=[a,b].map(instanceId=>({instanceId,data:clone(source)}));
+  st.mesaTokens=[{id:ta,owner_type:'creature',owner_ref:a,mesa_id:room,mapa_id:map}];
+  st.tokenStatus[ta]={mesa_id:room,mapa_id:map,six_b_total:2,danos_bloqueados:0};
+  const sceneSave=OS.scheduleMesaSceneSave, renderCards=OS.renderMesaSceneCards, renderPopups=OS.renderMesaFloatingPopups, syncInit=OS.syncSceneTokenInitiative;
+  OS.scheduleMesaSceneSave=OS.renderMesaSceneCards=OS.renderMesaFloatingPopups=OS.syncSceneTokenInitiative=()=>{};
+  const mark={operation:'APPLY_DAMAGE',index:1,before:'[]'};
+  st.sceneBaseVersion=0;
+  const rpcCount=calls.length;
+  check(await OS.updateSceneCreatureStats(a,{wound:mark}),'Xerife aplica ferida em posição escolhida da instância');
+  check(st.sceneCreatures[0].data.damagedChambers.join()==='1'&&!st.sceneCreatures[1].data.damagedChambers.length&&!source.damagedChambers.length&&calls.length===rpcCount+1&&calls[rpcCount].name==='salvar_cena_6b','ferimento isolado do clone, molde e RPCs de dados compartilhados');
+  check(!(await OS.updateSceneCreatureStats(a,{wound:mark})),'escolha obsoleta não reaplica dano');
+  const foreign={id:crypto.randomUUID(),usuario_id:'outro',mesa_id:room,dados:{tipo_ficha:'jogador',damagedChambers:[]}};
+  st.playerSheets.push(foreign);
+  check(!OS.updatePlayerSheetStats(foreign.id,{wound:mark})&&!foreign.dados.damagedChambers.length,'Xerife não escolhe a posição de outro jogador');
+  st.isMestre=false;
+  check(!OS.updateSceneCreatureStats(a,{wound:{operation:'HEAL_DAMAGE',index:1,before:'[1]'}}),'jogador não cura entidade do Xerife');
+  OS.scheduleMesaSceneSave=sceneSave; OS.renderMesaSceneCards=renderCards; OS.renderMesaFloatingPopups=renderPopups; OS.syncSceneTokenInitiative=syncInit;
   OS.initCylinder();OS.bindCylinderEvents();OS.damagedChambers=[];OS.usedChambers=[0,1,2,3,4,5];OS.onCharacterDamageSuffered=()=>{};
-  OS.apply6BDamage(2);check(OS.damagedChambers.length===2&&OS.usedChambers.length===6,'dano físico funciona mesmo com todos os dados gastos');
+  OS.apply6BDamage(2,[0,1]);check(OS.damagedChambers.length===2&&OS.usedChambers.length===6,'dano físico funciona mesmo com todos os dados gastos');
   OS.consumeCylinderChambers([2,3]);check(OS.damagedChambers.length===2,'consumo de tiros preserva dano real');
   const saved=OS.saveCylinderState();OS.damagedChambers=[];OS.loadCylinderState({...saved,'rem-total':0});check(OS.damagedChambers.length===2,'dano real sobrevive ao salvamento e recarga de ficha');
   const cb=OS.$('chamber-0-mark');cb.checked=false;cb.dispatchEvent(new Event('change',{bubbles:true}));check(!OS.damagedChambers.includes(0),'cura manual remove dano físico');
+  OS.activeConditions=[{nome:'Confuso'}];
+  const antesConfuso=OS.damagedChambers.slice();
+  check(OS.resolveConfusoCondition(1).pending,'Confuso aguarda a escolha do defensor');
+  OS.closeDefenderDamageModal();
+  check(JSON.stringify(antesConfuso)===JSON.stringify(OS.damagedChambers)&&OS.resolveConfusoCondition(4).pending,'cancelar mantém a escolha pendente sem rerrolar Confuso');
+  OS.$('defender-damage-dice-grid').querySelector('[data-die-index="4"]').click();
+  check((await OS.confirmDefenderDamageModal()).ok&&OS.damagedChambers.includes(4)&&!OS.activeConditions.some(c=>c.nome==='Confuso'),'escolha confirmada aplica uma ferida e encerra Confuso');
   OS.clearForm();check(OS.damagedChambers.length===0,'nova ficha não herda ferimentos da ficha anterior');
   const reduced={'config-6b':'2d6',damagedChambers:[0,7]};OS.sanitizeCreature6BData(reduced);check(reduced.damagedChambers.join()==='0','redução de configuração sanitiza danos de câmaras removidas');
   const handlers=[];OS.subscribeMesaTokenStatus({on(type,filter){handlers.push(filter);return this;}},room);

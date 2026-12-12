@@ -23,7 +23,7 @@ export var CONTEXTUAL_ACTION_CATALOG = Object.freeze([
     label: "Atacar",
     category: "ordinary",
     cost: CANONICAL_ACTION_COSTS.atacar,
-    resources: "1 ação · arma ou ataque natural + 6B",
+    resources: "1 ação · arma ou ataque natural + 6B · esforço apenas no corpo a corpo de personagens dos jogadores",
     requiresPassiveSkill: false
   }),
   Object.freeze({

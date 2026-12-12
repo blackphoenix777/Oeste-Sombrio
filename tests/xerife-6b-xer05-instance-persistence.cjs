@@ -233,7 +233,7 @@ const test = async () => {
       mesaId: roomA,
       activeMapId: map1,
       isMestre: true,
-      currentUserId: gmId,
+      currentUserId: gmId, legacy6BRoom: roomA,
       mesa: db.mesas[0],
       npcsMesa: [],
       sceneCreatures: [],

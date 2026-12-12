@@ -1,3 +1,10 @@
+export function cumulativeSheetPenalty(conditions) {
+  return ["fatigado", "envenenado", "doente"].reduce((total, name) => {
+    const entry = (conditions || []).find(c => String(c?.nome || c?.name || c?.id || c).trim().toLowerCase() === name);
+    return total + (entry ? Math.max(0, parseInt(entry.grau, 10) || 1) : 0);
+  }, 0);
+}
+
 export function incrementFatigue(current) {
   return Math.min(40, (current || 0) + 1);
 }
@@ -11,28 +18,9 @@ export function isFatigueMaxed(current) {
 }
 
 export function calculateFatiguePenalty(chamberValues, fatigueLevel) {
-  if (fatigueLevel <= 0) return { values: (chamberValues || []).slice(), chosenIndex: -1 };
-  
-  var highestValue = -1;
-  var chosenIndex = -1;
-
-  for (var i = 0; i < 6; i++) {
-    var val = chamberValues[i] || 0;
-    if (val > highestValue) {
-      highestValue = val;
-      chosenIndex = i;
-    }
-  }
-
-  var newValues = (chamberValues || []).slice();
-  if (chosenIndex !== -1) {
-    newValues[chosenIndex] = Math.max(0, highestValue - fatigueLevel);
-  }
-
-  return {
-    values: newValues,
-    chosenIndex: chosenIndex
-  };
+  const result = applyFatigueTo6BRoll(chamberValues, fatigueLevel);
+  const highest = Math.max(0, ...(chamberValues || []));
+  return { values: result.values, chosenIndex: fatigueLevel > 0 && highest > 0 ? chamberValues.indexOf(highest) : -1 };
 }
 
 /**
@@ -42,8 +30,8 @@ export function calculateFatiguePenalty(chamberValues, fatigueLevel) {
  * Dados zerados são ignorados e considerados inutilizados.
  * Não altera o tambor, defesa ou iniciativa.
  */
-export function applyFatigueTo6BRoll(results, fatigue) {
-  var values = (results || []).slice();
+export function applyFatigueTo6BRoll(results, fatigue, blocked = []) {
+  var values = (results || []).map((value, i) => blocked.includes(i) ? 0 : value);
   var remaining = Math.max(0, fatigue || 0);
   var zeroedIndices = [];
 
@@ -78,4 +66,28 @@ export function applyFatigueTo6BRoll(results, fatigue) {
     values: values,
     zeroedIndices: zeroedIndices
   };
+}
+
+/** Projeta uma transição sem modificar a rolagem ou registrar dano durante a leitura. */
+export function projectFatigueTransition(raw, fatigue, otherPenalty, blocked, absorbed = 0) {
+  const paid = Math.min(Math.max(0, absorbed || 0), fatigue);
+  const remaining = Math.max(0, fatigue - paid);
+  const wounds = applyFatigueTo6BRoll(raw, remaining, blocked).zeroedIndices;
+  const effective = applyFatigueTo6BRoll(raw, remaining + otherPenalty, blocked);
+  return {
+    values: effective.values, wounds,
+    damaged: [...blocked, ...wounds].sort((a, b) => a - b),
+    absorbed: paid + wounds.reduce((n, i) => n + raw[i], 0),
+    temporaryZeros: effective.zeroedIndices.filter(i => !wounds.includes(i)),
+    zeroedIndices: effective.zeroedIndices
+  };
+}
+
+// Nas fichas anteriores, a Defesa ocupava as três últimas posições.
+export function distributeEffective6B(values, defenseIndices) {
+  const valid = Array.isArray(defenseIndices) && defenseIndices.length === 3 &&
+    new Set(defenseIndices).size === 3 && defenseIndices.every(i => Number.isInteger(i) && i >= 0 && i < 6);
+  const selected = valid ? defenseIndices : [3, 4, 5];
+  const sum = (indices) => indices.reduce((n, i) => n + (Number(values[i]) || 0), 0);
+  return { defense: sum(selected), initiative: sum([0,1,2,3,4,5].filter(i => !selected.includes(i))) };
 }

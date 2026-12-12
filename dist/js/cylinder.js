@@ -7,8 +7,6 @@ import {
   isCylinderEmpty,
   getUpdatedUsedChambers,
   sanitizeChamberValue,
-  calculateDefense,
-  calculateInitiative,
   calculateActionsFromInitiative,
   calculateMovementPerAction,
   computeTurnActionBudget,
@@ -18,8 +16,13 @@ import {
   BASE_MOVEMENT_METERS,
   applyShortRest,
   applyLongRest,
-  calculateFatiguePenalty,
-  applyFatigueTo6BRoll,
+  consumedSheetIndices,
+  validateDamageChoice,
+  eligibleDamageIndices,
+  changeSheetWound,
+  distributeEffective6B,
+  projectFatigueTransition,
+  cumulativeSheetPenalty,
   getMisticismoLevel,
   calculateRemMax,
   levelToDice,
@@ -58,6 +61,9 @@ OS.createOwn6BInstanceStateContract = createOwn6BInstanceStateContract;
 OS.validateAndProjectOwn6BInstanceCommand = validateAndProjectOwn6BInstanceCommand;
 
 OS.usedChambers = [];
+OS.consumedChambers = [];
+OS.fatigueAbsorbed6B = 0;
+OS.defenseIndices6B = [3, 4, 5];
 OS.damagedChambers = [];
 OS.restoreRealDamageVisuals = function () {
   (OS.damagedChambers || []).forEach(function (i) {
@@ -68,7 +74,6 @@ OS.restoreRealDamageVisuals = function () {
   });
 };
 OS.fatigueZeroedChambers = [];
-OS.fatigueZeroAddedUsed = [];
 
   var cylinderEventsBound = false;
 
@@ -118,9 +123,9 @@ OS.fatigueZeroAddedUsed = [];
   OS.calculateBaseDefense = function () {
     var vals = [];
     for (var i = 0; i < 6; i++) {
-      vals.push(OS.getChamberBaseValue(i));
+      vals.push(OS.chamberValueAt(i));
     }
-    return calculateDefense(vals);
+    return distributeEffective6B(vals, OS.defenseIndices6B).defense;
   };
 
   OS.calculateDefense = function () {
@@ -138,9 +143,9 @@ OS.fatigueZeroAddedUsed = [];
   OS.calculateInitiative = function () {
     var vals = [];
     for (var i = 0; i < 6; i++) {
-      vals.push(OS.getChamberBaseValue(i));
+      vals.push(OS.chamberValueAt(i));
     }
-    var baseInit = calculateInitiative(vals);
+    var baseInit = distributeEffective6B(vals, OS.defenseIndices6B).initiative;
     var buffBonus = OS.getActiveBuffInitiativeBonus ? OS.getActiveBuffInitiativeBonus() : 0;
     return baseInit + buffBonus;
   };
@@ -295,6 +300,15 @@ OS.fatigueZeroAddedUsed = [];
     return;
   }
 
+  if (!eligibleDamageIndices(localDamageCount(), OS.damagedChambers).length) {
+    btn.classList.remove("empty");
+    btn.classList.add("locked");
+    btn.disabled = true;
+    btn.textContent = "Tambor bloqueado por dano";
+    btn.setAttribute("aria-label", btn.textContent);
+    return;
+  }
+
   if (OS.hasPerformedInitialReload === false) {
     btn.classList.add("empty");
     btn.classList.remove("locked");
@@ -389,6 +403,7 @@ OS.fatigueZeroAddedUsed = [];
 
   OS.markChambersAsUsed = function (indices, skipAnimation) {
     if (!indices || !indices.length) return;
+    OS.consumedChambers = getUpdatedUsedChambers(consumedSheetIndices(OS), indices);
     OS.usedChambers = getUpdatedUsedChambers(OS.usedChambers, indices);
 
     indices.forEach(function (idx) {
@@ -406,13 +421,14 @@ OS.fatigueZeroAddedUsed = [];
   };
 
   OS.consumeCylinderChambers = function (selectedIndices) {
+    if (OS.individual6BConnected?.()) return OS.commandIndividual6B("CONSUMO",selectedIndices);
     OS.markChambersAsUsed(selectedIndices, false);
   };
 
   OS.resetCylinderState = function () {
     OS.usedChambers = [];
+    OS.consumedChambers = [];
     OS.fatigueZeroedChambers = [];
-    OS.fatigueZeroAddedUsed = [];
     for (var i = 0; i < 6; i++) {
       var chamberEl = OS.getChamberElement(i);
       if (chamberEl) {
@@ -435,7 +451,7 @@ OS.fatigueZeroAddedUsed = [];
   OS.syncFatigueZeroVisuals = function (zeroedIndices) {
     var nextZeroed = (zeroedIndices || []).slice();
     var prevZeroed = OS.fatigueZeroedChambers || [];
-    var addedUsed = OS.fatigueZeroAddedUsed || [];
+    const consumed = consumedSheetIndices(OS);
 
     for (var p = 0; p < prevZeroed.length; p++) {
       var prevIdx = prevZeroed[p];
@@ -447,16 +463,10 @@ OS.fatigueZeroAddedUsed = [];
       if (prevEl) {
         prevEl.classList.remove("fatigue-damaged", "damaged", "marked");
       }
-      if (addedUsed.indexOf(prevIdx) !== -1) {
-        var upos = OS.usedChambers.indexOf(prevIdx);
-        if (upos !== -1) OS.usedChambers.splice(upos, 1);
-        if (prevEl) prevEl.classList.remove("used");
-      }
     }
 
-    OS.fatigueZeroAddedUsed = addedUsed.filter(function (idx) {
-      return nextZeroed.indexOf(idx) !== -1;
-    });
+    OS.consumedChambers = consumed;
+    OS.usedChambers = [...new Set([...consumed, ...OS.damagedChambers, ...nextZeroed])].sort((a, b) => a - b);
 
     for (var i = 0; i < nextZeroed.length; i++) {
       var zi = nextZeroed[i];
@@ -467,12 +477,6 @@ OS.fatigueZeroAddedUsed = [];
       if (el) {
         el.classList.add("marked", "used", "damaged", "fatigue-damaged");
         void el.offsetWidth;
-      }
-      if (OS.usedChambers.indexOf(zi) === -1) {
-        OS.usedChambers.push(zi);
-        if (OS.fatigueZeroAddedUsed.indexOf(zi) === -1) {
-          OS.fatigueZeroAddedUsed.push(zi);
-        }
       }
     }
 
@@ -491,9 +495,9 @@ OS.fatigueZeroAddedUsed = [];
     }
     for (var i = 0; i < activeLimit; i++) {
       var input = OS.$("chamber-" + i);
-      if (!input || !input.hasAttribute("data-original-val")) continue;
+      if (OS.damagedChambers.includes(i) || !input || !input.hasAttribute("data-original-val")) continue;
       if (OS.toIntOrZero(input.value) > 0) continue;
-      if (OS.freeEdit && OS.toIntOrZero(input.getAttribute("data-original-val")) <= 0) continue;
+      if (OS.toIntOrZero(input.getAttribute("data-original-val")) <= 0) continue;
       zeroIndices.push(i);
     }
     OS.syncFatigueZeroVisuals(zeroIndices);
@@ -520,7 +524,11 @@ OS.fatigueZeroAddedUsed = [];
     });
   }
   return {
+    fatigueAbsorbed6B: OS.fatigueAbsorbed6B,
+    defenseIndices6B: OS.defenseIndices6B.slice(),
     usedChambers: cleanUsed,
+    consumedChambers: consumedSheetIndices(OS).filter(i => cleanUsed.includes(i)),
+    fatigueZeroedChambers: OS.fatigueZeroedChambers.slice(),
     markedChambers: OS.getMarkedChambers(),
     damagedChambers: (OS.damagedChambers || []).slice(),
     originalChambers: originalChambers // Salva os valores sem penalidade
@@ -529,6 +537,8 @@ OS.fatigueZeroAddedUsed = [];
 
   OS.loadCylinderState = function (state) {
   if (!state || typeof state !== "object") return;
+  OS.fatigueAbsorbed6B = Math.max(0, Number(state.fatigueAbsorbed6B) || 0);
+  OS.defenseIndices6B = Array.isArray(state.defenseIndices6B) ? state.defenseIndices6B.slice() : [3,4,5];
   OS.damagedChambers = OS.getRealDamagedChambers ? OS.getRealDamagedChambers(state, 6) : (state.damagedChambers || []).slice();
   document.querySelectorAll(".chamber-mark").forEach(function (cb) { delete cb.dataset.manualDamageBlocked; });
 
@@ -582,11 +592,14 @@ OS.fatigueZeroAddedUsed = [];
     }
   }
 
+  OS.fatigueZeroedChambers = Array.isArray(state.fatigueZeroedChambers) ? state.fatigueZeroedChambers.slice() : OS.usedChambers.filter(i => {
+    const el = OS.$("chamber-" + i);
+    return el && !OS.damagedChambers.includes(i) && Number(el.value) === 0 && Number(el.getAttribute("data-original-val")) > 0;
+  });
+  OS.consumedChambers = consumedSheetIndices({...state, fatigueZeroedChambers: OS.fatigueZeroedChambers}, OS.damagedChambers);
   OS.updateReloadButtonState();
   if (typeof OS.markFatigueZeroChambers === "function") {
     OS.markFatigueZeroChambers();
-    // Após load, zeros atuais são tratados como fadiga para restore atômico
-    OS.fatigueZeroAddedUsed = (OS.fatigueZeroedChambers || []).slice();
   }
   if (typeof OS.updateNovaSessaoButtonVisibility === "function") {
     OS.updateNovaSessaoButtonVisibility();
@@ -669,9 +682,20 @@ OS.fatigueZeroAddedUsed = [];
   };
 
  OS.rollCylinderDice = function (forcedValues) {
+  if (OS.individual6BConnected?.()) {
+    if (forcedValues || OS._next6BRollValues) { OS.showToast?.("Rolagem especial exige confirmação própria na mesa.","error"); return false; }
+    return OS.commandIndividual6B("RENOVAR").then(receipt => {
+      if (!receipt) return false;
+      const d = receipt.alteracoes;
+      Object.assign(OS.defenseRollState,{originalRoll:d.originalChambers.map(Number),roll:Array.from({length:6},(_,i)=>Number(d["chamber-"+i])),selected:[], version:receipt.versao});
+      OS.openDefenseModal();
+      return true;
+    });
+  }
   var isInitialReload = OS.hasPerformedInitialReload === false;
   var isFree = !!OS.freeEdit;
 
+  if (!eligibleDamageIndices(localDamageCount(), OS.damagedChambers).length) return;
   if (!isInitialReload && !canReloadCylinder(OS.usedChambers)) {
     return;
   }
@@ -682,7 +706,7 @@ OS.fatigueZeroAddedUsed = [];
     : (OS.usedChambers || []).length === 6;
   if (!isInitialReload && hadSpentChambers) {
     if (typeof OS.incrementFadiga === "function") {
-      OS.incrementFadiga();
+      OS.addOrUpdateCondition("Fatigado", 1, { deferPenalty: true });
     }
   }
 
@@ -691,6 +715,7 @@ OS.fatigueZeroAddedUsed = [];
     OS.resetCylinderState();
   } else {
     OS.usedChambers = [];
+    OS.consumedChambers = [];
   }
 
   // 3. DESMARCAR CHECKBOXES: Garante que as seleções físicas voltem ao normal
@@ -750,28 +775,12 @@ OS.fatigueZeroAddedUsed = [];
     ? OS.getTotalCumulative6BPenalty()
     : (OS.getConditionDegree ? OS.getConditionDegree("Fatigado") : 0);
 
-  var resultadosAposFadiga = [];
-  var zeroedIndices = [];
-  if (isFree) {
-    var activeRollSlice = novosResultadosDoTambor.slice(0, activeLimit);
-    var freeFatigueResult = applyFatigueTo6BRoll(activeRollSlice, fatigueLevel);
-    var activeValuesAfterFatigue = freeFatigueResult.values || [];
-    zeroedIndices = (freeFatigueResult.zeroedIndices || []).filter(function (zi) {
-      return zi >= 0 && zi < activeLimit;
-    });
-    for (var fi = 0; fi < inputs.length; fi++) {
-      resultadosAposFadiga.push(
-        fi < activeLimit ? activeValuesAfterFatigue[fi] || 0 : 0
-      );
-    }
-  } else {
-    var fatigueResult = applyFatigueTo6BRoll(
-      novosResultadosDoTambor,
-      fatigueLevel
-    );
-    resultadosAposFadiga = fatigueResult.values || [];
-    zeroedIndices = fatigueResult.zeroedIndices || [];
-  }
+  const fatigue = OS.getConditionDegree("Fatigado");
+  const transition = projectFatigueTransition(novosResultadosDoTambor, fatigue, fatigueLevel - fatigue, OS.damagedChambers);
+  OS.fatigueAbsorbed6B = transition.absorbed;
+  OS.damagedChambers = transition.damaged;
+  var resultadosAposFadiga = transition.values;
+  var zeroedIndices = transition.temporaryZeros;
 
   inputs.forEach(function (input, index) {
     if (isFree && index >= activeLimit) {
@@ -791,6 +800,7 @@ OS.fatigueZeroAddedUsed = [];
   });
 
   OS.syncFatigueZeroVisuals(zeroedIndices);
+  if (transition.wounds.length) OS.onCharacterDamageSuffered?.(transition.wounds.length);
   OS.syncUsedChambersVisual(true);
 
   if (isFree) {
@@ -820,6 +830,7 @@ OS.fatigueZeroAddedUsed = [];
 
   // 5. ATUALIZAÇÃO DO ESTADO INTERNO DO MODAL
   if (OS.defenseRollState) {
+    OS.defenseRollState.distribute = null;
     OS.defenseRollState.originalRoll = novosResultadosDoTambor;
     OS.defenseRollState.roll = resultadosAposFadiga;
     OS.defenseRollState.selected = [];
@@ -830,55 +841,7 @@ OS.fatigueZeroAddedUsed = [];
     OS.openDefenseModal(resultadosAposFadiga);
   }
 
-  // 7. SUBSISTEMA DE DEFESA INTEGRADO
-  var btnConfirm = OS.$("defense-confirm");
-  if (btnConfirm) {
-    var novoClique = function () {
-      if ((OS.defenseRollState.selected || []).length !== 3) {
-        if (typeof OS.updateDefenseModalUi === "function") {
-          OS.updateDefenseModalUi("Selecione exatamente 3 resultados para confirmar.");
-        }
-        return;
-      }
-      
-      // Aplica os resultados matemáticos da defesa nas câmaras corretas
-      if (typeof OS.applyCylinderResults === "function") {
-        OS.applyCylinderResults();
-      }
-
-      document.querySelectorAll(".chamber-mark").forEach(function (cb) {
-        cb.checked = false;
-      });
-      if (typeof OS.syncMarkedChambersVisual === "function") {
-        OS.syncMarkedChambersVisual();
-      }
-
-      if (typeof OS.closeDefenseModal === "function") {
-        OS.closeDefenseModal();
-      }
-      
-      // Atualiza e salva o estado limpo
-      OS.updateStatsFields(true);
-      OS.updateReloadButtonState();
-      OS.scheduleSave();
-      if (
-        OS.recordNextRoundInitiative &&
-        OS.activeMesaState &&
-        OS.activeMesaState.combateAtivo &&
-        OS.activeMesaState.combateAtivo.ativo &&
-        OS.activeMesaState.playerFichaId
-      ) {
-        var initPlayerEl = OS.$("iniciativa");
-        if (initPlayerEl) {
-          OS.recordNextRoundInitiative(OS.activeMesaState.playerFichaId, initPlayerEl.value);
-        }
-      }
-      
-      btnConfirm.removeEventListener("click", novoClique);
-    };
-    
-    btnConfirm.addEventListener("click", novoClique);
-  }
+  // A confirmação da Defesa usa o listener de bindModalEvents.
 
   // 8. ATUALIZAÇÃO FINAL
   if (isInitialReload) {
@@ -891,70 +854,16 @@ OS.fatigueZeroAddedUsed = [];
 
   OS.applyCylinderResults = function () {
     var roll = OS.defenseRollState.roll || [];
-    var originalRoll = OS.defenseRollState.originalRoll || roll;
     var selectedIdx = OS.defenseRollState.selected || [];
     if (roll.length !== 6 || selectedIdx.length !== 3) return false;
 
-    var selVals = selectedIdx.map(function (i) {
-      return roll[i];
-    });
-    var selOriginals = selectedIdx.map(function (i) {
-      return originalRoll[i];
-    });
-    var remaining = [];
-    var remainingOriginals = [];
-    for (var i = 0; i < 6; i++) {
-      if (selectedIdx.indexOf(i) === -1) {
-        remaining.push(roll[i]);
-        remainingOriginals.push(originalRoll[i]);
-      }
-    }
-
-    var map = [
-      { id: "chamber-5", val: selVals[0], original: selOriginals[0] },
-      { id: "chamber-4", val: selVals[1], original: selOriginals[1] },
-      { id: "chamber-3", val: selVals[2], original: selOriginals[2] },
-      { id: "chamber-0", val: remaining[0], original: remainingOriginals[0] },
-      { id: "chamber-1", val: remaining[1], original: remainingOriginals[1] },
-      { id: "chamber-2", val: remaining[2], original: remainingOriginals[2] }
-    ];
-
-    map.forEach(function (m) {
-      var input = OS.$(m.id);
-      if (!input) return;
-
-      var parsedVal = parseInt(m.val, 10);
-      if (isNaN(parsedVal)) parsedVal = 0;
-      var parsedOriginal = parseInt(m.original, 10);
-      if (isNaN(parsedOriginal)) parsedOriginal = parsedVal;
-
-      // Pool ativo = valor efetivo (com fadiga); base = original (Init/Defesa)
-      input.value = String(parsedVal);
-      input.setAttribute("data-original-val", String(parsedOriginal));
-      OS.applyChamberValue(input);
-  
-      input.classList.remove("rolling-pulse");
-      void input.offsetWidth;
-      input.classList.add("rolling-pulse");
-    });
-
-    OS.usedChambers = [];
-    OS.fatigueZeroedChambers = [];
-    OS.fatigueZeroAddedUsed = [];
-    for (var zi = 0; zi < 6; zi++) {
-      var zEl = OS.getChamberElement(zi);
-      if (zEl) {
-        zEl.classList.remove(
-          "used",
-          "consuming",
-          "damaged",
-          "fatigue-damaged",
-          "marked"
-        );
-      }
-    }
-    OS.markFatigueZeroChambers();
+    if (new Set(selectedIdx).size !== 3 || !selectedIdx.every(i => Number.isInteger(i) && i >= 0 && i < 6)) return false;
+    OS.defenseIndices6B = selectedIdx.slice();
     OS.updateStatsFields(true);
+    const mesa = OS.activeMesaState;
+    if (mesa?.combateAtivo?.ativo && mesa.playerFichaId && OS.recordNextRoundInitiative) {
+      OS.recordNextRoundInitiative(mesa.playerFichaId, OS.$("iniciativa")?.value);
+    }
 
     // Ao encerrar combate: REM Atual = min(REM Atual, REM Máximo)
     var remAtualEl = OS.$("rem-atual");
@@ -1048,30 +957,10 @@ OS.fatigueZeroAddedUsed = [];
       markCb.addEventListener("change", function () {
         OS.syncMarkedChambersVisual();
         if (OS._suppressDamageHook) return;
-        var chamberEl = OS.getChamberElement(markIdx);
-        if (markCb.checked) {
-          if (OS.damagedChambers.indexOf(markIdx) < 0) OS.damagedChambers.push(markIdx);
-          markCb.dataset.manualDamageBlocked = "1";
-          if (OS.usedChambers.indexOf(markIdx) === -1) {
-            OS.usedChambers.push(markIdx);
-            markCb.dataset.manualDamageBlocked = "1";
-          }
-          if (chamberEl) chamberEl.classList.add("used", "damaged");
-          OS.syncUsedChambersVisual(true);
-          OS.updateReloadButtonState();
-          if (OS.onCharacterDamageSuffered) {
-            OS.onCharacterDamageSuffered(1);
-          }
-        } else {
-          OS.damagedChambers = OS.damagedChambers.filter(function (i) { return i !== markIdx; });
-          if (chamberEl) chamberEl.classList.remove("damaged");
-          if (markCb.dataset.manualDamageBlocked === "1") {
-            delete markCb.dataset.manualDamageBlocked;
-            var pos = OS.usedChambers.indexOf(markIdx);
-            if (pos >= 0) OS.usedChambers.splice(pos, 1);
-            OS.syncUsedChambersVisual(true);
-            OS.updateReloadButtonState();
-          }
+        const changed = markCb.checked ? OS.apply6BDamage(1, [markIdx]) : OS.heal6BDamage(markIdx);
+        if (!changed?.length) {
+          markCb.checked = OS.damagedChambers.includes(markIdx) || OS.fatigueZeroedChambers.includes(markIdx);
+          OS.syncMarkedChambersVisual();
         }
         OS.scheduleSave();
       });
@@ -1197,7 +1086,7 @@ OS.fatigueZeroAddedUsed = [];
 
   OS.syncFadigaVisual = function () {};
 
-  OS.applyFatiguePenalty = function () {
+  OS.applyFatiguePenalty = function (commitFatigue = false) {
     // 1. Restaura câmaras aos valores base (nunca altera data-original-val aqui)
     var chamberValues = [];
     for (var i = 0; i < 6; i++) {
@@ -1227,22 +1116,31 @@ OS.fatigueZeroAddedUsed = [];
 
     // 2. Sem penalidade: pool = base; limpa visual de inutilizado
     if (totalPenalty <= 0) {
+      if (commitFatigue) OS.fatigueAbsorbed6B = 0;
       for (var r = 0; r < 6; r++) {
         var restoreInput = OS.$("chamber-" + r);
-        if (restoreInput) OS.applyChamberValue(restoreInput);
+        if (restoreInput) {
+          if (OS.damagedChambers.includes(r)) restoreInput.value = "0";
+          OS.applyChamberValue(restoreInput);
+        }
       }
       OS.syncFatigueZeroVisuals([]);
       if (OS.renderPenaltySummary) OS.renderPenaltySummary(chamberValues, chamberValues, 0);
       if (OS.renderActiveConditions) OS.renderActiveConditions();
-      // Init/Defesa usam base — valores não devem mudar com fadiga
+      // Atualiza Defesa e Iniciativa pelos resultados efetivos
       OS.updateStatsFields(false);
       return;
     }
 
     // 3. Cascata horário nos maiores dados (regra pura: Fatigado + Envenenado + Doente cumulativos)
-    var fatigueResult = applyFatigueTo6BRoll(chamberValues, totalPenalty);
+    const fatigue = OS.getConditionDegree("Fatigado");
+    var fatigueResult = projectFatigueTransition(chamberValues, fatigue, totalPenalty - fatigue, OS.damagedChambers, OS.fatigueAbsorbed6B);
+    if (commitFatigue) {
+      OS.fatigueAbsorbed6B = fatigueResult.absorbed;
+      OS.damagedChambers = fatigueResult.damaged;
+    }
     var resultValues = fatigueResult.values || [];
-    var zeroedIndices = fatigueResult.zeroedIndices || [];
+    var zeroedIndices = commitFatigue ? fatigueResult.temporaryZeros : fatigueResult.zeroedIndices;
 
     // 4. Pool ativo recebe valores efetivos; base permanece em data-original-val
     for (var j = 0; j < 6; j++) {
@@ -1263,10 +1161,11 @@ OS.fatigueZeroAddedUsed = [];
     // 5. Checkbox + classes vermelhas no mesmo ciclo (quando dado chega a 0, bloqueia 1 valor do 6B = 1 ponto de dano)
     OS.syncFatigueZeroVisuals(zeroedIndices);
 
+    if (commitFatigue && fatigueResult.wounds.length) OS.onCharacterDamageSuffered?.(fatigueResult.wounds.length);
     if (OS.renderPenaltySummary) OS.renderPenaltySummary(chamberValues, resultValues, totalPenalty);
     if (OS.renderActiveConditions) OS.renderActiveConditions();
 
-    // Init/Defesa continuam lendo data-original-val (inalterado)
+    // Atualiza Defesa e Iniciativa pelos resultados efetivos
     OS.updateStatsFields(false);
   };
 
@@ -2878,10 +2777,7 @@ OS.fatigueZeroAddedUsed = [];
   };
 
   OS.getTotalCumulative6BPenalty = function () {
-    var fatDeg = OS.getConditionDegree("Fatigado");
-    var envDeg = OS.getConditionDegree("Envenenado");
-    var doeDeg = OS.getConditionDegree("Doente");
-    return fatDeg + envDeg + doeDeg;
+    return cumulativeSheetPenalty(OS.activeConditions);
   };
 
   OS.renderPenaltySummary = function (rawVals, effVals, totalPenalty) {
@@ -2935,6 +2831,8 @@ OS.fatigueZeroAddedUsed = [];
     var delta = Math.max(1, parseInt(String(grauToAdd !== undefined ? grauToAdd : 1), 10) || 1);
     var lower = meta.nome.toLowerCase();
 
+    if (OS.individual6BConnected?.() && ["fatigado","envenenado","doente"].includes(lower))
+      return OS.commandIndividual6B("CONDICAO",[],{nome:meta.nome,grau:options.replaceDegree ? delta : OS.getConditionDegree(meta.nome)+delta});
     if (!Array.isArray(OS.activeConditions)) OS.activeConditions = [];
     var existing = OS.activeConditions.find(function (c) {
       return c && String(c.nome || "").trim().toLowerCase() === lower;
@@ -2958,7 +2856,7 @@ OS.fatigueZeroAddedUsed = [];
       OS.activeConditions.push(existing);
     }
 
-    OS.applyFatiguePenalty();
+    if (!options.deferPenalty) OS.applyFatiguePenalty(lower === "fatigado");
     OS.renderActiveConditions();
     OS.scheduleSave();
     return existing;
@@ -2967,12 +2865,14 @@ OS.fatigueZeroAddedUsed = [];
   OS.removeCondition = function (nome) {
     var lower = String(nome || "").trim().toLowerCase();
     if (!lower) return false;
+    if (OS.individual6BConnected?.() && ["fatigado","envenenado","doente"].includes(lower))
+      return OS.commandIndividual6B("CONDICAO",[],{nome:lower[0].toUpperCase()+lower.slice(1),grau:0});
 
     OS.activeConditions = (OS.activeConditions || []).filter(function (c) {
       return c && String(c.nome || "").trim().toLowerCase() !== lower;
     });
 
-    OS.applyFatiguePenalty();
+    OS.applyFatiguePenalty(lower === "fatigado");
     OS.renderActiveConditions();
     OS.scheduleSave();
     return true;
@@ -2982,45 +2882,64 @@ OS.fatigueZeroAddedUsed = [];
    * Aplica 1 (ou mais) pontos de dano direto no 6B, bloqueando valores disponíveis do 6B
    * (usado por exemplo quando Confuso rola 1 no 1d4 ou quando dado chega a 0).
    */
-  OS.apply6BDamage = function (damagePoints) {
-    var pts = Math.max(1, parseInt(String(damagePoints || 1), 10) || 1);
-    var blockedNow = [];
-    var damageLimit = OS.freeEdit && OS.get6BDiceArray ? Math.max(1, Math.min(6, OS.get6BDiceArray().length)) : 6;
+  function localDamageCount() {
+    return OS.freeEdit && OS.get6BDiceArray ? Math.min(6, OS.get6BDiceArray().length) : 6;
+  }
 
-    OS._suppressDamageHook = true;
-    try {
-      for (var p = 0; p < pts; p++) {
-        var targetIdx = -1;
-        for (var i = 0; i < damageLimit; i++) {
-          if (OS.damagedChambers.indexOf(i) === -1) {
-            targetIdx = i;
-            break;
-          }
-        }
-        if (targetIdx === -1) break;
-
-        if (OS.usedChambers.indexOf(targetIdx) < 0) OS.usedChambers.push(targetIdx);
-        if (OS.damagedChambers.indexOf(targetIdx) < 0) OS.damagedChambers.push(targetIdx);
-        blockedNow.push(targetIdx);
-        var chamberEl = OS.getChamberElement(targetIdx);
-        var cb = OS.$("chamber-" + targetIdx + "-mark");
-        if (cb) { cb.checked = true; cb.dataset.manualDamageBlocked = "1"; }
-        if (chamberEl) {
-          chamberEl.classList.add("marked", "used", "damaged");
-        }
-      }
-    } finally {
-      OS._suppressDamageHook = false;
+  function mayChangeSheetWounds() {
+    const mesa = OS.activeMesaState;
+    if (OS.isReadOnlySheet) return false;
+    if (!mesa?.mesaId) return true;
+    if (!mesa.currentUserId) return false;
+    if (!mesa.gmEditingSheet) {
+      if (mesa.isMestre || !mesa.playerFichaId || (OS.activeCharacterMesaId && OS.activeCharacterMesaId !== mesa.mesaId)) return false;
+      const row = mesa.playerSheets?.find(r => r.id === mesa.playerFichaId);
+      return (!row?.usuario_id || row.usuario_id === mesa.currentUserId) && (!row?.mesa_id || row.mesa_id === mesa.mesaId);
     }
+    return mesa.isMestre && ["custom", "mesa-npc"].includes(mesa.gmEditingSheet.mode);
+  }
 
+  function applySheetWound(operation, index) {
+    if (!mayChangeSheetWounds()) return false;
+    const next = changeSheetWound(OS, localDamageCount(), operation, index);
+    if (!next) return false;
+    Object.assign(OS, next);
+    const cb = OS.$("chamber-" + index + "-mark");
+    const cell = OS.getChamberElement(index);
+    const blocked = next.damagedChambers.includes(index);
+    if (cb) {
+      cb.checked = blocked || OS.fatigueZeroedChambers.includes(index);
+      if (!blocked) delete cb.dataset.manualDamageBlocked;
+    }
+    if (cell) cell.classList.toggle("damaged", !!cb?.checked);
+    return true;
+  }
+
+  function refreshWounds() {
+    OS.restoreRealDamageVisuals();
+    OS.applyFatiguePenalty();
     OS.syncMarkedChambersVisual();
     OS.syncUsedChambersVisual(true);
     OS.updateReloadButtonState();
-    if (OS.onCharacterDamageSuffered) {
-      OS.onCharacterDamageSuffered(pts);
-    }
     OS.scheduleSave();
-    return blockedNow;
+  }
+
+  OS.heal6BDamage = function (index) {
+    if (OS.individual6BConnected?.()) return OS.commandIndividual6B("CURA",[index]).then(r=>r?[index]:[]);
+    if (!applySheetWound("HEAL_DAMAGE", index)) return [];
+    refreshWounds();
+    return [index];
+  };
+
+  OS.apply6BDamage = function (points, indices) {
+    if (!mayChangeSheetWounds()) return [];
+    const selection = validateDamageChoice(localDamageCount(), OS.damagedChambers, points, indices);
+    if (!selection.ok) return [];
+    if (OS.individual6BConnected?.()) return OS.commandIndividual6B("DANO",selection.indices).then(r=>r?selection.indices:[]);
+    selection.indices.forEach(index => applySheetWound("APPLY_DAMAGE", index));
+    refreshWounds();
+    OS.onCharacterDamageSuffered?.(selection.indices.length);
+    return selection.indices;
   };
 
   /**
@@ -3031,7 +2950,9 @@ OS.fatigueZeroAddedUsed = [];
    * - 4: Age normalmente e remove a condição.
    */
   OS.resolveConfusoCondition = function (forcedD4Roll) {
-    var roll =
+    const condition = OS.activeConditions?.find(c => String(c?.nome || "").toLowerCase() === "confuso");
+    const pending = condition?.danoPendente6B;
+    var roll = pending ? 1 :
       typeof forcedD4Roll === "number" && forcedD4Roll >= 1 && forcedD4Roll <= 4
         ? forcedD4Roll
         : (OS.generateDiceResult ? OS.generateDiceResult("d4") : (((Math.random() * 4) | 0) + 1));
@@ -3064,7 +2985,28 @@ OS.fatigueZeroAddedUsed = [];
     var removed = false;
 
     if (roll === 1) {
-      damagedChambers = OS.apply6BDamage(1);
+      if (!condition || !mayChangeSheetWounds()) return null;
+      if (OS.damagedChambers.length < localDamageCount()) {
+        const id = pending || crypto.randomUUID();
+        condition.danoPendente6B = id;
+        OS.scheduleSave();
+        const current = () => mayChangeSheetWounds() && OS.activeConditions?.some(c => c?.danoPendente6B === id);
+        OS.openSheetDamageChoice(1, () => current() && ({
+          enabled: true, dados: OS.get6BDiceArray().slice(0, localDamageCount()).map(d => Number(d.slice(1))),
+          bloqueados: OS.damagedChambers, consumidos: consumedSheetIndices(OS),
+          zeradosPorFadiga: OS.fatigueZeroedChambers,
+          resultados: Array.from({ length: localDamageCount() }, (_, i) => OS.chamberValueAt(i))
+        }), async (points, indices) => {
+          const applied = current() && points === 1 && await OS.apply6BDamage(points, indices);
+          return { ok: !!applied?.length, indices: applied };
+        }, result => {
+          OS.removeCondition("Confuso");
+          OS.lastConfusoResolution = { roll: 1, effect: efeitoTexto, removed: true, damagedChambers: result.indices };
+          OS.renderActiveConditions();
+          OS.scheduleSave();
+        });
+        return { roll: 1, effect: efeitoTexto, pending: true, damagedChambers: [] };
+      }
       OS.removeCondition("Confuso");
       removed = true;
     } else if (roll === 2) {
@@ -3315,7 +3257,57 @@ OS.fatigueZeroAddedUsed = [];
    * Realiza um teste passivo de Profissão (maior valor disponível do 6B + rolagem de Profissão)
    * e credita o valor obtido em $ no campo de dinheiro da ficha.
    */
+  async function oficiarNaMesa(st,acao,habilidade,escolha,local) {
+    const room=st.mesaId, sheet=st.playerFichaId, user=st.currentUserId, client=OS.getSupabaseClient();
+    const current=()=>OS.activeMesaState===st && st.mesaId===room && st.playerFichaId===sheet && st.currentUserId===user && !st.isMestre;
+    const key="oeste.equipamento."+room+"."+user+".false";
+    const feedback=msg=>{const el=OS.$("tempo-livre-feedback");if(current() && el)el.textContent=msg;};
+    try {
+      const pending=localStorage.getItem(key);
+      if(pending){
+        const r=await client.rpc("reconciliar_equipamento",{p_mesa:room,p_op:pending});
+        if(!current())return;
+        if(r.error || r.data?.op!==pending || !["confirmado","encerrado"].includes(r.data?.situacao))throw Error("Operação ainda incerta.");
+        if(!await OS.refreshOwnInventoryReceipt() || !current())return;
+        if(localStorage.getItem(key)===pending)localStorage.removeItem(key);
+        feedback("Pedido anterior "+r.data.situacao+".");return;
+      }
+      const gate=await client.rpc("ler_resolucao_ataque",{p_mesa:room});
+      if(!current())return;
+      if(gate.error?.code==="PGRST202" || gate.data?.ativo===false)return local();
+      if(gate.error || gate.data?.ativo!==true)throw Error("Adesão indisponível. Releia a mesa.");
+      const {data,error}=await client.rpc("painel_equipamento",{p_mesa:room,p_ficha:sheet});
+      if(!current())return;
+      if(error || !data?.economiaAtiva)throw Error("Não foi possível ler o saldo confirmado.");
+      const processo=data.oficios.find(x=>["trabalhar","fabricar"].includes(x.acao));
+      let args;
+      if(processo){
+        if(processo.acao!==acao || processo.aval || processo.conclusao>data.dia){
+          feedback("Atividade em andamento até o dia "+processo.conclusao+". Consulte Dinheiro e tempo livre no painel.");return;
+        }
+        acao="concluir";args={processo:processo.op};
+      }else{
+        const regra=data.oficios.find(x=>x.acao==="parametrizar" && x.pericia===habilidade &&
+          (acao==="trabalhar" || (x.lista===escolha?.listId && x.modelo===escolha?.name)));
+        if(!regra){feedback("Ainda não há parâmetros confirmados para este ofício.");return;}
+        args={regra:regra.op};
+      }
+      if(localStorage.getItem(key))throw Error("Concilie primeiro o pedido anterior.");
+      const op=crypto.randomUUID();localStorage.setItem(key,op);feedback("Operação pendente.");
+      const res=await client.rpc("operar_oficio_mesa",{p_mesa:room,p_ficha:sheet,p_op:op,p_acao:acao,p_revisao:data.revisaoDinheiro,p_args:args});
+      if(!current())return;
+      if(res.error)throw Error(res.error.message);
+      if(res.data?.op!==op || !await OS.refreshOwnInventoryReceipt() || !current())return;
+      if(localStorage.getItem(key)===op)localStorage.removeItem(key);
+      feedback("Confirmado: "+res.data.situacao+(res.data.teste?" · teste "+res.data.teste.total:"")+(res.data.moeda?" · saldo $"+res.data.moeda.final:""));
+    }catch(e){feedback(e.message+" Consulte o pedido antes de repetir.");}
+  }
   OS.workProfession = function (forcedSkillRoll) {
+    const st=OS.activeMesaState;
+    if(st?.mesaId && st.playerFichaId && !st.isMestre)return oficiarNaMesa(st,"trabalhar","profissao",null,()=>trabalharLocal(forcedSkillRoll));
+    return trabalharLocal(forcedSkillRoll);
+  };
+  function trabalharLocal(forcedSkillRoll) {
     var testRes = OS.performPassiveSkillTest("profissao", forcedSkillRoll);
     var earned = Math.max(0, testRes.total);
     var beforeMoney = OS.getCharacterMoney ? OS.getCharacterMoney() : 0;
@@ -3524,6 +3516,14 @@ OS.fatigueZeroAddedUsed = [];
   };
 
   OS.craftCatalogItem = function (options) {
+    const st=OS.activeMesaState;
+    if(st?.mesaId && st.playerFichaId && !st.isMestre){
+      const pericia=options?.skillId||OS.$("craft-skill-select")?.value||"alquimia";
+      return oficiarNaMesa(st,"fabricar",pericia,options?.craftEntry||OS._selectedCraftItem,()=>fabricarLocal(options));
+    }
+    return fabricarLocal(options);
+  };
+  function fabricarLocal(options) {
     options = options || {};
     var skillSel = OS.$("craft-skill-select");
     var dbInp = OS.$("craft-db-input");

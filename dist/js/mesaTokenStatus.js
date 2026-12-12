@@ -17,23 +17,25 @@ OS.getRealDamagedChambers = function (data, total) {
   return Array.from(new Set(marks.map(Number))).filter(function (i) { return Number.isInteger(i) && i >= 0 && i < total; });
 };
 
-OS.loadMesaTokenStatus = async function () {
+OS.loadMesaTokenStatus = async function (strict) {
   var st = OS.activeMesaState, client = OS.getSupabaseClient();
   if (!st || !st.mesaId || !st.activeMapId || !client) return;
   var room = st.mesaId, map = st.activeMapId, request = (st._statusReadId || 0) + 1;
+  const user=st.currentUserId, sheriff=st.isMestre;
   st._statusReadId = request;
   try {
     var res = await client.from("mesa_token_status").select("*").eq("mesa_id", room).eq("mapa_id", map);
     if (res.error) throw res.error;
-    if (st.mesaId !== room || st.activeMapId !== map || st._statusReadId !== request) return;
+    if (st.mesaId !== room || st.activeMapId !== map || st._statusReadId !== request || st.currentUserId!==user || st.isMestre!==sheriff) return;
     st.tokenStatus = {};
     (res.data || []).forEach(function (s) {
       if (st.isMestre || s.owner_type === "player") st.tokenStatus[s.token_id] = s;
     });
     OS.refreshTokenBars();
-  } catch (err) { console.warn("[status dos tokens]", err.message); }
+  } catch (err) { if(strict===true)throw err; console.warn("[status dos tokens]", err.message); }
 };
 OS.refreshTokenBars = function () {
+  OS.refreshAttackPreparation?.();
   (OS.activeMesaState.mesaTokens || []).forEach(function (t) {
     var el = document.querySelector('.mesa-map-token[data-token-id="' + t.id + '"]');
     if (el) OS.renderMesaTokenBars(el, t);
@@ -71,6 +73,7 @@ OS.subscribeMesaTokenStatus = function (channel, room) {
       if (!st.isMestre && s.owner_type !== "player") return;
       if (!(st.mesaTokens || []).some(function (t) { return t.id === s.token_id; })) return;
       st.tokenStatus = st.tokenStatus || {}; st.tokenStatus[s.token_id] = s; OS.refreshTokenBars();
+      OS.attackConsequences?.refresh(room);
     });
   });
 };

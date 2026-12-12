@@ -1,0 +1,7 @@
+migrations/20261212013738_com16_6b_individual.sql text eol=lf
+migrations/20261212013743_com17_fadiga_instancia.sql text eol=lf
+migrations/20261212013749_com18_resolucao_ataque.sql text eol=lf
+migrations/20261212013757_com19_confirmacao.sql text eol=lf
+migrations/20261212013806_com20_intervencoes.sql text eol=lf
+migrations/20261212013814_com20_reacao_paga.sql text eol=lf
+migrations/20261212013825_com21_consolidacao.sql text eol=lf

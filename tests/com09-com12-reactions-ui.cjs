@@ -383,7 +383,7 @@ const browserTest = async function () {
           return { data: snapshotFor(isGm, uid) };
         }
 
-        if (name === "gerenciar_combate") {
+        if (name === "gerenciar_combate_cliente" || name === "gerenciar_combate") {
           if (!isGm) return err("42501", "Apenas o Mestre pode controlar o combate");
           if (args.p_acao === "iniciar") {
             combat = {

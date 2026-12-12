@@ -23,6 +23,7 @@ OS.clearAuthSession = function () {
   if (OS.clearMesaNotes) OS.clearMesaNotes();
   if (OS.clearXerife6B) OS.clearXerife6B();
   clearInterval(OS.deliveryTimer);
+  if (OS.activeMesaState?.mesaId) OS.invalidateMesaAuthority?.(true);
   if (OS.activeMesaState) {
     OS.activeMesaState.tokenStatus = {};
     OS.activeMesaState.mesaId = null;
@@ -71,11 +72,21 @@ OS.startAuthSession = async function () {
   const client = OS.getSupabaseClient();
   if (!client) return;
   if (!OS._authSubscription) {
-    OS._authSubscription = client.auth.onAuthStateChange(function (event) {
+    OS._authSubscription = client.auth.onAuthStateChange(function (event,session) {
+      if(event==="SIGNED_IN"){
+        const active=OS.activeMesaState;
+        if(!active?.mesaId || active.currentUserId===session?.user?.id)return;
+        OS.invalidateMesaAuthority?.();
+      }
       if (event === "SIGNED_OUT") OS.clearAuthSession();
-      else if (["TOKEN_REFRESHED", "USER_UPDATED"].includes(event)) {
+      else if (["TOKEN_REFRESHED", "USER_UPDATED", "SIGNED_IN"].includes(event)) {
         // Run outside the Auth callback lock.
-        setTimeout(function () { OS.verifyAuthSession(); }, 0);
+        const st=OS.activeMesaState, room=st?.mesaId, user=st?.currentUserId;
+        setTimeout(async function () {
+          if(!await OS.verifyAuthSession() || !room || OS.activeMesaState!==st || st.mesaId!==room || st.currentUserId!==user)return;
+          if(OS.authSession?.userId!==user){OS.invalidateMesaAuthority?.();return;}
+          OS.scheduleMesaRealtimeReconnect?.(room);
+        },0);
       }
     }).data.subscription;
   }

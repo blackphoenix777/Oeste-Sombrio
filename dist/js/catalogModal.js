@@ -572,6 +572,58 @@ async function addToInventory() {
     }
   }
 
+  // Nas mesas aderentes, o servidor emite a identidade e confirma item e compra juntos.
+  const mesa=OS.activeMesaState;
+  // Todo item do inventário estruturado pode ser reconhecido e transferido.
+  let purchaseGate=false;
+  if (mesa?.mesaId && mesa.currentUserId && mesa.playerFichaId && !mesa.isMestre) {
+    const {mesaId,currentUserId,playerFichaId}=mesa;
+    try {
+      const pendingKey="oeste.equipamento."+mesaId+"."+currentUserId+".false";
+      purchaseGate=!!localStorage.getItem(pendingKey) || OS.attackResolution?.enabled();
+      if (!purchaseGate) {
+        const result=await OS.getSupabaseClient().rpc("ler_resolucao_ataque",{p_mesa:mesaId});
+        if(result.error && result.error.code!=="PGRST202")throw Error("Consulte a mesa antes de confirmar a aquisição.");
+        if(!result.error && typeof result.data?.ativo!=="boolean")throw Error("Estado da mesa indisponível.");
+        purchaseGate=result.data?.ativo===true;
+      }
+    } catch(e) {if(hint)hint.textContent=e.message;return;}
+    if(OS.activeMesaState!==mesa || mesa.mesaId!==mesaId || mesa.currentUserId!==currentUserId || mesa.playerFichaId!==playerFichaId || mesa.isMestre)return;
+  }
+  if (purchaseGate) {
+    const room=mesa.mesaId, user=mesa.currentUserId, sheet=mesa.playerFichaId;
+    const key="oeste.equipamento."+room+"."+user+".false";
+    const current=()=>OS.activeMesaState===mesa && mesa.mesaId===room && mesa.currentUserId===user && mesa.playerFichaId===sheet && !mesa.isMestre;
+    const pending=localStorage.getItem(key);
+    const client=OS.getSupabaseClient();
+    try {
+      if(pending){
+        const rec=await client.rpc("reconciliar_equipamento",{p_mesa:room,p_op:pending});
+        if(!current() || rec.error || rec.data?.op!==pending || !["confirmado","encerrado"].includes(rec.data.situacao))throw Error("Pedido anterior ainda incerto.");
+        if(rec.data.situacao==="confirmado" && !await OS.refreshOwnInventoryReceipt())throw Error("Releitura pendente.");
+        if(!current())return;
+        localStorage.removeItem(key);
+        if(hint)hint.textContent="Pedido anterior conciliado. Confira a ficha.";
+        return;
+      }
+      if(state.activeGroup==="criados")throw Error("Item personalizado exige entrega autorizada pelo Xerife.");
+      const id=crypto.randomUUID();
+      localStorage.setItem(key,id);
+      const loot=state.mode==="loot";
+      const rep=loot ? await client.rpc("operar_oficio_mesa",{p_mesa:room,p_ficha:sheet,p_op:id,p_acao:"pedir_saque",p_revisao:OS.revisaoDinheiro??0,
+        p_args:{lista:resolvedListId,modelo:getItemDisplayName(target),quantidade:qty}}) : await client.rpc("adquirir_arma_catalogo",{p_mesa:room,p_ficha:sheet,p_op:id,p_grupo:resolvedListId,p_modelo:getItemDisplayName(target),
+        p_quantidade:qty,p_destino:dest,p_modo:"compra",p_revisao:OS.revisaoDinheiro??0,p_saldo:OS.getCharacterMoney(),p_desconto:isFirstCreationPurchaseDiscountActive()});
+      if(!current())return;
+      if(rep.error)throw Error(rep.error.message);
+      if(rep.data?.op!==id || !await OS.refreshOwnInventoryReceipt())throw Error("Confirmação pendente. Consulte o pedido anterior.");
+      if(!current())return;
+      localStorage.removeItem(key);
+      renderItemList();renderItemDetail();
+      if(hint)hint.textContent=loot?"Pedido de saque registrado. Aguarda o Xerife.":"Compra confirmada.";
+    }catch(e){if(current() && hint)hint.textContent=e.message;}
+    return;
+  }
+
   // Verificação de dinheiro e desconto no modo compra ("buy" / "creation")
   if (state.mode !== "loot") {
     var currentMoney = OS.getCharacterMoney ? OS.getCharacterMoney() : 0;

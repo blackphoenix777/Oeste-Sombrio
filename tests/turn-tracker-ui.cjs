@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'darkwest-tracker-'));
 const index=read('dist/index.html');
 const markup=index.slice(index.indexOf('      <section id="mesa-turn-tracker"'),index.indexOf('    <div id="ficha-home-slot"')).replace(/\s*<\/div>\s*$/,'');
-const scripts=['dist/js/magiasUI.js','dist/js/mesaScreen.js','dist/js/turnTracker.js'].map(f=>read(f).replace(/^import .*;\r?\n/gm,'')).join('\n');
+const scripts=require('./bl-com03-rules-fixture.cjs')+'\n'+['dist/js/magiasUI.js','dist/js/mesaScreen.js','dist/js/turnTracker.js'].map(f=>read(f).replace(/^import .*;\r?\n/gm,'')).join('\n');
 const test=async function(){
  const view='__VIEW__';
  const results=[],check=(ok,label)=>{if(!ok)throw Error(label);results.push(label);};
@@ -36,10 +36,10 @@ const test=async function(){
    }
    return {combate:value,revisao:revision};
   }
-  const client={channel:()=>({on:function(type,config,fn){handlers.push({type,config,fn});return this;},subscribe:function(){return this;}}),
+  const client={channel:()=>({on:function(type,config,fn){handlers.push({type,config,fn});return this;},subscribe:function(callback){callback("SUBSCRIBED");return this;}}),
    rpc:async(name,args)=>{
     if(name==='obter_combate_publico')return {data:snapshot()};
-    if(name!=='gerenciar_combate')throw Error(name);
+    if(name!=='gerenciar_combate_cliente' && name!=='gerenciar_combate')throw Error(name);
     mutations++;lastArgs=args;
     if(failNext){failNext=false;return {error:{code:'40001',message:'Combate atualizado em outra sessão.'}};}
     if(args.p_acao==='iniciar'){
@@ -86,7 +86,11 @@ const test=async function(){
   check(!st.combateAtivo&&OS.$('mesa-turn-tracker').hidden&&OS.$('btn-mesa-combat-open').hidden,'encerrar fecha tracker e botão');
 
   st.isMestre=false;st.currentUserId='member';OS.resetMesaCombat();state=saved;state.turno_atual_idx=2;revision++;
+  OS.readAccessibleMesa=async()=>({data:{id:'room',mestre_id:'sheriff'}});
+  OS.loadMesaMapView=async()=>OS.loadMesaCombat(true);
+  OS.loadMesaFeedEvents=async()=>{};
   OS.subscribeMesaRealtimeChannel('room');
+  await tick();
   const signal=handlers.find(x=>x.config.table==='mesa_combate_sinais');
   check(signal&&signal.config.filter==='mesa_id=eq.room','canal da mesa escuta sinal seguro');
   signal.fn({new:{mesa_id:'room',revisao:revision}});await tick();await tick();

@@ -1,3 +1,5 @@
+import { applyFatigueTo6BRoll, projectFatigueTransition } from "./fatigueRules.js";
+import { validateDamageChoice } from "./vitalityRules.js";
 /**
  * Motor puro de regras para 6B próprio de NPCs, Veteranos e Bosses (XER-04)
  * e contratos formais de estado/transição por instância para XER-05 e XER-06.
@@ -627,37 +629,9 @@ export function applyFatigueCascadeToInstanceRoll(originalResults, blockedIndice
     var n = Math.trunc(Number(v) || 0);
     return n > 0 ? n : 0;
   });
-  var remaining = Math.max(0, Math.min(40, Math.trunc(Number(fatigueLevel) || 0)));
-  var zeroedByFatigue = [];
-
-  while (remaining > 0) {
-    var highestValue = -1;
-    var highestIndex = -1;
-    for (var i = 0; i < values.length; i++) {
-      if (blocked.indexOf(i) >= 0) continue;
-      var val = values[i] || 0;
-      if (val <= 0) continue;
-      if (val > highestValue) {
-        highestValue = val;
-        highestIndex = i;
-      }
-    }
-    if (highestIndex === -1 || highestValue <= 0) break;
-
-    var reduction = Math.min(remaining, highestValue);
-    values[highestIndex] = highestValue - reduction;
-    remaining -= reduction;
-
-    if (values[highestIndex] === 0 && zeroedByFatigue.indexOf(highestIndex) === -1) {
-      zeroedByFatigue.push(highestIndex);
-    }
-  }
-
-  zeroedByFatigue.sort(function (a, b) { return a - b; });
-  return {
-    values: values,
-    zeroedByFatigue: zeroedByFatigue
-  };
+  const level = Math.max(0, Math.min(40, Math.trunc(Number(fatigueLevel) || 0)));
+  const result = applyFatigueTo6BRoll(values, level);
+  return { values: result.values, zeroedByFatigue: result.zeroedIndices.sort((a, b) => a - b) };
 }
 
 /**
@@ -739,8 +713,10 @@ export function validateAndProjectOwn6BInstanceCommand(instanceState, command) {
   if (!Array.isArray(state.opOrder)) state.opOrder = Object.keys(state.opLedger);
 
   var opId = command.opId ? String(command.opId).trim() : null;
-  if (opId && state.opLedger[opId]) {
+  const fingerprint=JSON.stringify(Object.keys(command).filter(k=>k!=="opId").sort().map(k=>[k,command[k]]));
+  if (opId && Object.hasOwn(state.opLedger,opId)) {
     var cachedEntry = state.opLedger[opId];
+    if (cachedEntry.fingerprint!==fingerprint) return {ok:false,errorCode:"PT409",reason:"OPERATION_MISMATCH",state};
     return {
       ok: true,
       idempotentReplay: true,
@@ -808,6 +784,15 @@ export function validateAndProjectOwn6BInstanceCommand(instanceState, command) {
     s.esgotado = true;
   }
 
+  function applyFatigueTransition(newRoll) {
+    const next = projectFatigueTransition(state.resultadosOriginais, state.fadiga, 0, state.bloqueados,
+      newRoll ? 0 : state.fatigueAbsorbed6B);
+    state.resultados = next.values;
+    state.bloqueados = next.damaged;
+    state.fatigueAbsorbed6B = next.absorbed;
+    state.zeradosPorFadiga = next.temporaryZeros;
+  }
+
   if (cmdType === "ROLL_INITIAL") {
     if (state.versao > 0 && state.resultados.length === n) {
       return { ok: false, errorCode: "0A000", reason: "ALREADY_ROLLED", state: state };
@@ -831,13 +816,7 @@ export function validateAndProjectOwn6BInstanceCommand(instanceState, command) {
     }
     state.resultadosOriginais = origList;
     state.consumidos = [];
-    var fatInit = applyFatigueCascadeToInstanceRoll(
-      state.resultadosOriginais,
-      state.bloqueados,
-      state.fadiga
-    );
-    state.resultados = fatInit.values;
-    state.zeradosPorFadiga = fatInit.zeroedByFatigue;
+    applyFatigueTransition(true);
     recomputeDerivedSets(state);
     state.versao += 1;
   } else if (cmdType === "CONSUME") {
@@ -876,39 +855,9 @@ export function validateAndProjectOwn6BInstanceCommand(instanceState, command) {
     recomputeDerivedSets(state);
     state.versao += 1;
   } else if (cmdType === "APPLY_DAMAGE") {
-    var dmgPts = Math.trunc(Number(command.damagePoints || 0));
-    var chosen = Array.isArray(command.chosenIndices) ? command.chosenIndices : [];
-    if (!Number.isInteger(dmgPts) || dmgPts <= 0) {
-      return { ok: false, errorCode: "22023", reason: "INVALID_DAMAGE_POINTS", state: state };
-    }
-    var intact = [];
-    for (var dIdx = 0; dIdx < n; dIdx++) {
-      if (state.bloqueados.indexOf(dIdx) === -1) intact.push(dIdx);
-    }
-    var requiredChoices = Math.min(dmgPts, intact.length);
-    if (chosen.length !== requiredChoices) {
-      return {
-        ok: false,
-        errorCode: "22023",
-        reason: "DEFENDER_CHOICE_COUNT_MISMATCH",
-        requiredChoices: requiredChoices,
-        state: state
-      };
-    }
-    var seenDamageIdx = [];
-    for (var ch = 0; ch < chosen.length; ch++) {
-      var targetIdx = Number(chosen[ch]);
-      if (
-        !Number.isInteger(targetIdx) ||
-        targetIdx < 0 ||
-        targetIdx >= n ||
-        seenDamageIdx.indexOf(targetIdx) >= 0 ||
-        state.bloqueados.indexOf(targetIdx) >= 0
-      ) {
-        return { ok: false, errorCode: "22023", reason: "INVALID_DEFENDER_DAMAGE_CHOICE", state: state };
-      }
-      seenDamageIdx.push(targetIdx);
-    }
+    const selection = validateDamageChoice(n, state.bloqueados, command.damagePoints, command.chosenIndices);
+    if (!selection.ok) return { ...selection, state };
+    const seenDamageIdx = selection.indices;
     seenDamageIdx.forEach(function (bIdx) {
       state.bloqueados.push(bIdx);
       var fPos = state.zeradosPorFadiga.indexOf(bIdx);
@@ -921,11 +870,11 @@ export function validateAndProjectOwn6BInstanceCommand(instanceState, command) {
     state.versao += 1;
   } else if (cmdType === "HEAL_DAMAGE") {
     var healList = Array.isArray(command.healedIndices) ? command.healedIndices : [];
-    if (!healList.length) {
+    if (!healList.length || new Set(healList).size !== healList.length) {
       return { ok: false, errorCode: "22023", reason: "EMPTY_HEAL_INDICES", state: state };
     }
     for (var h = 0; h < healList.length; h++) {
-      var hIdx = Number(healList[h]);
+      var hIdx = healList[h];
       if (!Number.isInteger(hIdx) || hIdx < 0 || hIdx >= n || state.bloqueados.indexOf(hIdx) === -1) {
         return { ok: false, errorCode: "22023", reason: "CHAMBER_NOT_DAMAGED", state: state };
       }
@@ -942,13 +891,7 @@ export function validateAndProjectOwn6BInstanceCommand(instanceState, command) {
     }
     state.fadiga = nextFatigue;
     if (state.resultadosOriginais.length === n) {
-      var fatRecalc = applyFatigueCascadeToInstanceRoll(
-        state.resultadosOriginais,
-        state.bloqueados,
-        state.fadiga
-      );
-      state.resultados = fatRecalc.values;
-      state.zeradosPorFadiga = fatRecalc.zeroedByFatigue;
+      applyFatigueTransition(false);
     }
     recomputeDerivedSets(state);
     state.versao += 1;
@@ -986,13 +929,7 @@ export function validateAndProjectOwn6BInstanceCommand(instanceState, command) {
     }
     state.resultadosOriginais = renewOrig;
     state.consumidos = [];
-    var fatRenew = applyFatigueCascadeToInstanceRoll(
-      state.resultadosOriginais,
-      state.bloqueados,
-      state.fadiga
-    );
-    state.resultados = fatRenew.values;
-    state.zeradosPorFadiga = fatRenew.zeroedByFatigue;
+    applyFatigueTransition(true);
     recomputeDerivedSets(state);
     state.versao += 1;
   } else if (cmdType === "SYNC_TEMPLATE") {
@@ -1036,6 +973,7 @@ export function validateAndProjectOwn6BInstanceCommand(instanceState, command) {
       }
     }
     state.opLedger[opId] = {
+      fingerprint,
       type: cmdType,
       versionBefore: versionBefore,
       versionAfter: state.versao,

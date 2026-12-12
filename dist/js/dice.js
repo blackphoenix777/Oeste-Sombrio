@@ -2,6 +2,7 @@
  * Rolagem, cálculos e integração com bônus do tambor
  */
 import { OS } from "./app.js";
+import { sameMeleeSelection } from "./meleeEffort.js";
 import {
   generateDiceResult,
   rollSelectedDice,
@@ -70,7 +71,7 @@ OS.formatSkillRollSummary = function (dice, results, highest, bonus, total, buff
   return text;
 };
 
-OS.finishSkillRoll = function (baseResult, chosenDetail) {
+OS.finishSkillRoll = async function (baseResult, chosenDetail) {
   var st = OS.chamberSelectionState || {};
   var selected = st.selectedChambers || [];
   var dice = st.dice || OS.rollModalState.dice || [];
@@ -93,7 +94,11 @@ OS.finishSkillRoll = function (baseResult, chosenDetail) {
     }
   }
 
-  if (!isXerife && selected.length) OS.consumeCylinderChambers(selected);
+  if (!isXerife && selected.length) {
+    if (OS.individual6BConnected?.()) {
+      if (!await OS.commandIndividual6B("CONSUMO",selected,{}, {}, st.individualVersion)) return false;
+    } else OS.consumeCylinderChambers(selected);
+  }
   OS.updateReloadButtonState();
 
   var outEl = st.outEl;
@@ -264,7 +269,44 @@ OS.clearRollResultsOnly = function () {
 
 OS.applyCylinderBonuses = async function () {
   var st = OS.chamberSelectionState || {};
+  if (st.selectionClosed) return false;
   var selected = st.selectedChambers || [];
+  const readMeleeSelection = st.readMeleeSelection;
+  const displayed = st.meleeSelection;
+  if (readMeleeSelection) {
+    if (!sameMeleeSelection(displayed, readMeleeSelection(selected))) {
+      OS.renderChamberGrid();
+      OS.updateChamberModalUi();
+      const hint = OS.$("chamber-modal-hint");
+      if (hint) hint.textContent = "O 6B mudou. Confira a seleção. " + hint.textContent;
+      return false;
+    }
+    if (st.isWeaponRoll) {
+      if (st.requireMinOneChamber && !selected.length) return false;
+      if (st._consumingXerife) return false;
+      const result = OS.executeConfirmedWeaponRoll(st.weaponInvId, st.weaponSlotCategory, selected.slice(), displayed);
+      if (result && typeof result.then === "function") {
+        st._consumingXerife = true;
+        try {
+          if (!await result) {
+            if (st.selectedChambers === selected) {
+              OS.renderChamberGrid();
+              OS.updateChamberModalUi();
+              const hint = OS.$("chamber-modal-hint");
+              if (hint) hint.textContent = "Consumo do 6B sem confirmação. Confira os dados da mesa.";
+            }
+            return false;
+          }
+        } finally {
+          st._consumingXerife = false;
+          const button = OS.$("chamber-confirm");
+          if (button && st.selectedChambers === selected) button.disabled = !st.meleeSelection?.valid || (st.requireMinOneChamber && !selected.length);
+        }
+      }
+      if (st.selectedChambers === selected) OS.closeChamberModal();
+      return result;
+    }
+  }
 
   // Regra obrigatória para rolagem de armas equipadas: exige pelo menos 1 valor do 6B
   if (st.requireMinOneChamber && (!selected || selected.length < 1)) {
@@ -291,10 +333,11 @@ OS.applyCylinderBonuses = async function () {
       if (OS.updateChamberModalUi) OS.updateChamberModalUi();
       var ok = false;
       try {
-        ok = OS.consumeXerife6B ? await OS.consumeXerife6B("aberto", chosenXerife) : false;
+        ok = OS.consumeXerife6B ? await OS.consumeXerife6B("aberto", chosenXerife, readMeleeSelection ? displayed.version : undefined) : false;
       } finally {
         st._consumingXerife = false;
       }
+      if (readMeleeSelection && (st.readMeleeSelection !== readMeleeSelection || st.selectedChambers !== selected)) return false;
       if (!ok) {
         var hintErr = OS.$("chamber-modal-hint");
         if (hintErr) {
@@ -378,7 +421,9 @@ OS.applyCylinderBonuses = async function () {
     var total = highest + bonus + legacyBuffBonus;
 
     if (!isXerifeElse && selected.length && OS.consumeCylinderChambers) {
-      OS.consumeCylinderChambers(selected);
+      if (OS.individual6BConnected?.()) {
+        if (!await OS.commandIndividual6B("CONSUMO",selected,{}, {}, st.individualVersion)) return false;
+      } else OS.consumeCylinderChambers(selected);
     }
     OS.updateReloadButtonState();
 

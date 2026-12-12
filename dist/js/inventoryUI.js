@@ -4,6 +4,8 @@
  * botão individual de rolagem por arma equipada e tracker de munição com recarga automática.
  */
 import { OS } from "./app.js";
+import { sheetUsesMeleeSelection, sheetMeleeSelection, sameMeleeSelection, consumeInstanceSelection } from "./meleeEffort.js";
+import { rollMeleeEffort } from "./rules/effortRules.js";
 import {
   DEFAULT_BACKPACK_CAPACITY,
   roundVolume,
@@ -21,6 +23,7 @@ import {
   podeReceberItem,
   describeCapacityBlock,
   transferItemStack,
+  canMergeInventoryStacks,
   calculateLooseLoadCapacity,
   doesItemCountAsLooseLoad,
   countLooseLoadItems,
@@ -214,19 +217,19 @@ function getWeaponMaxAmmo(invItem) {
   return !isNaN(n) && n > 0 ? n : 1;
 }
 
+function ammoBalance(value, capacity) {
+  if (value == null) return capacity;
+  const amount = typeof value === "number" || (typeof value === "string" && /^\d+$/.test(value)) ? Number(value) : NaN;
+  return Number.isSafeInteger(amount) && amount >= 0 ? Math.min(amount, capacity) : 0;
+}
+
 function ensureWeaponAmmoInitialized(invItem) {
   if (!invItem || invItem.group !== "armas") return;
   var maxAmmo = getWeaponMaxAmmo(invItem);
   if (typeof invItem.ammoMax !== "number" || invItem.ammoMax <= 0) {
     invItem.ammoMax = maxAmmo;
   }
-  if (
-    typeof invItem.ammoCurrent !== "number" ||
-    invItem.ammoCurrent <= 0 ||
-    invItem.ammoCurrent > invItem.ammoMax
-  ) {
-    invItem.ammoCurrent = invItem.ammoMax;
-  }
+  invItem.ammoCurrent = ammoBalance(invItem.ammoCurrent, invItem.ammoMax);
   if (typeof invItem.autoReloadCount !== "number") {
     invItem.autoReloadCount = 0;
   }
@@ -712,8 +715,12 @@ OS.ensureFichaChambersReadyForWeaponRoll = function () {
   }
 };
 
-OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers) {
+OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers, displayedSelection) {
   if (OS.isReadOnlySheet) return null;
+  if (OS.activeMesaState?.combateAtivo?.ativo && OS.individual6BConnected?.() && OS.attackResolution?.enabled()) {
+    OS.showToast?.("Prepare o ataque na barra de combate para registrar o resultado.", "error");
+    return null;
+  }
   var isPseudoUnarmed = invId === "__unarmed__";
   var isNaturalAttack = typeof invId === "string" && invId.indexOf("__natural_") === 0;
   var invItem = isPseudoUnarmed
@@ -725,7 +732,7 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
 
   var isXerifeMode = !!(OS.chamberSelectionState && OS.chamberSelectionState.xerifePoolMode);
   // Regra obrigatória para jogadores: escolher pelo menos 1 valor do 6B para confirmar a rolagem da arma
-  if (!Array.isArray(selectedChambers) || (!isXerifeMode && selectedChambers.length < 1)) {
+  if (!Array.isArray(selectedChambers)) {
     return null;
   }
 
@@ -739,6 +746,15 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
     ? "corpo_a_corpo"
     : slotCategory || (cats.length ? cats[0] : "arma_curta");
   var isMeleeSlot = resolvedSlot === "corpo_a_corpo";
+  if (isMeleeSlot && !cats.includes(resolvedSlot)) return null;
+  if (!isMeleeSlot && !isPseudoUnarmed && !isNaturalAttack && invItem.ammoCurrent === 0) {
+    OS.showToast?.("Arma descarregada. Recarregue antes de disparar.", "error");
+    return null;
+  }
+  var selection = sheetUsesMeleeSelection(resolvedSlot) ? sheetMeleeSelection(selectedChambers) : null;
+  if (!selection && !isXerifeMode && selectedChambers.length < 1) return null;
+  if (displayedSelection && !sameMeleeSelection(displayedSelection, selection)) return null;
+  if (selection && (!selection.valid || (!selection.indices.length && selection.source !== "aberto"))) return null;
   var autoReloaded = false;
 
   var combatantRef = (OS.activeMesaState && OS.activeMesaState.playerFichaId) || null;
@@ -752,33 +768,43 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
   if (hasActiveAim && !window.confirm("O atirador tem linha de visão para o disparo com " + invItem.name + "?")) {
     return null;
   }
-  if (!isPseudoUnarmed && !isNaturalAttack) ensureWeaponAmmoInitialized(invItem);
+  const individual = OS.individual6BConnected?.();
+  if (individual && hasActiveAim) {
+    OS.showToast?.("O consumo conjunto de mira e 6B ainda não está habilitado.","error");
+    return null;
+  }
+  if (!individual && !isMeleeSlot && !isPseudoUnarmed && !isNaturalAttack) ensureWeaponAmmoInitialized(invItem);
 
-  function completeConfirmedWeaponRoll(aimEval) {
-    var chamberBonus = isXerifeMode
+  function completeConfirmedWeaponRoll(aimEval, receipt) {
+    var chamberBonus = selection ? selection.bonus : isXerifeMode
       ? (Number(OS.chamberSelectionState.consumedBonus) || 0)
       : (OS.calculateChamberBonus ? OS.calculateChamberBonus(selectedChambers) : 0);
-    var chamberValues = isXerifeMode
+    var chamberValues = selection ? selection.values : isXerifeMode
       ? (Array.isArray(OS.chamberSelectionState.consumedValues) ? OS.chamberSelectionState.consumedValues.slice() : [])
       : selectedChambers.map(function (idx) {
           return OS.chamberValueAt ? OS.chamberValueAt(idx) : 0;
         });
 
-    if (!isXerifeMode && OS.consumeCylinderChambers) {
+    if (receipt) {
+      if (!isPseudoUnarmed && !isNaturalAttack) {
+        invItem=OS.inventoryItems.find(item=>item.id===invId);
+        if (!invItem?.equipped) { OS.showToast?.("O recurso foi confirmado e a arma mudou. Confira o recibo.","error"); return null; }
+        if (!isMeleeSlot && !receipt.acao) ensureWeaponAmmoInitialized(invItem);
+      }
+      chamberValues = receipt.valores;
+      chamberBonus = chamberValues.reduce((sum,v)=>sum+v,0);
+    }
+    if (!receipt && (selection ? selection.source === "ficha" : !isXerifeMode) && OS.consumeCylinderChambers) {
       OS.consumeCylinderChambers(selectedChambers);
     }
     if (OS.updateReloadButtonState) {
       OS.updateReloadButtonState();
     }
 
-    if (!isMeleeSlot && !isPseudoUnarmed && !isNaturalAttack) {
+    if ((receipt?.acao || receipt?.alteracoes?.inventoryItems) && !isMeleeSlot) autoReloaded=invItem._justReloaded===true;
+    else if (!isMeleeSlot && !isPseudoUnarmed && !isNaturalAttack) {
       invItem.ammoCurrent -= 1;
-      if (invItem.ammoCurrent <= 0) {
-        invItem.ammoCurrent = invItem.ammoMax;
-        invItem.autoReloadCount = (invItem.autoReloadCount || 0) + 1;
-        autoReloaded = true;
-      }
-      invItem._justReloaded = autoReloaded;
+      invItem._justReloaded = false;
     }
 
     var skillRoll = OS.rollCombatSkillForWeapon(
@@ -803,7 +829,9 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
 
     var aimBonus = aimEval && aimEval.confirmed === true && aimEval.applied && aimEval.aimRoll ? aimEval.aimRoll.totalBonus : 0;
 
-    var finalTotal = skillRoll.total + dmgRoll.total + chamberBonus + attackBuffBonus + aimBonus;
+    var effortRoll = selection?.effortPreview ? rollMeleeEffort(chamberValues, OS.generateDiceResult) : null;
+    var effortText = effortRoll?.die ? "Esforço 1" + effortRoll.die + " (+" + effortRoll.total + ")" : "";
+    var finalTotal = skillRoll.total + dmgRoll.total + chamberBonus + attackBuffBonus + aimBonus + (effortRoll?.total || 0);
 
     invItem.lastSkillRollPart = skillRoll.total;
     invItem.lastDamageRollPart = dmgRoll.total;
@@ -818,6 +846,7 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
       (isPseudoUnarmed ? "" : (" + Dano " + dmgRoll.label + "(" + dmgRoll.total + ")")) +
       (aimBonus > 0 ? (" + Mira " + aimEval.aimRoll.breakdown + "(+" + aimBonus + ")") : "") +
       (attackBuffBonus ? (" + Buffs(+" + attackBuffBonus + ")") : "") +
+      (effortText ? " + " + effortText : "") +
       " + 6B(+" +
       chamberBonus +
       ") = " +
@@ -858,6 +887,7 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
       results: skillRoll.results,
       baseResult: skillRoll.total + dmgRoll.total,
       bonus: chamberBonus,
+      effortRoll: effortRoll,
       buffBonus: attackBuffBonus,
       aimBonus: aimBonus,
       aimRoll: aimBonus > 0 ? aimEval.aimRoll : null,
@@ -904,6 +934,7 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
           dmgLineHtml +
           aimLineHtml +
           buffLinesHtml +
+          (effortText ? '<div class="roll-line">' + effortText + '</div>' : '') +
           '<div class="roll-line">Câmaras 6B (' + chamberValues.map(function (v) { return "+" + v; }).join(", ") + '): <strong>+' + chamberBonus + '</strong></div>' +
           '<div class="roll-line roll-line-best">Total Final: <strong>' + finalTotal + '</strong></div>';
       }
@@ -925,6 +956,7 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
       consumedBuffIds: attackBuffEval.consumedIds || [],
       chamberBonus: chamberBonus,
       selectedChambers: selectedChambers.slice(),
+      effortRoll: effortRoll,
       ammoCurrent: isPseudoUnarmed || isNaturalAttack ? null : invItem.ammoCurrent,
       ammoMax: isPseudoUnarmed || isNaturalAttack ? null : invItem.ammoMax,
       autoReloaded: autoReloaded,
@@ -935,6 +967,10 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
     };
   }
 
+  if (individual) {
+    if (!cats.includes(resolvedSlot) || !selectedChambers.length) return null;
+    return OS.consumeForIndividualAttack(selectedChambers,displayedSelection ? OS.chamberSelectionState?.individualVersion : Number(OS.activeMesaState?._ownPlayerSheetDados?.versao6B || 0),invId,resolvedSlot).then(r=>r ? completeConfirmedWeaponRoll(null,r) : null);
+  }
   if (hasActiveAim) {
     // G6/G7: Aguarda confirmação autoritativa do consumo no servidor ANTES de rolar ou conceder bônus de mira
     return OS.combatActionController
@@ -960,6 +996,14 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers)
       });
   }
 
+  if (selection && selection.indices.length && selection.source !== "ficha") {
+    const mesa = OS.activeMesaState;
+    const edit = mesa.gmEditingSheet;
+    const consume = selection.source === "instancia" ? consumeInstanceSelection(selection) :
+      OS.consumeXerife6B("aberto", selection.indices, selection.version);
+    return consume.then(ok => ok && OS.activeMesaState === mesa && mesa.mesaId === selection.room &&
+      mesa.gmEditingSheet === edit && !OS.isReadOnlySheet ? completeConfirmedWeaponRoll(null) : null);
+  }
   return completeConfirmedWeaponRoll({ applied: false, confirmed: false, aimRoll: null, totalBonus: 0 });
 };
 
@@ -974,14 +1018,6 @@ OS.rollEquippedWeapon = function (invId, slotCategory, optSelectedChambers) {
     : OS.inventoryItems.find(function (i) { return i.id === invId; });
   if (!invItem || !invItem.equipped || invItem.group !== "armas") return null;
 
-  if (!isPseudoUnarmed && !isNaturalAttack) {
-    ensureWeaponAmmoInitialized(invItem);
-  }
-
-  if (OS.ensureFichaChambersReadyForWeaponRoll) {
-    OS.ensureFichaChambersReadyForWeaponRoll();
-  }
-
   var cats = isPseudoUnarmed
     ? ["corpo_a_corpo"]
     : isNaturalAttack
@@ -991,8 +1027,12 @@ OS.rollEquippedWeapon = function (invId, slotCategory, optSelectedChambers) {
     ? "corpo_a_corpo"
     : slotCategory || (cats.length ? cats[0] : "arma_curta");
 
+  if (resolvedSlot !== "corpo_a_corpo" && !isPseudoUnarmed && !isNaturalAttack) ensureWeaponAmmoInitialized(invItem);
+  if (!sheetUsesMeleeSelection(resolvedSlot) && OS.ensureFichaChambersReadyForWeaponRoll) {
+    OS.ensureFichaChambersReadyForWeaponRoll();
+  }
   if (Array.isArray(optSelectedChambers)) {
-    if (optSelectedChambers.length < 1) {
+    if (optSelectedChambers.length < 1 && !sheetUsesMeleeSelection(resolvedSlot)) {
       return null;
     }
     return OS.executeConfirmedWeaponRoll(invId, resolvedSlot, optSelectedChambers);
@@ -1250,8 +1290,35 @@ OS.renderFichaEquippedItems = function (presentation = getInventoryPresentation(
             invItem.ammoCurrent +
             "/" +
             invItem.ammoMax +
-            (invItem._justReloaded ? " (Recarregado!)" : "");
+            (invItem.ammoCurrent === 0 ? " (Descarregada)" : "");
           row.appendChild(ammoSpan);
+          const mesa=OS.activeMesaState;
+          const avulsa = !mesa?.mesaId && !OS.activeCharacterMesaId;
+          const regraLocal = String(invItem.attrs?.recarga || "").trim();
+          if (avulsa && !OS.isReadOnlySheet && invItem.ammoCurrent < invItem.ammoMax &&
+              /^(?:[1-9](?: aç(?:ão|ões))?|1 ação \/ cartucho)$/u.test(regraLocal)) {
+            const local = document.createElement("button");
+            local.type = "button";
+            local.className = "btn btn-small";
+            local.textContent = regraLocal.includes("cartucho") ? "Repor 1 cartucho" : "Recarregar";
+            local.onclick = () => {
+              if (OS.activeMesaState?.mesaId || OS.activeCharacterMesaId || OS.isReadOnlySheet ||
+                  !OS.inventoryItems.includes(invItem)) return;
+              invItem.ammoCurrent = regraLocal.includes("cartucho") ? Math.min(invItem.ammoMax, invItem.ammoCurrent + 1) : invItem.ammoMax;
+              OS.renderInventory();
+              syncInvTextarea();
+              OS.scheduleSave();
+            };
+            row.appendChild(local);
+          }
+          if (["escopetas","revolveres","pistolas","rifles","espingardas_de_repeticao"].includes(invItem.listId) &&
+              mesa?.playerFichaId && !mesa.isMestre && !OS.isReadOnlySheet && mesa.legacy6BRoom!==mesa.mesaId &&
+              invItem.ammoCurrent<invItem.ammoMax) {
+            const reload=document.createElement("button");
+            reload.type="button"; reload.className="btn btn-small"; reload.textContent=invItem.listId==="escopetas" ? "Repor 1 cartucho" : "Recarregar";
+            reload.onclick=()=>OS.reloadSheetCartridge(invItem.id,catKey);
+            row.appendChild(reload);
+          }
         }
 
         var itemRollTxt =
@@ -2143,6 +2210,45 @@ OS.renderInventory = function () {
 
 /* ─── mover item entre solto / mochila / alforje ─────────────── */
 
+async function moveRegisteredStack(source, destination, quantity) {
+  const st=OS.activeMesaState, room=st.mesaId, sheet=st.playerFichaId, user=st.currentUserId;
+  const current=()=>OS.activeMesaState===st && st.mesaId===room && st.playerFichaId===sheet && st.currentUserId===user && !st.isMestre;
+  const key="oeste.equipamento."+room+"."+user+".false";
+  const client=OS.getSupabaseClient();
+  try {
+    const pending=localStorage.getItem(key);
+    if(pending) {
+      const {data,error}=await client.rpc("reconciliar_equipamento",{p_mesa:room,p_op:pending});
+      if(error || data?.op!==pending || !["confirmado","encerrado"].includes(data.situacao))throw Error("Conciliação pendente.");
+      if(current() && await OS.refreshOwnInventoryReceipt() && localStorage.getItem(key)===pending)localStorage.removeItem(key);
+      return;
+    }
+    const {data,error}=await client.rpc("painel_equipamento",{p_mesa:room,p_ficha:sheet});
+    if(!current())return;
+    if(error)throw Error(error.message);
+    const row=data.itens.find(r=>r.item.id===source.id);
+    if(!row)throw Error("Equipamento ausente. Releia a ficha.");
+    if(row.item.qty!==source.qty || row.item.storageLocation!==source.storageLocation)throw Error("A pilha mudou. Releia a ficha.");
+    if(row.versao==null){
+      if(quantity!==Number(row.item.qty??1))throw Error("O Xerife precisa reconhecer a pilha antes de dividi-la.");
+      const moved=transferItemStack(OS.inventoryItems,source.id,destination,quantity,uid,true);
+      if(!moved.ok)throw Error(moved.reason);
+      syncEquipamentosTextarea();OS.renderInventory();syncInvTextarea();OS.scheduleSave();
+      return;
+    }
+    const probe={...row.item,storageLocation:destination};
+    const target=data.itens.find(r=>r.versao!=null && canMergeInventoryStacks(r.item,probe));
+    const details={quantidade:quantity,destino:destination};
+    if(target){details.fundir=target.item.id;details.versaoDestino=target.versao;}
+    if(localStorage.getItem(key))throw Error("Concilie a operação de equipamento pendente.");
+    const op=crypto.randomUUID();localStorage.setItem(key,op);
+    const result=await client.rpc("operar_equipamento",{p_mesa:room,p_op:op,p_acao:"mover_pilha",p_ficha:sheet,p_arma:source.id,p_versao:row.versao,p_detalhes:details});
+    if(!current())return;
+    if(result.error || result.data?.op!==op)throw Error(result.error?.message || "Movimentação pendente de conciliação.");
+    if(await OS.refreshOwnInventoryReceipt() && current() && localStorage.getItem(key)===op)localStorage.removeItem(key);
+  } catch(e) { if(current())OS.showStorageFeedback(e.message,true); }
+}
+
 OS.moveInventoryItem = function (invId, targetLocation, moveQty) {
   if (OS.isReadOnlySheet) return { ok: false, error: "Ficha somente leitura." };
   var invItem = (OS.inventoryItems || []).find(function (i) { return i && i.id === invId; });
@@ -2199,8 +2305,13 @@ OS.moveInventoryItem = function (invId, targetLocation, moveQty) {
     }
   }
 
+  if (OS.attackResolution?.enabled() && OS.activeMesaState?.playerFichaId && !OS.activeMesaState.isMestre) {
+    return moveRegisteredStack(invItem, destLoc, qtyToMove);
+  }
   var wasEquipped = !!invItem.equipped;
-  var res = transferItemStack(OS.inventoryItems, invId, destLoc, qtyToMove, uid);
+  const preserveWeaponId=!!OS.activeMesaState?.playerFichaId && !OS.activeMesaState.isMestre &&
+    OS.activeMesaState.legacy6BRoom!==OS.activeMesaState.mesaId && invItem.group==="armas" && invItem.ammoMax>0;
+  var res = transferItemStack(OS.inventoryItems, invId, destLoc, qtyToMove, uid, preserveWeaponId);
   if (!res.ok) {
     OS.showStorageFeedback(res.reason || "Não foi possível mover o item.", true);
     return { ok: false, error: res.reason };
@@ -2512,10 +2623,7 @@ function normalizeSavedItems(list) {
     if (item.group === "armas") {
       var maxAmmo = getWeaponMaxAmmo(item);
       item.ammoMax = typeof raw.ammoMax === "number" && raw.ammoMax > 0 ? raw.ammoMax : maxAmmo;
-      item.ammoCurrent =
-        typeof raw.ammoCurrent === "number" && raw.ammoCurrent > 0 && raw.ammoCurrent <= item.ammoMax
-          ? raw.ammoCurrent
-          : item.ammoMax;
+      item.ammoCurrent = ammoBalance(raw.ammoCurrent, item.ammoMax);
       item.autoReloadCount = typeof raw.autoReloadCount === "number" ? raw.autoReloadCount : 0;
       if (typeof raw.lastWeaponRoll === "number") item.lastWeaponRoll = raw.lastWeaponRoll;
       item.lastWeaponRollText = typeof raw.lastWeaponRollText === "string" ? raw.lastWeaponRollText : "";
@@ -3283,6 +3391,11 @@ OS.confirmUpgradeItem = function () {
 
   var invItem = OS.inventoryItems.find(function (i) { return i.id === st.invId; });
   if (!isUpgradableItem(invItem)) return false;
+  const mesa = OS.activeMesaState;
+  if (mesa?.mesaId && mesa.legacy6BRoom !== mesa.mesaId) {
+    OS.showToast?.("O teste local não autoriza uma melhoria nesta mesa. Consulte o equipamento no painel.", "error");
+    return false;
+  }
 
   if (!invItem.originalAttrs) {
     invItem.originalAttrs = Object.assign({}, invItem.attrs || {});
@@ -3304,7 +3417,7 @@ OS.confirmUpgradeItem = function () {
     invItem.upgraded = true;
     if (invItem.group === "armas") {
       invItem.ammoMax = getWeaponMaxAmmo(invItem);
-      invItem.ammoCurrent = invItem.ammoMax;
+      invItem.ammoCurrent = Math.min(invItem.ammoCurrent, invItem.ammoMax);
     }
   }
 

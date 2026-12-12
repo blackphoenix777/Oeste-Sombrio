@@ -350,11 +350,16 @@ OS.collectState = function () {
       }
     });
 
+    if (OS.individual6BConnected?.() && OS.activeMesaState?._ownPlayerSheetDados?.versao6B != null) state.versao6B = OS.activeMesaState._ownPlayerSheetDados.versao6B;
     var cylState = OS.saveCylinderState();
     state.usedChambers = cylState.usedChambers;
+    state.consumedChambers = cylState.consumedChambers;
+    state.fatigueZeroedChambers = cylState.fatigueZeroedChambers;
     state.markedChambers = cylState.markedChambers;
     state.damagedChambers = cylState.damagedChambers || [];
     state.receivedDeliveryIds = (OS.receivedDeliveryIds || []).slice();
+    state.fatigueAbsorbed6B = cylState.fatigueAbsorbed6B;
+    state.defenseIndices6B = cylState.defenseIndices6B;
     state.originalChambers = cylState.originalChambers;
     state.hasPerformedInitialReload = OS.hasPerformedInitialReload !== false;
     state.initialSkills = Array.isArray(OS.initialSkills)
@@ -494,6 +499,7 @@ OS.collectState = function () {
       : Object.assign({ vermelha: 20, azul: 10, verde: 5, preta: 1 }, OS.fatePool || {});
 
     // Controle de desconto da primeira compra da criação
+    if (OS.revisaoDinheiro != null) state.revisaoDinheiro = OS.revisaoDinheiro;
     state.firstPurchaseDiscountUsed = !!OS.firstPurchaseDiscountUsed;
 
     // Condições Ativas, Terror da Cena, Veterano e Tempo Livre
@@ -651,6 +657,7 @@ OS.collectState = function () {
       : [];
 
     // Dinheiro e controle de primeira compra
+    OS.revisaoDinheiro = state.revisaoDinheiro ?? null;
     if ("firstPurchaseDiscountUsed" in state) {
       OS.firstPurchaseDiscountUsed = !!state.firstPurchaseDiscountUsed;
     } else {
@@ -664,6 +671,8 @@ OS.collectState = function () {
     if (dinheiroEl) {
       if (state.dinheiro !== undefined && String(state.dinheiro).trim() !== "") {
         dinheiroEl.value = String(state.dinheiro);
+      } else if (OS.attackResolution?.enabled() && OS.activeMesaState?.playerFichaId && !OS.activeMesaState.isMestre) {
+        dinheiroEl.value = "0";
       } else if (!OS.freeEdit) {
         var lv = parseInt(String(state.nivel || 1), 10);
         if (isNaN(lv) || lv < 1) lv = 1;
@@ -957,6 +966,24 @@ OS.collectState = function () {
           console.error("character file:", err);
         });
       }
+      var room = OS.activeMesaState;
+      var sheetId = room && room.playerFichaId;
+      if (sheetId && room.mesaId && !room.isMestre && typeof OS.onSheetSavedHook === "function") {
+        var mesaId = room.mesaId;
+        OS.setStatus("Salvando na mesa…", false);
+        var pending = Promise.resolve(OS.onSheetSavedHook(state)).catch(function (err) {
+          console.error("[onSheetSavedHook]", err);
+          return false;
+        }).then(function (saved) {
+          if (OS._lastSheetSavePromise === pending && OS.activeMesaState === room &&
+              room.mesaId === mesaId && room.playerFichaId === sheetId) {
+            OS.setStatus(saved === true ? "Salvo na mesa" : "Salvamento na mesa não confirmado", saved === true);
+          }
+          return saved;
+        });
+        OS._lastSheetSavePromise = pending;
+        return true;
+      }
       if (typeof OS.onSheetSavedHook === "function") {
         OS._lastSheetSavePromise = Promise.resolve(OS.onSheetSavedHook(state)).catch(function (err) {
           console.error("[onSheetSavedHook]", err);
@@ -999,6 +1026,8 @@ OS.collectState = function () {
   OS.clearForm = function (options) {
     options = options || {};
     OS.damagedChambers = [];
+    OS.fatigueAbsorbed6B = 0;
+    OS.defenseIndices6B = [3,4,5];
     var isFree = !!options.freeEdit;
     if (OS.setFreeEditMode) {
       OS.setFreeEditMode(isFree);
@@ -1022,6 +1051,7 @@ OS.collectState = function () {
     OS.resetCylinderState();
     OS.hasPerformedInitialReload = true;
     OS.initialSkills = [];
+    OS.revisaoDinheiro = null;
     OS.firstPurchaseDiscountUsed = false;
     OS.fateTokens = { vermelha: 0, azul: 0, verde: 0, preta: 0 };
     if (OS.renderFateTokens) OS.renderFateTokens();

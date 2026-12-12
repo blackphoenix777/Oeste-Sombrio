@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {randomUUID} = require('node:crypto');
 const events = [], results = [], OS = {};
 const clone = x => JSON.parse(JSON.stringify(x));
-vm.runInNewContext(['dist/js/magiasUI.js','dist/js/mesaScreen.js'].map(file =>
+vm.runInNewContext(require('./bl-com03-rules-fixture.cjs')+'\n'+['dist/js/magiasUI.js','dist/js/mesaScreen.js'].map(file =>
   fs.readFileSync(file,'utf8').replace(/^import .*;\r?\n/gm,'')).join('\n'), {
   OS, console, crypto: {randomUUID},
   window: {dispatchEvent:e=>events.push(clone(e.detail))},

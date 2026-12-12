@@ -11,6 +11,9 @@ $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+if (-not $SkipPublish -and (Test-Path -LiteralPath (Join-Path $repoRoot "database/com16-fadiga-dano/BLOQUEIO-PUBLICACAO"))) {
+    throw "Publicação bloqueada pela integridade transacional do 6B individual. Consulte o relatório COM-16."
+}
 $tauriConfPath = Join-Path $repoRoot "src-tauri\tauri.conf.json"
 
 if (-not (Test-Path $tauriConfPath)) {

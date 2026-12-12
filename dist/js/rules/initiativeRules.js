@@ -1,3 +1,4 @@
+import { distributeEffective6B } from "./fatigueRules.js";
 import {
   calculateLooseLoadCapacity,
   countLooseLoadItems,
@@ -74,7 +75,7 @@ function parseChamberInt(val) {
  * Não utiliza DOM; opera exclusivamente sobre `sheetData` (ou vetor de câmaras).
  *
  * @param {Object|number[]} sheetData
- * @param {{ fromChambersOnly?: boolean, recalculateFromChambers?: boolean, useOriginalChambers?: boolean }} [options]
+ * @param {{ fromChambersOnly?: boolean, recalculateFromChambers?: boolean }} [options]
  * @returns {number}
  */
 export function resolveIndividual6BInitiative(sheetData, options) {
@@ -97,22 +98,8 @@ export function resolveIndividual6BInitiative(sheetData, options) {
         : sheetData
       : {};
 
-  var c0 = parseChamberInt(
-    options.useOriginalChambers && Array.isArray(d.originalChambers)
-      ? d.originalChambers[0]
-      : d["chamber-0"]
-  );
-  var c1 = parseChamberInt(
-    options.useOriginalChambers && Array.isArray(d.originalChambers)
-      ? d.originalChambers[1]
-      : d["chamber-1"]
-  );
-  var c2 = parseChamberInt(
-    options.useOriginalChambers && Array.isArray(d.originalChambers)
-      ? d.originalChambers[2]
-      : d["chamber-2"]
-  );
-  var chamberSum = calculateInitiative([c0, c1, c2]);
+  const effective = Array.from({length: 6}, (_, i) => parseChamberInt(d["chamber-" + i]));
+  var chamberSum = distributeEffective6B(effective, d.defenseIndices6B).initiative;
 
   var buffBonus = 0;
   if (Array.isArray(d.activeBuffs)) {

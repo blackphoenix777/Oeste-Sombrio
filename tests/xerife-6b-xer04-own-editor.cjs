@@ -76,6 +76,7 @@ const test = async () => {
     const mapId = "00000000-0000-4000-8000-000000000088";
     const legacyId = "00000000-0000-4000-8000-000000000077";
 
+    const pools = new Map();
     const db = {
       mesas: [
         {
@@ -220,6 +221,19 @@ const test = async () => {
       },
       removeChannel() {},
       rpc: async (name, args) => {
+        if (name === "ler_6b_instancia") return {data:args.p_instance ? pools.get(args.p_instance)||null : [...pools.values()]};
+        if (name === "inicializar_6b_instancia") {
+          const initial=OS.createOwn6BInstanceStateContract({enabled:true,schemaVersion:1,totalDice:args.p_dados.length,diceSides:args.p_dados},
+            {mesaId:args.p_mesa,instanceId:args.p_instance,tokenId:args.p_token});
+          const roll=OS.validateAndProjectOwn6BInstanceCommand(initial,{type:"ROLL_INITIAL",expectedVersion:initial.versao,rolls:args.p_dados});
+          if(!roll.ok) throw Error("Fixture inicial inválida");
+          const state={...roll.state,fatigueAbsorbed6B:0};pools.set(args.p_instance,state);return {data:clone(state)};
+        }
+        if (name === "consumir_6b_instancia") {
+          const r=OS.validateAndProjectOwn6BInstanceCommand(pools.get(args.p_instance),{type:"CONSUME",expectedVersion:args.p_versao,indices:args.p_indices,opId:args.p_op_id});
+          if(!r.ok) return {error:{code:r.errorCode,message:r.reason}};
+          pools.set(args.p_instance,r.state);return {data:{...clone(r.state),consumedIndices:r.consumedIndices,consumedValues:r.consumedValues,consumedBonus:r.consumedBonus}};
+        }
         if (name === "listar_mesas_acessiveis") return { data: clone(db.mesas), error: null };
         if (name === "ler_6b_xerife") {
           const found = db.mesa_6b_xerife.find((r) => r.mesa_id === args.p_mesa && r.tipo === args.p_tipo);
@@ -615,8 +629,8 @@ const test = async () => {
 
     // Atacar com Boss de 6B próprio não deve abrir modal do 6B do Xerife nem consumir índices do Xerife
     instBoss.data.equipamentos = "⚙ Rifle Pesado — Perícia d10 + Dano d10";
-    instBoss.data["chamber-0"] = "8";
-    const bossAttackRoll = OS.rollSceneCreatureAttack(instBoss.instanceId, 0);
+    await OS.initInstanceOwn6BOnServer(instBoss);
+    const bossAttackRoll = await OS.rollSceneCreatureAttack(instBoss.instanceId, 0);
     const xerifeSnapAfter = OS.getXerife6BSnapshot("aberto");
 
     check(
@@ -640,12 +654,13 @@ const test = async () => {
       "XER05-Contract: createOwn6BInstanceStateContract cria estados isolados por instância para 15 dados"
     );
 
-    const rollTx = OS.validateAndProjectOwn6BInstanceCommand(contractInst1, {
+    const initialRollCommand = {
       type: "ROLL_INITIAL",
       expectedVersion: 0,
       opId: "op-roll-1",
       rolls: [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 12, 10, 8]
-    });
+    };
+    const rollTx = OS.validateAndProjectOwn6BInstanceCommand(contractInst1, initialRollCommand);
     check(
       rollTx.ok === true &&
         rollTx.state.versao === 1 &&
@@ -656,11 +671,8 @@ const test = async () => {
     );
 
     // Idempotência pelo mesmo opId
-    const dupRollTx = OS.validateAndProjectOwn6BInstanceCommand(rollTx.state, {
-      type: "ROLL_INITIAL",
-      expectedVersion: 0,
-      opId: "op-roll-1"
-    });
+    const dupRollTx = OS.validateAndProjectOwn6BInstanceCommand(rollTx.state, initialRollCommand);
+    check(!OS.validateAndProjectOwn6BInstanceCommand(rollTx.state, {...initialRollCommand,rolls:[]}).ok,"UUID reutilizado com outra rolagem é recusado");
     check(
       dupRollTx.ok === true && dupRollTx.idempotentReplay === true && dupRollTx.state.versao === 1,
       "XER06-Contract-Idempotency: comando repetido com mesmo opId é tratado de forma idempotente"

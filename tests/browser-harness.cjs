@@ -22,7 +22,13 @@ module.exports=async function run(file,temp,screenshot){
   await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
   let seq=0;const pending=new Map();
   socket.addEventListener('message',e=>{const m=JSON.parse(e.data),p=pending.get(m.id);if(p){pending.delete(m.id);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m.result);}});
-  const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}));});
+  socket.addEventListener('close',()=>{for(const request of pending.values())request.reject(Error('Chrome encerrou a conexão'));pending.clear();});
+  const send=(method,params={})=>new Promise((resolve,reject)=>{
+    const id=++seq;
+    const timer=setTimeout(()=>{pending.delete(id);reject(Error('Sem resposta de '+method));},15000);
+    pending.set(id,{resolve:value=>{clearTimeout(timer);resolve(value);},reject:error=>{clearTimeout(timer);reject(error);}});
+    socket.send(JSON.stringify({id,method,params}));
+  });
   await send('Page.enable');await send('Page.navigate',{url:/^https?:/.test(file)?file:pathToFileURL(file).href});
   let result='';const until=Date.now()+40000;
   while(Date.now()<until){const r=await send('Runtime.evaluate',{expression:'document.getElementById("result")?.textContent || ""',returnByValue:true});result=r.result?.value||'';if(/^(PASS|FAIL):/.test(result))break;await delay(100);}
