@@ -1,0 +1,837 @@
+{
+  "inicial": {
+    "utc": "2026-12-13T20:37:27.048Z",
+    "clients": [
+      {
+        "version": "1.4.8",
+        "commit": "cc11a182e1e154d9a8141c094dae6c1abf3593b4",
+        "js": "2.14.1",
+        "lock": "8335d2d00e980a27f05dfc61384b5b6b95f700a702ca8614df388e643a8a2922",
+        "updater_js": "d694f04aa6513b0f32fab923c90665eb0e731724839f62a515c9b3d05c48988a"
+      },
+      {
+        "version": "1.4.9",
+        "commit": "08a41c59e8e204c970d435bc16b8a535fe9ef7d0",
+        "js": "2.14.1",
+        "lock": "1b18e62141b52230eca06157e435b2ce86c6c80817641901d0572545312cc79b",
+        "updater_js": "d694f04aa6513b0f32fab923c90665eb0e731724839f62a515c9b3d05c48988a"
+      },
+      {
+        "version": "1.4.10",
+        "commit": "98a677749c00011fedbbbc58798530ce04a290eb",
+        "js": "2.14.1",
+        "lock": "3614131427718c6f6416d55b47889632ec73fc65b7726e15ea9135db3c76e37b",
+        "updater_js": "7262107a344f9cea5561a9715254f06d4593421eefec20297569bfa77bc0559a"
+      }
+    ],
+    "libs": {
+      "tauri-plugin-updater": {
+        "v": "2.14.1",
+        "sha": "d957abbcb3f9f6c76d22a3a0f012f30880640d0bccb5634d2b12a9937e4c872b"
+      },
+      "tauri-utils": {
+        "v": "2.10.2",
+        "sha": "362ab21cd4cc713f2a02b1a9b5688198b1541cfb6907c4281e9190e0f0ef4aa3"
+      },
+      "tauri": {
+        "v": "2.12.5",
+        "sha": "5fb0244332cfb9cee7e2a568bf5da29a36ed8fdbd717f6f47a66b6b7b358c072"
+      }
+    },
+    "before": {
+      "Dark.West.Character.Sheet_1.4.10_x64-setup.exe": {
+        "bytes": 5665991,
+        "sha256": "167a5c9c732b16097983ed8d2c86c71b05ec0d2c7a0c17294483d45c3222b469"
+      },
+      "Dark.West.Character.Sheet_1.4.10_x64-setup.exe.sig": {
+        "bytes": 444,
+        "sha256": "f2b4ba50903e6710c70b16a0a0fbc36d888fef73d9d089905196714f86398b82"
+      },
+      "Dark.West.Character.Sheet_1.4.10_x64_en-US.msi": {
+        "bytes": 7143424,
+        "sha256": "98278ba1cd64651bd31fdd2468e4ccd8b1f38bc0e113773e1d1881ca68295bfb"
+      },
+      "Dark.West.Character.Sheet_1.4.10_x64_en-US.msi.sig": {
+        "bytes": 444,
+        "sha256": "8e28fb35b08faadb1cd5d73c9a55fda2b3ef4cbc34b3bda1e7c0ed12df90166f"
+      },
+      "DarkWest.exe": {
+        "bytes": 15102976,
+        "sha256": "42b4df89d85ad2fe247e0bd77f7be366656947ea1de27bc068690037e1ccd1f2"
+      },
+      "latest.json": {
+        "bytes": 3307,
+        "sha256": "305cff5f595bddb951b7988d692da3acd67c3ee00b7d2050cd177af52dac4e4b"
+      }
+    }
+  },
+  "final": {
+    "Dark.West.Character.Sheet_1.4.10_x64-setup.exe": {
+      "bytes": 5665991,
+      "sha256": "167a5c9c732b16097983ed8d2c86c71b05ec0d2c7a0c17294483d45c3222b469"
+    },
+    "Dark.West.Character.Sheet_1.4.10_x64-setup.exe.sig": {
+      "bytes": 444,
+      "sha256": "f2b4ba50903e6710c70b16a0a0fbc36d888fef73d9d089905196714f86398b82"
+    },
+    "Dark.West.Character.Sheet_1.4.10_x64_en-US.msi": {
+      "bytes": 7143424,
+      "sha256": "98278ba1cd64651bd31fdd2468e4ccd8b1f38bc0e113773e1d1881ca68295bfb"
+    },
+    "Dark.West.Character.Sheet_1.4.10_x64_en-US.msi.sig": {
+      "bytes": 444,
+      "sha256": "8e28fb35b08faadb1cd5d73c9a55fda2b3ef4cbc34b3bda1e7c0ed12df90166f"
+    },
+    "DarkWest.exe": {
+      "bytes": 15102976,
+      "sha256": "42b4df89d85ad2fe247e0bd77f7be366656947ea1de27bc068690037e1ccd1f2"
+    },
+    "latest.json": {
+      "bytes": 3307,
+      "sha256": "305cff5f595bddb951b7988d692da3acd67c3ee00b7d2050cd177af52dac4e4b"
+    }
+  },
+  "assinaturas": {
+    "Dark.West.Character.Sheet_1.4.10_x64-setup.exe": {
+      "valid": true,
+      "comment": true,
+      "mutated_rejected": true
+    },
+    "Dark.West.Character.Sheet_1.4.10_x64_en-US.msi": {
+      "valid": true,
+      "comment": true,
+      "mutated_rejected": true
+    }
+  },
+  "distribuicao": {
+    "Dark.West.Character.Sheet_1.4.10_x64-setup.exe": {
+      "bytes": 5665991,
+      "sha256": "167a5c9c732b16097983ed8d2c86c71b05ec0d2c7a0c17294483d45c3222b469"
+    },
+    "Dark.West.Character.Sheet_1.4.10_x64-setup.exe.sig": {
+      "bytes": 444,
+      "sha256": "f2b4ba50903e6710c70b16a0a0fbc36d888fef73d9d089905196714f86398b82"
+    },
+    "latest.json": {
+      "bytes": 2457,
+      "sha256": "544b5ea7575604d05e38922e913763cca780434b71839bb1cc071bf2ff3587cb"
+    },
+    "notas-de-lancamento.md": {
+      "bytes": 1696,
+      "sha256": "04d251ddcca0d5f05cb42decf995e8a707d244e480d2d7bc796900bed0800241"
+    }
+  },
+  "instalacao": {
+    "antes": {
+      "utc": "2026-12-13T20:36:18.3647457Z",
+      "hkcu": "1.4.9",
+      "exe": "d83f50214fa0d76fb10d3541470690b5c3c7a0d0831825b1fc4c870aea487a61",
+      "bytes": 15117824,
+      "mtime": 639326369740000000,
+      "running": 0,
+      "registro": "FA1FF2574BDF207D848742AC0938A76E930EA94503F964251233AAAF230917B8"
+    },
+    "depois": {
+      "utc": "2026-12-13T20:41:25.2671182Z",
+      "hkcu": "1.4.9",
+      "exe": "d83f50214fa0d76fb10d3541470690b5c3c7a0d0831825b1fc4c870aea487a61",
+      "bytes": 15117824,
+      "mtime": 639326369740000000,
+      "running": 0,
+      "registro": "FA1FF2574BDF207D848742AC0938A76E930EA94503F964251233AAAF230917B8"
+    }
+  },
+  "fontes": {
+    "tauri-plugin-updater-2.14.1/src/updater.rs": "79ed11ecdb3d22410f71d7adb9f7bcbcab00f888cd8892e2268639085df044ce",
+    "tauri-plugin-updater-2.14.1/src/error.rs": "464d4c4b8a7604682957fd10983f974981436907b7cdd378750171e22a861e81",
+    "tauri-plugin-updater-2.14.1/src/config.rs": "feaefc318cd2b2fe3953c26185d162f31bee2e06bc4e27277d1695b6bd78a882",
+    "tauri-utils-2.10.2/src/platform.rs": "5e12803d943b7728147c6223fe3e49ba532a0485b122fc47537398160f4092bc",
+    "route.rs": "2277ceb44d3043b4d3bfa1d37320d418727e109e8c3a9e585eb8e25e9d2073fe",
+    "cases.tsv": "b13da551e3e0d5276967c802b50bf3786d3d5bd905d90a835146ee4f586369f5"
+  },
+  "dependencias": [
+    "url 2.5.8 9e79b90fa5c07bde",
+    "thiserror 2.0.18 165c7e9b9fd9b997",
+    "minisign-verify 0.3.0 f471a98958fcbd37",
+    "http 1.4.1 5526699701fb0262",
+    "reqwest 0.13.4 8111d0a27d3eea3d",
+    "tauri 2.12.5 6222cdf3d5d85e42",
+    "futures-util 0.3.32 eb35009699b2ca22",
+    "windows-sys 0.61.2 df9bd473154acde8",
+    "percent-encoding 2.3.2 dcc8de800d85c95d",
+    "rustls 0.23.46 6020b9ea8864c2f2",
+    "serde_json 1.0.150 c3dfe983dc5d54f1",
+    "tokio 1.52.3 077e42b70167f3b8",
+    "semver 1.0.28 f1635a7c1fe21400",
+    "tempfile 3.27.0 44ccab2bee95eecd",
+    "log 0.4.30 f6d18174e1fe9883",
+    "base64 0.23.1 0b3b5cb7d752ce07",
+    "infer 0.22.0 0c7085cf6021231e",
+    "time 0.3.47 d5e32db77ded83c8",
+    "serde 1.0.228 560656a3ad71a93f",
+    "zip 9.5.1 40e91dcc53ddfbaa"
+  ],
+  "manifestos": {
+    "full.json": "305cff5f595bddb951b7988d692da3acd67c3ee00b7d2050cd177af52dac4e4b",
+    "fallback.json": "9289a4d8dc3c9a9b54d2abcebf79e0564b7ea84e576d31f7513911cd67949a45",
+    "limited.json": "544b5ea7575604d05e38922e913763cca780434b71839bb1cc071bf2ff3587cb",
+    "future-full.json": "37baf54bf962f150e4170e363c1b06268c777e9b485c2bd0d2cf709705d3e6d0",
+    "future-fallback.json": "b76b854009af8b09ff45d5066b00fcad929b0349c698524440b2fd7c07e58619",
+    "future-limited.json": "19061b88ab80dd87c21bf24ecaaa08493ffd66b6d4ed92cfee8f6174f9074344"
+  },
+  "rust": {
+    "utc": "2026-12-13T20:40:56.798Z",
+    "harness": "fa81a60d27d37fbdef25d0add68b713575e63e01f7e0f8e72064dc70809ee9bb",
+    "offset": 5924059,
+    "shaManifest": "544b5ea7575604d05e38922e913763cca780434b71839bb1cc071bf2ff3587cb",
+    "results": [
+      {
+        "bundle": "Some(Nsis)",
+        "case": "M01",
+        "client": "1.4.8",
+        "fixture": "full",
+        "result": "Some",
+        "slot": "NSS",
+        "tamper_rejected": true,
+        "url": "https://github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+        "verified": true,
+        "version": "1.4.10"
+      },
+      {
+        "bundle": "Some(Nsis)",
+        "case": "M04",
+        "client": "1.4.8",
+        "fixture": "limited",
+        "result": "Some",
+        "slot": "NSS",
+        "tamper_rejected": true,
+        "url": "https://github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+        "verified": true,
+        "version": "1.4.10"
+      },
+      {
+        "bundle": "Some(Nsis)",
+        "case": "M01",
+        "client": "1.4.9",
+        "fixture": "full",
+        "result": "Some",
+        "slot": "NSS",
+        "tamper_rejected": true,
+        "url": "https://github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+        "verified": true,
+        "version": "1.4.10"
+      },
+      {
+        "bundle": "Some(Nsis)",
+        "case": "M04",
+        "client": "1.4.9",
+        "fixture": "limited",
+        "result": "Some",
+        "slot": "NSS",
+        "tamper_rejected": true,
+        "url": "https://github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+        "verified": true,
+        "version": "1.4.10"
+      },
+      {
+        "bundle": "Some(Nsis)",
+        "case": "M01",
+        "client": "1.4.10",
+        "fixture": "full",
+        "result": "None",
+        "slot": "NSS"
+      },
+      {
+        "bundle": "Some(Nsis)",
+        "case": "M01",
+        "client": "1.4.10",
+        "fixture": "future-full",
+        "result": "Some",
+        "slot": "NSS",
+        "url": "https://example.invalid/specific.exe",
+        "version": "1.4.11"
+      },
+      {
+        "bundle": "Some(Nsis)",
+        "case": "M04",
+        "client": "1.4.10",
+        "fixture": "limited",
+        "result": "None",
+        "slot": "NSS"
+      },
+      {
+        "bundle": "Some(Nsis)",
+        "case": "M04",
+        "client": "1.4.10",
+        "fixture": "future-limited",
+        "result": "Some",
+        "slot": "NSS",
+        "url": "https://example.invalid/specific.exe",
+        "version": "1.4.11"
+      },
+      {
+        "bundle": "Some(Nsis)",
+        "case": "M08",
+        "client": "1.4.10",
+        "fixture": "limited",
+        "result": "None",
+        "slot": "NSS"
+      },
+      {
+        "bundle": "Some(Nsis)",
+        "case": "M09",
+        "client": "1.4.11",
+        "fixture": "limited",
+        "result": "None",
+        "slot": "NSS"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M02",
+        "client": "1.4.8",
+        "fixture": "full",
+        "result": "Some",
+        "slot": "MSI",
+        "tamper_rejected": true,
+        "url": "https://github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/Dark.West.Character.Sheet_1.4.10_x64_en-US.msi",
+        "verified": true,
+        "version": "1.4.10"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M03",
+        "client": "1.4.8",
+        "fixture": "fallback",
+        "result": "Some",
+        "slot": "MSI",
+        "tamper_rejected": true,
+        "url": "https://github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+        "verified": true,
+        "version": "1.4.10"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M05",
+        "client": "1.4.8",
+        "error": "None of the fallback platforms `[\"windows-x86_64-msi\", \"windows-x86_64\"]` were found in the response `platforms` object",
+        "fixture": "limited",
+        "result": "TargetsNotFound",
+        "slot": "MSI"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M02",
+        "client": "1.4.9",
+        "fixture": "full",
+        "result": "Some",
+        "slot": "MSI",
+        "tamper_rejected": true,
+        "url": "https://github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/Dark.West.Character.Sheet_1.4.10_x64_en-US.msi",
+        "verified": true,
+        "version": "1.4.10"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M03",
+        "client": "1.4.9",
+        "fixture": "fallback",
+        "result": "Some",
+        "slot": "MSI",
+        "tamper_rejected": true,
+        "url": "https://github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+        "verified": true,
+        "version": "1.4.10"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M05",
+        "client": "1.4.9",
+        "error": "None of the fallback platforms `[\"windows-x86_64-msi\", \"windows-x86_64\"]` were found in the response `platforms` object",
+        "fixture": "limited",
+        "result": "TargetsNotFound",
+        "slot": "MSI"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M02",
+        "client": "1.4.10",
+        "fixture": "full",
+        "result": "None",
+        "slot": "MSI"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M02",
+        "client": "1.4.10",
+        "fixture": "future-full",
+        "result": "Some",
+        "slot": "MSI",
+        "url": "https://example.invalid/only.msi",
+        "version": "1.4.11"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M03",
+        "client": "1.4.10",
+        "fixture": "fallback",
+        "result": "None",
+        "slot": "MSI"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M03",
+        "client": "1.4.10",
+        "fixture": "future-fallback",
+        "result": "Some",
+        "slot": "MSI",
+        "url": "https://example.invalid/default.exe",
+        "version": "1.4.11"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M05",
+        "client": "1.4.10",
+        "fixture": "limited",
+        "result": "None",
+        "slot": "MSI"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M05",
+        "client": "1.4.10",
+        "error": "None of the fallback platforms `[\"windows-x86_64-msi\", \"windows-x86_64\"]` were found in the response `platforms` object",
+        "fixture": "future-limited",
+        "result": "TargetsNotFound",
+        "slot": "MSI"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M08",
+        "client": "1.4.10",
+        "fixture": "limited",
+        "result": "None",
+        "slot": "MSI"
+      },
+      {
+        "bundle": "Some(Msi)",
+        "case": "M09",
+        "client": "1.4.11",
+        "fixture": "limited",
+        "result": "None",
+        "slot": "MSI"
+      },
+      {
+        "bundle": "None",
+        "case": "M06",
+        "client": "1.4.8",
+        "error": "None of the fallback platforms `[\"windows-x86_64\"]` were found in the response `platforms` object",
+        "fixture": "limited",
+        "result": "TargetsNotFound",
+        "slot": "UNK"
+      },
+      {
+        "bundle": "None",
+        "case": "M06",
+        "client": "1.4.9",
+        "error": "None of the fallback platforms `[\"windows-x86_64\"]` were found in the response `platforms` object",
+        "fixture": "limited",
+        "result": "TargetsNotFound",
+        "slot": "UNK"
+      },
+      {
+        "bundle": "None",
+        "case": "M06",
+        "client": "1.4.10",
+        "fixture": "limited",
+        "result": "None",
+        "slot": "UNK"
+      },
+      {
+        "bundle": "None",
+        "case": "M06",
+        "client": "1.4.10",
+        "error": "None of the fallback platforms `[\"windows-x86_64\"]` were found in the response `platforms` object",
+        "fixture": "future-limited",
+        "result": "TargetsNotFound",
+        "slot": "UNK"
+      },
+      {
+        "bundle": "None",
+        "case": "M08",
+        "client": "1.4.10",
+        "fixture": "limited",
+        "result": "None",
+        "slot": "UNK"
+      },
+      {
+        "bundle": "None",
+        "case": "M09",
+        "client": "1.4.11",
+        "fixture": "limited",
+        "result": "None",
+        "slot": "UNK"
+      },
+      {
+        "bundle": "None",
+        "case": "M07",
+        "client": "1.4.8",
+        "error": "None of the fallback platforms `[\"windows-x86_64\"]` were found in the response `platforms` object",
+        "fixture": "limited",
+        "result": "TargetsNotFound",
+        "slot": "empty"
+      },
+      {
+        "bundle": "None",
+        "case": "M07",
+        "client": "1.4.9",
+        "error": "None of the fallback platforms `[\"windows-x86_64\"]` were found in the response `platforms` object",
+        "fixture": "limited",
+        "result": "TargetsNotFound",
+        "slot": "empty"
+      },
+      {
+        "bundle": "None",
+        "case": "M07",
+        "client": "1.4.10",
+        "fixture": "limited",
+        "result": "None",
+        "slot": "empty"
+      },
+      {
+        "bundle": "None",
+        "case": "M07",
+        "client": "1.4.10",
+        "error": "None of the fallback platforms `[\"windows-x86_64\"]` were found in the response `platforms` object",
+        "fixture": "future-limited",
+        "result": "TargetsNotFound",
+        "slot": "empty"
+      },
+      {
+        "bundle": "None",
+        "case": "M08",
+        "client": "1.4.10",
+        "fixture": "limited",
+        "result": "None",
+        "slot": "empty"
+      },
+      {
+        "bundle": "None",
+        "case": "M09",
+        "client": "1.4.11",
+        "fixture": "limited",
+        "result": "None",
+        "slot": "empty"
+      }
+    ],
+    "requests": 36,
+    "finished": "2026-12-13T20:41:02.223Z"
+  },
+  "js": [
+    {
+      "version": "1.4.8",
+      "slot": "MSI",
+      "fixture": "limited",
+      "silent": true,
+      "lib": "TargetsNotFound",
+      "ui": null,
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.8",
+      "slot": "MSI",
+      "fixture": "limited",
+      "silent": false,
+      "lib": "TargetsNotFound",
+      "ui": {
+        "message": "Falha ao checar atualizações: None of the fallback platforms `[\"windows-x86_64-msi\", \"windows-x86_64\"]` were found in the response `platforms` object",
+        "kind": "error"
+      },
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.8",
+      "slot": "UNK",
+      "fixture": "limited",
+      "silent": true,
+      "lib": "TargetsNotFound",
+      "ui": null,
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.8",
+      "slot": "UNK",
+      "fixture": "limited",
+      "silent": false,
+      "lib": "TargetsNotFound",
+      "ui": {
+        "message": "Falha ao checar atualizações: None of the fallback platforms `[\"windows-x86_64\"]` were found in the response `platforms` object",
+        "kind": "error"
+      },
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.8",
+      "slot": "empty",
+      "fixture": "limited",
+      "silent": true,
+      "lib": "TargetsNotFound",
+      "ui": null,
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.8",
+      "slot": "empty",
+      "fixture": "limited",
+      "silent": false,
+      "lib": "TargetsNotFound",
+      "ui": {
+        "message": "Falha ao checar atualizações: None of the fallback platforms `[\"windows-x86_64\"]` were found in the response `platforms` object",
+        "kind": "error"
+      },
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.9",
+      "slot": "MSI",
+      "fixture": "limited",
+      "silent": true,
+      "lib": "TargetsNotFound",
+      "ui": null,
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.9",
+      "slot": "MSI",
+      "fixture": "limited",
+      "silent": false,
+      "lib": "TargetsNotFound",
+      "ui": {
+        "message": "Falha ao checar atualizações: None of the fallback platforms `[\"windows-x86_64-msi\", \"windows-x86_64\"]` were found in the response `platforms` object",
+        "kind": "error"
+      },
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.9",
+      "slot": "UNK",
+      "fixture": "limited",
+      "silent": true,
+      "lib": "TargetsNotFound",
+      "ui": null,
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.9",
+      "slot": "UNK",
+      "fixture": "limited",
+      "silent": false,
+      "lib": "TargetsNotFound",
+      "ui": {
+        "message": "Falha ao checar atualizações: None of the fallback platforms `[\"windows-x86_64\"]` were found in the response `platforms` object",
+        "kind": "error"
+      },
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.9",
+      "slot": "empty",
+      "fixture": "limited",
+      "silent": true,
+      "lib": "TargetsNotFound",
+      "ui": null,
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.9",
+      "slot": "empty",
+      "fixture": "limited",
+      "silent": false,
+      "lib": "TargetsNotFound",
+      "ui": {
+        "message": "Falha ao checar atualizações: None of the fallback platforms `[\"windows-x86_64\"]` were found in the response `platforms` object",
+        "kind": "error"
+      },
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.10",
+      "slot": "MSI",
+      "fixture": "limited",
+      "silent": true,
+      "lib": "None",
+      "ui": null,
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.10",
+      "slot": "MSI",
+      "fixture": "limited",
+      "silent": false,
+      "lib": "None",
+      "ui": {
+        "status": "Você já está na versão mais recente.",
+        "detail": "",
+        "button": null
+      },
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.10",
+      "slot": "MSI",
+      "fixture": "future-limited",
+      "silent": true,
+      "lib": "TargetsNotFound",
+      "ui": null,
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.10",
+      "slot": "MSI",
+      "fixture": "future-limited",
+      "silent": false,
+      "lib": "TargetsNotFound",
+      "ui": {
+        "status": "Não foi possível concluir a atualização.",
+        "detail": "Não foi possível consultar a versão disponível. Verifique sua conexão.",
+        "button": "Tentar novamente"
+      },
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.10",
+      "slot": "UNK",
+      "fixture": "limited",
+      "silent": true,
+      "lib": "None",
+      "ui": null,
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.10",
+      "slot": "UNK",
+      "fixture": "limited",
+      "silent": false,
+      "lib": "None",
+      "ui": {
+        "status": "Você já está na versão mais recente.",
+        "detail": "",
+        "button": null
+      },
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.10",
+      "slot": "UNK",
+      "fixture": "future-limited",
+      "silent": true,
+      "lib": "TargetsNotFound",
+      "ui": null,
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.10",
+      "slot": "UNK",
+      "fixture": "future-limited",
+      "silent": false,
+      "lib": "TargetsNotFound",
+      "ui": {
+        "status": "Não foi possível concluir a atualização.",
+        "detail": "Não foi possível consultar a versão disponível. Verifique sua conexão.",
+        "button": "Tentar novamente"
+      },
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.10",
+      "slot": "empty",
+      "fixture": "limited",
+      "silent": true,
+      "lib": "None",
+      "ui": null,
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.10",
+      "slot": "empty",
+      "fixture": "limited",
+      "silent": false,
+      "lib": "None",
+      "ui": {
+        "status": "Você já está na versão mais recente.",
+        "detail": "",
+        "button": null
+      },
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.10",
+      "slot": "empty",
+      "fixture": "future-limited",
+      "silent": true,
+      "lib": "TargetsNotFound",
+      "ui": null,
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    },
+    {
+      "version": "1.4.10",
+      "slot": "empty",
+      "fixture": "future-limited",
+      "silent": false,
+      "lib": "TargetsNotFound",
+      "ui": {
+        "status": "Não foi possível concluir a atualização.",
+        "detail": "Não foi possível consultar a versão disponível. Verifique sua conexão.",
+        "button": "Tentar novamente"
+      },
+      "invocations": [
+        "plugin:updater|check"
+      ]
+    }
+  ]
+}
