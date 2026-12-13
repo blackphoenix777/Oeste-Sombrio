@@ -15,7 +15,7 @@ async function main() {
     for (const name of fs.readdirSync(rulesDir)) {
       fs.copyFileSync(path.join(rulesDir, name), path.join(dir, "rules", name));
     }
-    for (const file of ["app.js", "meleeEffort.js", "inventoryUI.js", "modal.js", "dice.js", "mesaScreen.js"]) {
+    for (const file of ["app.js", "updateSafety.js", "meleeEffort.js", "inventoryUI.js", "modal.js", "dice.js", "mesaScreen.js"]) {
       fs.copyFileSync(path.join(js, file), path.join(dir, file));
     }
     const load = file => import(pathToFileURL(path.join(dir, file)).href);

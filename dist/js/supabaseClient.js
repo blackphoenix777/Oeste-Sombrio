@@ -4,6 +4,7 @@
  */
 import { OS } from "./app.js";
 import "./supabaseConfig.js";
+import { observeFetch } from "./updateSafety.js";
 
 OS.getSupabaseClient = function () {
   if (OS._supabaseClient) return OS._supabaseClient;
@@ -26,6 +27,7 @@ OS.getSupabaseClient = function () {
   }
 
   OS._supabaseClient = lib.createClient(url, anonKey, {
+    global: { fetch: observeFetch },
     auth: {
       persistSession: true,
       autoRefreshToken: true,

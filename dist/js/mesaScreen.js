@@ -7,6 +7,7 @@ import { eligibleDamageIndices, validateDamageChoice, changeSheetWound, consumed
  * Compilado de Magias somente leitura e Modal de Resumo de Regras (#regras-modal).
  */
 import { OS } from "./app.js";
+import { observeSave, sheetKey } from "./updateSafety.js";
 import { previewMeleeSelection, supportsMeleeEffort, usesMeleeSelection, rollMeleeEffort } from "./rules/effortRules.js";
 import { snapshotPreview, consumeInstanceSelection, isPlayerCharacterSheet } from "./meleeEffort.js";
 import { computeTurnActionBudget, resolveIndividual6BInitiative, resolveCombatantInitiativeMode, computeCascadeInitiatives, extractMonsterFixedActions, inspectCombatConditionsForActions, evaluateSheetOverloadForActions, CANONICAL_ACTION_COSTS, ALLOWED_REACTION_ACTION_TYPES, resolveCanonicalActionCost, createCombatantActionState, computeAvailableActionsFromState, hasPendingActionReservations, applyActionControllerOperation, GRID_SQUARE_METERS, DEFAULT_MELEE_REACH_METERS, CONTEXTUAL_ACTION_CATALOG, getContextualActionSpec, deriveCombatantTurnPhase, getTurnPhaseLabel, summarizeCombatantActionEconomy, computeGridDistanceBetweenTokens, inspectPassiveSkillForReaction, evaluateContextualOpportunity, evaluateContextualBarCommands, AIM_PROGRESSION_DICE, AIM_MIN_ACTIONS, AIM_MAX_ACTIONS_STANDARD, AIM_MAX_ACTIONS_SCOPED_LONG_GUN, AIM_ELEVATED_LONG_GUN_BONUS, AIM_ACTION_COST_PER_STEP, AIM_ELIGIBLE_WEAPON_CATEGORIES, AIM_STATUS, normalizeAimWeaponCategory, isRangedWeaponEligibleForAim, classifyWeaponForAim, isEnhancedScopeItem, getScopeBindingSummaryForSheet, getEquippedRangedWeaponsForAim, detectScopeEquipmentForLongGun, getAimMaxActions, computeAimProgression, normalizeCombatantAimState, evaluateAimActionEligibility, rollAimBonusDie, applyAimBonusToRangedAttack, applyFatigueCascadeToInstanceRoll, createOwn6BInstanceStateContract, validateAndProjectOwn6BInstanceCommand, extractOwn6BTemplate, entityHasExplicitOwn6B } from "./rules/index.js";
@@ -3842,6 +3843,7 @@ OS.invalidateMesaAuthority=function(skipNavigation){
   const s=OS.activeMesaState;
   clearInterval(OS.deliveryTimer);clearTimeout(s.sceneSaveTimer);s.sceneSaveTimer=null;
   clearTimeout(OS.saveTimer);
+  OS.saveTimer=null;
   OS.clearMesaMaps?.();
   OS.activeCharacterFilename=null;OS.activeCharacterName=null;OS.activeCharacterMesaId=null;
   Object.assign(s,{mesaId:null,currentUserId:null,mesa:null,membro:null,isMestre:false,playerFichaId:null,gmEditingSheet:null,
@@ -4614,13 +4616,25 @@ OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
 
 OS.leaveMesaScreen = async function () {
   ++mesaNavigationGeneration;
-  if (OS.clearXerife6B) OS.clearXerife6B();
   if (OS.flushMesaNotes && !(await OS.flushMesaNotes())) return false;
-  clearInterval(OS.deliveryTimer);
   if (OS.activeMesaState.deliveryTask) await OS.activeMesaState.deliveryTask;
+  // Do not let a pending inventory debounce run later against the Home form.
+  // Flush while the original room, sheet and ownership are still available.
+  const leaving = OS.activeMesaState;
+  const sheet = leaving.playerFichaId;
+  const roomId = leaving.mesaId;
+  let flushedPlayer = false;
+  if (OS.saveTimer && !OS.isReadOnlySheet && (sheet || leaving.gmEditingSheet)) {
+    if (!OS.saveToStorage()) return false;
+    const confirmation = OS._lastSheetSavePromise;
+    if (!confirmation || (await confirmation) !== true || leaving !== OS.activeMesaState ||
+        leaving.mesaId !== roomId || leaving.playerFichaId !== sheet || OS.saveTimer) return false;
+    flushedPlayer = !!sheet && !leaving.isMestre;
+  }
+  if (OS.clearXerife6B) OS.clearXerife6B();
+  clearInterval(OS.deliveryTimer);
   if (OS.clearMesaNotes) OS.clearMesaNotes();
   OS.activeMesaState.tokenStatus = {};
-  if (OS.clearMesaMaps) OS.clearMesaMaps();
   if (OS.cancelMapTokenDrag) OS.cancelMapTokenDrag();
   OS.resetMapCamera();
   var channelTeardownPromise = OS.teardownMesaRealtimeChannel();
@@ -4633,12 +4647,20 @@ OS.leaveMesaScreen = async function () {
       ) {
         await OS.saveActiveGmEditedSheet();
       }
-      await OS.flushMesaSceneRemoteSave();
-    } else if (OS.activeMesaState.playerFichaId) {
-      await OS.saveActivePlayerMesaSheet();
+      const room = OS.activeMesaState;
+      if (room.sceneWrite) await room.sceneWrite;
+      if (room.sceneVersionConflict) {
+        clearTimeout(room.sceneSaveTimer);
+        room.sceneSaveTimer = null;
+      } else if (room.sceneSaveTimer) {
+        await OS.flushMesaSceneRemoteSave();
+      }
+    } else if (OS.activeMesaState.playerFichaId && !flushedPlayer) {
+      await observeSave(sheetKey(), OS.saveActivePlayerMesaSheet());
     }
   }
 
+  if (OS.clearMesaMaps) OS.clearMesaMaps();
   await channelTeardownPromise;
 
   OS.activeMesaState.mesaId = null;
@@ -4700,7 +4722,8 @@ OS.saveActivePlayerMesaSheet = async function (stateArg) {
     return false;
   }
   var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
-  const baseline=OS.activeMesaState._ownPlayerSheetDados || {};
+  const snapshot=OS.activeMesaState._ownPlayerSheetDados || {};
+  const baseline=OS.sheetSaveBaseline ? OS.sheetSaveBaseline(snapshot) : snapshot;
   var state = {...baseline,...(stateArg || OS.collectState())};
   state.mesa_id = OS.activeMesaState.mesaId;
   state.freeEdit = false;
@@ -5039,7 +5062,18 @@ OS.persistMesaSceneImmediateLocal = function () {
   return envelope;
 };
 
-OS.flushMesaSceneRemoteSave = async function (woundEdit) {
+OS.flushMesaSceneRemoteSave = function (woundEdit) {
+  const room = OS.activeMesaState;
+  if (!room?.mesaId || !room.isMestre || room._isFlushingSceneRemote) return Promise.resolve(false);
+  const key = "scene/" + room.mesaId + "/" + room.activeMapId;
+  const write = observeSave(key, flushScene(woundEdit));
+  room.sceneWrite = write;
+  return write.finally(() => {
+    if (room.sceneWrite === write) room.sceneWrite = null;
+  });
+};
+
+async function flushScene(woundEdit) {
   var st = OS.activeMesaState;
   if (!st || !st.mesaId || !st.isMestre) return false;
   if (st.sceneSaveTimer) {
@@ -5120,7 +5154,7 @@ OS.flushMesaSceneRemoteSave = async function (woundEdit) {
   } finally {
     st._isFlushingSceneRemote = false;
   }
-};
+}
 
 OS.scheduleMesaSceneSave = function () {
   OS.persistMesaSceneImmediateLocal();
@@ -8005,9 +8039,9 @@ OS.saveMesaNpcsRemote = async function () {
   var res = await client
     .from("mesas")
     .update({ npcs_mesa: payload })
-    .eq("id", st.mesaId);
-  if (res && res.error) {
-    console.error("[saveMesaNpcsRemote] Erro ao salvar npcs_mesa:", res.error);
+    .eq("id", st.mesaId).select("id").maybeSingle();
+  if (!res?.data?.id || res.error) {
+    console.error("[saveMesaNpcsRemote] Gravação sem confirmação");
     return false;
   }
   return true;
@@ -9243,7 +9277,7 @@ OS.saveActiveGmEditedSheet = function (stateArg) {
           npcItem.updatedAt = new Date().toISOString();
           OS.renderMesaNpcsList();
           if (OS.renderMesaFloatingPopups) OS.renderMesaFloatingPopups();
-          await OS.saveMesaNpcsRemote();
+          if (!(await OS.saveMesaNpcsRemote())) return null;
           return npcItem;
         }
         return null;
@@ -9341,7 +9375,7 @@ OS.saveActiveGmEditedSheet = function (stateArg) {
       return savedRow;
     });
 
-  return gmSheetSaveChain;
+  return observeSave("editor/" + sheetKey(), gmSheetSaveChain, Boolean);
 };
 
 OS.closeMesaSheetEditor = async function () {
@@ -9398,10 +9432,10 @@ OS.onStandaloneFreeEditClosed = async function () {
 
 // Hook chamado automaticamente em OS.saveToStorage()
 OS.onSheetSavedHook = async function (state) {
-  if (OS.isReadOnlySheet) return;
+  if (OS.isReadOnlySheet) return true;
   if (OS.activeMesaState && OS.activeMesaState.gmEditingSheet) {
     if (OS.activeMesaState.gmEditingSheet.mode !== "player-readonly") {
-      await OS.saveActiveGmEditedSheet(state);
+      return !!(await OS.saveActiveGmEditedSheet(state));
     }
   } else if (
     OS.activeMesaState &&
@@ -9424,11 +9458,12 @@ OS.onSheetSavedHook = async function (state) {
           .eq("nome_personagem", state.nome)
           .limit(1);
         var res = await q;
-        if (res && Array.isArray(res.data) && res.data.length) {
+        if (res?.error || !Array.isArray(res?.data)) return false;
+        if (res.data.length) {
           var row = res.data[0];
           var copyState = deepClone(state);
           if (row.mesa_id) copyState.mesa_id = row.mesa_id;
-          if (row.mesa_id || copyState.versao6B != null) { OS.showToast?.("Salve a ficha vinculada pela mesa.","error"); return; }
+          if (row.mesa_id || copyState.versao6B != null) { OS.showToast?.("Salve a ficha vinculada pela mesa.","error"); return false; }
           const saved = await client
             .from("fichas")
             .update({
@@ -9437,14 +9472,17 @@ OS.onSheetSavedHook = async function (state) {
               dados: copyState,
               updated_at: new Date().toISOString()
             })
-            .eq("id", row.id);
+            .eq("id", row.id).select("id").maybeSingle();
           if (saved.error) OS.showToast?.(saved.error.message,"error");
+          return !saved.error && saved.data?.id === row.id;
         }
       } catch (e) {
         OS.showToast?.("Falha ao sincronizar a ficha.","error");
+        return false;
       }
-    }
+    } else if (state.mesa_id || OS.isAuthenticated?.()) return false;
   }
+  return true;
 };
 
 /* ─── 5. Modal de Bestiário & Meus NPCs (#bestiario-modal) ───── */

@@ -19,6 +19,7 @@ OS.clearAuthSession = function () {
   OS.activeCharacterFilename = null;
   OS.activeCharacterName = null;
   if (OS.saveTimer) clearTimeout(OS.saveTimer);
+  OS.saveTimer = null;
   if (OS.closeAllGmPopups) OS.closeAllGmPopups();
   if (OS.clearMesaNotes) OS.clearMesaNotes();
   if (OS.clearXerife6B) OS.clearXerife6B();

@@ -22,8 +22,12 @@ const test=async function(){
   const scene=tokens.map(t=>({instanceId:t.owner_ref,name:t.display_name,data:{iniciativa:t.iniciativa}}));
   const snapshot=()=>({mapa:clone(maps.find(m=>m.id===flag)),tokens:tokens.filter(t=>t.mapa_id===flag).map(t=>({...clone(t),token_id:t.id})),revisao:revision});
   const handlers=[];
+  OS.getCurrentUserId=async()=>st.currentUserId;
+  OS.loadMesaFeedEvents=async()=>{};
   const client={from(table){const filters={};const q={select(){return q;},eq(k,v){filters[k]=v;return q;},order(){return q;},single(){return q;},then(resolve){queries.push({table,...filters});resolve({data:table==='mesas'?{mapas:clone(maps),mapa_ativo_jogadores_id:flag}:clone(tokens.filter(t=>Object.entries(filters).every(([k,v])=>t[k]===v)))});}};return q;},
    rpc:async(name,args)=>{
+    if(name==='listar_mesas_acessiveis')return {data:[{id:room,mestre_id:'gm'}]};
+    if(name==='ler_municao_sobrenatural')return {data:[]};
     if(name==='obter_mapa_publico'){if(defer){const d=defer;defer=null;return await d;}return {data:snapshot()};}
     if(name!=='gerenciar_mapas')throw Error('RPC inesperada '+name);
     mutations++;let map=maps.find(m=>m.id===args.p_mapa_id),id=args.p_mapa_id;
@@ -36,7 +40,7 @@ const test=async function(){
    storage:{from(){return {download:async key=>blobs.has(key)?{data:blobs.get(key)}:{error:{message:'Arquivo ausente'}},
     upload:async(key,file,opts)=>{uploads.push({key,opts});blobs.set(key,file);return {data:{path:key}};},
     list:async()=>{lists++;return {data:[]};},remove:async()=>{removals++;return {data:[]};}};}},
-   channel(){return {on(type,filter,fn){handlers.push({filter,fn});return this;},subscribe(){return this;}}},removeChannel(){}};
+   channel(){return {on(type,filter,fn){handlers.push({filter,fn});return this;},subscribe(callback){callback('SUBSCRIBED');return this;}}},removeChannel(){}};
   OS.getSupabaseClient=()=>client;OS.renderMesaPlayersCards=()=>{};OS.loadMesaCombat=async()=>{};OS.renderMesaSceneCards=()=>{};
   Object.assign(st,{mesaId:room,isMestre:true,currentUserId:'gm',sceneCreatures:clone(scene),mapas:clone(maps),playerMapId:flag});
   OS.bindMapCameraEvents();OS.bindMesaMapEvents();
@@ -70,6 +74,9 @@ const test=async function(){
   check(document.querySelectorAll('.mesa-map-tab').length===4&&!OS.$('mesa-map-tabs').textContent.includes('Adicionar mapa'),'quarta aba remove botão de adição');
   OS.clearMesaMaps();Object.assign(st,{mesaId:room,isMestre:false,currentUserId:'player',pendingLocalTokenUpdates:{}});flag='map1';
   await OS.loadMesaMapView();OS.subscribeMesaRealtimeChannel(room);
+  await tick();
+  handlers.find(h=>!h.filter.table).fn({extension:'postgres_changes',status:'ok'});
+  await tick();
   check(OS.$('mesa-map-tabs').hidden&&OS.$('mesa-map-tabs').children.length===0&&st.mapas.length===1,'Jogador não recebe/renderiza seletor ou mapas de preparação');
   check(!handlers.some(h=>h.filter.table==='mesa_tokens'),'Jogador não assina DELETE bruto de tokens que ignora RLS');
   const signal=handlers.find(h=>h.filter.table==='mesa_mapa_sinais');check(signal&&signal.filter.filter==='mesa_id=eq.'+room,'Jogador assina sinal seguro da própria mesa');
@@ -87,10 +94,12 @@ const test=async function(){
   client.auth={getSession:()=>new Promise(resolve=>{resolveSession=resolve;})};
   client.realtime={setAuth:async token=>{authenticated=token==='test-jwt';}};
   client.channel=()=>({on(){return this;},subscribe(callback){joins++;callback('SUBSCRIBED');return this;}});
-  OS.refreshMesaStageAndTokens=async()=>{resyncs++;};OS.loadMesaFeedEvents=async()=>{};
+  const readAccess=OS.readAccessibleMesa;
+  OS.readAccessibleMesa=async id=>{resyncs++;return readAccess(id);};
   OS.subscribeMesaRealtimeChannel(room);
   check(joins===0,'assinatura aguarda sessão antes de conectar');
-  resolveSession({data:{session:{access_token:'test-jwt'}}});await tick();await tick();
+  await tick();
+  resolveSession({data:{session:{access_token:'test-jwt',user:{id:'player'}}}});await tick();await tick();
   check(authenticated&&joins===1,'JWT configurado antes de assinar Realtime');
   check(resyncs===1,'primeira assinatura também reconcilia mudanças ocorridas durante conexão');
   OS.clearMesaMaps();check(!st.activeMapId&&st.mapas.length===0&&!st._mapBlobUrl,'sair limpa mapas, tokens e URLs temporárias');

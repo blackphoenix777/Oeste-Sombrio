@@ -1,174 +1,202 @@
-/**
- * Oeste Sombrio - Auto-updater helper (Tauri v2)
- */
 import { OS } from "./app.js";
+import { updaterBridge } from "./updatePlugin.js";
+import { createUpdateDialog } from "./updateDialog.js";
+import { atRest, confirmSaves, assertSafe } from "./updateSafety.js";
 
-/**
- * Verifica se há atualizações disponíveis no GitHub Releases.
- * @param {Object} [options]
- * @param {boolean} [options.silent=false] Se true, não exibe alertas caso já esteja atualizado ou ocorra erro de rede.
- */
-OS.checkForUpdates = async function (options = { silent: false }) {
-  const silent = !!(options && options.silent);
-  const tauri = typeof window !== "undefined" ? window.__TAURI__ : null;
+const bridge = /Windows/i.test(navigator.userAgent) && updaterBridge(window.__TAURI__);
+const transitions = {
+  idle: ["checking", "awaitingRestart"],
+  checking: ["current", "available", "failed"],
+  available: ["downloading", "failed"],
+  downloading: ["verifying", "failed"],
+  verifying: ["saving", "failed"],
+  saving: ["ready", "failed"],
+  ready: ["installing", "failed"],
+  installing: ["awaitingRestart", "failed"],
+  awaitingRestart: ["reopened", "failed"]
+};
 
-  if (!tauri || !tauri.core || typeof tauri.core.invoke !== "function") {
-    if (!silent) {
-      console.log("[Updater] O auto-updater só está disponível no aplicativo Desktop (Tauri).");
-      if (typeof OS.showToast === "function") {
-        OS.showToast("Auto-updater disponível apenas no aplicativo Desktop.", "info");
-      }
+// One machine per attempt. A retry always starts with fresh native resources.
+function machine(dialog) {
+  let phase = "idle";
+  return {
+    get phase() { return phase; },
+    move(next, ...args) {
+      if (!transitions[phase]?.includes(next)) throw Error("Invalid updater transition");
+      phase = next;
+      return dialog.render(next, ...args);
+    },
+    silentCheck() {
+      if (phase !== "idle") throw Error("Already checking");
+      phase = "checking";
     }
-    return null;
-  }
+  };
+}
 
-  let currentVersion = "desconhecida";
+const paint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+async function download(update, dialog, state) {
+  let open = true, started = false, finished = false, invalid = false;
+  let received = 0, total, signal, timer, frame;
+  const end = new Promise(resolve => { signal = resolve; });
+  function event({ event, data }) {
+    if (!open || finished || invalid) return;
+    if (event === "Started" && !started) {
+      started = true;
+      total = data?.contentLength || undefined;
+      if (total && (!Number.isSafeInteger(total) || total < 0)) invalid = true;
+      else dialog.progress(0, total);
+    } else if (event === "Progress" && started) {
+      const n = data?.chunkLength;
+      if (!Number.isSafeInteger(n) || n < 0 || !Number.isSafeInteger(received + n) ||
+          (total && received + n > total)) { invalid = true; return; }
+      received += n;
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = null;
+        if (open && !finished) dialog.progress(received, total);
+      });
+    } else if (event === "Finished" && started) {
+      finished = true;
+      dialog.progress(received, total);
+      state.move("verifying", update);
+      signal();
+    } else invalid = true;
+  }
   try {
-    if (tauri.app && typeof tauri.app.getVersion === "function") {
-      currentVersion = await tauri.app.getVersion();
+    // Native verification can reject *after* the final transfer event.
+    await update.download(event, { timeout: 600000 });
+    if (!finished && !invalid) {
+      // IPC completion and the last Channel message can be delivered out of order.
+      await Promise.race([end, new Promise(resolve => { timer = setTimeout(resolve, 5000); })]);
     }
-  } catch (verErr) {
-    console.warn("[Updater] Não foi possível obter a versão atual via app.getVersion():", verErr);
+    if (invalid || !finished || !received || (total && total !== received)) throw Error("Incomplete");
+    await paint();
+  } finally {
+    open = false;
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
   }
+}
 
-  console.log(`[Updater] Iniciando verificação de atualizações (versão atual: v${currentVersion}, silent: ${silent})...`);
+function failure(phase, error) {
+  if (error?.message === "Unknown transport")
+    return "Uma operação remota ficou sem resposta conclusiva. Confira a sincronização dos dados antes de fechar o aplicativo. A atualização está bloqueada nesta sessão.";
+  if (/signature|minisign|pubkey|base64/i.test(String(error)))
+    return "Assinatura inválida ou ilegível. O pacote foi recusado. Confira a publicação oficial.";
+  if (phase === "saving" || phase === "ready")
+    return "Há dados ou operações sem confirmação. Confira o armazenamento, salve a ficha ou reconcilie a mesa e tente de novo pelo menu.";
+  if (phase === "installing")
+    return "Não foi possível iniciar a instalação. Confira o espaço em disco e os avisos do Windows antes de tentar novamente.";
+  if (phase === "available")
+    return "Não foi possível proteger a atualização. Termine as operações abertas e tente novamente pelo menu.";
+  if (/timeout|timed out/i.test(String(error))) return "Tempo de conexão esgotado. Verifique sua rede.";
+  if (phase === "checking") return "Não foi possível consultar a versão disponível. Verifique sua conexão.";
+  return "Download interrompido ou pacote incompleto. Verifique a conexão e tente novamente.";
+}
 
-  let updateObj = null;
-
+async function attempt(dialog, silent) {
+  const state = machine(dialog);
+  let update, guarded = false, recorded = false;
   try {
-    const updaterPlugin = tauri.updater;
-    const invoke = tauri.core.invoke;
-
-    if (updaterPlugin && typeof updaterPlugin.check === "function") {
-      updateObj = await updaterPlugin.check();
-    } else {
-      // Fallback caso o objeto global window.__TAURI__.updater não esteja exposto
-      const metadata = await invoke("plugin:updater|check", {});
-      if (metadata && metadata.version) {
-        updateObj = {
-          rid: metadata.rid,
-          available: true,
-          currentVersion: metadata.currentVersion || currentVersion,
-          version: metadata.version,
-          date: metadata.date,
-          body: metadata.body,
-          rawJson: metadata.rawJson,
-          async downloadAndInstall(onEvent) {
-            if (typeof tauri.core.Channel !== "function") {
-              throw new Error("Canal IPC (Channel) do Tauri não disponível para download_and_install.");
-            }
-            const channel = new tauri.core.Channel();
-            if (typeof onEvent === "function") {
-              channel.onmessage = onEvent;
-            }
-            await invoke("plugin:updater|download_and_install", {
-              onEvent: channel,
-              rid: metadata.rid
-            });
-          },
-          async close() {
-            await invoke("plugin:resources|close", { rid: metadata.rid }).catch(() => {});
-          }
-        };
-      }
+    if (silent) state.silentCheck();
+    else state.move("checking");
+    update = await bridge.check();
+    if (!update) {
+      if (!silent) await state.move("current");
+      return false;
     }
-
-    if (!updateObj || !updateObj.version) {
-      console.log("[Updater] Nenhuma atualização disponível.");
-      if (!silent && typeof OS.showToast === "function") {
-        OS.showToast(`O Dark West já está na versão mais recente (v${currentVersion}).`, "info");
-      }
-      return null;
+    if (!update.version || update.currentVersion !== await bridge.version()) throw Error("Invalid version");
+    if (!atRest()) {
+      if (!silent) await state.move("failed", update, "Volte ao menu após concluir a operação em andamento.");
+      return false;
     }
-
-    const detectedCurrent = updateObj.currentVersion || currentVersion;
-    const notesBlock = updateObj.body && String(updateObj.body).trim()
-      ? `\n\nNovidades:\n${String(updateObj.body).trim()}`
-      : "";
-
-    console.log(`[Updater] Nova atualização encontrada: v${updateObj.version} (atual: v${detectedCurrent}).`);
-
-    const confirmUpdate = window.confirm(
-      `Nova versão disponível: v${updateObj.version}!\nVersão atual: v${detectedCurrent}${notesBlock}\n\nDeseja baixar e instalar a atualização agora?`
-    );
-
-    if (!confirmUpdate) {
-      console.log("[Updater] Atualização adiada pelo usuário.");
-      if (typeof updateObj.close === "function") {
-        await updateObj.close().catch(() => {});
-      }
-      return null;
+    if (!await state.move("available", update)) return false;
+    if (!atRest()) throw Error("Busy");
+    guarded = true;
+    await bridge.guard(true);
+    state.move("downloading", update);
+    await paint();
+    await download(update, dialog, state);
+    state.move("saving", update);
+    await paint();
+    await confirmSaves();
+    state.move("ready", update);
+    await bridge.receipt(update.version);
+    recorded = true;
+    await paint();
+    assertSafe();
+    state.move("installing", update);
+    // No intervening await between the last safety check and native handoff.
+    await update.install({ restartAfterInstall: true });
+    // Windows normally exits inside install(). A return is not proof of success.
+    state.move("awaitingRestart", update);
+    await bridge.guard(false);
+    guarded = false;
+    await state.move("failed", update, "O instalador retornou sem confirmar a reabertura. Aguarde o término e confira a versão antes de atualizar novamente.");
+    return false;
+  } catch (error) {
+    if (guarded) {
+      await bridge.guard(false, state.phase === "installing").catch(() => {});
+      guarded = false;
     }
-
-    if (typeof OS.showToast === "function") {
-      OS.showToast(`Baixando atualização v${updateObj.version}...`, "info");
-    }
-
-    let contentLength = 0;
-    let downloaded = 0;
-    let lastLoggedPct = -1;
-
-    await updateObj.downloadAndInstall((event) => {
-      if (!event || !event.event) return;
-      switch (event.event) {
-        case "Started":
-          contentLength = (event.data && event.data.contentLength) || 0;
-          downloaded = 0;
-          console.log(`[Updater] Download iniciado (tamanho total: ${contentLength ? contentLength + " bytes" : "desconhecido"}).`);
-          break;
-        case "Progress":
-          downloaded += (event.data && event.data.chunkLength) || 0;
-          if (contentLength > 0) {
-            const pct = Math.min(100, Math.floor((downloaded / contentLength) * 100));
-            if (pct >= lastLoggedPct + 20 || pct === 100) {
-              lastLoggedPct = pct;
-              console.log(`[Updater] Progresso do download: ${pct}% (${downloaded}/${contentLength} bytes).`);
-            }
-          } else {
-            console.log(`[Updater] Baixando... ${downloaded} bytes recebidos.`);
-          }
-          break;
-        case "Finished":
-          console.log("[Updater] Download concluído. Iniciando instalação...");
-          if (typeof OS.showToast === "function") {
-            OS.showToast("Download concluído! Instalando atualização...", "info");
-          }
-          break;
-      }
-    });
-
-    console.log("[Updater] Atualização baixada e instalação iniciada com sucesso.");
-    alert("Atualização instalada com sucesso! O aplicativo será reiniciado para aplicar a nova versão.");
-    return updateObj;
-  } catch (err) {
-    console.warn("[Updater] Falha ao verificar/instalar atualização:", err);
-    if (updateObj && typeof updateObj.close === "function") {
-      await updateObj.close().catch(() => {});
-    }
-    if (!silent && typeof OS.showToast === "function") {
-      const errMsg = String((err && err.message) || err || "");
-      const lower = errMsg.toLowerCase();
-      let friendlyMsg;
-      if (
-        lower.includes("404") ||
-        lower.includes("not found") ||
-        lower.includes("valid release") ||
-        lower.includes("could not fetch a valid release")
-      ) {
-        friendlyMsg = "Nenhuma release publicada encontrada no GitHub (latest.json ausente / 404).";
-      } else if (
-        lower.includes("network") ||
-        lower.includes("timeout") ||
-        lower.includes("dns") ||
-        lower.includes("connect") ||
-        lower.includes("reqwest")
-      ) {
-        friendlyMsg = "Não foi possível conectar ao servidor de atualizações. Verifique sua conexão.";
-      } else {
-        friendlyMsg = "Falha ao checar atualizações: " + errMsg;
-      }
-      OS.showToast(friendlyMsg, "error");
-    }
-    return null;
+    if (recorded) await bridge.receipt().catch(() => {});
+    if (silent && state.phase === "checking") return false;
+    const retry = error?.message !== "Unknown transport" &&
+      !["saving", "ready", "available", "awaitingRestart"].includes(state.phase);
+    return await state.move("failed", update, failure(state.phase, error), retry);
+  } finally {
+    if (guarded) await bridge.guard(false).catch(() => {});
+    if (update) await update.close().catch(() => {});
   }
+}
+
+let running, scheduled;
+function exclusive(action) {
+  if (running) return running;
+  running = Promise.resolve().then(action).catch(() => {
+    window.alert("Não foi possível confirmar a atualização. Confira a versão no menu antes de tentar de novo.");
+  }).finally(() => { running = null; });
+  return running;
+}
+
+OS.checkForUpdates = function ({ silent = false } = {}) {
+  clearTimeout(scheduled);
+  return exclusive(async () => {
+    if (silent && (!bridge || !atRest())) return;
+    const dialog = createUpdateDialog();
+    try {
+      if (!bridge || !atRest()) {
+        await dialog.render("failed", null, bridge
+          ? "Conclua a edição e volte ao menu para atualizar."
+          : "Atualizações disponíveis no aplicativo para Windows.");
+        return;
+      }
+      while (await attempt(dialog, silent)) silent = false;
+    } finally {
+      dialog.close();
+    }
+  });
+};
+
+OS.startUpdater = function () {
+  if (!bridge) return;
+  return exclusive(async () => {
+    await bridge.guard(false);
+    const version = await bridge.version();
+    const expected = await bridge.receipt();
+    if (expected === null) {
+      scheduled = setTimeout(() => OS.checkForUpdates({ silent: true }), 3000);
+      return;
+    }
+    const dialog = createUpdateDialog();
+    const state = machine(dialog);
+    try {
+      state.move("awaitingRestart", { version: expected });
+      if (version === expected) await state.move("reopened", { version });
+      else await state.move("failed", { version },
+        "A versão aberta difere da esperada. A instalação pode ter sido cancelada ou interrompida. Aguarde seu término, confira a versão e só então tente novamente pelo menu.");
+    } finally {
+      dialog.close();
+    }
+  });
 };

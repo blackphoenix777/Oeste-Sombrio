@@ -1,6 +1,9 @@
 import { OS } from "./app.js";
 
 var notebook = null;
+OS.hasPendingMesaNotes = function () {
+  return !!(notebook && (notebook.saving || notebook.error || notebook.conflict || notebook.saved !== notebook.edit));
+};
 function element(tag, cls, text) {
   var el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el;
 }

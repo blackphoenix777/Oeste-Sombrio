@@ -42,6 +42,7 @@ OS.processMesaDeliveries = function () {
       if (ack.error) throw ack.error;
       if (current()) OS.showMesaToast("O Mestre concedeu a você: " + (delivery.item_data.nome || delivery.item_data.name) + " x" + delivery.quantidade + "!");
     }
+    if (current()) st.deliveryError = null;
   })().catch(function (error) {
     console.warn("[entregas]", error.message);
     if (current() && st.deliveryError !== error.message) OS.showMesaToast(error.message, true);

@@ -168,18 +168,11 @@ w.loadEquipCatalog = OS.loadEquipCatalog;
 w.getEquipCatalogEntry = OS.getEquipCatalogEntry;
 w.getCreature6BDisplayInfo = OS.getCreature6BDisplayInfo;
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", function () {
-    OS.init();
-    setTimeout(() => {
-      if (typeof OS.checkForUpdates === "function") OS.checkForUpdates({ silent: true });
-    }, 3000);
-  });
-} else {
+function start() {
   OS.init();
-  setTimeout(() => {
-    if (typeof OS.checkForUpdates === "function") OS.checkForUpdates({ silent: true });
-  }, 3000);
+  OS.startUpdater();
 }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+else start();
 
 export { OS };

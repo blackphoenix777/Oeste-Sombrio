@@ -2,6 +2,7 @@
  * Tela inicial — Navegação em Abas ("Mesas" / "Fichas") e Gerenciador de Personagens
  */
 import { OS } from "./app.js";
+import { observeSave } from "./updateSafety.js";
 
 // Aba ativa da página inicial (rota padrão pós-login: "mesas")
 OS.activeHomeTab = "mesas";
@@ -585,6 +586,7 @@ OS.createNewCharacter = async function (options) {
               OS.activeMesaState.playerFichaId =
                 (upd && upd.data && upd.data.id) || targetFichaId;
             }
+            return !upd?.error && upd?.data?.id === targetFichaId;
           } else {
             var ins = await client
               .from("fichas")
@@ -603,6 +605,7 @@ OS.createNewCharacter = async function (options) {
                 OS.activeMesaState.playerFichaId = ins.data.id;
               }
             }
+            return !ins?.error && !!ins?.data?.id;
           }
         })();
 
@@ -610,7 +613,7 @@ OS.createNewCharacter = async function (options) {
           OS.activeMesaState._pendingPlayerSheetUpsert = upsertPromise;
         }
         try {
-          await upsertPromise;
+          await observeSave("link/" + mesaId + "/" + filename, upsertPromise);
         } finally {
           if (OS.activeMesaState) {
             OS.activeMesaState._pendingPlayerSheetUpsert = null;

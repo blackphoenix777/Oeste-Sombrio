@@ -2,6 +2,7 @@
  * Gerenciamento de personagens (Tauri + fallback localStorage)
  */
 import { OS } from "./app.js";
+import { observeSave } from "./updateSafety.js";
 
 OS.activeCharacterFilename = null;
 OS.activeCharacterName = null;
@@ -11,7 +12,11 @@ OS.isTauri = function () {
 };
 
 OS.invokeTauri = function (cmd, args) {
-  return window.__TAURI__.core.invoke(cmd, args || {});
+  const request = window.__TAURI__.core.invoke(cmd, args || {});
+  if (cmd === "save_character" || cmd === "delete_character") {
+    return observeSave("file/" + args.filename, request, () => true);
+  }
+  return request;
 };
 
 OS.toCharacterFilename = function (name) {

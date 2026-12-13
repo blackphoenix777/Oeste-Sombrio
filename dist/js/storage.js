@@ -2,6 +2,7 @@
  * Persistência localStorage
  */
 import { OS } from "./app.js";
+import { observeSave, sheetKey, cacheResult } from "./updateSafety.js";
 
 OS.freeEdit = false;
 OS.activeSheetTipo = null;
@@ -127,7 +128,13 @@ function showPortraitFeedback(msg, isError, customFeedbackFn) {
   }
 }
 
-OS.uploadCharacterPortraitFile = async function (file, options) {
+OS.uploadCharacterPortraitFile = function (file, options) {
+  const request = uploadPortrait(file, options);
+  if (!file || file.size > 5 * 1024 * 1024 || (!options?.skipSheetApply && OS.isReadOnlySheet)) return request;
+  return observeSave("portrait/" + sheetKey(), request, Boolean);
+};
+
+async function uploadPortrait(file, options) {
   options = options || {};
   var customFb = typeof options.onFeedback === "function" ? options.onFeedback : null;
   if (!file) return null;
@@ -255,7 +262,7 @@ OS.uploadCharacterPortraitFile = async function (file, options) {
     }
   }
   return versionedUrl;
-};
+}
 
 OS.uploadCharacterPortrait = OS.uploadCharacterPortraitFile;
 
@@ -958,11 +965,15 @@ OS.collectState = function () {
 
   OS.saveToStorage = function () {
     if (OS.isReadOnlySheet) return false;
+    clearTimeout(OS.saveTimer);
+    OS.saveTimer = null;
+    const key = sheetKey();
     try {
       var state = OS.collectState();
       localStorage.setItem(OS.STORAGE_KEY, JSON.stringify(state));
+      cacheResult(key, true);
       if (OS.activeCharacterFilename && OS.persistActiveCharacter) {
-        OS.persistActiveCharacter().catch(function (err) {
+        observeSave("payload/" + key, OS.persistActiveCharacter()).catch(function (err) {
           console.error("character file:", err);
         });
       }
@@ -981,17 +992,18 @@ OS.collectState = function () {
           }
           return saved;
         });
-        OS._lastSheetSavePromise = pending;
+        OS._lastSheetSavePromise = observeSave(key, pending);
         return true;
       }
       if (typeof OS.onSheetSavedHook === "function") {
-        OS._lastSheetSavePromise = Promise.resolve(OS.onSheetSavedHook(state)).catch(function (err) {
+        OS._lastSheetSavePromise = observeSave(key, OS.onSheetSavedHook(state)).catch(function (err) {
           console.error("[onSheetSavedHook]", err);
         });
       }
       OS.setStatus("Salvo automaticamente", true);
       return true;
     } catch (err) {
+      cacheResult(key, false);
       OS.setStatus("Erro ao salvar — armazenamento cheio?", false);
       console.error("localStorage:", err);
       return false;
@@ -1003,6 +1015,7 @@ OS.collectState = function () {
     if (OS.saveTimer) clearTimeout(OS.saveTimer);
     OS.setStatus("Salvando…", false);
     OS.saveTimer = setTimeout(function () {
+      OS.saveTimer = null;
       OS.saveToStorage();
     }, OS.SAVE_DEBOUNCE_MS);
   };
