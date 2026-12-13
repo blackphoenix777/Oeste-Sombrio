@@ -20,8 +20,10 @@ OS.processMesaDeliveries = function () {
   var st = OS.activeMesaState;
   if (!st || st.isMestre || !st.playerFichaId || !st.mesaId) return Promise.resolve();
   if (st.deliveryTask) return st.deliveryTask;
+  if (OS.playerSaveBlocked?.()) return Promise.resolve();
+  const visit=OS.mesaSessionKey?.();
   var room = st.mesaId, ficha = st.playerFichaId, user = st.currentUserId;
-  function current() { return st.mesaId === room && st.playerFichaId === ficha && st.currentUserId === user && !st.isMestre; }
+  function current() { return visit===OS.mesaSessionKey?.() && st.mesaId === room && st.playerFichaId === ficha && st.currentUserId === user && !st.isMestre; }
   st.deliveryTask = (async function () {
     var client = OS.getSupabaseClient();
     var res = await client.from("itens_entregues_pendentes").select("*").eq("destinatario_user_id", user).eq("ficha_id", ficha).eq("entregue", false).order("created_at", { ascending: true });
@@ -37,7 +39,8 @@ OS.processMesaDeliveries = function () {
         OS.renderInventory();
       }
       // Persist receipt and item together before acknowledging. Retries reuse the same item ID.
-      if (!(await OS.saveActivePlayerMesaSheet())) throw Error("Não foi possível salvar a entrega. Ela será tentada novamente.");
+      if (!(await OS.saveActivePlayerMesaSheet())) throw Error("Entrega pendente. Confira a ficha e o salvamento antes de continuar.");
+      if (!current()) return;
       var ack = await client.rpc("confirmar_entrega_item", { p_entrega_id: delivery.id });
       if (ack.error) throw ack.error;
       if (current()) OS.showMesaToast("O Mestre concedeu a você: " + (delivery.item_data.nome || delivery.item_data.name) + " x" + delivery.quantidade + "!");
@@ -46,7 +49,7 @@ OS.processMesaDeliveries = function () {
   })().catch(function (error) {
     console.warn("[entregas]", error.message);
     if (current() && st.deliveryError !== error.message) OS.showMesaToast(error.message, true);
-    st.deliveryError = error.message;
+    if (current()) st.deliveryError = error.message;
   }).finally(function () { st.deliveryTask = null; });
   return st.deliveryTask;
 };

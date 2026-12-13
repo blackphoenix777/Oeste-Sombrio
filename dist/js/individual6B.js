@@ -41,14 +41,15 @@ OS.individual6BConnected = function () {
 function context() {
   const st = OS.activeMesaState;
   if (!st?.mesaId || !st.currentUserId || !st.playerFichaId || st.isMestre || st.gmEditingSheet || OS.isReadOnlySheet) return null;
-  return {room:st.mesaId, user:st.currentUserId, sheet:st.playerFichaId, st};
+  return {room:st.mesaId, user:st.currentUserId, sheet:st.playerFichaId, visit:OS.mesaSessionKey?.(), st};
 }
 const scope = c => pendingPrefix+[c.room,c.user,c.sheet].join(".")+".";
-const current = c => { const now=context(); return now && now.st===c.st && scope(now)===scope(c); };
+const current = c => { const now=context(); return now && now.st===c.st && now.visit===c.visit && scope(now)===scope(c); };
 
 function display(c, data, signalOnly=false) {
   if (!current(c) || !data || Number(data.versao6B || 0)<Number(c.st._ownPlayerSheetDados?.versao6B || 0)) return false;
-  const previous=c.st._ownPlayerSheetDados || {};
+  const snapshot=c.st._ownPlayerSheetDados || {};
+  const previous=OS.sheetSaveBaseline ? OS.sheetSaveBaseline(snapshot) : snapshot;
   if (Number(data.revisaoDinheiro||0)<Number(previous.revisaoDinheiro||0)) return false;
   const form=OS.collectState?.() || {};
   const merged={...data};
@@ -69,6 +70,22 @@ function display(c, data, signalOnly=false) {
   OS.renderMesaFloatingPopups?.();
   return true;
 }
+
+// A releitura do canal não inicia comandos nem registra iniciativa no servidor.
+OS.applyOwnMesaSnapshot = function (row) {
+  const c=context();
+  if (!c || active.has(scope(c)) || row.id!==c.sheet || row.usuario_id!==c.user ||
+      row.mesa_id!==c.room || !row.dados) return false;
+  const data={...row.dados,mesa_id:c.room,freeEdit:false};
+  const snapshot=c.st._ownPlayerSheetDados || {};
+  const previous=OS.sheetSaveBaseline ? OS.sheetSaveBaseline(snapshot) : snapshot;
+  if (JSON.stringify(previous)===JSON.stringify(data)) return true;
+  if (!display(c,data,true)) return false;
+  const name=data.nome || row.nome_personagem || "Personagem";
+  OS.activeCharacterName=name;
+  OS.activeCharacterFilename=OS.toCharacterFilename(name);
+  return true;
+};
 
 function knownFailure(e) {
   return ["42501","PT409","22023","55000","55P03","40001","PGRST202","42883","23514"].includes(e?.code);

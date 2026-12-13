@@ -9,7 +9,7 @@ async function run() {
   try {
     for (const name of ["config", "state", "ui", "dice", "modal", "cylinder", "skills", "combat", "storage",
       "equipment", "equipCatalog", "gameData", "catalogModal", "inventoryUI", "magiasUI", "characterManager",
-      "homeScreen", "mesaScreen", "mesaMaps", "turnTracker", "mesaTokenStatus", "mesaNotes", "mesaDeliveries"]) {
+      "individual6B", "homeScreen", "mesaScreen", "mesaMaps", "turnTracker", "mesaTokenStatus", "mesaNotes", "mesaDeliveries"]) {
       await import("/js/" + name + ".js");
     }
     const OS = window.OS, s = OS.activeMesaState;
@@ -28,7 +28,7 @@ async function run() {
             {id:"receipt", quantidade:2, item_data:{nome:"Caderno", group:"material",listId:"material"}}
           ]});
           if (table === "fichas") {
-            if (values && conflict) return resolve({data:null});
+            if (values && conflict) return resolve(conflict===true ? {data:null} : {error:{code:conflict},status:409});
             if (values) remote = { ...remote, ...structuredClone(values) };
             return resolve({data:structuredClone(remote)});
           }
@@ -85,6 +85,12 @@ async function run() {
     remote.dados.inventoryItems = confirmed;
     conflict=true;
     check(await OS.onSheetSavedHook(OS.collectState())===false,"ficha vinculada sem linha confirmada");
+    for (const code of ["55P03","PT409"]) {
+      conflict=code;
+      const draft=JSON.stringify(OS.collectInventoryState());
+      check(!await OS.onSheetSavedHook(OS.collectState()) && !await OS.leaveMesaScreen() &&
+        s.mesaId==="room" && JSON.stringify(OS.collectInventoryState())===draft, code+" mantém visita e rascunho");
+    }
     conflict=false;
     check(await OS.onSheetSavedHook(OS.collectState())===true,"ficha vinculada confirmada");
     OS.setCharacterMoney(52);
@@ -129,7 +135,7 @@ const html = fs.readFileSync(path.join(root,"index.html"),"utf8")
   .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"")
   .replace("</body>",'<pre id="result"></pre><script type="module">('+run.toString()+')();</script></body>');
 const server=http.createServer((req,res)=>{
-  if(req.url==="/test")return res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"connect-src 'self'; img-src 'self' data: blob:"}).end(html);
+  if(req.url==="/test")return res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:"}).end(html);
   const file=path.resolve(root,"."+req.url.split("?")[0]);
   if(!file.startsWith(root+path.sep)||file.endsWith("supabaseConfig.js")||!fs.existsSync(file))return res.writeHead(404).end();
   res.writeHead(200,{"Content-Type":file.endsWith(".js")?"text/javascript":file.endsWith(".css")?"text/css":"application/octet-stream"}).end(fs.readFileSync(file));

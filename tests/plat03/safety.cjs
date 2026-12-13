@@ -5,7 +5,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "plat03-safety-"));
-const server = http.createServer((request, response) => response.writeHead(503).end("{}"));
+const server = http.createServer((request, response) => request.url.endsWith("/locked")
+  ? response.writeHead(500).end('{"code":"55P03"}')
+  : response.writeHead(503).end("{}"));
 async function run() {
   fs.writeFileSync(path.join(dir, "package.json"), '{"type":"module"}');
   for (const name of ["app.js", "updateSafety.js"])
@@ -42,6 +44,12 @@ async function run() {
   localStorage["oeste.cena.pendente.a"] = "1";
   blocked();
   delete localStorage["oeste.cena.pendente.a"];
+  OS.activeMesaState = { _pendingPlayerSheetUpsert: Promise.resolve() };
+  blocked();
+  OS.activeMesaState = { deliveryTask: Promise.resolve() };
+  blocked();
+  OS.activeMesaState = { deliveryError: "receipt" };
+  blocked();
   OS.activeMesaState = { sceneVersionConflict: true };
   blocked();
   OS.activeMesaState = {};
@@ -51,6 +59,9 @@ async function run() {
   await request("listar_mesas_acessiveis");
   await confirmSaves();
   console.log("PASS GET and stable POST RPC do not poison session");
+  await request("locked");
+  await confirmSaves();
+  console.log("PASS explicit NOWAIT rejection distinguished from transport");
   await request("registrar_operacao");
   await assert.rejects(confirmSaves(), /Unknown/);
   await observeSave("unrelated", true);

@@ -62,8 +62,16 @@ export function observeFetch(input, options) {
     if (auth) return;
     // A fetch resolves at headers. Hold the barrier until the response body
     // is complete, without consuming the client's own stream.
+    if (result.status >= 500) {
+      // PostgREST may map a NOWAIT rollback to HTTP 500. Only the explicit
+      // database error on this project's REST endpoint proves rejection.
+      if (url.origin === new URL(OS.SUPABASE_URL).origin && url.pathname.startsWith("/rest/v1/")) {
+        const rejection = await result.clone().json();
+        if (rejection?.code === "55P03" || rejection?.code === "PT409") return;
+      }
+      throw Error("Indeterminate write");
+    }
     if (result.body) await result.clone().body.pipeTo(new WritableStream());
-    if (result.status >= 500) throw Error("Indeterminate write");
   }).then(done, () => {
     // A generic transport failure has no business key. Never infer its outcome
     // from some other request succeeding, and never replay a mutation here.

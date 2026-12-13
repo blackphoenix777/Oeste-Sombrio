@@ -475,6 +475,10 @@ OS.createNewCharacter = async function (options) {
   var mesaId = options.mesaId || null;
   var userId = options.userId || null;
   var existingFichaId = options.existingFichaId || null;
+  const visit=mesaId && OS.mesaSessionKey();
+  const current=()=>!mesaId || (visit && visit===OS.mesaSessionKey() &&
+    OS.activeMesaState.mesaId===mesaId && OS.activeMesaState.currentUserId===userId &&
+    !OS.activeMesaState.isMestre && OS.activeMesaState.playerFichaId===existingFichaId);
   var defaultName = options.defaultName ? String(options.defaultName).trim() : "";
 
   var name = window.prompt("Nome do personagem:", defaultName);
@@ -543,7 +547,10 @@ OS.createNewCharacter = async function (options) {
     OS.updateStatsFields(false);
     OS.updateReloadButtonState();
 
+    let creating=false;
     OS.openInitialSkillsModal(async function () {
+      if (!current() || creating) return;
+      creating=true;
       var state = OS.collectState();
       if (mesaId) {
         state.mesa_id = mesaId;
@@ -554,14 +561,21 @@ OS.createNewCharacter = async function (options) {
       if (mesaId && payload.meta) {
         payload.meta.mesa_id = mesaId;
       }
-      await OS.saveCharacterFile(filename, payload);
+      try {
+        await OS.saveCharacterFile(filename, payload);
+      } catch {
+        creating=false;
+        OS.showToast?.("Não foi possível salvar o arquivo local. Confira o armazenamento.","error");
+        return;
+      }
 
       if (mesaId) {
+        if (!current() || OS.activeMesaState._pendingPlayerSheetUpsert) return;
         var upsertPromise = (async function () {
           var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
           var uid =
             userId || (OS.getCurrentUserId ? await OS.getCurrentUserId() : null);
-          if (!client || !uid) return;
+          if (!client || !uid || !current()) return false;
           var targetFichaId =
             existingFichaId ||
             (OS.activeMesaState && OS.activeMesaState.playerFichaId) ||
@@ -571,7 +585,7 @@ OS.createNewCharacter = async function (options) {
           latestState.freeEdit = false;
 
           if (targetFichaId) {
-            var upd = await client
+            const update = client
               .from("fichas")
               .update({
                 nome_personagem: latestState.nome || name,
@@ -580,13 +594,12 @@ OS.createNewCharacter = async function (options) {
                 updated_at: new Date().toISOString()
               })
               .eq("id", targetFichaId)
-              .select("*")
-              .single();
-            if (OS.activeMesaState) {
-              OS.activeMesaState.playerFichaId =
-                (upd && upd.data && upd.data.id) || targetFichaId;
-            }
-            return !upd?.error && upd?.data?.id === targetFichaId;
+              .eq("usuario_id",uid).eq("mesa_id",mesaId);
+            const unchanged=options.originalUpdatedAt==null ? update.is("updated_at",null)
+              : update.eq("updated_at",options.originalUpdatedAt);
+            const upd=await unchanged.select("*").single();
+            if (!current() || upd.error || upd.data?.id!==targetFichaId || upd.data.usuario_id!==uid || upd.data.mesa_id!==mesaId) return false;
+            OS.activeMesaState._ownPlayerSheetDados=structuredClone(upd.data.dados);
           } else {
             var ins = await client
               .from("fichas")
@@ -599,23 +612,26 @@ OS.createNewCharacter = async function (options) {
               })
               .select("*")
               .single();
-            if (ins && ins.data) {
-              existingFichaId = ins.data.id;
-              if (OS.activeMesaState) {
-                OS.activeMesaState.playerFichaId = ins.data.id;
-              }
-            }
-            return !ins?.error && !!ins?.data?.id;
+            if (!current() || ins.error || !ins.data?.id || ins.data.usuario_id!==uid || ins.data.mesa_id!==mesaId) return false;
+            existingFichaId = ins.data.id;
+            OS.activeMesaState.playerFichaId = ins.data.id;
+            OS.activeMesaState._ownPlayerSheetDados=structuredClone(ins.data.dados);
           }
+          return true;
         })();
 
         if (OS.activeMesaState) {
           OS.activeMesaState._pendingPlayerSheetUpsert = upsertPromise;
         }
         try {
-          await observeSave("link/" + mesaId + "/" + filename, upsertPromise);
+          const saved=await observeSave("link/" + mesaId + "/" + filename, upsertPromise);
+          if (!current()) return;
+          if (!saved) {
+            OS.showToast?.("Criação não confirmada. Reabra a mesa para sincronizar.","error");
+            return;
+          }
         } finally {
-          if (OS.activeMesaState) {
+          if (OS.activeMesaState?._pendingPlayerSheetUpsert===upsertPromise) {
             OS.activeMesaState._pendingPlayerSheetUpsert = null;
           }
         }

@@ -964,7 +964,7 @@ OS.collectState = function () {
   };
 
   OS.saveToStorage = function () {
-    if (OS.isReadOnlySheet) return false;
+    if (OS.isReadOnlySheet || OS.applyingMesaSnapshot) return false;
     clearTimeout(OS.saveTimer);
     OS.saveTimer = null;
     const key = sheetKey();
@@ -980,13 +980,13 @@ OS.collectState = function () {
       var room = OS.activeMesaState;
       var sheetId = room && room.playerFichaId;
       if (sheetId && room.mesaId && !room.isMestre && typeof OS.onSheetSavedHook === "function") {
-        var mesaId = room.mesaId;
+        var mesaId = room.mesaId, visit = OS.mesaSessionKey?.();
         OS.setStatus("Salvando na mesa…", false);
         var pending = Promise.resolve(OS.onSheetSavedHook(state)).catch(function (err) {
           console.error("[onSheetSavedHook]", err);
           return false;
         }).then(function (saved) {
-          if (OS._lastSheetSavePromise === pending && OS.activeMesaState === room &&
+          if (visit === OS.mesaSessionKey?.() && OS._lastSheetSavePromise === pending && OS.activeMesaState === room &&
               room.mesaId === mesaId && room.playerFichaId === sheetId) {
             OS.setStatus(saved === true ? "Salvo na mesa" : "Salvamento na mesa não confirmado", saved === true);
           }
@@ -1011,11 +1011,17 @@ OS.collectState = function () {
   };
 
   OS.scheduleSave = function () {
-    if (OS.isReadOnlySheet) return;
+    if (OS.isReadOnlySheet || OS.applyingMesaSnapshot) return;
     if (OS.saveTimer) clearTimeout(OS.saveTimer);
     OS.setStatus("Salvando…", false);
+    const visit=OS.mesaSessionKey?.(), sheet=OS.activeMesaState?.playerFichaId;
     OS.saveTimer = setTimeout(function () {
       OS.saveTimer = null;
+      if (visit!==OS.mesaSessionKey?.() || sheet!==OS.activeMesaState?.playerFichaId) return;
+      if (OS.playerSaveBlocked?.()) {
+        OS.setStatus("Rascunho pendente. Revise antes de salvar.",false);
+        return;
+      }
       OS.saveToStorage();
     }, OS.SAVE_DEBOUNCE_MS);
   };
@@ -1113,7 +1119,7 @@ OS.collectState = function () {
     if (OS.updateBuffButtonUI) OS.updateBuffButtonUI();
     if (!isFree && OS.updateStatsFields) OS.updateStatsFields(false);
     try {
-      localStorage.removeItem(OS.STORAGE_KEY);
+      if (!OS.applyingMesaSnapshot) localStorage.removeItem(OS.STORAGE_KEY);
     } catch (e) {
       /* ignore */
     }
