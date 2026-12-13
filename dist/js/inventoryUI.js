@@ -2067,6 +2067,14 @@ OS.closeTransferModal = function () {
   if (overlay) overlay.classList.remove("open");
 };
 
+// The HUD needs the live inventory, but the optimistic save must compare
+// against the last confirmed inventory. Each server snapshot is a new object.
+const confirmedInventories = new WeakMap();
+OS.sheetSaveBaseline = function (snapshot) {
+  if (!confirmedInventories.has(snapshot)) return snapshot;
+  return { ...snapshot, inventoryItems: confirmedInventories.get(snapshot) };
+};
+
 OS.renderInventory = function () {
   if (
     OS.activeMesaState &&
@@ -2077,7 +2085,11 @@ OS.renderInventory = function () {
     if (!OS.activeMesaState._ownPlayerSheetDados || typeof OS.activeMesaState._ownPlayerSheetDados !== "object") {
       OS.activeMesaState._ownPlayerSheetDados = {};
     }
-    OS.activeMesaState._ownPlayerSheetDados.inventoryItems = OS.inventoryItems.slice();
+    const snapshot = OS.activeMesaState._ownPlayerSheetDados;
+    if (!confirmedInventories.has(snapshot)) {
+      confirmedInventories.set(snapshot, snapshot.inventoryItems);
+    }
+    snapshot.inventoryItems = OS.inventoryItems.slice();
     if (OS.activeMesaState.combateAtivo && OS.activeMesaState.combateAtivo.ativo && typeof OS.renderMesaCombat === "function") {
       OS.renderMesaCombat();
     }

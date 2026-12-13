@@ -957,7 +957,9 @@ OS.collectState = function () {
   };
 
   OS.saveToStorage = function () {
-    if (OS.isReadOnlySheet) return false;
+    if (OS.isReadOnlySheet || OS.applyingMesaSnapshot) return false;
+    clearTimeout(OS.saveTimer);
+    OS.saveTimer = null;
     try {
       var state = OS.collectState();
       localStorage.setItem(OS.STORAGE_KEY, JSON.stringify(state));
@@ -999,10 +1001,13 @@ OS.collectState = function () {
   };
 
   OS.scheduleSave = function () {
-    if (OS.isReadOnlySheet) return;
+    if (OS.isReadOnlySheet || OS.applyingMesaSnapshot) return;
     if (OS.saveTimer) clearTimeout(OS.saveTimer);
     OS.setStatus("Salvando…", false);
+    const visit=OS.mesaSessionKey?.(), sheet=OS.activeMesaState?.playerFichaId;
     OS.saveTimer = setTimeout(function () {
+      OS.saveTimer = null;
+      if (visit!==OS.mesaSessionKey?.() || sheet!==OS.activeMesaState?.playerFichaId) return;
       OS.saveToStorage();
     }, OS.SAVE_DEBOUNCE_MS);
   };
@@ -1100,7 +1105,7 @@ OS.collectState = function () {
     if (OS.updateBuffButtonUI) OS.updateBuffButtonUI();
     if (!isFree && OS.updateStatsFields) OS.updateStatsFields(false);
     try {
-      localStorage.removeItem(OS.STORAGE_KEY);
+      if (!OS.applyingMesaSnapshot) localStorage.removeItem(OS.STORAGE_KEY);
     } catch (e) {
       /* ignore */
     }
