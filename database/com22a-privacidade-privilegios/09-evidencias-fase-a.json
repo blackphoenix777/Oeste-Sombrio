@@ -1,0 +1,665 @@
+{
+  "projeto": "jxxhdqoyblykqiiyptsp",
+  "hora": "UTC",
+  "cli": "3.4.0",
+  "copia": {
+    "pg": "17.12",
+    "ro": "on",
+    "ref": "jxxhdqoyblykqiiyptsp",
+    "tls": true,
+    "utc": "2026-12-13T19:17:21.4698+00:00",
+    "path": "\"$user\", public",
+    "snapshot": "2838:2838:",
+    "bytes": 2859772,
+    "sha256": "b67f784aaab02218949bb9d06576f761306769443426c02e9c2fe977dc64d380",
+    "storage": "2026-12-13 19:17:32.686496+00",
+    "arquivos": [
+      {
+        "drive": "C",
+        "file": "db.dpapi",
+        "length": 2859990,
+        "sha256": "d201374c49f00f6abd7d4defc730852f651f64b1d2c0770f7816b5b3ef8fea78",
+        "readable": true
+      },
+      {
+        "drive": "C",
+        "file": "object-001.dpapi",
+        "length": 391414,
+        "sha256": "69438fda2b3da11c0faabe2e3644e8662584e68c36149b2a2f0381a41d67ebd8",
+        "readable": true
+      },
+      {
+        "drive": "C",
+        "file": "object-002.dpapi",
+        "length": 49526,
+        "sha256": "2e7db2de233e4e9935e3cc91d1d99853e69cc126f2180fdbc4da9b6f96381899",
+        "readable": true
+      },
+      {
+        "drive": "C",
+        "file": "object-003.dpapi",
+        "length": 2305974,
+        "sha256": "960305464c6d7b83f4da8b9d77cf9617b8aececbd922b1095bb596cfcf0d39d9",
+        "readable": true
+      },
+      {
+        "drive": "C",
+        "file": "object-004.dpapi",
+        "length": 50246,
+        "sha256": "c5d18217b1db58faf530c9e9eba6068328d1574c9ba15b8262b26a6f5e1e42c9",
+        "readable": true
+      },
+      {
+        "drive": "C",
+        "file": "object-005.dpapi",
+        "length": 134598,
+        "sha256": "9dd54dd8c3791f92a4ffc3302043cc94c39f40944908ae5d67f6c8b6cf64dc70",
+        "readable": true
+      },
+      {
+        "drive": "C",
+        "file": "object-006.dpapi",
+        "length": 584054,
+        "sha256": "20d0ba77f6c34e2f7723bb1433bef446a37b5d5734552f22858d73421864ee16",
+        "readable": true
+      },
+      {
+        "drive": "C",
+        "file": "manifest.dpapi",
+        "length": 3462,
+        "sha256": "0bde4839660c0ec002b615c72c880331e8dbcfd128019b5ee184cdd9ba11f151",
+        "readable": true
+      },
+      {
+        "drive": "F",
+        "file": "db.dpapi",
+        "length": 2859990,
+        "sha256": "d201374c49f00f6abd7d4defc730852f651f64b1d2c0770f7816b5b3ef8fea78",
+        "readable": true
+      },
+      {
+        "drive": "F",
+        "file": "object-001.dpapi",
+        "length": 391414,
+        "sha256": "69438fda2b3da11c0faabe2e3644e8662584e68c36149b2a2f0381a41d67ebd8",
+        "readable": true
+      },
+      {
+        "drive": "F",
+        "file": "object-002.dpapi",
+        "length": 49526,
+        "sha256": "2e7db2de233e4e9935e3cc91d1d99853e69cc126f2180fdbc4da9b6f96381899",
+        "readable": true
+      },
+      {
+        "drive": "F",
+        "file": "object-003.dpapi",
+        "length": 2305974,
+        "sha256": "960305464c6d7b83f4da8b9d77cf9617b8aececbd922b1095bb596cfcf0d39d9",
+        "readable": true
+      },
+      {
+        "drive": "F",
+        "file": "object-004.dpapi",
+        "length": 50246,
+        "sha256": "c5d18217b1db58faf530c9e9eba6068328d1574c9ba15b8262b26a6f5e1e42c9",
+        "readable": true
+      },
+      {
+        "drive": "F",
+        "file": "object-005.dpapi",
+        "length": 134598,
+        "sha256": "9dd54dd8c3791f92a4ffc3302043cc94c39f40944908ae5d67f6c8b6cf64dc70",
+        "readable": true
+      },
+      {
+        "drive": "F",
+        "file": "object-006.dpapi",
+        "length": 584054,
+        "sha256": "20d0ba77f6c34e2f7723bb1433bef446a37b5d5734552f22858d73421864ee16",
+        "readable": true
+      },
+      {
+        "drive": "F",
+        "file": "manifest.dpapi",
+        "length": 3462,
+        "sha256": "0bde4839660c0ec002b615c72c880331e8dbcfd128019b5ee184cdd9ba11f151",
+        "readable": true
+      }
+    ],
+    "manifesto_recuperacao": "23b9a3991b2ff5994dd0e9d7a695ccdb53845be3e0d7d460dc50940bbdd6ce4b",
+    "clone": {
+      "tabelas": 75,
+      "registros": 359,
+      "diferencas": 0,
+      "objetos": 6,
+      "bytes_objetos": 3514462
+    }
+  },
+  "origem": "2b8b1d335aa4b295b33fd6e8f6f26c002f337963653412b9285e3b85ede7b9e7",
+  "unidade_cli": "d175a246c188c0ffb70f610e2637ac0a8bc79cabbeb16860fd996aa88bf9667f",
+  "corte": {
+    "utc": "2026-12-13T19:21:55.653438",
+    "primario": true,
+    "tls": true,
+    "versao": "170012",
+    "atividade": {
+      "held": 0,
+      "waiting": 0
+    },
+    "vinculos": {
+      "vinculadas": 3,
+      "incompativeis": 0
+    },
+    "nomes_ocupados": [],
+    "versoes": [
+      "20261106000343",
+      "20261108013940",
+      "20261108022143",
+      "20261108025202",
+      "20261109160047",
+      "20261109171323",
+      "20261109223117",
+      "20261110010238",
+      "20261110105257",
+      "20261110110417",
+      "20261110184126",
+      "20261111103530",
+      "20261111151557",
+      "20261111163758",
+      "20261111164149",
+      "20261116210603",
+      "20261117151310",
+      "20261118101800",
+      "20261118153000",
+      "20261119145851",
+      "20261204235812",
+      "20261204235823",
+      "20261204235828",
+      "20261204235832",
+      "20261204235838",
+      "20261205000052",
+      "20261205000057",
+      "20261205000102",
+      "20261212013738",
+      "20261212013743",
+      "20261212013749",
+      "20261212013757",
+      "20261212013806",
+      "20261212013814",
+      "20261212013825"
+    ],
+    "historico": "116dc05e72ba0cd3163e250268d727b12bbd828aa6fbb572f444cb54d71a69a6"
+  },
+  "plano": [
+    "Target: project Oeste Sombrio (jxxhdqoyblykqiiyptsp) · production",
+    "Initialising login role...",
+    "DRY RUN: migrations will *not* be pushed to the database.",
+    "Would push these migrations:",
+    "• 20261213155349_com22a_a.sql",
+    "Finished supabase db push."
+  ],
+  "aplicacao": [
+    "2026-12-13T19:22:08.1913276Z",
+    "Target: project Oeste Sombrio (jxxhdqoyblykqiiyptsp) · production",
+    "Initialising login role...",
+    "Confirmed by --yes: Apply 1 migration on project Oeste Sombrio (jxxhdqoyblykqiiyptsp) · production",
+    "Applying migration 20261213155349_com22a_a.sql...",
+    "Finished supabase db push.",
+    "exit=0 fim=2026-12-13T19:22:12.1714429Z"
+  ],
+  "confirmacao": {
+    "qtd": 36,
+    "anteriores": "116dc05e72ba0cd3163e250268d727b12bbd828aa6fbb572f444cb54d71a69a6",
+    "nome": "com22a_a",
+    "n": 25,
+    "sha": "d1ba726d3518acc2f6ebde0ec63e75a0caf2abab16d73bb72f8241e91a5cecab",
+    "gatilhos": 8,
+    "utc": "2026-12-13 19:22:18.028397+00"
+  },
+  "catalogo": [
+    {
+      "grupo": "fn",
+      "antes": 255,
+      "depois": 258,
+      "menos": 0,
+      "mais": 3,
+      "fora": 0
+    },
+    {
+      "grupo": "acl",
+      "antes": 1830,
+      "depois": 1829,
+      "menos": 12,
+      "mais": 11,
+      "fora": 0
+    },
+    {
+      "grupo": "ext",
+      "antes": 6,
+      "depois": 6,
+      "menos": 0,
+      "mais": 0,
+      "fora": 0
+    },
+    {
+      "grupo": "idx",
+      "antes": 215,
+      "depois": 216,
+      "menos": 0,
+      "mais": 1,
+      "fora": 0
+    },
+    {
+      "grupo": "pol",
+      "antes": 37,
+      "depois": 37,
+      "menos": 0,
+      "mais": 0,
+      "fora": 0
+    },
+    {
+      "grupo": "pub",
+      "antes": 2,
+      "depois": 2,
+      "menos": 0,
+      "mais": 0,
+      "fora": 0
+    },
+    {
+      "grupo": "seq",
+      "antes": 1,
+      "depois": 1,
+      "menos": 1,
+      "mais": 1,
+      "fora": 2
+    },
+    {
+      "grupo": "trg",
+      "antes": 70,
+      "depois": 78,
+      "menos": 0,
+      "mais": 8,
+      "fora": 0
+    },
+    {
+      "grupo": "cons",
+      "antes": 277,
+      "depois": 284,
+      "menos": 0,
+      "mais": 7,
+      "fora": 0
+    },
+    {
+      "grupo": "event",
+      "antes": 7,
+      "depois": 7,
+      "menos": 0,
+      "mais": 0,
+      "fora": 0
+    },
+    {
+      "grupo": "roles",
+      "antes": 32,
+      "depois": 32,
+      "menos": 0,
+      "mais": 0,
+      "fora": 0
+    },
+    {
+      "grupo": "types",
+      "antes": 10,
+      "depois": 10,
+      "menos": 0,
+      "mais": 0,
+      "fora": 0
+    },
+    {
+      "grupo": "columns",
+      "antes": 662,
+      "depois": 664,
+      "menos": 0,
+      "mais": 2,
+      "fora": 0
+    },
+    {
+      "grupo": "members",
+      "antes": 25,
+      "depois": 25,
+      "menos": 0,
+      "mais": 0,
+      "fora": 0
+    },
+    {
+      "grupo": "defaults",
+      "antes": 24,
+      "depois": 24,
+      "menos": 0,
+      "mais": 0,
+      "fora": 0
+    },
+    {
+      "grupo": "seqowned",
+      "antes": 1,
+      "depois": 1,
+      "menos": 0,
+      "mais": 0,
+      "fora": 0
+    },
+    {
+      "grupo": "seqstate",
+      "antes": 1,
+      "depois": 1,
+      "menos": 1,
+      "mais": 1,
+      "fora": 2
+    },
+    {
+      "grupo": "pubtables",
+      "antes": 11,
+      "depois": 11,
+      "menos": 0,
+      "mais": 0,
+      "fora": 0
+    },
+    {
+      "grupo": "relations",
+      "antes": 77,
+      "depois": 78,
+      "menos": 1,
+      "mais": 2,
+      "fora": 0
+    },
+    {
+      "grupo": "namespaces",
+      "antes": 7,
+      "depois": 7,
+      "menos": 0,
+      "mais": 0,
+      "fora": 0
+    },
+    {
+      "grupo": "largeobjects",
+      "antes": 1,
+      "depois": 1,
+      "menos": 0,
+      "mais": 0,
+      "fora": 0
+    }
+  ],
+  "objetos": {
+    "fun": [
+      {
+        "sha": "dd95f1acfb9d24f6c502968fcf68c61469342d27823f6e63a276000af783e59b",
+        "dono": "postgres",
+        "proname": "com22a_agrupar",
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "prosecdef": true
+      },
+      {
+        "sha": "0ee6ca0ec81d180dcd42bfa62f5cddf1b86d2f2230b4e6547ed66ad6519a12e9",
+        "dono": "postgres",
+        "proname": "com22a_identidade",
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "prosecdef": true
+      },
+      {
+        "sha": "6bf7da536b13107ea592666455aa716c7138671c3cbe41b5f6bdcf6f7ecfe11a",
+        "dono": "postgres",
+        "proname": "com22a_sinal",
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "prosecdef": true
+      }
+    ],
+    "tg": [
+      {
+        "dep": true,
+        "rel": "public.mesa_combate_sinais",
+        "sha": "e9b9f3469b6547af149e019a70ef1f046571574395ba9af9686e519fa330ca39",
+        "tgname": "com22a_agrupar_revisao",
+        "proname": "com22a_agrupar",
+        "tgenabled": "O",
+        "tgdeferrable": false,
+        "tginitdeferred": false
+      },
+      {
+        "dep": true,
+        "rel": "public.fichas",
+        "sha": "6850008d4f43e139b2a71be4ac806f7c5f6e1f49614b58cce5e59484ee418cff",
+        "tgname": "com22a_ficha_edicao",
+        "proname": "com22a_sinal",
+        "tgenabled": "O",
+        "tgdeferrable": true,
+        "tginitdeferred": true
+      },
+      {
+        "dep": true,
+        "rel": "public.fichas",
+        "sha": "89472166284e6c876510105af31de0090a9fe619482f07f203566f4fef1ef705",
+        "tgname": "com22a_ficha_vinculo",
+        "proname": "com22a_sinal",
+        "tgenabled": "O",
+        "tgdeferrable": true,
+        "tginitdeferred": true
+      },
+      {
+        "dep": true,
+        "rel": "public.fichas",
+        "sha": "77a32d4b5b5c28995fedbd9254f4a8285b78fb4fc076cbb8b066ad639d348efb",
+        "tgname": "com22a_identidade",
+        "proname": "com22a_identidade",
+        "tgenabled": "O",
+        "tgdeferrable": false,
+        "tginitdeferred": false
+      },
+      {
+        "dep": true,
+        "rel": "public.membros_mesa",
+        "sha": "e1395db42a21b018b43aa84b6075bded5d293c3eb76f36194c45e20b1acde649",
+        "tgname": "com22a_membro",
+        "proname": "com22a_sinal",
+        "tgenabled": "O",
+        "tgdeferrable": true,
+        "tginitdeferred": true
+      },
+      {
+        "dep": true,
+        "rel": "public.membros_mesa",
+        "sha": "39e18601d88e014d813a9057620b4f36b57f8cf50c7280d523e2347608c5baaa",
+        "tgname": "com22a_membro_edicao",
+        "proname": "com22a_sinal",
+        "tgenabled": "O",
+        "tgdeferrable": true,
+        "tginitdeferred": true
+      },
+      {
+        "dep": true,
+        "rel": "public.mesa_combate_sinais",
+        "sha": "4870d9c2fde09ee261ba5c2c4a14a8cfbd7d52db1d71627e8b9ac178031f686c",
+        "tgname": "com22a_primeira_revisao",
+        "proname": "com22a_agrupar",
+        "tgenabled": "O",
+        "tgdeferrable": false,
+        "tginitdeferred": false
+      },
+      {
+        "dep": true,
+        "rel": "public.mesas",
+        "sha": "49c8bed8119ee26947a3a7ef9068ecbc00348bf6ab131e036b3a54857f881a31",
+        "tgname": "com22a_xerife",
+        "proname": "com22a_sinal",
+        "tgenabled": "O",
+        "tgdeferrable": true,
+        "tginitdeferred": true
+      }
+    ],
+    "acl": [
+      {
+        "exec": false,
+        "acesso": false,
+        "rolname": "anon"
+      },
+      {
+        "exec": false,
+        "acesso": false,
+        "rolname": "authenticated"
+      },
+      {
+        "exec": false,
+        "acesso": false,
+        "rolname": "service_role"
+      }
+    ],
+    "tab": {
+      "dono": "postgres",
+      "relacl": [
+        "postgres=arwdDxtm/postgres"
+      ],
+      "validadas": 2,
+      "relrowsecurity": true
+    }
+  },
+  "acessos": {
+    "priv": [
+      {
+        "op": false,
+        "orig": "anon",
+        "efetivo": null,
+        "rolname": "anon"
+      },
+      {
+        "op": false,
+        "orig": "authenticated",
+        "efetivo": [
+          "DELETE",
+          "INSERT",
+          "SELECT",
+          "UPDATE"
+        ],
+        "rolname": "authenticated"
+      }
+    ],
+    "publico": 0,
+    "colunas": 0,
+    "extra_fn": 0
+  },
+  "realtime": [
+    "eventos_mesa",
+    "fichas",
+    "itens_entregues_pendentes",
+    "mesa_6b_aberto",
+    "mesa_6b_instancia",
+    "mesa_combate_sinais",
+    "mesa_mapa_sinais",
+    "mesa_token_status",
+    "mesa_tokens",
+    "mesas"
+  ],
+  "publicacoes": [
+    {
+      "pubname": "supabase_realtime",
+      "pubdelete": true,
+      "pubinsert": true,
+      "pubupdate": true,
+      "pubviaroot": false,
+      "pubtruncate": true,
+      "puballtables": false
+    },
+    {
+      "pubname": "supabase_realtime_messages_publication",
+      "pubdelete": false,
+      "pubinsert": true,
+      "pubupdate": false,
+      "pubviaroot": true,
+      "pubtruncate": false,
+      "puballtables": false
+    }
+  ],
+  "teste": [
+    "2026-12-13T19:24:34.333Z auth 3",
+    "2026-12-13T19:24:34.997Z mestre 1",
+    "2026-12-13T19:24:35.282Z entrada 2",
+    "2026-12-13T19:24:35.580Z duas fichas 3",
+    "2026-12-13T19:24:35.861Z edicao 4",
+    "2026-12-13T19:24:36.008Z lista xerife 2",
+    "2026-12-13T19:24:36.382Z vinculo recusado 403 42501",
+    "2026-12-13T19:24:36.920Z desvinculo 5",
+    "2026-12-13T19:24:37.295Z revinculo 6",
+    "2026-12-13T19:24:37.909Z recibo 7",
+    "2026-12-13T19:24:38.264Z entrega idempotente e saldo",
+    "2026-12-13T19:24:38.516Z antes produtor historico 7",
+    "2026-12-13T19:24:38.774Z inicio historico 8",
+    "2026-12-13T19:24:39.160Z fim historico 9",
+    "2026-12-13T19:24:39.161Z fluxos OK",
+    "2026-12-13T19:24:39.291Z logout X",
+    "2026-12-13T19:24:39.439Z logout T",
+    "2026-12-13T19:24:39.564Z logout E",
+    "2026-12-13T19:25:04.428Z removido mesa_tokens",
+    "2026-12-13T19:25:04.679Z removido fichas",
+    "2026-12-13T19:25:04.924Z removido fichas",
+    "2026-12-13T19:25:05.536Z removido mesas",
+    "2026-12-13T19:25:06.009Z conta removida T",
+    "2026-12-13T19:25:06.479Z conta removida E",
+    "2026-12-13T19:25:06.960Z conta removida X"
+  ],
+  "apos_logout": {
+    "contas": 3,
+    "identidades": 3,
+    "sessoes": 0,
+    "ativos": 0,
+    "perfis": 3,
+    "mesas": 1,
+    "fichas": 2,
+    "vinculos": 2,
+    "tokens": 1,
+    "confirmadas": 1,
+    "entregas": 1,
+    "sinais": 1,
+    "marcas": 1,
+    "utc": "2026-12-13 19:24:52.437055+00"
+  },
+  "apos_limpeza": {
+    "contas": 0,
+    "identidades": 0,
+    "sessoes": 0,
+    "ativos": 0,
+    "perfis": 0,
+    "mesas": 0,
+    "fichas": 0,
+    "vinculos": 0,
+    "tokens": 0,
+    "confirmadas": 0,
+    "entregas": 0,
+    "sinais": 0,
+    "marcas": 0,
+    "utc": "2026-12-13 19:25:29.854109+00"
+  },
+  "final": {
+    "utc": "2026-12-13T19:25:30.495799",
+    "atividade": {
+      "held": 0,
+      "waiting": 0
+    },
+    "vinculos": {
+      "vinculadas": 3,
+      "incompativeis": 0
+    },
+    "historico": "ccb3b242252ac9dc8bff8736038d5fefc5fa974b88f00a383407992d0dc2c08b",
+    "rotinas": {
+      "h": "681395f0605c5190dc64a364c31c6302c83341c8a0c75bbb09ce2498b1a766de",
+      "qtd": 230,
+      "definidor": 139
+    },
+    "versoes": 36,
+    "dados_divergentes": [
+      "supabase_migrations.schema_migrations"
+    ],
+    "incremento_sequencia_auth": 3
+  }
+}

@@ -1,3 +1,5 @@
 02-proposta-migracao.sql text eol=lf
 evidencias-integracao-871ad2.json text eol=lf
 07-consolidacao-e-preparacao.md text eol=lf
+0[89]-* text eol=lf
+10-* text eol=lf
