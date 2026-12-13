@@ -1,0 +1,345 @@
+{
+  "commit": "98a677749c00011fedbbbc58798530ce04a290eb",
+  "tree": "3bcc156f573a5908b345cd76780f26da9797644c",
+  "historico_09": "ccb3b242252ac9dc8bff8736038d5fefc5fa974b88f00a383407992d0dc2c08b",
+  "ambiente": {
+    "node": "v24.12.0",
+    "rust": "1.95.0",
+    "cargo": "1.95.0",
+    "cli_tauri": "2.11.2",
+    "tauri": "2.12.5",
+    "updater": "2.14.1",
+    "target": "x86_64-pc-windows-msvc",
+    "jobs": 1,
+    "offline": true,
+    "locked": true
+  },
+  "build": {
+    "inicio": "2026-12-13T20:00:04.7000801Z",
+    "fim": "2026-12-13T20:22:04.3786776Z",
+    "segundos": 1319.6785975,
+    "exit": 0,
+    "entradas": 182
+  },
+  "pg": {
+    "pg": "17.12",
+    "cli": "3.4.0",
+    "inicio": "2026-12-13T20:04:31.319Z",
+    "runs": [
+      {
+        "via": "incremental",
+        "aplicadas": 35,
+        "saida": 0
+      },
+      {
+        "via": "incremental",
+        "aplicadas": 1,
+        "saida": 0
+      },
+      {
+        "via": "limpa",
+        "aplicadas": 36,
+        "saida": 0
+      }
+    ],
+    "guarda": "P0001",
+    "rollback": true,
+    "A": {
+      "version": "20261213155349",
+      "name": "com22a_a",
+      "n": 25,
+      "hash": "d1ba726d3518acc2f6ebde0ec63e75a0caf2abab16d73bb72f8241e91a5cecab"
+    },
+    "checks": {
+      "rows": [
+        {
+          "rolname": "anon",
+          "priv": null,
+          "opt": false
+        },
+        {
+          "rolname": "authenticated",
+          "priv": [
+            "DELETE",
+            "INSERT",
+            "SELECT",
+            "UPDATE"
+          ],
+          "opt": false
+        }
+      ],
+      "sig": {
+        "tg": 8,
+        "fn": 3,
+        "rls": 2,
+        "pol": 4
+      }
+    },
+    "final": "2026-12-13T20:04:47.713Z",
+    "antes": {
+      "relations": {
+        "n": 120,
+        "sha": "ce093437dbf2128443c01aa6e5eaf3b67a23e4adea4d472bd4ea88b167245ea6"
+      },
+      "columns": {
+        "n": 312,
+        "sha": "2634516f18e2921806401102d6d1c975c0314b2f59c8b3ee73b66d4385f4a93f"
+      },
+      "indexes": {
+        "n": 78,
+        "sha": "19d5ea641ca96403bfcf49e95ebebccc000e548e344a0b7890a1f56bcd913748"
+      },
+      "constraints": {
+        "n": 144,
+        "sha": "b98165d5d4c1d397af873ef649bdd8fa0a54ebc9f561155b6861d5de21b09340"
+      },
+      "functions": {
+        "n": 272,
+        "sha": "66fe1fcffeaaa1a84e9ae03aee6e6b366c8afd021653661ee02cc4164256c0f0"
+      },
+      "triggers": {
+        "n": 59,
+        "sha": "75b54d812caefc3b36f53f046f62bb512ec71407cb9e6b5aae89c1dc02399a2e"
+      },
+      "policies": {
+        "n": 37,
+        "sha": "539fcef1d10cd002951ad28d411ef5acb5d646f99dfd0f19d85cdc80a32bd945"
+      },
+      "schemas": {
+        "n": 7,
+        "sha": "2b81a2d608d0f14f1133ffeaa704a5858b23c24f2ae358e13e0236fce4fe2777"
+      },
+      "publication": {
+        "n": 10,
+        "sha": "3c6fedbd877f24298ad53318add579fae30fadb9596914ff90e7053607ff26cf"
+      },
+      "grants": {
+        "n": 339,
+        "sha": "a7b8a21d34b7a67693e8b489c18e4cdc40daa35a827163a053f04cb29b7372e4"
+      },
+      "riscos": {
+        "n": 0,
+        "sha": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "adesao": {
+        "n": 1,
+        "sha": "08541648c8f21002fd6acd81a336e4b37c92927cea5fe16e60aae2ffd1256d17"
+      }
+    },
+    "limpa": {
+      "relations": {
+        "n": 122,
+        "sha": "395c749caad7d553debc278a488b7bea867a830137a176457d38183b556c755d"
+      },
+      "columns": {
+        "n": 314,
+        "sha": "bbdd1be0fd9b43e6ace9009af1ad4c777ca4c4726a82b78d6ad6d734d0df6f67"
+      },
+      "indexes": {
+        "n": 79,
+        "sha": "b7dd6ee0adb20dddbc335eecbacdd0afeed041df2b2153c9b0e2d40cde2c5726"
+      },
+      "constraints": {
+        "n": 151,
+        "sha": "5e630c00b80eec22bb08d0fec373387d321e3260e5f3bd43c55b9b127f90b175"
+      },
+      "functions": {
+        "n": 275,
+        "sha": "4e168bf306ed74b2000380e48bddfd2e1377dd985e4d655290161e113f4baad9"
+      },
+      "triggers": {
+        "n": 67,
+        "sha": "f0616d9c471b575aff76538ba4324ceb28620f47c08aabfcaaed822ff921c655"
+      },
+      "policies": {
+        "n": 37,
+        "sha": "539fcef1d10cd002951ad28d411ef5acb5d646f99dfd0f19d85cdc80a32bd945"
+      },
+      "schemas": {
+        "n": 7,
+        "sha": "2b81a2d608d0f14f1133ffeaa704a5858b23c24f2ae358e13e0236fce4fe2777"
+      },
+      "publication": {
+        "n": 10,
+        "sha": "3c6fedbd877f24298ad53318add579fae30fadb9596914ff90e7053607ff26cf"
+      },
+      "grants": {
+        "n": 336,
+        "sha": "f44f035dc0b83c1ca69951649d917034b7e344e2a47c37359da97f398f15ccb3"
+      },
+      "riscos": {
+        "n": 0,
+        "sha": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "adesao": {
+        "n": 1,
+        "sha": "08541648c8f21002fd6acd81a336e4b37c92927cea5fe16e60aae2ffd1256d17"
+      }
+    },
+    "atualizada": {
+      "relations": {
+        "n": 122,
+        "sha": "395c749caad7d553debc278a488b7bea867a830137a176457d38183b556c755d"
+      },
+      "columns": {
+        "n": 314,
+        "sha": "bbdd1be0fd9b43e6ace9009af1ad4c777ca4c4726a82b78d6ad6d734d0df6f67"
+      },
+      "indexes": {
+        "n": 79,
+        "sha": "b7dd6ee0adb20dddbc335eecbacdd0afeed041df2b2153c9b0e2d40cde2c5726"
+      },
+      "constraints": {
+        "n": 151,
+        "sha": "5e630c00b80eec22bb08d0fec373387d321e3260e5f3bd43c55b9b127f90b175"
+      },
+      "functions": {
+        "n": 275,
+        "sha": "4e168bf306ed74b2000380e48bddfd2e1377dd985e4d655290161e113f4baad9"
+      },
+      "triggers": {
+        "n": 67,
+        "sha": "f0616d9c471b575aff76538ba4324ceb28620f47c08aabfcaaed822ff921c655"
+      },
+      "policies": {
+        "n": 37,
+        "sha": "539fcef1d10cd002951ad28d411ef5acb5d646f99dfd0f19d85cdc80a32bd945"
+      },
+      "schemas": {
+        "n": 7,
+        "sha": "2b81a2d608d0f14f1133ffeaa704a5858b23c24f2ae358e13e0236fce4fe2777"
+      },
+      "publication": {
+        "n": 10,
+        "sha": "3c6fedbd877f24298ad53318add579fae30fadb9596914ff90e7053607ff26cf"
+      },
+      "grants": {
+        "n": 336,
+        "sha": "f44f035dc0b83c1ca69951649d917034b7e344e2a47c37359da97f398f15ccb3"
+      },
+      "riscos": {
+        "n": 0,
+        "sha": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "adesao": {
+        "n": 1,
+        "sha": "08541648c8f21002fd6acd81a336e4b37c92927cea5fe16e60aae2ffd1256d17"
+      }
+    }
+  },
+  "pacotes": {
+    "records": [
+      {
+        "nome": "Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+        "bytes": 5665991,
+        "sha256": "167a5c9c732b16097983ed8d2c86c71b05ec0d2c7a0c17294483d45c3222b469"
+      },
+      {
+        "nome": "Dark.West.Character.Sheet_1.4.10_x64-setup.exe.sig",
+        "bytes": 444,
+        "sha256": "f2b4ba50903e6710c70b16a0a0fbc36d888fef73d9d089905196714f86398b82"
+      },
+      {
+        "nome": "Dark.West.Character.Sheet_1.4.10_x64_en-US.msi",
+        "bytes": 7143424,
+        "sha256": "98278ba1cd64651bd31fdd2468e4ccd8b1f38bc0e113773e1d1881ca68295bfb"
+      },
+      {
+        "nome": "Dark.West.Character.Sheet_1.4.10_x64_en-US.msi.sig",
+        "bytes": 444,
+        "sha256": "8e28fb35b08faadb1cd5d73c9a55fda2b3ef4cbc34b3bda1e7c0ed12df90166f"
+      },
+      {
+        "nome": "DarkWest.exe",
+        "bytes": 15102976,
+        "sha256": "42b4df89d85ad2fe247e0bd77f7be366656947ea1de27bc068690037e1ccd1f2"
+      },
+      {
+        "nome": "latest.json",
+        "bytes": 3307,
+        "sha256": "305cff5f595bddb951b7988d692da3acd67c3ee00b7d2050cd177af52dac4e4b"
+      }
+    ],
+    "checks": {
+      "Dark.West.Character.Sheet_1.4.10_x64-setup.exe": {
+        "valida": true,
+        "comentario": true,
+        "adulterado_recusado": true
+      },
+      "Dark.West.Character.Sheet_1.4.10_x64_en-US.msi": {
+        "valida": true,
+        "comentario": true,
+        "adulterado_recusado": true
+      }
+    },
+    "payloads": {
+      "NSS": {
+        "sha256": "12c5f386e841b55b4941a6b37bf1ff304366196527a6ddaa9a2217809f04f7ce",
+        "x64": true,
+        "offset": 12208440,
+        "diferencas": 3
+      },
+      "MSI": {
+        "sha256": "7237212620235289a8e80c8370d4be576ddd89257d2e3848a5908d8ee3a1b1d9",
+        "x64": true,
+        "offset": 12208440,
+        "diferencas": 3
+      }
+    },
+    "meta": {
+      "msi": {
+        "UpgradeCode": "{E2AE139A-B0AB-5D80-BEC7-933E27E2141A}",
+        "ALLUSERS": "1",
+        "Manufacturer": "stefano",
+        "ProductCode": "{B8B08837-9B42-41AB-AA7F-B1F2BB36231F}",
+        "ProductName": "Dark West Character Sheet",
+        "ProductVersion": "1.4.10",
+        "Template": "x64;0"
+      },
+      "arquivos": [
+        {
+          "arquivo": "DarkWest.exe",
+          "bytes": 15102976,
+          "sha256": "42b4df89d85ad2fe247e0bd77f7be366656947ea1de27bc068690037e1ccd1f2",
+          "versao": "1.4.10",
+          "arquivoWin": "1.4.10",
+          "nome": "Dark West Character Sheet",
+          "fabricante": "stefano"
+        },
+        {
+          "arquivo": "Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+          "bytes": 5665991,
+          "sha256": "167a5c9c732b16097983ed8d2c86c71b05ec0d2c7a0c17294483d45c3222b469",
+          "versao": "1.4.10",
+          "arquivoWin": "1.4.10",
+          "nome": "Dark West Character Sheet",
+          "fabricante": ""
+        },
+        {
+          "arquivo": "nsis-payload/DarkWest.exe",
+          "bytes": 15102976,
+          "sha256": "12c5f386e841b55b4941a6b37bf1ff304366196527a6ddaa9a2217809f04f7ce",
+          "versao": "1.4.10",
+          "arquivoWin": "1.4.10",
+          "nome": "Dark West Character Sheet",
+          "fabricante": "stefano"
+        },
+        {
+          "arquivo": "msi-payload/Path",
+          "bytes": 15102976,
+          "sha256": "7237212620235289a8e80c8370d4be576ddd89257d2e3848a5908d8ee3a1b1d9",
+          "versao": "1.4.10",
+          "arquivoWin": "1.4.10",
+          "nome": "Dark West Character Sheet",
+          "fabricante": "stefano"
+        }
+      ]
+    },
+    "plataformas": {
+      "windows-x86_64": "Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+      "windows-x86_64-nsis": "Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+      "windows-x86_64-msi": "Dark.West.Character.Sheet_1.4.10_x64_en-US.msi"
+    },
+    "data_candidata": "2026-12-13T20:22:19.724Z"
+  }
+}
