@@ -3861,6 +3861,7 @@ OS.invalidateMesaAuthority=function(skipNavigation){
   OS.activeCharacterFilename=null;OS.activeCharacterName=null;OS.activeCharacterMesaId=null;
   Object.assign(s,{mesaId:null,currentUserId:null,mesa:null,membro:null,isMestre:false,playerFichaId:null,gmEditingSheet:null,
     supernaturalAmmo:[],instance6BStates:{},activeMapId:null,mapas:[],mapaUrl:"",sceneCreatures:[],playerSheets:[],npcsMesa:[],gmPopups:[],mesaTokens:[],feedEvents:[],tokenStatus:{},_ownPlayerSheetDados:null,_ownPlayerFichaRow:null});
+  OS.setMesaRealtimeStatusUi("idle","Fora da mesa");
   OS.clearForm?.({freeEdit:false});
   OS.renderMesaFeedEvents?.([]);OS.renderMesaPlayersCards?.();OS.renderMesaMapStage?.();
   OS.renderMesaSceneCards?.();OS.renderMesaNpcsList?.();OS.renderMesaFloatingPopups?.();
@@ -4344,9 +4345,13 @@ OS.openMesa = async function (mesaId) {
   if (!client || !uid) return false;
 
   // Se já estava em uma mesa com alterações pendentes ou canal ativo, faz flush e remove o canal anterior
-  if (OS.activeMesaState && OS.activeMesaState.mesaId) {
-    await OS.flushMesaSceneRemoteSave();
+  const previousRoom = OS.activeMesaState;
+  if (previousRoom?.mesaId && previousRoom.isMestre) {
+    if (previousRoom.sceneWrite && !await previousRoom.sceneWrite) return false;
+    if (previousRoom.sceneVersionConflict || previousRoom._isFlushingSceneRemote) return false;
+    if (previousRoom.sceneSaveTimer && !await OS.flushMesaSceneRemoteSave()) return false;
   }
+  if (!visiting()) return false;
   await OS.teardownMesaRealtimeChannel();
 
   var mesaRes = await OS.readAccessibleMesa(mesaId);
@@ -4510,12 +4515,12 @@ OS.openMesa = async function (mesaId) {
     if (npcsSanitizedMutated) {
       OS.saveMesaNpcsRemote();
     }
-    await Promise.all([
-      OS.restoreMesaSceneState(mesa),
-      OS.loadMesaPlayersSheets(mesa.id),
-      OS.loadMesaTokens(mesa.id)
-    ]);
-    if(!visiting())return false;
+    // A real difference in the mirror may require a versioned scene write.
+    // Load the map first so that the write has a confirmed destination.
+    await Promise.all([OS.loadMesaPlayersSheets(mesa.id), OS.loadMesaTokens(mesa.id)]);
+    if (!visiting()) return false;
+    await OS.restoreMesaSceneState(mesa);
+    if (!visiting()) return false;
     await OS.reconcileSceneCreaturesWithTokens();
     if (OS.loadGmPopupsStateLocal) {
       OS.loadGmPopupsStateLocal();
@@ -4731,7 +4736,7 @@ OS.leaveMesaScreen = async function () {
   OS.activeMesaState.isDraggingLocal = false;
   OS.activeMesaState.draggingTokenId = null;
   OS.activeMesaState.pendingLocalTokenUpdates = {};
-  OS.activeMesaState.realtimeStatus = "idle";
+  OS.setMesaRealtimeStatusUi("idle","Fora da mesa");
   OS.activeMesaState._hasSubscribedOnce = false;
   OS.activeMesaState._needsResyncOnSubscribe = false;
   OS.activeMesaState._isFlushingSceneRemote = false;
@@ -5319,7 +5324,7 @@ OS.restoreMesaSceneState = async function (mesaRow,readOnlySignal) {
   if (localList && Number.isSafeInteger(mesaRow.versao_cena_6b) && localMirror.versaoBase===mesaRow.versao_cena_6b &&
       localMirror.usuario===OS.activeMesaState.currentUserId && localTs>=remoteMaxTs) {
     chosenList = localList;
-    if (localTs > remoteMaxTs) {
+    if (localTs > remoteMaxTs && JSON.stringify(localList)!==JSON.stringify(remoteList)) {
       shouldSyncLocalToRemote = true;
     }
   }

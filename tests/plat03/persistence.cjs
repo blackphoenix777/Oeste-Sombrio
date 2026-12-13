@@ -102,6 +102,13 @@ async function run() {
     check(uploaded && url?.includes("portrait.png"),"upload de retrato");
     Object.assign(s,{mesaId:"room",currentUserId:"user",isMestre:true,playerFichaId:null,mesa:{id:"room",notas_mestre:[]},activeMapId:"map",sceneBaseVersion:3,
       gmEditingSheet:{mode:"mesa-npc",mesaNpcId:"npc"},npcsMesa:[{mesaNpcId:"npc",name:"Antes",data:{}}]});
+    const map=s.activeMapId;
+    s.activeMapId=null;
+    s.sceneCreatures=[];
+    OS.persistMesaSceneImmediateLocal();
+    await OS.restoreMesaSceneState({id:"room",versao_cena_6b:3,cena_ativa:[]});
+    check(!s.sceneWrite && !scene,"espelho idêntico não grava antes de carregar mapa");
+    s.activeMapId=map;
     const item = await OS.saveActiveGmEditedSheet({nome:"Depois",isCriatura:false});
     check(item && npc?.[0].name==="Depois","editor do Xerife");
     s.gmEditingSheet=null;
