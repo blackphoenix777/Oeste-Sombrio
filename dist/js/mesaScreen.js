@@ -3845,6 +3845,7 @@ OS.scheduleMesaRealtimeReconnect = function (mesaIdArg) {
 };
 
 OS.invalidateMesaAuthority=function(skipNavigation){
+  OS.stash?.reset();
   ++mesaNavigationGeneration;
   const room=OS.activeMesaState.mesaId;
   if(room && typeof localStorage!=="undefined"){
@@ -3976,6 +3977,7 @@ OS.subscribeMesaRealtimeChannel = function (mesaId, opts) {
             if(validRead())st.supernaturalAmmo=res.data||[];
           })]);
         if(loaded.some(r=>r.status==="rejected"))throw Error("Releitura indisponível");
+        if(validRead() && (probe===true || joined && changesReady))await OS.stash?.refresh(validRead);
         if(!current() || epoch!==statusEpoch)return;
         if(map!==st.activeMapId)dirty=true;
       }while(dirty);
@@ -4318,7 +4320,20 @@ OS.switchMesaSidebarTab = function (tabName) {
 
 // Resolve the previous visit before rotating its identity. A failed write
 // requires a deliberate save, never an implicit retry by navigation.
+OS.prepareStashWrite = async function(delivery) {
+  const st=OS.activeMesaState, writes=writesForVisit(), visit=mesaSessionKey();
+  if (writes.pending || writes.failed || st._pendingPlayerSheetUpsert || (!delivery && st.deliveryTask))return false;
+  if (OS.saveTimer && (!OS.saveToStorage() || await OS._lastSheetSavePromise!==true))return false;
+  return visit===mesaSessionKey() && !OS.saveTimer && !writes.pending && !writes.failed;
+};
+OS.applyStashSnapshot = function(row) {
+  const writes=writesForVisit(), st=OS.activeMesaState;
+  if(writes.failed || writes.pending || OS.saveTimer || st._pendingPlayerSheetUpsert || row.id!==st.playerFichaId)return false;
+  st._inventoryRead=(st._inventoryRead||0)+1;
+  return renderSheetSnapshot(()=>OS.applyOwnMesaSnapshot(row));
+};
 async function finishPlayerVisit() {
+  if(OS.stash?.busy()){OS.showMesaToast?.("Aguarde a confirmação da operação.",true);return false;}
   const st=OS.activeMesaState;
   if (!st.mesaId || st.isMestre) return true;
   const visit=mesaSessionKey(), writes=writesForVisit();
@@ -4334,6 +4349,7 @@ OS.playerSaveBlocked = () => !!OS.activeMesaState?.mesaId && !OS.activeMesaState
 OS.openMesa = async function (mesaId) {
   if (OS.activeMesaState.deliveryTask) await OS.activeMesaState.deliveryTask;
   if (!await finishPlayerVisit()) return false;
+  OS.stash?.reset();
   const navigation=++mesaNavigationGeneration;
   const visiting=()=>navigation===mesaNavigationGeneration;
   if (OS.clearXerife6B) OS.clearXerife6B();
@@ -4567,6 +4583,8 @@ OS.openMesa = async function (mesaId) {
   if(!visiting())return false;
   if (OS.refreshInstanceOwn6B) await OS.refreshInstanceOwn6B();
   clearInterval(OS.deliveryTimer);
+  await OS.stash?.refresh(visiting,true);
+  if(!visiting())return false;
   if (!isMestre && OS.processMesaDeliveries) {
     await OS.processMesaDeliveries();
     if(!visiting())return false;
@@ -4687,6 +4705,7 @@ OS.leaveMesaScreen = async function () {
 
   }
   if (!await finishPlayerVisit()) return false;
+  OS.stash?.reset();
   ++mesaNavigationGeneration;
   if (OS.clearXerife6B) OS.clearXerife6B();
   clearInterval(OS.deliveryTimer);
@@ -4816,10 +4835,15 @@ async function savePlayerInVisit(stateArg,visit) {
   if (latest.error || !latest.data || OS.activeMesaState.mesaId!==mesaId || OS.activeMesaState.playerFichaId!==fichaId) {
     OS.showToast?.("A ficha precisa ser sincronizada antes de salvar.","error"); return false;
   }
+  if (OS.stash?.mode()==="unknown") {
+    try { await OS.stash.requireMode(); } catch { OS.showMesaToast?.("Não foi possível verificar a proteção da ficha.",true); return false; }
+    if(visit!==mesaSessionKey() || fichaId!==OS.activeMesaState.playerFichaId)return false;
+  }
   const remote=latest.data.dados || {};
   const remoteChanged=JSON.stringify(remote)!==JSON.stringify(baseline);
   const merged={...remote};
   for (const key of Object.keys(state)) {
+    if (OS.stash?.guarded() && OS.stash.protectedField(key))continue;
     const wanted=JSON.stringify(state[key]), was=JSON.stringify(baseline[key]), now=JSON.stringify(remote[key]);
     if (wanted===was || wanted===now) continue;
     if (now!==was) {

@@ -27,6 +27,7 @@ import "./characterManager.js";
 import "./homeScreen.js";
 import "./authUI.js";
 import "./mesaScreen.js";
+import "./stash.js";
 import "./mesaMaps.js";
 import "./turnTracker.js";
 import "./mesaTokenStatus.js";

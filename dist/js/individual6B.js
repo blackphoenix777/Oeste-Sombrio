@@ -55,6 +55,7 @@ function display(c, data, signalOnly=false) {
   const merged={...data};
   // Mantém edições locais quando o mesmo campo não mudou no servidor.
   for (const [key,value] of Object.entries(form)) {
+    if (OS.stash?.guarded() && OS.stash.protectedField(key)) continue;
     if (OS.attackResolution?.enabled() && ["dinheiro","revisaoDinheiro","firstPurchaseDiscountUsed"].includes(key)) continue;
     if (key.startsWith("chamber-") || key.startsWith("fadiga-") || ["versao6B","originalChambers","usedChambers","consumedChambers","damagedChambers","markedChambers","fatigueZeroedChambers","fatigueAbsorbed6B","defenseIndices6B","iniciativa","defesa","hasPerformedInitialReload","activeConditions"].includes(key)) continue;
     if (JSON.stringify(value)!==JSON.stringify(previous[key]) && JSON.stringify(previous[key])===JSON.stringify(data[key])) merged[key]=value;
@@ -108,6 +109,7 @@ function dispatchIndividual(client,cmd) {
 }
 
 OS.reloadSheetCartridge = async function(weapon,slot) {
+  if (OS.stash?.mode()==="traditional")return error("Sem protocolo de recarga autorizado nesta mesa. Consulte o Xerife.");
   const c=context(); if (!c) return error("Abra sua ficha na mesa.");
   const b=c.st.combateAtivo, args={arma:weapon,modalidade:slot};
   const combat={};
@@ -165,6 +167,7 @@ OS.reconcileIndividual6B = async function () {
 OS.commandIndividual6B = async function (tipo, indices=[], args={}, combat={}, expected) {
   const c=context(), client=OS.getSupabaseClient?.();
   if (!c || !client) return error("Abra a ficha na mesa e restabeleça a conexão para alterar o 6B.");
+  if(OS.stash?.pending())return error("Concilie a operação do depósito.");
   const prefix=scope(c);
   if (active.has(prefix)) return error("Uma operação do 6B está em andamento.");
   active.add(prefix);

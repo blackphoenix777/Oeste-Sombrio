@@ -3191,10 +3191,10 @@ OS.fatigueZeroedChambers = [];
     var wEl = OS.$("downtime-weeks");
     var dEl = OS.$("downtime-days");
     var curW = wEl ? parseInt(String(wEl.value || 0), 10) || 0 : OS.downtimeWeeks;
-    var curD = dEl ? parseInt(String(dEl.value || 0), 10) || 0 : OS.downtimeDays;
+    var curD = dEl ? Number(dEl.value || 0) || 0 : OS.downtimeDays;
 
     OS.downtimeWeeks = Math.max(0, curW + (parseInt(weeksDelta, 10) || 0));
-    OS.downtimeDays = Math.max(0, curD + (parseInt(daysDelta, 10) || 0));
+    OS.downtimeDays = Math.max(0, curD + (Number(daysDelta) || 0));
 
     if (wEl) wEl.value = String(OS.downtimeWeeks);
     if (dEl) dEl.value = String(OS.downtimeDays);
@@ -3259,7 +3259,8 @@ OS.fatigueZeroedChambers = [];
    */
   async function oficiarNaMesa(st,acao,habilidade,escolha,local) {
     const room=st.mesaId, sheet=st.playerFichaId, user=st.currentUserId, client=OS.getSupabaseClient();
-    const current=()=>OS.activeMesaState===st && st.mesaId===room && st.playerFichaId===sheet && st.currentUserId===user && !st.isMestre;
+    const visit=OS.mesaSessionKey?.();
+    const current=()=>visit===OS.mesaSessionKey?.() && OS.activeMesaState===st && st.mesaId===room && st.playerFichaId===sheet && st.currentUserId===user && !st.isMestre;
     const key="oeste.equipamento."+room+"."+user+".false";
     const feedback=msg=>{const el=OS.$("tempo-livre-feedback");if(current() && el)el.textContent=msg;};
     try {
@@ -3272,9 +3273,23 @@ OS.fatigueZeroedChambers = [];
         if(localStorage.getItem(key)===pending)localStorage.removeItem(key);
         feedback("Pedido anterior "+r.data.situacao+".");return;
       }
+      const regime=await OS.stash.requireMode();
+      if(!current())return;
+      if(regime==="traditional") {
+        if(acao!=="fabricar"){
+          feedback("Para um rendimento não verificável, solicite um ajuste no depósito. O tempo de profissão exige conciliação.");
+          return;
+        }
+        if(!escolha?.listId || !escolha.name)return feedback("Escolha um modelo do catálogo.");
+        if(!window.confirm("Solicitar fabricação de "+escolha.name+" ao Xerife?"))return;
+        const complementar=window.confirm("Em caso de falha comum, autoriza o complemento de materiais? Cancelar mantém o pedido sem complemento.");
+        const r=await OS.stash.personal("fabricar",{lista:escolha.listId,modelo:escolha.name,pericia:habilidade,complementar});
+        if(current())feedback(r?.situacao==="pendente"?"Solicitação enviada. Consulte o parecer no depósito.":"Confira o pedido no depósito.");
+        return;
+      }
       const gate=await client.rpc("ler_resolucao_ataque",{p_mesa:room});
       if(!current())return;
-      if(gate.error?.code==="PGRST202" || gate.data?.ativo===false)return local();
+      if(regime==="unprotected" && (gate.error?.code==="PGRST202" || gate.data?.ativo===false))return local();
       if(gate.error || gate.data?.ativo!==true)throw Error("Adesão indisponível. Releia a mesa.");
       const {data,error}=await client.rpc("painel_equipamento",{p_mesa:room,p_ficha:sheet});
       if(!current())return;
@@ -3304,6 +3319,10 @@ OS.fatigueZeroedChambers = [];
   }
   OS.workProfession = function (forcedSkillRoll) {
     const st=OS.activeMesaState;
+    if(!st?.playerFichaId && OS.stash.mode()==="unknown"){
+      OS.showMesaToast?.("Vincule e sincronize sua ficha na mesa antes de continuar.",true);
+      return;
+    }
     if(st?.mesaId && st.playerFichaId && !st.isMestre)return oficiarNaMesa(st,"trabalhar","profissao",null,()=>trabalharLocal(forcedSkillRoll));
     return trabalharLocal(forcedSkillRoll);
   };
@@ -3517,6 +3536,10 @@ OS.fatigueZeroedChambers = [];
 
   OS.craftCatalogItem = function (options) {
     const st=OS.activeMesaState;
+    if(!st?.playerFichaId && OS.stash.mode()==="unknown"){
+      OS.showMesaToast?.("Vincule e sincronize sua ficha na mesa antes de continuar.",true);
+      return;
+    }
     if(st?.mesaId && st.playerFichaId && !st.isMestre){
       const pericia=options?.skillId||OS.$("craft-skill-select")?.value||"alquimia";
       return oficiarNaMesa(st,"fabricar",pericia,options?.craftEntry||OS._selectedCraftItem,()=>fabricarLocal(options));

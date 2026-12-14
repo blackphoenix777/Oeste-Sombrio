@@ -74,6 +74,7 @@ OS.startAuthSession = async function () {
   if (!client) return;
   if (!OS._authSubscription) {
     OS._authSubscription = client.auth.onAuthStateChange(function (event,session) {
+      if(["SIGNED_OUT","TOKEN_REFRESHED","USER_UPDATED"].includes(event))OS.stash?.reset();
       if(event==="SIGNED_IN"){
         const active=OS.activeMesaState;
         if(!active?.mesaId || active.currentUserId===session?.user?.id)return;

@@ -757,6 +757,13 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers,
   if (selection && (!selection.valid || (!selection.indices.length && selection.source !== "aberto"))) return null;
   var autoReloaded = false;
 
+  let confirmedShot=false;
+  const regime=OS.stash.mode();
+  const ranged=!isMeleeSlot && !isPseudoUnarmed && !isNaturalAttack;
+  if(ranged && (regime==="unknown" || OS.stash.busy())){
+    OS.showMesaToast?.("Aguarde a confirmação do inventário.",true);
+    return null;
+  }
   var combatantRef = (OS.activeMesaState && OS.activeMesaState.playerFichaId) || null;
   var hasActiveAim =
     !isMeleeSlot &&
@@ -773,7 +780,7 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers,
     OS.showToast?.("O consumo conjunto de mira e 6B ainda não está habilitado.","error");
     return null;
   }
-  if (!individual && !isMeleeSlot && !isPseudoUnarmed && !isNaturalAttack) ensureWeaponAmmoInitialized(invItem);
+  if (!individual && ranged && !OS.stash.guarded()) ensureWeaponAmmoInitialized(invItem);
 
   function completeConfirmedWeaponRoll(aimEval, receipt) {
     var chamberBonus = selection ? selection.bonus : isXerifeMode
@@ -785,6 +792,10 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers,
           return OS.chamberValueAt ? OS.chamberValueAt(idx) : 0;
         });
 
+    if(receipt && ranged && OS.stash.guarded() && !receipt.acao && !receipt.alteracoes?.inventoryItems){
+      OS.showMesaToast?.("Recibo sem a projeção esperada. Confira a ficha.",true);
+      return null;
+    }
     if (receipt) {
       if (!isPseudoUnarmed && !isNaturalAttack) {
         invItem=OS.inventoryItems.find(item=>item.id===invId);
@@ -802,7 +813,7 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers,
     }
 
     if ((receipt?.acao || receipt?.alteracoes?.inventoryItems) && !isMeleeSlot) autoReloaded=invItem._justReloaded===true;
-    else if (!isMeleeSlot && !isPseudoUnarmed && !isNaturalAttack) {
+    else if (ranged && !confirmedShot) {
       invItem.ammoCurrent -= 1;
       invItem._justReloaded = false;
     }
@@ -967,6 +978,20 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers,
     };
   }
 
+  if(ranged && !individual && (regime==="traditional" || regime==="com18")){
+    if(!cats.includes(resolvedSlot) || hasActiveAim || regime==="com18"){
+      OS.showMesaToast?.("Concilie a mira e o protocolo de combate antes de confirmar o disparo.",true);
+      return null;
+    }
+    const visit=OS.mesaSessionKey(), sheet=OS.activeMesaState.playerFichaId;
+    return OS.stash.item("disparar",invItem,{modalidade:resolvedSlot}).then(r=>{
+      if(r?.situacao!=="confirmado" || visit!==OS.mesaSessionKey() || sheet!==OS.activeMesaState.playerFichaId)return null;
+      invItem=OS.inventoryItems.find(i=>i.id===invId);
+      if(!invItem?.equipped)return null;
+      confirmedShot=true;
+      return completeConfirmedWeaponRoll(null);
+    });
+  }
   if (individual) {
     if (!cats.includes(resolvedSlot) || !selectedChambers.length) return null;
     return OS.consumeForIndividualAttack(selectedChambers,displayedSelection ? OS.chamberSelectionState?.individualVersion : Number(OS.activeMesaState?._ownPlayerSheetDados?.versao6B || 0),invId,resolvedSlot).then(r=>r ? completeConfirmedWeaponRoll(null,r) : null);
@@ -2224,7 +2249,8 @@ OS.renderInventory = function () {
 
 async function moveRegisteredStack(source, destination, quantity) {
   const st=OS.activeMesaState, room=st.mesaId, sheet=st.playerFichaId, user=st.currentUserId;
-  const current=()=>OS.activeMesaState===st && st.mesaId===room && st.playerFichaId===sheet && st.currentUserId===user && !st.isMestre;
+  const visit=OS.mesaSessionKey?.();
+  const current=()=>visit===OS.mesaSessionKey?.() && OS.activeMesaState===st && st.mesaId===room && st.playerFichaId===sheet && st.currentUserId===user && !st.isMestre;
   const key="oeste.equipamento."+room+"."+user+".false";
   const client=OS.getSupabaseClient();
   try {
@@ -2242,12 +2268,14 @@ async function moveRegisteredStack(source, destination, quantity) {
     if(!row)throw Error("Equipamento ausente. Releia a ficha.");
     if(row.item.qty!==source.qty || row.item.storageLocation!==source.storageLocation)throw Error("A pilha mudou. Releia a ficha.");
     if(row.versao==null){
+      if(OS.stash.guarded())throw Error("Item sem procedência confirmada. Concilie o inventário.");
       if(quantity!==Number(row.item.qty??1))throw Error("O Xerife precisa reconhecer a pilha antes de dividi-la.");
       const moved=transferItemStack(OS.inventoryItems,source.id,destination,quantity,uid,true);
       if(!moved.ok)throw Error(moved.reason);
       syncEquipamentosTextarea();OS.renderInventory();syncInvTextarea();OS.scheduleSave();
       return;
     }
+    if(OS.stash.pending())throw Error("Concilie o pedido no depósito.");
     const probe={...row.item,storageLocation:destination};
     const target=data.itens.find(r=>r.versao!=null && canMergeInventoryStacks(r.item,probe));
     const details={quantidade:quantity,destino:destination};
@@ -2317,7 +2345,11 @@ OS.moveInventoryItem = function (invId, targetLocation, moveQty) {
     }
   }
 
-  if (OS.attackResolution?.enabled() && OS.activeMesaState?.playerFichaId && !OS.activeMesaState.isMestre) {
+  const regime=OS.stash.mode();
+  if(regime==="unknown")return blockedInventory();
+  if(regime==="traditional")return OS.stash.item("mover",invItem,{quantidade:qtyToMove,destino:destLoc});
+  if(regime==="com18" && OS.stash.pending())return blockedInventory("Concilie o pedido pendente no depósito.");
+  if ((regime==="com18" || OS.attackResolution?.enabled()) && OS.activeMesaState?.playerFichaId && !OS.activeMesaState.isMestre) {
     return moveRegisteredStack(invItem, destLoc, qtyToMove);
   }
   var wasEquipped = !!invItem.equipped;
@@ -2353,6 +2385,10 @@ OS.moveInventoryItem = function (invId, targetLocation, moveQty) {
 
 OS.addInventoryItem = function (itemData, qty, group, listId, parentData, targetLocation) {
   if (!itemData) return null;
+  if(OS.stash.guarded() || OS.stash.mode()==="unknown"){
+    blockedInventory("Use a compra, entrega ou fabricação confirmada pela mesa.");
+    return null;
+  }
   qty = Math.max(1, parseInt(qty, 10) || 1);
 
   var itemName = getItemName(itemData);
@@ -2403,6 +2439,11 @@ OS.addInventoryItem = function (itemData, qty, group, listId, parentData, target
 
 /* ─── remover item ───────────────────────────────────────────── */
 
+function blockedInventory(msg="Atualize o depósito para confirmar a proteção da ficha.") {
+  OS.showMesaToast?.(msg,true);
+  return {ok:false,error:msg};
+}
+
 function removeInventoryItem(id) {
   if (OS.isReadOnlySheet) return { ok: false, error: "Ficha somente leitura." };
   var target = OS.inventoryItems.find(function (i) { return i.id === id; });
@@ -2413,6 +2454,14 @@ function removeInventoryItem(id) {
     return { ok: false, error: boundItemError };
   }
 
+  const regime=OS.stash.mode();
+  if(regime==="unknown")return blockedInventory();
+  if(regime==="traditional"){
+    if(window.confirm("Consumir a pilha inteira de "+target.name+"? Para escolher a quantidade, use o depósito."))
+      return OS.stash.item("consumir",target,{quantidade:target.qty??1});
+    return {ok:false};
+  }
+  if(regime==="com18")return blockedInventory("Use Consumir unidades no painel de equipamentos.");
   if (isHorseItem(target)) {
     var removedHorses = Math.max(1, parseInt(target.qty, 10) || 1);
     var remainingHorses = OS.countOwnedHorses() - removedHorses;
@@ -2680,8 +2729,10 @@ function buildDetailModal() {
   document.getElementById("inv-detail-close").addEventListener("click", closeInvDetailModal);
   document.getElementById("inv-detail-equip").addEventListener("click", function () {
     if (!detailItemId || OS.isReadOnlySheet) return;
-    toggleEquip(detailItemId);
-    openInvDetailModal(detailItemId);
+    const id=detailItemId;
+    const change=toggleEquip(id);
+    if(change?.then)change.then(r=>{if(r && detailItemId===id)openInvDetailModal(id);});
+    else openInvDetailModal(detailItemId);
   });
   detailModalOverlay.addEventListener("click", function (e) {
     if (e.target === detailModalOverlay) closeInvDetailModal();
@@ -2875,6 +2926,20 @@ function toggleEquip(id) {
 
   var mountSlot = getMountSlotType(invItem);
   var willEquip = !invItem.equipped;
+  if(OS.stash.mode()==="unknown")return blockedInventory();
+  if(OS.stash.guarded()){
+    if(mountSlot!==null){
+      if(invItem.listId!=="equipamentos_de_montaria" || Number(invItem.qty??1)!==1)
+        return blockedInventory("Separe uma unidade do equipamento de montaria do catálogo antes de equipar.");
+      if(willEquip && !OS.hasActiveHorse())return blockedInventory("Você precisa de um Cavalo.");
+      if(willEquip && OS.inventoryItems.some(i=>i.equipped && getMountSlotType(i)===mountSlot))
+        return blockedInventory("Desequipe primeiro o equipamento anterior do cavalo.");
+      if(mountSlot==="alforge" && OS.getContainerItems("alforge").length)
+        return blockedInventory("Esvazie o alforje antes de trocá-lo.");
+    }
+    if(normalizeStorageLocation(invItem.storageLocation)!=="solto")return blockedInventory("Mova primeiro para o inventário solto.");
+    return OS.stash.item(willEquip?"equipar":"desequipar",invItem);
+  }
 
   if (mountSlot !== null) {
     if (willEquip) {
@@ -3404,7 +3469,21 @@ OS.confirmUpgradeItem = function () {
   var invItem = OS.inventoryItems.find(function (i) { return i.id === st.invId; });
   if (!isUpgradableItem(invItem)) return false;
   const mesa = OS.activeMesaState;
-  if (mesa?.mesaId && mesa.legacy6BRoom !== mesa.mesaId) {
+  if(OS.stash.mode()==="unknown")return blockedInventory();
+  if(OS.stash.mode()==="traditional"){
+    const alteracoes=Object.create(null);
+    for(const input of document.querySelectorAll("#upgrade-attrs-list .upgrade-attr-input")){
+      const k=input.dataset.attrKey, value=input.value.trim();
+      if(k && value && Object.hasOwn(invItem.attrs,k) && String(invItem.attrs[k])!==value)alteracoes[k]=value;
+    }
+    if(!Object.keys(alteracoes).length)return blockedInventory("Informe os atributos que deseja modificar.");
+    const visit=OS.mesaSessionKey();
+    return OS.stash.item("modificar",invItem,{alteracoes}).then(r=>{
+      if(r?.situacao==="pendente" && visit===OS.mesaSessionKey() && st===OS._upgradeModalState)OS.closeUpgradeItemModal();
+      return r?.situacao==="pendente";
+    });
+  }
+  if (OS.stash.mode()==="com18" || mesa?.mesaId && mesa.legacy6BRoom !== mesa.mesaId) {
     OS.showToast?.("O teste local não autoriza uma melhoria nesta mesa. Consulte o equipamento no painel.", "error");
     return false;
   }

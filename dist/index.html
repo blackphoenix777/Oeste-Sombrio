@@ -6,6 +6,7 @@
   <title>Dark West Character Manager</title>
   <link rel="icon" href="assets/img/oeste-sombrio-icon.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="stash.css">
 </head>
 <body>
   <div class="page-wrap">
@@ -189,6 +190,7 @@
           </div>
         </div>
         <div class="mesa-topbar-right">
+          <button type="button" class="btn btn-secondary btn-small" id="btn-stash" aria-haspopup="dialog" aria-controls="stash-panel">Depósito</button>
           <button type="button" id="btn-mesa-combat-open" class="btn btn-secondary btn-small" title="Abrir rastreador de turnos" aria-label="Abrir rastreador de turnos" hidden>⚔️</button>
           <div id="mesa-topbar-gm-tools" class="mesa-topbar-gm-tools" role="toolbar" aria-label="Ferramentas do Mestre" hidden>
             <button type="button" id="btn-mesa-nova-sessao" class="btn btn-secondary btn-small" title="Iniciar Nova Sessão para todos os participantes">🔄 Nova Sessão</button>
@@ -1397,7 +1399,7 @@
           </label>
           <label class="downtime-counter-item">
             <span>Dias:</span>
-            <input type="number" id="downtime-days" name="downtime-days" class="field-line field-short" value="0" min="0">
+            <input type="number" id="downtime-days" name="downtime-days" step="any" class="field-line field-short" value="0" min="0">
           </label>
         </div>
       </div>
@@ -1754,6 +1756,15 @@
     </div>
   </div>
 
+  <dialog id="stash-panel" aria-labelledby="stash-title">
+    <header>
+      <h2 id="stash-title">Depósito coletivo</h2>
+      <button type="button" class="btn btn-small btn-secondary" data-update>Atualizar</button>
+      <button type="button" class="btn btn-small btn-secondary" data-dismiss autofocus>Fechar</button>
+    </header>
+    <div role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="stash-body"></div>
+  </dialog>
   <script src="./js/vendor/supabase.js"></script>
   <script type="module" src="./js/main.js"></script>
 </body>

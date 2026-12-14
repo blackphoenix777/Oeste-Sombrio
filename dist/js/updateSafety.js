@@ -43,7 +43,7 @@ export function cacheResult(key, ok) {
 const readOnlyRpc = new Set([
   "listar_mesas_acessiveis", "obter_mapa_publico", "obter_cena_publica",
   "consultar_registros_operacao", "ler_6b_individual", "ler_municao_sobrenatural",
-  "listar_consequencias_ataque"
+  "listar_consequencias_ataque", "plat02_ler_stash", "plat02_inventario", "plat02_historico"
 ]);
 
 // Block handoff during other Supabase mutations, uploads and session renewals.
@@ -75,7 +75,10 @@ export function observeFetch(input, options) {
   }).then(done, () => {
     // A generic transport failure has no business key. Never infer its outcome
     // from some other request succeeding, and never replay a mutation here.
-    if (!auth) failures.add("unknown-transport");
+    // PLAT-02 mantém a barreira pelo UUID local até conciliar o próprio recibo.
+    const tracked = rpc && url.origin === new URL(OS.SUPABASE_URL).origin &&
+      ["plat02_movimentar","plat02_acesso","plat02_pessoal","plat02_recibo"].includes(rpc[1]);
+    if (!auth && !tracked) failures.add("unknown-transport");
     done();
   });
   pending.add(observer);
@@ -99,7 +102,7 @@ export function assertSafe() {
       room.deliveryTask || room.deliveryError || room._pendingPlayerSheetUpsert ||
       room.sceneSaveTimer || room.sceneWrite || room.sceneVersionConflict || room._isFlushingSceneRemote ||
       room.isDraggingLocal || Object.keys(room.pendingLocalTokenUpdates || {}).length ||
-      Object.keys(localStorage).some(key => marker.test(key)) ||
+      OS.stash?.busy() || Object.keys(localStorage).some(key => marker.test(key) || key.startsWith("oeste.plat02.pendente.")) ||
       Object.keys(sessionStorage).some(key => key.startsWith("os_pending_aim_consume_"))) {
     throw Error("Unconfirmed save");
   }

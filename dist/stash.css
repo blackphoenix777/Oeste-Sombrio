@@ -1,0 +1,41 @@
+/* Somente a janela nativa do depósito. */
+#stash-panel {
+  color:var(--ink); background:var(--paper); padding:0; width:min(880px,94vw);
+  max-height:88vh; border:1px solid var(--field-border); border-radius:10px;
+  box-shadow:0 18px 64px var(--shadow); font-family:var(--font-body);
+}
+#stash-panel::backdrop {background:rgba(9,7,5,.75)}
+#stash-panel header, #stash-panel .stash-actions {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.5rem;
+}
+#stash-panel header {
+  padding:1rem; background:var(--paper-mid); border-bottom:1px solid var(--rope);
+}
+#stash-panel h2, #stash-panel h4 {font-family:var(--font-western); margin:0; overflow-wrap:anywhere}
+#stash-panel h2 {flex:1; font-size:1.3rem; min-width:10rem}
+#stash-panel [role=status] {
+  padding:.75rem 1rem; border-left:4px solid var(--accent-glow);
+  background:var(--paper-light); font-size:.94rem;
+}
+#stash-panel [data-live=true] {border-left-color:#97ac80}
+#stash-panel .stash-body {padding:1rem; overflow:auto; max-height:60vh; overflow-wrap:anywhere;}
+#stash-panel .stash-actions {margin:.45rem 0 .8rem; align-items:end;}
+#stash-panel [aria-pressed=true] {background:var(--accent);color:white;border-color:var(--accent-glow)}
+#stash-panel .stash-grid {display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));}
+#stash-panel .stash-card, #stash-panel .stash-history li {
+  padding:1rem; background:var(--paper-mid); border:1px solid var(--rope);
+  border-radius:6px; min-width:0; margin-bottom:.5rem;
+}
+#stash-panel .stash-meta {font-size:.9rem; margin:.45rem 0;line-height:1.5}
+#stash-panel summary {cursor:pointer; padding:.45rem 0; text-decoration:underline}
+#stash-panel dl {display:grid; grid-template-columns:1fr 2fr; gap:5px; font-size:.9rem}
+#stash-panel dd {margin:0}
+#stash-panel dt {font-weight:bold}
+#stash-panel .stash-field {display:flex;flex-direction:column;gap:.25rem;font-size:.86rem;margin:.25rem 0}
+#stash-panel .field-line {background:var(--field-bg); color:var(--ink);border:1px solid var(--field-border); padding:.4rem;max-width:100%}
+#stash-panel input[type=number] {width:7rem}
+#stash-panel input[type=checkbox] {width:1.1rem;height:1.1rem}
+#stash-panel option {background:var(--paper)}
+#stash-panel :focus-visible {outline:2px solid #e5bd84;outline-offset:3px}
+#stash-panel button:disabled {opacity:.52;cursor:not-allowed}
+#stash-panel .stash-history {list-style:none;padding:0}

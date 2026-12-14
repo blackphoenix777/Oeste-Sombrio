@@ -20,7 +20,7 @@ OS.processMesaDeliveries = function () {
   var st = OS.activeMesaState;
   if (!st || st.isMestre || !st.playerFichaId || !st.mesaId) return Promise.resolve();
   if (st.deliveryTask) return st.deliveryTask;
-  if (OS.playerSaveBlocked?.()) return Promise.resolve();
+  if (OS.playerSaveBlocked?.() || OS.stash?.busy()) return Promise.resolve();
   const visit=OS.mesaSessionKey?.();
   var room = st.mesaId, ficha = st.playerFichaId, user = st.currentUserId;
   function current() { return visit===OS.mesaSessionKey?.() && st.mesaId === room && st.playerFichaId === ficha && st.currentUserId === user && !st.isMestre; }
@@ -30,6 +30,15 @@ OS.processMesaDeliveries = function () {
     if (res.error) throw res.error;
     for (var delivery of res.data || []) {
       if (!current()) return;
+      const mode=await OS.stash.requireMode();
+      if(!current())return;
+      if(mode==="traditional" || mode==="com18"){
+        const receipt=await OS.stash.personal("receber",{entrega:delivery.id});
+        if(!current())return;
+        if(receipt?.situacao!=="confirmado")throw Error("Entrega pendente. Consulte o depósito.");
+        OS.showMesaToast("Entrega confirmada no inventário.");
+        continue;
+      }
       OS.receivedDeliveryIds = OS.receivedDeliveryIds || [];
       if (OS.receivedDeliveryIds.indexOf(delivery.id) < 0) {
         var item = OS.addInventoryItem(delivery.item_data, delivery.quantidade, delivery.item_data.group, delivery.item_data.listId, null, "solto");

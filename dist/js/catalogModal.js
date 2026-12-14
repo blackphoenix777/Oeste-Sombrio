@@ -576,11 +576,29 @@ async function addToInventory() {
   const mesa=OS.activeMesaState;
   // Todo item do inventário estruturado pode ser reconhecido e transferido.
   let purchaseGate=false;
+  const visit=OS.mesaSessionKey?.();
+  if((!mesa?.mesaId && OS.activeCharacterMesaId) || (mesa?.mesaId && !mesa.isMestre && (!mesa.playerFichaId || !mesa.currentUserId))){
+    if(hint)hint.textContent="Vincule e salve a ficha antes de abrir o inventário da mesa.";
+    return;
+  }
   if (mesa?.mesaId && mesa.currentUserId && mesa.playerFichaId && !mesa.isMestre) {
     const {mesaId,currentUserId,playerFichaId}=mesa;
     try {
       const pendingKey="oeste.equipamento."+mesaId+"."+currentUserId+".false";
-      purchaseGate=!!localStorage.getItem(pendingKey) || OS.attackResolution?.enabled();
+      const regime=await OS.stash.requireMode();
+      if(visit!==OS.mesaSessionKey?.() || playerFichaId!==mesa.playerFichaId || target!==(isMut?state.activeVariant:state.activeItem))return;
+      if(regime==="traditional"){
+        if(state.mode==="loot" || state.activeGroup==="criados")
+          throw Error("Solicite ao Xerife a entrega deste item.");
+        const modelo=getItemDisplayName(target);
+        if(!window.confirm("Comprar "+qty+" × "+modelo+" com o saldo da ficha?"))return;
+        const completed=await OS.stash.personal("comprar",{lista:resolvedListId,modelo,quantidade:qty,destino:dest});
+        if(visit!==OS.mesaSessionKey?.() || playerFichaId!==mesa.playerFichaId)return;
+        if(completed){renderItemList();renderItemDetail();}
+        if(hint)hint.textContent=completed?"Compra confirmada · saldo $"+completed.saldo:"Confira a operação no depósito.";
+        return;
+      }
+      purchaseGate=regime==="com18" || !!localStorage.getItem(pendingKey) || OS.attackResolution?.enabled();
       if (!purchaseGate) {
         const result=await OS.getSupabaseClient().rpc("ler_resolucao_ataque",{p_mesa:mesaId});
         if(result.error && result.error.code!=="PGRST202")throw Error("Consulte a mesa antes de confirmar a aquisição.");
@@ -593,7 +611,7 @@ async function addToInventory() {
   if (purchaseGate) {
     const room=mesa.mesaId, user=mesa.currentUserId, sheet=mesa.playerFichaId;
     const key="oeste.equipamento."+room+"."+user+".false";
-    const current=()=>OS.activeMesaState===mesa && mesa.mesaId===room && mesa.currentUserId===user && mesa.playerFichaId===sheet && !mesa.isMestre;
+    const current=()=>visit===OS.mesaSessionKey?.() && OS.activeMesaState===mesa && mesa.mesaId===room && mesa.currentUserId===user && mesa.playerFichaId===sheet && !mesa.isMestre;
     const pending=localStorage.getItem(key);
     const client=OS.getSupabaseClient();
     try {

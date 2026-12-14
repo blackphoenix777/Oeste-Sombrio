@@ -678,7 +678,7 @@ OS.collectState = function () {
     if (dinheiroEl) {
       if (state.dinheiro !== undefined && String(state.dinheiro).trim() !== "") {
         dinheiroEl.value = String(state.dinheiro);
-      } else if (OS.attackResolution?.enabled() && OS.activeMesaState?.playerFichaId && !OS.activeMesaState.isMestre) {
+      } else if ((OS.stash?.guarded() || OS.attackResolution?.enabled()) && OS.activeMesaState?.playerFichaId && !OS.activeMesaState.isMestre) {
         dinheiroEl.value = "0";
       } else if (!OS.freeEdit) {
         var lv = parseInt(String(state.nivel || 1), 10);
@@ -828,7 +828,7 @@ OS.collectState = function () {
       OS.renderPortraitPreview(OS.characterPortraitUrl);
     }
     OS.downtimeWeeks = Math.max(0, parseInt(String(state.downtimeWeeks || state["downtime-weeks"] || 0), 10) || 0);
-    OS.downtimeDays = Math.max(0, parseInt(String(state.downtimeDays || state["downtime-days"] || 0), 10) || 0);
+    OS.downtimeDays = Math.max(0, Number(state.downtimeDays ?? state["downtime-days"] ?? 0) || 0);
     var wEl = OS.$("downtime-weeks");
     var dEl = OS.$("downtime-days");
     if (wEl) wEl.value = String(OS.downtimeWeeks);

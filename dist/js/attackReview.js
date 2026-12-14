@@ -99,6 +99,7 @@ function controlesEquipamento(form,s,selectedInstance) {
         localStorage.removeItem(key);message(s,read.data.situacao==="encerrado"?"UUID encerrado para este autor.":"Operação anterior confirmada.");return;
       }
       if(!name){message(s,"Nenhum identificador local. Consulte o histórico autorizado.");return;}
+      if(OS.stash?.pending()){message(s,"Concilie a operação do depósito antes de prosseguir.");return;}
       const op=crypto.randomUUID();
       localStorage.setItem(key,op);
       const result=await rpc(name,{p_mesa:room,p_op:op,...args});
@@ -108,7 +109,9 @@ function controlesEquipamento(form,s,selectedInstance) {
         message(s,result.error.message);return;
       }
       if(result.data?.op===op){
-        if(!s.sheriff && name==="operar_oficio_mesa" && !await OS.refreshOwnInventoryReceipt())return;
+        if(!s.sheriff && ["operar_oficio_mesa","operar_equipamento"].includes(name) && !await OS.refreshOwnInventoryReceipt()){
+          message(s,"Operação confirmada. Concilie a releitura da ficha.");return;
+        }
         if(!live(s))return;
         localStorage.removeItem(key);message(s,"Operação confirmada"+(result.data.situacao?" · "+result.data.situacao:"")+".");
       }
@@ -187,6 +190,10 @@ function controlesEquipamento(form,s,selectedInstance) {
     }
     if(!data?.data)return;
     const view=data.data;
+    if(view.economiaAtiva===false && OS.stash?.mode()==="traditional"){
+      btn(list,"Abrir depósito e inventário pessoal",()=>OS.stash.open());
+      return;
+    }
     if(view.economiaAtiva){
       const economia=element(list,"details");element(economia,"summary","Dinheiro e tempo livre");
       element(economia,"p","Saldo confirmado: $"+view.saldo+" · Dia narrativo "+view.dia);
