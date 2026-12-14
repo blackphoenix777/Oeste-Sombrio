@@ -1,0 +1,4802 @@
+{
+  "date": "2026-12-14",
+  "zone": "America/Sao_Paulo",
+  "branch": "feature/plat02-stash-backend",
+  "base": "8a82f38fddc10b550ce53809fe8339ae7e0f6c51",
+  "tree39": "58cebb071ae983dd8aec703192e025487041c472",
+  "original": "3dbb830e4032bcbb36c6dcc6fb3b1a4effbfaaff",
+  "review": "d7ed73b0fddc192759e1341090728da458a1f4c9",
+  "tested": "d65e4ff6a6cc6c0f2c655d942a67fffd0aa669fe",
+  "gate": "NO-GO",
+  "causa": "S23 e S30 sem COM-18, S20 e S24 limitados",
+  "matrix": [
+    {
+      "id": "S01",
+      "cenario": "Provisionamento",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Novo e existente, estoque vazio bloqueado, atestação e fotografia recusadas, segunda conexão 55P03. Duplicidade de ID em ficha exercitada no controle sem adesão."
+    },
+    {
+      "id": "S02",
+      "cenario": "Liberação",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Somente Xerife atual. Repetição recuperou a confirmação da versão 2."
+    },
+    {
+      "id": "S03",
+      "cenario": "Bloqueio",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "As duas direções negadas. Versão anterior recusada após liberação."
+    },
+    {
+      "id": "S04",
+      "cenario": "Perfis e permissões",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Cinco RPCs, testes HTTP de perfis, ACL, acesso privado e SET ROLE."
+    },
+    {
+      "id": "S05",
+      "cenario": "Depósito integral",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Débito pessoal e crédito coletivo na mesma identidade."
+    },
+    {
+      "id": "S06",
+      "cenario": "Retirada integral",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Ficha própria, recusa de ficha alheia, retorno integral e controle do Xerife titular."
+    },
+    {
+      "id": "S07",
+      "cenario": "Consulta bloqueada",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Xerife e dois membros leem uma unidade. Nenhum deles consegue retirar."
+    },
+    {
+      "id": "S08",
+      "cenario": "Última unidade",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Um vencedor, conflito sob trava e insuficiência após releitura pelo perdedor."
+    },
+    {
+      "id": "S09",
+      "cenario": "Simultaneidade",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Depósitos e retiradas distintos serializados, segunda operação confirmada após liberação da trava."
+    },
+    {
+      "id": "S10",
+      "cenario": "Repetição",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Mesmo UUID e termos devolvem recibo. Outro ator e mudança de quantidade recusados."
+    },
+    {
+      "id": "S11",
+      "cenario": "Falha transacional",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Sete interrupções por regime, inclusive após a projeção e na validação diferida. CLI futura excluída."
+    },
+    {
+      "id": "S12",
+      "cenario": "Resposta perdida",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Socket interrompido antes e depois do commit. Consulta não encerra, fechamento explícito impede pedido tardio."
+    },
+    {
+      "id": "S13",
+      "cenario": "Atributos",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Dez comparações completas de ida e volta por regime, incluindo objeto modificado."
+    },
+    {
+      "id": "S14",
+      "cenario": "Munição",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Carga parcial e completa, contador, capacidade e representações sem carga. Fração incompatível negada."
+    },
+    {
+      "id": "S15",
+      "cenario": "Pilhas",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Divisão, fusão, fonte esgotada, versão de destino, limites de inteiro e incompatibilidade."
+    },
+    {
+      "id": "S16",
+      "cenario": "Isolamento",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Mesa alheia, participante externo, ficha de outra sala real do ensaio e titular inválido."
+    },
+    {
+      "id": "S17",
+      "cenario": "Perda de autoridade",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Ex-Xerife sem histórico, comando e recibo de acesso. Removido sem acesso às cinco funções."
+    },
+    {
+      "id": "S18",
+      "cenario": "Reconexão",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Refresh de Auth, nova conexão e releitura. Reinício de programa e troca visual de conta adiados."
+    },
+    {
+      "id": "S19",
+      "cenario": "Sinais",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Canal e extensão confirmados, revisão nova única e releitura, sem dados pessoais no payload."
+    },
+    {
+      "id": "S20",
+      "cenario": "Clientes antigos",
+      "com18": "INCONCLUSIVO",
+      "sem18": "REPROVADO",
+      "escopo": "Requisições antigas inseguras barradas nos dois. Sem adesão há gravações comuns perdidas. Com adesão não se comprovou toda a serialização histórica."
+    },
+    {
+      "id": "S21",
+      "cenario": "Salvamento desatualizado",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Fotografia, alteração de ID, texto legado, INSERT, UPSERT, entrega repetida e recibo antigo. Edição de nota aceita. Oferta antiga ensaiada com adesão."
+    },
+    {
+      "id": "S22",
+      "cenario": "Corrida de bloqueio",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Duas ordens de bloqueio. Combate, mapa, Xerife e remoção em transações concorrentes abortadas. Save concorrente confirmado."
+    },
+    {
+      "id": "S23",
+      "cenario": "COM-21",
+      "com18": "APROVADO",
+      "sem18": "REPROVADO",
+      "escopo": "Operações reconhecidas com adesão passaram. Sem adesão, quatro gravações legítimas do controle foram recusadas após provisionar."
+    },
+    {
+      "id": "S24",
+      "cenario": "COM-22A",
+      "com18": "INCONCLUSIVO",
+      "sem18": "INCONCLUSIVO",
+      "escopo": "Catálogo e efeitos locais preservados. Cinco funções pré-históricas substituídas por contratos sintéticos. F1 e F2 não passaram integralmente nas guardas."
+    },
+    {
+      "id": "S25",
+      "cenario": "Combate",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Controlador real, consulta disponível, recarga, reação reservada, equipado e instância recusados. Sem homologação geral do motor."
+    },
+    {
+      "id": "S26",
+      "cenario": "Ciclo de acesso",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Mapa efetivo, mesmo mapa, troca de Xerife, comando de encerramento inclusive durante combate e renovação técnica."
+    },
+    {
+      "id": "S27",
+      "cenario": "Migração e exclusões",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "Rollback e aplicação da proposta. Veto de exclusão de mesa inclusive vazia, ficha com bens ou apenas histórico, troca de dono e desvinculação."
+    },
+    {
+      "id": "S28",
+      "cenario": "Histórico",
+      "com18": "APROVADO",
+      "sem18": "APROVADO",
+      "escopo": "28 registros empatados por regime, página de 3, autorização, recibos mínimos e painel anterior."
+    },
+    {
+      "id": "S29",
+      "cenario": "Interface e persistência",
+      "com18": "NÃO EXECUTADO",
+      "sem18": "NÃO EXECUTADO",
+      "escopo": "Interface inexistente. Persistência de servidor coberta nos demais cenários."
+    },
+    {
+      "id": "S30",
+      "cenario": "Contingência e regimes",
+      "com18": "APROVADO",
+      "sem18": "REPROVADO",
+      "escopo": "Pausa e retorno bloqueado preservam bens. Adesão posterior não remove a guarda. Continuidade operacional sem adesão reprovada."
+    }
+  ],
+  "initial": {
+    "catalog": {
+      "source": "77f273d99ecc4a23ca4037a23af4adacddb6aab8f7f298af4cbf4faac98dd118",
+      "rollback": true,
+      "anchors": [
+        1904,
+        5538
+      ],
+      "line": [
+        19,
+        63
+      ],
+      "body": [
+        "b739449cffdc24960a00fd0c6d8ce0bf46c751905547a729c52672861405055d",
+        "13ee946d2c71dfc366ca1c2cdc29d338c5aa800b8c55cf8f7164506fb1bfef14"
+      ],
+      "ddl": [
+        "c58a7064b21da5a96eae29b3b4c1324e5996a39c370e221df26de3b7c0c728ea",
+        "3d96a71d83a75cdd84dae9f59d120704567bafd694b5f9c97d8adee7098942ab"
+      ],
+      "economic": "6856ff58ec16d00d19b40d5d9b885048eb5f4d10c76b1cb5e821d44f71a0bc10",
+      "inventory": "2207dda1a016347cdac58d68fb0ad873dc2bd728ca06af4c5bf2de76deb43dc1",
+      "pub": [
+        "eventos_mesa",
+        "itens_entregues_pendentes",
+        "mesa_6b_aberto",
+        "mesa_6b_instancia",
+        "mesa_combate_sinais",
+        "mesa_mapa_sinais",
+        "mesa_token_status",
+        "mesa_tokens",
+        "mesas"
+      ],
+      "acl": [
+        {
+          "proname": "entrar_mesa_por_codigo",
+          "roles": [
+            "postgres",
+            "service_role"
+          ]
+        },
+        {
+          "proname": "entrar_na_mesa_por_codigo",
+          "roles": [
+            "postgres",
+            "authenticated",
+            "service_role"
+          ]
+        },
+        {
+          "proname": "handle_new_user",
+          "roles": [
+            "postgres",
+            "service_role"
+          ]
+        },
+        {
+          "proname": "iniciar_nova_sessao_mesa",
+          "roles": [
+            "postgres",
+            "authenticated",
+            "service_role"
+          ]
+        },
+        {
+          "proname": "is_mestre_da_mesa",
+          "roles": [
+            "postgres",
+            "authenticated",
+            "service_role"
+          ]
+        },
+        {
+          "proname": "rls_auto_enable",
+          "roles": [
+            "postgres",
+            "service_role"
+          ]
+        }
+      ],
+      "policies": 4,
+      "triggers": 8,
+      "private": 3,
+      "access": [
+        {
+          "proname": "plat02_acesso",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres,authenticated=X/postgres}",
+          "auth": true,
+          "anon": false
+        },
+        {
+          "proname": "plat02_autorizar",
+          "prosecdef": false,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        },
+        {
+          "proname": "plat02_combate",
+          "prosecdef": false,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        },
+        {
+          "proname": "plat02_conferir",
+          "prosecdef": false,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        },
+        {
+          "proname": "plat02_disponibilidade",
+          "prosecdef": false,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        },
+        {
+          "proname": "plat02_disponivel",
+          "prosecdef": false,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        },
+        {
+          "proname": "plat02_entrega",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        },
+        {
+          "proname": "plat02_ficha",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        },
+        {
+          "proname": "plat02_historico",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres,authenticated=X/postgres}",
+          "auth": true,
+          "anon": false
+        },
+        {
+          "proname": "plat02_ler_stash",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres,authenticated=X/postgres}",
+          "auth": true,
+          "anon": false
+        },
+        {
+          "proname": "plat02_movimentar",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres,authenticated=X/postgres}",
+          "auth": true,
+          "anon": false
+        },
+        {
+          "proname": "plat02_precondicoes",
+          "prosecdef": false,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        },
+        {
+          "proname": "plat02_proteger_equipamento",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        },
+        {
+          "proname": "plat02_provisionar",
+          "prosecdef": false,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        },
+        {
+          "proname": "plat02_quantidade",
+          "prosecdef": false,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        },
+        {
+          "proname": "plat02_recibo",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres,authenticated=X/postgres}",
+          "auth": true,
+          "anon": false
+        },
+        {
+          "proname": "plat02_registrar",
+          "prosecdef": false,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        },
+        {
+          "proname": "plat02_sinal",
+          "prosecdef": false,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        },
+        {
+          "proname": "plat02_transicao",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "auth": false,
+          "anon": false
+        }
+      ],
+      "objects": [
+        {
+          "relname": "equipamentos",
+          "relrowsecurity": true,
+          "relacl": "{postgres=arwdDxtm/postgres}"
+        },
+        {
+          "relname": "movimentos_equipamento",
+          "relrowsecurity": true,
+          "relacl": "{postgres=arwdDxtm/postgres}"
+        },
+        {
+          "relname": "stash_controle",
+          "relrowsecurity": true,
+          "relacl": "{postgres=arwdDxtm/postgres}"
+        }
+      ],
+      "indexes": [
+        {
+          "indexname": "stash_controle_pkey"
+        },
+        {
+          "indexname": "stash_controle_conferencia_key"
+        },
+        {
+          "indexname": "plat02_estoque"
+        },
+        {
+          "indexname": "plat02_historico"
+        }
+      ]
+    },
+    "items": [
+      [
+        null,
+        "S04",
+        "sessions",
+        5
+      ],
+      [
+        "sem18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "reconhecidos",
+        [
+          9,
+          0,
+          false
+        ]
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip parcial",
+        true
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip melee",
+        {
+          "error": "PT409 EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip ammo",
+        {
+          "error": "PT409 EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip med",
+        true
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip mod",
+        true
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip loaded",
+        true
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip single",
+        true
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip tonic",
+        true
+      ],
+      [
+        "com18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "reconhecidos",
+        [
+          9,
+          0,
+          false
+        ]
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip parcial",
+        true
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip melee",
+        {
+          "error": "PT409 EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip ammo",
+        {
+          "error": "PT409 EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip med",
+        true
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip mod",
+        true
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip loaded",
+        true
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip single",
+        true
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip tonic",
+        true
+      ]
+    ],
+    "failures": [
+      "PT409 em melee e ammo nos dois regimes",
+      "depósito aceito durante oferta com originalAttrs nulo",
+      "plpgsql_check avisou sobre visto e e",
+      "primeira inscrição com revisão anterior classificada como nova pelo teste"
+    ],
+    "preHistory": [
+      {
+        "name": "20261214025821_com22a_f1.sql",
+        "sha256": "d565066c3e3fb635f3e5874db8de521af03ebf426e394303f3d0eea01241e0ce",
+        "error": "F1: vínculos de cadastro ou DDL divergentes"
+      },
+      {
+        "name": "20261214025824_com22a_f2.sql",
+        "sha256": "3c4c663be2c6ee914f10f34fcc3648dc631014ff2987ce9187fcfa8e4c0f8ec5",
+        "error": "F2: contrato divergente em public.entrar_mesa_por_codigo(text), etapa 0"
+      }
+    ]
+  },
+  "changes": {
+    "intermediate": "811c77aca14dd0daf4864fac37f94743cd7d56d61cb97d43895864c9b54cb811",
+    "final": "25be27d9d779f91a3796b2c34857c91d73e1f2a6168ccc9efa1f49966886685c"
+  },
+  "environment": {
+    "engine": "29.1.3",
+    "node": "24.12.0",
+    "pg": "8.16.3",
+    "cli": "3.2.0",
+    "db": "127.0.0.1:56381",
+    "logicalSlot": "wal2json temporário criado nos dois ciclos",
+    "securityAdvisor": "No issues found (exit 0)",
+    "labOnly": true
+  },
+  "migrations": [
+    {
+      "name": "20261106000343_create_character_portraits_bucket_and_policies.sql",
+      "sha256": "eb23229f26b877c6067704415e9a90f74ef5a5b522d2a4b92f082ad43c711465",
+      "error": null
+    },
+    {
+      "name": "20261108013940_create_mesa_maps_bucket_and_mesas_columns.sql",
+      "sha256": "84bf79d27ae7e727e8d6bb71da5ab273043c328f7eeec000bbe7b35442794282",
+      "error": null
+    },
+    {
+      "name": "20261108022143_create_mesa_tokens_table_and_policies.sql",
+      "sha256": "f85b103852ffec080b75aeb9662ed707741e08f30b2e1de8c57a68b2de2d08f3",
+      "error": null
+    },
+    {
+      "name": "20261108025202_add_mesa_tables_to_supabase_realtime.sql",
+      "sha256": "7e3a86bb76fe8300f30050a2da44c70088c238726bd2a6481ada462b678c21ea",
+      "error": null
+    },
+    {
+      "name": "20261109160047_require_auth_for_event_reads.sql",
+      "sha256": "848c185ac0431ce270a604ff546846e63773a3809353db33b8bec87501dfcf47",
+      "error": null
+    },
+    {
+      "name": "20261109171323_restrict_membership_events_and_sheet_reads.sql",
+      "sha256": "98ae48a8bba0a3a9200fd50a1332ea427595892b1e4bb0fd802226b2eb10d4d5",
+      "error": null
+    },
+    {
+      "name": "20261109223117_public_scene_visibility_and_event_membership.sql",
+      "sha256": "cc07ba6fc554bfb00f1f9a59ea10be18298351e633ffadd06bd38b148e019089",
+      "error": null
+    },
+    {
+      "name": "20261110010238_token_instance_initiative.sql",
+      "sha256": "0c0cdbb47f1d882ddeb22a102afd16170cfc7fef7aa26532f83a67cebcdae7cb",
+      "error": null
+    },
+    {
+      "name": "20261110105257_shared_turn_tracker.sql",
+      "sha256": "f051e10ebf398fc47173774ccdaeb22eeb87da8a484e95c8d8cf2f74792b5a5a",
+      "error": null
+    },
+    {
+      "name": "20261110110417_turn_tracker_late_fixed_order.sql",
+      "sha256": "2dbdecbab04021479fa03a467e255572f50d8f5144d00ccf55fa3489e72ebf3f",
+      "error": null
+    },
+    {
+      "name": "20261110184126_multiple_maps_private_storage.sql",
+      "sha256": "ab3170b60259eaee0a55c9251c708457ec3e99d6a8dd96872a976068aaff4d89",
+      "error": null
+    },
+    {
+      "name": "20261111103530_multiple_maps_combat_guard.sql",
+      "sha256": "bf045664307862a1c71685e38702c7826ba0f351add9209c431a186601d662a1",
+      "error": null
+    },
+    {
+      "name": "20261111151557_gm_tools_inbox_notes_token_status.sql",
+      "sha256": "7c5f2d0148f14c5c7361f2bb79b25044e68bd79a67f06774fbee17193cd4132b",
+      "error": null
+    },
+    {
+      "name": "20261111163758_gm_tools_status_metadata_sync.sql",
+      "sha256": "c7f0358beabb63efb450f8ef8d75e87b5a650d40034c33f0b441c1c49c72b7ad",
+      "error": null
+    },
+    {
+      "name": "20261111164149_gm_tools_preserve_legacy_inventory.sql",
+      "sha256": "696d508acbc2b2b63272bbacdaa19cfd57bdb22476e752ff275fb697fc20ccbd",
+      "error": null
+    },
+    {
+      "name": "20261116210603_com05_com08_combat_state_and_actions.sql",
+      "sha256": "65e62b87e8a356076cafda060035d6142cbf24d7f8b17252f712d5f8d9ac3b7e",
+      "error": null
+    },
+    {
+      "name": "20261117151310_xerife_6b_foundation.sql",
+      "sha256": "184b4a77fa31d894c6055d9eaee37d59d462f74c4ced1dac7aeed8b6a83d4e21",
+      "error": null
+    },
+    {
+      "name": "20261118101800_xerife_6b_instance_combat.sql",
+      "sha256": "32a3dfc5c97f92c91aad97ebdd9e4137fde6aaa9bac081d7a8aeb50cd8ddf411",
+      "error": null
+    },
+    {
+      "name": "20261118153000_xerife_6b_instance_conflict_pt409.sql",
+      "sha256": "30da4cd612de553a98996fa147c1927544b2036b9f6716e1ea8b1308e8878342",
+      "error": null
+    },
+    {
+      "name": "20261119120000_com09_com12_reactions_and_opportunities.sql",
+      "sha256": "2c9220e504b15fc790afdf76bc38747899345b954ac3e832309f59f4b6061d84",
+      "error": null
+    },
+    {
+      "name": "20261119170000_com13_progressive_aim.sql",
+      "sha256": "42c0fc99847d9d8c35fd3c21e830259230bb79e61310c6ab0b8927933e1e3e32",
+      "error": null
+    },
+    {
+      "name": "20261119200000_com13_aim_integrity_hardening.sql",
+      "sha256": "5b94213e9b7a7c17323497363d18ca46db6268c60c1cf66ba540833ce23397cc",
+      "error": null
+    },
+    {
+      "name": "20261119203000_com13_aim_weapon_catalog_classification.sql",
+      "sha256": "d16e14fb80a124a23b59dd119eee6d615ad74ec8eb865f9cb386588cc5cb845e",
+      "error": null
+    },
+    {
+      "name": "20261119210000_com13_aim_scope_weapon_binding.sql",
+      "sha256": "cb16c10955742b00f30e920ef76314fcf3189a24c468cf6a4aab3314492730a3",
+      "error": null
+    },
+    {
+      "name": "20261124200000_com13_aim_legacy_save_integrity.sql",
+      "sha256": "0e10d787a869c6af3937002852574c0c1f69359354dbfca797a0c8ee9b5f72bc",
+      "error": null
+    },
+    {
+      "name": "20261125120000_com13_active_combat_sheet_integrity.sql",
+      "sha256": "79bc7ed6cf8bf699325983abb6a3fa8b36a727c0f90bccd3fc17528b954d54dd",
+      "error": null
+    },
+    {
+      "name": "20261127120000_com14_persistencia_interrupcao_mira.sql",
+      "sha256": "2d5312b520b554a0f2d68b79afe9c2d56f124dd2b6c7bb46a936bc9ed6c3e41f",
+      "error": null
+    },
+    {
+      "name": "20261127180000_com14_conflito_versao_cliente.sql",
+      "sha256": "e75142c75eea3146e4dac92f1417d65bd601ec77408a8a633a434962ee117de8",
+      "error": null
+    },
+    {
+      "name": "20261212013738_com16_6b_individual.sql",
+      "sha256": "af6997ae31e63191ff9873c8c57eab271e3554b46a8d3aec94fdc33839999410",
+      "error": null
+    },
+    {
+      "name": "20261212013743_com17_fadiga_instancia.sql",
+      "sha256": "66fc26d5d9a68fcb689eb47e209383635951c9d114f8fd5277025534558f0787",
+      "error": null
+    },
+    {
+      "name": "20261212013749_com18_resolucao_ataque.sql",
+      "sha256": "f07811caa07f858ab7e5053cb620d4ac188b4d1210e2f60f25e9353ee458ef71",
+      "error": null
+    },
+    {
+      "name": "20261212013757_com19_confirmacao.sql",
+      "sha256": "98394f789890f8f21ad6cbadbca2a8fcfbaf283785e9c4650cd46f43ec14e7af",
+      "error": null
+    },
+    {
+      "name": "20261212013806_com20_intervencoes.sql",
+      "sha256": "53bb64b5729fed2a0432ced22c48e153253f66235e0fe25bc68e0ba3b0092c33",
+      "error": null
+    },
+    {
+      "name": "20261212013814_com20_reacao_paga.sql",
+      "sha256": "173281de5e5afa6c8abcb205b61cb5f9cd645ec6db952d8a2ae71d9144b63663",
+      "error": null
+    },
+    {
+      "name": "20261212013825_com21_consolidacao.sql",
+      "sha256": "6ad0c260d5c37a6858f9a9d83c64cbc301ec5a2f67dfb789273bb15476545d99",
+      "error": null
+    },
+    {
+      "name": "20261213155349_com22a_a.sql",
+      "sha256": "d175a246c188c0ffb70f610e2637ac0a8bc79cabbeb16860fd996aa88bf9667f",
+      "error": null
+    },
+    {
+      "name": "20261214025821_com22a_f1.sql",
+      "sha256": "d565066c3e3fb635f3e5874db8de521af03ebf426e394303f3d0eea01241e0ce",
+      "error": "F1: contrato divergente em public.handle_new_user(), etapa 0"
+    },
+    {
+      "name": "20261214025824_com22a_f2.sql",
+      "sha256": "3c4c663be2c6ee914f10f34fcc3648dc631014ff2987ce9187fcfa8e4c0f8ec5",
+      "error": "F2: contrato divergente em public.entrar_mesa_por_codigo(text), etapa 0"
+    },
+    {
+      "name": "20261214112618_com22a_b.sql",
+      "sha256": "b1a4d0f5ce3a9eb379e9250b3a39cc04a31f3337394ae539d507fc8cfbe09035",
+      "error": null
+    }
+  ],
+  "catalog": {
+    "source": "25be27d9d779f91a3796b2c34857c91d73e1f2a6168ccc9efa1f49966886685c",
+    "rollback": true,
+    "anchors": [
+      1904,
+      5538
+    ],
+    "line": [
+      19,
+      63
+    ],
+    "body": [
+      "b739449cffdc24960a00fd0c6d8ce0bf46c751905547a729c52672861405055d",
+      "13ee946d2c71dfc366ca1c2cdc29d338c5aa800b8c55cf8f7164506fb1bfef14"
+    ],
+    "ddl": [
+      "c58a7064b21da5a96eae29b3b4c1324e5996a39c370e221df26de3b7c0c728ea",
+      "3d96a71d83a75cdd84dae9f59d120704567bafd694b5f9c97d8adee7098942ab"
+    ],
+    "economic": "6856ff58ec16d00d19b40d5d9b885048eb5f4d10c76b1cb5e821d44f71a0bc10",
+    "inventory": "2207dda1a016347cdac58d68fb0ad873dc2bd728ca06af4c5bf2de76deb43dc1",
+    "pub": [
+      "eventos_mesa",
+      "itens_entregues_pendentes",
+      "mesa_6b_aberto",
+      "mesa_6b_instancia",
+      "mesa_combate_sinais",
+      "mesa_mapa_sinais",
+      "mesa_token_status",
+      "mesa_tokens",
+      "mesas"
+    ],
+    "acl": [
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "roles": [
+          "postgres",
+          "service_role"
+        ]
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "roles": [
+          "postgres",
+          "authenticated",
+          "service_role"
+        ]
+      },
+      {
+        "proname": "handle_new_user",
+        "roles": [
+          "postgres",
+          "service_role"
+        ]
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "roles": [
+          "postgres",
+          "authenticated",
+          "service_role"
+        ]
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "roles": [
+          "postgres",
+          "authenticated",
+          "service_role"
+        ]
+      },
+      {
+        "proname": "rls_auto_enable",
+        "roles": [
+          "postgres",
+          "service_role"
+        ]
+      }
+    ],
+    "policies": 4,
+    "triggers": 8,
+    "private": 3,
+    "access": [
+      {
+        "proname": "plat02_acesso",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres,authenticated=X/postgres}",
+        "auth": true,
+        "anon": false
+      },
+      {
+        "proname": "plat02_autorizar",
+        "prosecdef": false,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      },
+      {
+        "proname": "plat02_combate",
+        "prosecdef": false,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      },
+      {
+        "proname": "plat02_conferir",
+        "prosecdef": false,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      },
+      {
+        "proname": "plat02_disponibilidade",
+        "prosecdef": false,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      },
+      {
+        "proname": "plat02_disponivel",
+        "prosecdef": false,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      },
+      {
+        "proname": "plat02_entrega",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      },
+      {
+        "proname": "plat02_ficha",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      },
+      {
+        "proname": "plat02_historico",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres,authenticated=X/postgres}",
+        "auth": true,
+        "anon": false
+      },
+      {
+        "proname": "plat02_ler_stash",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres,authenticated=X/postgres}",
+        "auth": true,
+        "anon": false
+      },
+      {
+        "proname": "plat02_movimentar",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres,authenticated=X/postgres}",
+        "auth": true,
+        "anon": false
+      },
+      {
+        "proname": "plat02_precondicoes",
+        "prosecdef": false,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      },
+      {
+        "proname": "plat02_proteger_equipamento",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      },
+      {
+        "proname": "plat02_provisionar",
+        "prosecdef": false,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      },
+      {
+        "proname": "plat02_quantidade",
+        "prosecdef": false,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      },
+      {
+        "proname": "plat02_recibo",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres,authenticated=X/postgres}",
+        "auth": true,
+        "anon": false
+      },
+      {
+        "proname": "plat02_registrar",
+        "prosecdef": false,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      },
+      {
+        "proname": "plat02_sinal",
+        "prosecdef": false,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      },
+      {
+        "proname": "plat02_transicao",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proacl": "{postgres=X/postgres}",
+        "auth": false,
+        "anon": false
+      }
+    ],
+    "objects": [
+      {
+        "relname": "equipamentos",
+        "relrowsecurity": true,
+        "relacl": "{postgres=arwdDxtm/postgres}"
+      },
+      {
+        "relname": "movimentos_equipamento",
+        "relrowsecurity": true,
+        "relacl": "{postgres=arwdDxtm/postgres}"
+      },
+      {
+        "relname": "stash_controle",
+        "relrowsecurity": true,
+        "relacl": "{postgres=arwdDxtm/postgres}"
+      }
+    ],
+    "indexes": [
+      {
+        "indexname": "stash_controle_pkey"
+      },
+      {
+        "indexname": "stash_controle_conferencia_key"
+      },
+      {
+        "indexname": "plat02_estoque"
+      },
+      {
+        "indexname": "plat02_historico"
+      }
+    ]
+  },
+  "verification": {
+    "lab": {
+      "version": "PostgreSQL 17.12 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+      "wal": "logical",
+      "sessions": "0",
+      "synthetic_users": "30",
+      "profiles": "30",
+      "rooms": "19",
+      "sheets": "47",
+      "finish": "2026-12-14T16:07:46.444Z"
+    },
+    "check": [
+      {
+        "proname": "verificar_origem_ficha",
+        "level": "warning",
+        "message": "target type is different type than source type"
+      }
+    ],
+    "deps": {
+      "refs": "21",
+      "pol": "19"
+    },
+    "fn": [
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "body": "eb97957d4e53aa719de9da2301038cc2d27dd008b66146d2c1f38576e998db68"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "body": "88230d5720064a49e72a19c5dbb31d833451ffaf84d4684cd607930d748688db"
+      },
+      {
+        "proname": "handle_new_user",
+        "proconfig": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "body": "8c1fafa7903692deb497b2d5d13dece95432f5a8f38de1f66197511798ac8d85"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "proconfig": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "body": "c0fd8343347a9fad971834051146d549f5a55fd3337eee0b5b462ac642f63808"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "body": "9a34195ec050b237bf301f100abad962a0d1baa534d6f7c0c3968ba0440d8a38"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "body": "0ee9369649812438ac7c39f7f45224b9ccd535d3558b16a01ad33786eeb53042"
+      }
+    ],
+    "permissions": [
+      {
+        "role": "authenticated",
+        "reach": "authenticated",
+        "inherited": true,
+        "private_schema": false,
+        "api": "5",
+        "internal": "0"
+      },
+      {
+        "role": "anon",
+        "reach": "anon",
+        "inherited": true,
+        "private_schema": false,
+        "api": "0",
+        "internal": "0"
+      },
+      {
+        "role": "service_role",
+        "reach": "service_role",
+        "inherited": true,
+        "private_schema": false,
+        "api": "0",
+        "internal": "0"
+      }
+    ],
+    "neg": [
+      [
+        "authenticated",
+        "update com13_integridade.equipamentos set em_stash=false where false",
+        "42501"
+      ],
+      [
+        "authenticated",
+        "delete from com13_integridade.movimentos_equipamento where false",
+        "42501"
+      ],
+      [
+        "authenticated",
+        "update com13_integridade.stash_controle set habilitado=false where false",
+        "42501"
+      ],
+      [
+        "authenticated",
+        "set local role postgres",
+        "42501"
+      ],
+      [
+        "authenticated",
+        "set local role service_role",
+        "42501"
+      ],
+      [
+        "anon",
+        "update com13_integridade.equipamentos set em_stash=false where false",
+        "42501"
+      ],
+      [
+        "anon",
+        "delete from com13_integridade.movimentos_equipamento where false",
+        "42501"
+      ],
+      [
+        "anon",
+        "update com13_integridade.stash_controle set habilitado=false where false",
+        "42501"
+      ],
+      [
+        "anon",
+        "set local role postgres",
+        "42501"
+      ],
+      [
+        "anon",
+        "set local role service_role",
+        "42501"
+      ]
+    ],
+    "advisor": "ver relatório"
+  },
+  "format": "Cada linha de grupos = regime, cenário, verificação, observação. null como regime nas sessões compartilhadas. Recusa esperada registra o erro recebido. Hora SQL em UTC após cada confirmação observada.",
+  "grupos": {
+    "smoke": [
+      [
+        null,
+        "S04",
+        "sessions",
+        5
+      ],
+      [
+        "sem18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "reconhecidos",
+        [
+          11,
+          0,
+          false
+        ]
+      ],
+      [
+        "sem18",
+        "S25",
+        "recarga",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "sem18",
+        "S25",
+        "reserva de reação",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "sem18",
+        "S25",
+        "instância",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip parcial",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "e9f183e5a0c9e0451e2ced870bb93dc46f1b4a6b46fbfcfaf09cc2f4a9768b07",
+          "version": 3
+        }
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip melee",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "92b6ebc35e897360fc078e80e96871cb588d326bc73d06be720e153ca9cbbb33",
+          "version": 3
+        }
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip ammo",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "8ed2354678248311ee71c8305e8aa55094220489b05707ddf88023eef02bb0f0",
+          "version": 3
+        }
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip med",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "7fcad94f54eeff85cd8fb569cd2ae2f3ae8723b5769c6b3a5fd85c4b8a514fc1",
+          "version": 3
+        }
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip mod",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "03231bc9b37da41758e8c26f1cbf88191890547e8bb39c0080f3e7d620ec7353",
+          "version": 3
+        }
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip loaded",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "374f7969e265ed3908940709ee3ab7ffa80354039cad135b810e30a26e5b8068",
+          "version": 3
+        }
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip single",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "67878db071671ff9748f24c2534b0eb0ec846a228579e9f2d70e9d360878cedd",
+          "version": 3
+        }
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip tonic",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "7314235170135169b7fb3ce0368b418374231c96a19196b9d6219c99754be626",
+          "version": 3
+        }
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip completo",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "f1ff1e00eb19187cec844268fb8f26f24222a18abe4477f1e7061c5311c14324",
+          "version": 3
+        }
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip semCarga",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "46216f720609d3410867279a8e493b1e276ca40ddf873bd503d0445e79917509",
+          "version": 3
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "reconhecidos",
+        [
+          11,
+          0,
+          false
+        ]
+      ],
+      [
+        "com18",
+        "S25",
+        "recarga",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S25",
+        "reserva de reação",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S25",
+        "instância",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip parcial",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "e9f183e5a0c9e0451e2ced870bb93dc46f1b4a6b46fbfcfaf09cc2f4a9768b07",
+          "version": 3
+        }
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip melee",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "92b6ebc35e897360fc078e80e96871cb588d326bc73d06be720e153ca9cbbb33",
+          "version": 3
+        }
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip ammo",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "8ed2354678248311ee71c8305e8aa55094220489b05707ddf88023eef02bb0f0",
+          "version": 3
+        }
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip med",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "7fcad94f54eeff85cd8fb569cd2ae2f3ae8723b5769c6b3a5fd85c4b8a514fc1",
+          "version": 3
+        }
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip mod",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "03231bc9b37da41758e8c26f1cbf88191890547e8bb39c0080f3e7d620ec7353",
+          "version": 3
+        }
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip loaded",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "374f7969e265ed3908940709ee3ab7ffa80354039cad135b810e30a26e5b8068",
+          "version": 3
+        }
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip single",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "67878db071671ff9748f24c2534b0eb0ec846a228579e9f2d70e9d360878cedd",
+          "version": 3
+        }
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip tonic",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "7314235170135169b7fb3ce0368b418374231c96a19196b9d6219c99754be626",
+          "version": 3
+        }
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip completo",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "f1ff1e00eb19187cec844268fb8f26f24222a18abe4477f1e7061c5311c14324",
+          "version": 3
+        }
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip semCarga",
+        {
+          "identityAndData": true,
+          "amount": 34,
+          "sha": "46216f720609d3410867279a8e493b1e276ca40ddf873bd503d0445e79917509",
+          "version": 3
+        }
+      ]
+    ],
+    "legacy": [
+      [
+        null,
+        "S04",
+        "sessions",
+        5
+      ],
+      [
+        "sem18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "reconhecidos",
+        [
+          9,
+          0,
+          false
+        ]
+      ],
+      [
+        "sem18",
+        "S21",
+        "1.4.8 UPDATE",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Identidade indisponível"
+        }
+      ],
+      [
+        "sem18",
+        "S21",
+        "id alterado",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Equipamento requer aquisição, entrega ou conciliação de origem"
+        }
+      ],
+      [
+        "sem18",
+        "S21",
+        "legado",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Inventário omite equipamento ativo. Releia a ficha."
+        }
+      ],
+      [
+        "sem18",
+        "S21",
+        "1.4.10 snapshot",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Identidade indisponível"
+        }
+      ],
+      [
+        "sem18",
+        "S20",
+        "1.4.9 CAS anterior",
+        0
+      ],
+      [
+        "sem18",
+        "S21",
+        "INSERT",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Identidade indisponível"
+        }
+      ],
+      [
+        "sem18",
+        "S21",
+        "UPSERT",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Identidade indisponível"
+        }
+      ],
+      [
+        "sem18",
+        "S20",
+        "1.4.10 CAS atual",
+        true
+      ],
+      [
+        "sem18",
+        "S25",
+        "aguarda entrega",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "sem18",
+        "S21",
+        "recibo antigo",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Identidade indisponível"
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "entrega repetida",
+        true
+      ],
+      [
+        "sem18",
+        "S23",
+        "RPC buy",
+        {
+          "code": "55000",
+          "http": 500,
+          "msg": "Mesa sem adesão"
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "RPC retirar",
+        {
+          "code": "55000",
+          "http": 500,
+          "msg": "Adesão necessária"
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "RPC oferta",
+        {
+          "code": "55000",
+          "http": 500,
+          "msg": "Adesão necessária"
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "RPC consumo",
+        {
+          "code": "55000",
+          "http": 500,
+          "msg": "Adesão necessária"
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "RPC reconhecer",
+        {
+          "code": "55000",
+          "http": 500,
+          "msg": "Adesão necessária"
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "RPC fabricar",
+        {
+          "code": "55000",
+          "http": 500,
+          "msg": "Mesa sem adesão"
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "compra local",
+        {
+          "protectedRoom": true,
+          "aceito": false,
+          "motivo": "Equipamento requer aquisição, entrega ou conciliação de origem"
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "fabricação local",
+        {
+          "protectedRoom": true,
+          "aceito": false,
+          "motivo": "Equipamento requer aquisição, entrega ou conciliação de origem"
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "consumo local",
+        {
+          "protectedRoom": true,
+          "aceito": false,
+          "motivo": "Equipamento diverge do estado reconhecido"
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "atributo local",
+        {
+          "protectedRoom": true,
+          "aceito": false,
+          "motivo": "Equipamento diverge do estado reconhecido"
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "localização pessoal",
+        {
+          "protectedRoom": true,
+          "aceito": true
+        }
+      ],
+      [
+        "sem18",
+        "S30",
+        "não provisionada",
+        {
+          "code": "55000",
+          "http": 500,
+          "msg": "NAO_HABILITADO"
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "compra local",
+        {
+          "protectedRoom": false,
+          "aceito": true
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "fabricação local",
+        {
+          "protectedRoom": false,
+          "aceito": true
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "consumo local",
+        {
+          "protectedRoom": false,
+          "aceito": true
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "atributo local",
+        {
+          "protectedRoom": false,
+          "aceito": true
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "localização pessoal",
+        {
+          "protectedRoom": false,
+          "aceito": true
+        }
+      ],
+      [
+        "sem18",
+        "S20",
+        "avulsa",
+        true
+      ],
+      [
+        "com18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "reconhecidos",
+        [
+          9,
+          0,
+          false
+        ]
+      ],
+      [
+        "com18",
+        "S25",
+        "oferta vigente",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S21",
+        "aceite antigo",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Equipamento indisponível"
+        }
+      ],
+      [
+        "com18",
+        "S21",
+        "1.4.8 UPDATE",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Identidade indisponível"
+        }
+      ],
+      [
+        "com18",
+        "S21",
+        "id alterado",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Equipamento requer aquisição, entrega ou conciliação de origem"
+        }
+      ],
+      [
+        "com18",
+        "S21",
+        "legado",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Inventário omite equipamento ativo. Releia a ficha."
+        }
+      ],
+      [
+        "com18",
+        "S21",
+        "1.4.10 snapshot",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Identidade indisponível"
+        }
+      ],
+      [
+        "com18",
+        "S20",
+        "1.4.9 CAS anterior",
+        0
+      ],
+      [
+        "com18",
+        "S21",
+        "INSERT",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Identidade indisponível"
+        }
+      ],
+      [
+        "com18",
+        "S21",
+        "UPSERT",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Identidade indisponível"
+        }
+      ],
+      [
+        "com18",
+        "S20",
+        "1.4.10 CAS atual",
+        true
+      ],
+      [
+        "com18",
+        "S25",
+        "aguarda entrega",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S21",
+        "recibo antigo",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "Identidade indisponível"
+        }
+      ],
+      [
+        "com18",
+        "S23",
+        "entrega repetida",
+        true
+      ],
+      [
+        "com18",
+        "S23",
+        "compra, retirar, repor, consumo, aceite",
+        true
+      ],
+      [
+        "com18",
+        "S23",
+        "melhoria e fabricação iniciada",
+        true
+      ],
+      [
+        "com18",
+        "S23",
+        "fabricação final",
+        "sucesso"
+      ],
+      [
+        "com18",
+        "S30",
+        "não provisionada",
+        {
+          "code": "55000",
+          "http": 500,
+          "msg": "NAO_HABILITADO"
+        }
+      ],
+      [
+        "com18",
+        "S23",
+        "reconhecimento controle",
+        true
+      ],
+      [
+        "com18",
+        "S20",
+        "avulsa",
+        true
+      ]
+    ],
+    "race": [
+      [
+        null,
+        "S04",
+        "sessions",
+        5
+      ],
+      [
+        "sem18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "reconhecidos",
+        [
+          9,
+          0,
+          false
+        ]
+      ],
+      [
+        "sem18",
+        "S09",
+        "depósitos",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "sem18",
+        "S22",
+        "movimento primeiro",
+        {
+          "code": "55P03",
+          "http": 500,
+          "msg": "could not obtain lock on row in relation \"mesas\""
+        }
+      ],
+      [
+        "sem18",
+        "S22",
+        "save concorrente",
+        {
+          "code": "55P03",
+          "msg": "canceling statement due to lock timeout"
+        }
+      ],
+      [
+        "sem18",
+        "S09",
+        "depósito p",
+        "2026-12-14 14:45:40.929889+00"
+      ],
+      [
+        "sem18",
+        "S09",
+        "depósito b",
+        "2026-12-14 14:45:40.950983+00"
+      ],
+      [
+        "sem18",
+        "S09",
+        "retirada single",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "sem18",
+        "S09",
+        "retirada b1",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "sem18",
+        "S09",
+        "retirada p",
+        "2026-12-14 14:45:41.083348+00"
+      ],
+      [
+        "sem18",
+        "S08",
+        "perdedor após releitura",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ESTOQUE_INSUFICIENTE"
+        }
+      ],
+      [
+        "sem18",
+        "S08",
+        "única + retirada distinta",
+        "2026-12-14 14:45:41.134805+00"
+      ],
+      [
+        "sem18",
+        "S22",
+        "bloqueio primeiro",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "sem18",
+        "S09",
+        "bloqueio",
+        "2026-12-14 14:45:41.180497+00"
+      ],
+      [
+        "sem18",
+        "S22",
+        "após bloqueio",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ACESSO_BLOQUEADO"
+        }
+      ],
+      [
+        "sem18",
+        "S22",
+        "concorrência mapa",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "sem18",
+        "S22",
+        "abortado mapa",
+        "2026-12-14 14:45:41.245166+00"
+      ],
+      [
+        "sem18",
+        "S22",
+        "concorrência xerife",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "sem18",
+        "S22",
+        "abortado xerife",
+        "2026-12-14 14:45:41.281087+00"
+      ],
+      [
+        "sem18",
+        "S22",
+        "concorrência participante",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "sem18",
+        "S22",
+        "abortado participante",
+        "2026-12-14 14:45:41.301418+00"
+      ],
+      [
+        "sem18",
+        "S22",
+        "concorrência ficha",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "sem18",
+        "S09",
+        "save",
+        "2026-12-14 14:45:41.332402+00"
+      ],
+      [
+        "sem18",
+        "S22",
+        "save antigo",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ESTADO_DESATUALIZADO"
+        }
+      ],
+      [
+        "sem18",
+        "S22",
+        "concorrência combate",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "sem18",
+        "S22",
+        "abortado combate",
+        "2026-12-14 14:45:41.38043+00"
+      ],
+      [
+        "sem18",
+        "S11",
+        "recibo",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_recibo"
+        }
+      ],
+      [
+        "sem18",
+        "S11",
+        "origem",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_origem"
+        }
+      ],
+      [
+        "sem18",
+        "S11",
+        "destino",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_destino"
+        }
+      ],
+      [
+        "sem18",
+        "S11",
+        "ficha",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_ficha"
+        }
+      ],
+      [
+        "sem18",
+        "S11",
+        "revisao",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_revisao"
+        }
+      ],
+      [
+        "sem18",
+        "S11",
+        "sinal",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_sinal"
+        }
+      ],
+      [
+        "sem18",
+        "S11",
+        "diferido",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_diferido"
+        }
+      ],
+      [
+        "sem18",
+        "S11",
+        "7 fotografias iguais",
+        "d593faf0ef986ec1b42c5f8d2cd2dc18829be2feb43e9c3c446b41ea0f390a6e"
+      ],
+      [
+        "sem18",
+        "S12",
+        "socket interrompido pré",
+        "desconhecido"
+      ],
+      [
+        "sem18",
+        "S12",
+        "socket interrompido pós",
+        "confirmado"
+      ],
+      [
+        "sem18",
+        "S01",
+        "concorrente",
+        {
+          "code": "55P03",
+          "msg": "could not obtain lock on row in relation \"mesas\""
+        }
+      ],
+      [
+        "sem18",
+        "S09",
+        "nova mesa",
+        "2026-12-14 14:45:44.389715+00"
+      ],
+      [
+        "sem18",
+        "S01",
+        "repetir",
+        {
+          "code": "PT409",
+          "msg": "MESA_NAO_CONCILIADA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "ambígua",
+        {
+          "code": "PT409",
+          "msg": "INVENTARIO_AMBIGUO"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "reconhecidos",
+        [
+          9,
+          0,
+          false
+        ]
+      ],
+      [
+        "com18",
+        "S09",
+        "depósitos",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "com18",
+        "S22",
+        "movimento primeiro",
+        {
+          "code": "55P03",
+          "http": 500,
+          "msg": "could not obtain lock on row in relation \"mesas\""
+        }
+      ],
+      [
+        "com18",
+        "S22",
+        "save concorrente",
+        {
+          "code": "55P03",
+          "msg": "canceling statement due to lock timeout"
+        }
+      ],
+      [
+        "com18",
+        "S09",
+        "depósito p",
+        "2026-12-14 14:45:44.754176+00"
+      ],
+      [
+        "com18",
+        "S09",
+        "depósito b",
+        "2026-12-14 14:45:44.779603+00"
+      ],
+      [
+        "com18",
+        "S09",
+        "retirada single",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "com18",
+        "S09",
+        "retirada b1",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "com18",
+        "S09",
+        "retirada p",
+        "2026-12-14 14:45:44.840467+00"
+      ],
+      [
+        "com18",
+        "S08",
+        "perdedor após releitura",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ESTOQUE_INSUFICIENTE"
+        }
+      ],
+      [
+        "com18",
+        "S08",
+        "única + retirada distinta",
+        "2026-12-14 14:45:44.873981+00"
+      ],
+      [
+        "com18",
+        "S22",
+        "bloqueio primeiro",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "com18",
+        "S09",
+        "bloqueio",
+        "2026-12-14 14:45:44.90677+00"
+      ],
+      [
+        "com18",
+        "S22",
+        "após bloqueio",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ACESSO_BLOQUEADO"
+        }
+      ],
+      [
+        "com18",
+        "S22",
+        "concorrência mapa",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "com18",
+        "S22",
+        "abortado mapa",
+        "2026-12-14 14:45:44.950746+00"
+      ],
+      [
+        "com18",
+        "S22",
+        "concorrência xerife",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "com18",
+        "S22",
+        "abortado xerife",
+        "2026-12-14 14:45:44.971729+00"
+      ],
+      [
+        "com18",
+        "S22",
+        "concorrência participante",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "com18",
+        "S22",
+        "abortado participante",
+        "2026-12-14 14:45:44.996267+00"
+      ],
+      [
+        "com18",
+        "S22",
+        "concorrência ficha",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "com18",
+        "S09",
+        "save",
+        "2026-12-14 14:45:45.020362+00"
+      ],
+      [
+        "com18",
+        "S22",
+        "save antigo",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ESTADO_DESATUALIZADO"
+        }
+      ],
+      [
+        "com18",
+        "S22",
+        "concorrência combate",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OCUPADO"
+        }
+      ],
+      [
+        "com18",
+        "S22",
+        "abortado combate",
+        "2026-12-14 14:45:45.093448+00"
+      ],
+      [
+        "com18",
+        "S11",
+        "recibo",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_recibo"
+        }
+      ],
+      [
+        "com18",
+        "S11",
+        "origem",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_origem"
+        }
+      ],
+      [
+        "com18",
+        "S11",
+        "destino",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_destino"
+        }
+      ],
+      [
+        "com18",
+        "S11",
+        "ficha",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_ficha"
+        }
+      ],
+      [
+        "com18",
+        "S11",
+        "revisao",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_revisao"
+        }
+      ],
+      [
+        "com18",
+        "S11",
+        "sinal",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_sinal"
+        }
+      ],
+      [
+        "com18",
+        "S11",
+        "diferido",
+        {
+          "code": "P0001",
+          "http": 400,
+          "msg": "QA_diferido"
+        }
+      ],
+      [
+        "com18",
+        "S11",
+        "7 fotografias iguais",
+        "85a5adc1d438f333ca606ab64cd09e88f3ce6849d28eb33377d572f643a97536"
+      ],
+      [
+        "com18",
+        "S12",
+        "socket interrompido pré",
+        "desconhecido"
+      ],
+      [
+        "com18",
+        "S12",
+        "socket interrompido pós",
+        "confirmado"
+      ],
+      [
+        "com18",
+        "S01",
+        "concorrente",
+        {
+          "code": "55P03",
+          "msg": "could not obtain lock on row in relation \"mesas\""
+        }
+      ],
+      [
+        "com18",
+        "S09",
+        "nova mesa",
+        "2026-12-14 14:45:47.605491+00"
+      ],
+      [
+        "com18",
+        "S01",
+        "repetir",
+        {
+          "code": "PT409",
+          "msg": "MESA_NAO_CONCILIADA"
+        }
+      ]
+    ],
+    "rt": [
+      [
+        null,
+        "S04",
+        "sessions",
+        5
+      ],
+      [
+        "sem18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "reconhecidos",
+        [
+          9,
+          0,
+          false
+        ]
+      ],
+      [
+        "sem18",
+        "S19",
+        "rt",
+        {
+          "joined": true,
+          "extension": true,
+          "events": [
+            [
+              true,
+              9,
+              [
+                "mesa_id",
+                "revisao"
+              ]
+            ]
+          ],
+          "started": true
+        }
+      ],
+      [
+        "sem18",
+        "S18",
+        "rt",
+        {
+          "joined": true,
+          "extension": true,
+          "events": [
+            [
+              true,
+              10,
+              [
+                "mesa_id",
+                "revisao"
+              ]
+            ]
+          ],
+          "started": true
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "reconhecidos",
+        [
+          9,
+          0,
+          false
+        ]
+      ],
+      [
+        "com18",
+        "S19",
+        "rt",
+        {
+          "joined": true,
+          "extension": true,
+          "events": [
+            [
+              true,
+              9,
+              [
+                "mesa_id",
+                "revisao"
+              ]
+            ]
+          ],
+          "started": true,
+          "anteriores": [
+            8
+          ]
+        }
+      ],
+      [
+        "com18",
+        "S18",
+        "rt",
+        {
+          "joined": true,
+          "extension": true,
+          "events": [
+            [
+              true,
+              10,
+              [
+                "mesa_id",
+                "revisao"
+              ]
+            ]
+          ],
+          "started": true
+        }
+      ]
+    ],
+    "api": [
+      [
+        null,
+        "S04",
+        "sessions",
+        5
+      ],
+      [
+        "sem18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "reconhecidos",
+        [
+          9,
+          0,
+          false
+        ]
+      ],
+      [
+        "sem18",
+        "S04",
+        "out ler_stash",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "out historico",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "out acesso",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "out movimentar",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "out recibo",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "guest ler_stash",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "guest historico",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "guest acesso",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "guest movimentar",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "guest recibo",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "anon ler_stash",
+        {
+          "code": "42501",
+          "http": 401,
+          "msg": "permission denied for function plat02_ler_stash"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "anon historico",
+        {
+          "code": "42501",
+          "http": 401,
+          "msg": "permission denied for function plat02_historico"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "anon acesso",
+        {
+          "code": "42501",
+          "http": 401,
+          "msg": "permission denied for function plat02_acesso"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "anon movimentar",
+        {
+          "code": "42501",
+          "http": 401,
+          "msg": "permission denied for function plat02_movimentar"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "anon recibo",
+        {
+          "code": "42501",
+          "http": 401,
+          "msg": "permission denied for function plat02_recibo"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "historico p",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "liberar p",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "bloquear p",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "historico b",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "liberar b",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "bloquear b",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "privado",
+        {
+          "code": "PGRST106",
+          "http": 406,
+          "msg": "Invalid schema: com13_integridade"
+        }
+      ],
+      [
+        "sem18",
+        "S04",
+        "alheia",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S16",
+        "outra mesa",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ],
+      [
+        "sem18",
+        "S07",
+        "bloqueado",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ACESSO_BLOQUEADO"
+        }
+      ],
+      [
+        "sem18",
+        "S07",
+        "bloqueado gm",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ACESSO_BLOQUEADO"
+        }
+      ],
+      [
+        "sem18",
+        "S02",
+        "versao",
+        2
+      ],
+      [
+        "sem18",
+        "S03",
+        "versao antiga",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ESTADO_DESATUALIZADO"
+        }
+      ],
+      [
+        "sem18",
+        "S10",
+        "confirmado",
+        "confirmado"
+      ],
+      [
+        "sem18",
+        "S10",
+        "parametros",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OPERACAO_INCOMPATIVEL"
+        }
+      ],
+      [
+        "sem18",
+        "S10",
+        "ator",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OPERACAO_INCOMPATIVEL"
+        }
+      ],
+      [
+        "sem18",
+        "S12",
+        "tardio",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OPERACAO_INCOMPATIVEL"
+        }
+      ],
+      [
+        "sem18",
+        "S07",
+        "retirada p",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ACESSO_BLOQUEADO"
+        }
+      ],
+      [
+        "sem18",
+        "S07",
+        "retirada gm",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ACESSO_BLOQUEADO"
+        }
+      ],
+      [
+        "sem18",
+        "S07",
+        "retirada b",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ACESSO_BLOQUEADO"
+        }
+      ],
+      [
+        "sem18",
+        "S03",
+        "bloqueio",
+        true
+      ],
+      [
+        "sem18",
+        "S25",
+        "equipado",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "sem18",
+        "S14",
+        "carga parcial",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "PILHA_INCOMPATIVEL"
+        }
+      ],
+      [
+        "sem18",
+        "S15",
+        "limite 0",
+        {
+          "code": "22023",
+          "http": 400,
+          "msg": "PEDIDO_INVALIDO"
+        }
+      ],
+      [
+        "sem18",
+        "S15",
+        "limite -1",
+        {
+          "code": "22023",
+          "http": 400,
+          "msg": "PEDIDO_INVALIDO"
+        }
+      ],
+      [
+        "sem18",
+        "S15",
+        "limite 0.5",
+        {
+          "code": "22P02",
+          "http": 400,
+          "msg": "invalid input syntax for type integer: \"0.5\""
+        }
+      ],
+      [
+        "sem18",
+        "S15",
+        "limite 2147483648",
+        {
+          "code": "22003",
+          "http": 400,
+          "msg": "value \"2147483648\" is out of range for type integer"
+        }
+      ],
+      [
+        "sem18",
+        "S15",
+        "limite 8",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ESTOQUE_INSUFICIENTE"
+        }
+      ],
+      [
+        "sem18",
+        "S15",
+        "incompativel",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "PILHA_INCOMPATIVEL"
+        }
+      ],
+      [
+        "sem18",
+        "S15",
+        "depositar",
+        [
+          2,
+          2,
+          31,
+          2
+        ]
+      ],
+      [
+        "sem18",
+        "S15",
+        "depositar",
+        [
+          5,
+          7,
+          31,
+          3
+        ]
+      ],
+      [
+        "sem18",
+        "S15",
+        "retirar",
+        [
+          2,
+          5,
+          31,
+          4
+        ]
+      ],
+      [
+        "sem18",
+        "S15",
+        "retirar",
+        [
+          5,
+          0,
+          31,
+          5
+        ]
+      ],
+      [
+        "sem18",
+        "S25",
+        "combate",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "COMBATE_ATIVO"
+        }
+      ],
+      [
+        "sem18",
+        "S26",
+        "combate, mapa, fim",
+        true
+      ],
+      [
+        "sem18",
+        "S30",
+        "pausa",
+        {
+          "code": "55000",
+          "http": 500,
+          "msg": "NAO_HABILITADO"
+        }
+      ],
+      [
+        "sem18",
+        "S30",
+        "guarda mantida",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ACESSO_BLOQUEADO"
+        }
+      ],
+      [
+        "sem18",
+        "S27",
+        "delete from fichas",
+        {
+          "code": "PT409",
+          "msg": "FICHA_COM_CUSTODIA_OU_OPERACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S27",
+        "update fichas set mesa_id=null",
+        {
+          "code": "PT409",
+          "msg": "Concilie os equipamentos reconhecidos antes de mudar a ficha de mesa"
+        }
+      ],
+      [
+        "sem18",
+        "S27",
+        "delete from mesas",
+        {
+          "code": "PT409",
+          "msg": "MESA_INDISPONIVEL"
+        }
+      ],
+      [
+        "sem18",
+        "S28",
+        "empate, cursor, painel",
+        28
+      ],
+      [
+        "sem18",
+        "S17",
+        "ex-Xerife histórico",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S17",
+        "ex-Xerife recibo",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S17",
+        "ex-Xerife acesso",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S17",
+        "p ler_stash",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S17",
+        "p historico",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S17",
+        "p acesso",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ],
+      [
+        "sem18",
+        "S17",
+        "p movimentar",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ],
+      [
+        "sem18",
+        "S17",
+        "p recibo",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "reconhecidos",
+        [
+          9,
+          0,
+          false
+        ]
+      ],
+      [
+        "com18",
+        "S04",
+        "out ler_stash",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "out historico",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "out acesso",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "out movimentar",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "out recibo",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "guest ler_stash",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "guest historico",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "guest acesso",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "guest movimentar",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "guest recibo",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "anon ler_stash",
+        {
+          "code": "42501",
+          "http": 401,
+          "msg": "permission denied for function plat02_ler_stash"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "anon historico",
+        {
+          "code": "42501",
+          "http": 401,
+          "msg": "permission denied for function plat02_historico"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "anon acesso",
+        {
+          "code": "42501",
+          "http": 401,
+          "msg": "permission denied for function plat02_acesso"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "anon movimentar",
+        {
+          "code": "42501",
+          "http": 401,
+          "msg": "permission denied for function plat02_movimentar"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "anon recibo",
+        {
+          "code": "42501",
+          "http": 401,
+          "msg": "permission denied for function plat02_recibo"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "historico p",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "liberar p",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "bloquear p",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "historico b",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "liberar b",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "bloquear b",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "privado",
+        {
+          "code": "PGRST106",
+          "http": 406,
+          "msg": "Invalid schema: com13_integridade"
+        }
+      ],
+      [
+        "com18",
+        "S04",
+        "alheia",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S16",
+        "outra mesa",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ],
+      [
+        "com18",
+        "S07",
+        "bloqueado",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ACESSO_BLOQUEADO"
+        }
+      ],
+      [
+        "com18",
+        "S07",
+        "bloqueado gm",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ACESSO_BLOQUEADO"
+        }
+      ],
+      [
+        "com18",
+        "S02",
+        "versao",
+        2
+      ],
+      [
+        "com18",
+        "S03",
+        "versao antiga",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ESTADO_DESATUALIZADO"
+        }
+      ],
+      [
+        "com18",
+        "S10",
+        "confirmado",
+        "confirmado"
+      ],
+      [
+        "com18",
+        "S10",
+        "parametros",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OPERACAO_INCOMPATIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S10",
+        "ator",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OPERACAO_INCOMPATIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S12",
+        "tardio",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "OPERACAO_INCOMPATIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S07",
+        "retirada p",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ACESSO_BLOQUEADO"
+        }
+      ],
+      [
+        "com18",
+        "S07",
+        "retirada gm",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ACESSO_BLOQUEADO"
+        }
+      ],
+      [
+        "com18",
+        "S07",
+        "retirada b",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ACESSO_BLOQUEADO"
+        }
+      ],
+      [
+        "com18",
+        "S03",
+        "bloqueio",
+        true
+      ],
+      [
+        "com18",
+        "S25",
+        "equipado",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "EQUIPAMENTO_INDISPONIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S14",
+        "carga parcial",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "PILHA_INCOMPATIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S15",
+        "limite 0",
+        {
+          "code": "22023",
+          "http": 400,
+          "msg": "PEDIDO_INVALIDO"
+        }
+      ],
+      [
+        "com18",
+        "S15",
+        "limite -1",
+        {
+          "code": "22023",
+          "http": 400,
+          "msg": "PEDIDO_INVALIDO"
+        }
+      ],
+      [
+        "com18",
+        "S15",
+        "limite 0.5",
+        {
+          "code": "22P02",
+          "http": 400,
+          "msg": "invalid input syntax for type integer: \"0.5\""
+        }
+      ],
+      [
+        "com18",
+        "S15",
+        "limite 2147483648",
+        {
+          "code": "22003",
+          "http": 400,
+          "msg": "value \"2147483648\" is out of range for type integer"
+        }
+      ],
+      [
+        "com18",
+        "S15",
+        "limite 8",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ESTOQUE_INSUFICIENTE"
+        }
+      ],
+      [
+        "com18",
+        "S15",
+        "incompativel",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "PILHA_INCOMPATIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S15",
+        "depositar",
+        [
+          2,
+          2,
+          31,
+          2
+        ]
+      ],
+      [
+        "com18",
+        "S15",
+        "depositar",
+        [
+          5,
+          7,
+          31,
+          3
+        ]
+      ],
+      [
+        "com18",
+        "S15",
+        "retirar",
+        [
+          2,
+          5,
+          31,
+          4
+        ]
+      ],
+      [
+        "com18",
+        "S15",
+        "retirar",
+        [
+          5,
+          0,
+          31,
+          5
+        ]
+      ],
+      [
+        "com18",
+        "S25",
+        "combate",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "COMBATE_ATIVO"
+        }
+      ],
+      [
+        "com18",
+        "S26",
+        "combate, mapa, fim",
+        true
+      ],
+      [
+        "com18",
+        "S30",
+        "pausa",
+        {
+          "code": "55000",
+          "http": 500,
+          "msg": "NAO_HABILITADO"
+        }
+      ],
+      [
+        "com18",
+        "S30",
+        "saida COM18",
+        {
+          "code": "PT409",
+          "msg": "Confirmação, ataque ou recarga requer o protocolo vigente"
+        }
+      ],
+      [
+        "com18",
+        "S27",
+        "delete from fichas",
+        {
+          "code": "PT409",
+          "msg": "FICHA_COM_CUSTODIA_OU_OPERACAO"
+        }
+      ],
+      [
+        "com18",
+        "S27",
+        "update fichas set mesa_id=null",
+        {
+          "code": "PT409",
+          "msg": "Concilie os equipamentos reconhecidos antes de mudar a ficha de mesa"
+        }
+      ],
+      [
+        "com18",
+        "S27",
+        "delete from mesas",
+        {
+          "code": "PT409",
+          "msg": "MESA_INDISPONIVEL"
+        }
+      ],
+      [
+        "com18",
+        "S28",
+        "empate, cursor, painel",
+        28
+      ],
+      [
+        "com18",
+        "S17",
+        "ex-Xerife histórico",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S17",
+        "ex-Xerife recibo",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S17",
+        "ex-Xerife acesso",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S17",
+        "p ler_stash",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S17",
+        "p historico",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S17",
+        "p acesso",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ],
+      [
+        "com18",
+        "S17",
+        "p movimentar",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ],
+      [
+        "com18",
+        "S17",
+        "p recibo",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "Mesa indisponível"
+        }
+      ]
+    ],
+    "extra": [
+      [
+        null,
+        "S04",
+        "sessions",
+        5
+      ],
+      [
+        "sem18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "sem18",
+        "S01",
+        "reconhecidos",
+        [
+          9,
+          0,
+          false
+        ]
+      ],
+      [
+        "sem18",
+        "S27",
+        "ficha só com histórico",
+        {
+          "code": "PT409",
+          "msg": "FICHA_COM_CUSTODIA_OU_OPERACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S15",
+        "versão destino",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ESTADO_DESATUALIZADO"
+        }
+      ],
+      [
+        "sem18",
+        "S15",
+        "munições: separação e fusão",
+        [
+          10,
+          4,
+          6,
+          10
+        ]
+      ],
+      [
+        "sem18",
+        "S21",
+        "milissegundos",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ESTADO_DESATUALIZADO"
+        }
+      ],
+      [
+        "sem18",
+        "S26",
+        "fim narrativo durante combate",
+        true
+      ],
+      [
+        "sem18",
+        "S16",
+        "ficha alheia",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S28",
+        "cursor incompleto",
+        {
+          "code": "22023",
+          "http": 400,
+          "msg": "PAGINA_INVALIDA"
+        }
+      ],
+      [
+        "sem18",
+        "S28",
+        "limite",
+        {
+          "code": "22023",
+          "http": 400,
+          "msg": "PAGINA_INVALIDA"
+        }
+      ],
+      [
+        "sem18",
+        "S27",
+        "retitular",
+        {
+          "code": "42501",
+          "msg": "Identidade e titularidade da ficha não podem ser substituídas"
+        }
+      ],
+      [
+        "sem18",
+        "S16",
+        "outra mesa real",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S16",
+        "destino de outra sala",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "sem18",
+        "S27",
+        "exclusão vazia",
+        {
+          "code": "23503",
+          "msg": "update or delete on table \"mesas\" violates foreign key constraint \"stash_controle_mesa_fkey\" on table \"s"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "atestado",
+        {
+          "code": "42501",
+          "msg": "CONFERENCIA_OBRIGATORIA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "foto",
+        {
+          "code": "PT409",
+          "msg": "CONFERENCIA_DESATUALIZADA"
+        }
+      ],
+      [
+        "com18",
+        "S01",
+        "reconhecidos",
+        [
+          9,
+          0,
+          false
+        ]
+      ],
+      [
+        "com18",
+        "S27",
+        "ficha só com histórico",
+        {
+          "code": "PT409",
+          "msg": "FICHA_COM_CUSTODIA_OU_OPERACAO"
+        }
+      ],
+      [
+        "com18",
+        "S15",
+        "versão destino",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ESTADO_DESATUALIZADO"
+        }
+      ],
+      [
+        "com18",
+        "S15",
+        "munições: separação e fusão",
+        [
+          10,
+          4,
+          6,
+          10
+        ]
+      ],
+      [
+        "com18",
+        "S21",
+        "milissegundos",
+        {
+          "code": "PT409",
+          "http": 409,
+          "msg": "ESTADO_DESATUALIZADO"
+        }
+      ],
+      [
+        "com18",
+        "S26",
+        "fim narrativo durante combate",
+        true
+      ],
+      [
+        "com18",
+        "S16",
+        "ficha alheia",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S28",
+        "cursor incompleto",
+        {
+          "code": "22023",
+          "http": 400,
+          "msg": "PAGINA_INVALIDA"
+        }
+      ],
+      [
+        "com18",
+        "S28",
+        "limite",
+        {
+          "code": "22023",
+          "http": 400,
+          "msg": "PAGINA_INVALIDA"
+        }
+      ],
+      [
+        "com18",
+        "S27",
+        "retitular",
+        {
+          "code": "42501",
+          "msg": "Identidade e titularidade da ficha não podem ser substituídas"
+        }
+      ],
+      [
+        "com18",
+        "S16",
+        "outra mesa real",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S16",
+        "destino de outra sala",
+        {
+          "code": "42501",
+          "http": 403,
+          "msg": "SEM_AUTORIZACAO"
+        }
+      ],
+      [
+        "com18",
+        "S27",
+        "exclusão vazia",
+        {
+          "code": "23503",
+          "msg": "update or delete on table \"mesas\" violates foreign key constraint \"stash_controle_mesa_fkey\" on table \"s"
+        }
+      ]
+    ]
+  },
+  "cleanup": {
+    "cycles": [
+      {
+        "report": [
+          {
+            "name": "plat02-b1697378-rt",
+            "image": "supabase/realtime:v2.177.1",
+            "digest": "sha256:d7592d8b5dc9dff915ffe4494b32b55cd3e3453f8a60a36ca24e0a97d46b600d",
+            "at": "2026-12-14T14:32:40.891919426Z",
+            "mounts": [],
+            "ports": {
+              "4000/tcp": [
+                {
+                  "HostIp": "127.0.0.1",
+                  "HostPort": "56384"
+                }
+              ]
+            }
+          },
+          {
+            "name": "plat02-b1697378-rest",
+            "image": "postgrest/postgrest:v14.18",
+            "digest": "sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+            "at": "2026-12-14T14:31:03.035148964Z",
+            "mounts": [],
+            "ports": {
+              "3000/tcp": [
+                {
+                  "HostIp": "127.0.0.1",
+                  "HostPort": "56383"
+                }
+              ]
+            }
+          },
+          {
+            "name": "plat02-b1697378-auth",
+            "image": "supabase/gotrue:v2.199.0",
+            "digest": "sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f",
+            "at": "2026-12-14T14:36:04.221251149Z",
+            "mounts": [],
+            "ports": {
+              "9999/tcp": [
+                {
+                  "HostIp": "127.0.0.1",
+                  "HostPort": "56382"
+                }
+              ]
+            }
+          },
+          {
+            "name": "plat02-b1697378-db",
+            "image": "public.ecr.aws/supabase/postgres:17.12.0.000",
+            "digest": "sha256:8630950b489ecc70563300180287a98c192a4a48f5ae00b4febdaeea1abe85de",
+            "at": "2026-12-14T14:29:26.541468437Z",
+            "mounts": [],
+            "ports": {
+              "5432/tcp": [
+                {
+                  "HostIp": "127.0.0.1",
+                  "HostPort": "56381"
+                }
+              ]
+            }
+          }
+        ],
+        "removed": "2026-12-14T14:44:07.826Z",
+        "residues": 0
+      },
+      {
+        "report": [
+          {
+            "name": "plat02-b1697378-rt",
+            "image": "supabase/realtime:v2.177.1",
+            "digest": "sha256:d7592d8b5dc9dff915ffe4494b32b55cd3e3453f8a60a36ca24e0a97d46b600d",
+            "at": "2026-12-14T14:44:18.616870613Z",
+            "mounts": [],
+            "ports": {
+              "4000/tcp": [
+                {
+                  "HostIp": "127.0.0.1",
+                  "HostPort": "56384"
+                }
+              ]
+            }
+          },
+          {
+            "name": "plat02-b1697378-rest",
+            "image": "postgrest/postgrest:v14.18",
+            "digest": "sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+            "at": "2026-12-14T14:44:17.69074234Z",
+            "mounts": [],
+            "ports": {
+              "3000/tcp": [
+                {
+                  "HostIp": "127.0.0.1",
+                  "HostPort": "56383"
+                }
+              ]
+            }
+          },
+          {
+            "name": "plat02-b1697378-auth",
+            "image": "supabase/gotrue:v2.199.0",
+            "digest": "sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f",
+            "at": "2026-12-14T14:44:16.633228559Z",
+            "mounts": [],
+            "ports": {
+              "9999/tcp": [
+                {
+                  "HostIp": "127.0.0.1",
+                  "HostPort": "56382"
+                }
+              ]
+            }
+          },
+          {
+            "name": "plat02-b1697378-db",
+            "image": "public.ecr.aws/supabase/postgres:17.12.0.000",
+            "digest": "sha256:8630950b489ecc70563300180287a98c192a4a48f5ae00b4febdaeea1abe85de",
+            "at": "2026-12-14T14:44:08.98281074Z",
+            "mounts": [],
+            "ports": {
+              "5432/tcp": [
+                {
+                  "HostIp": "127.0.0.1",
+                  "HostPort": "56381"
+                }
+              ]
+            }
+          }
+        ],
+        "removed": "2026-12-14T16:08:24.421Z",
+        "residues": 0
+      }
+    ],
+    "desktopBefore": "stopped",
+    "desktopAfter": "stopping",
+    "normalStopTimeouts": [
+      100,
+      110
+    ],
+    "remainingLabeledResources": 0,
+    "oldContainers": 2,
+    "volumeCount": 45
+  }
+}
