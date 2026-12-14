@@ -445,7 +445,7 @@ async function reconcileAfterRevocation(event){
       if(!room || !op || op!==ref?.op || key!==start+room+"."+op)throw Error(unknown);
       const {data,error}=await OS.getSupabaseClient().rpc("plat02_estado_autor",{p_mesa:room,p_op:op});
       if(!valid())return;
-      if(error || data?.op!==op || !["confirmado","pendente","cancelado","encerrado"].includes(data.situacao))
+      if(error || data?.op!==op || !["confirmado","pendente","resolvido","cancelado","encerrado"].includes(data.situacao))
         throw Error("Sem comprovante de perda de acesso e registro. Consulte a mesa se disponível. A referência foi preservada.");
       const status=data.situacao==="pendente"?"recebido, aguardava parecer no envio":data.situacao;
       if(!window.confirm("Envio "+op+" · "+status+". Arquivar somente o comprovante de envio?"))continue;

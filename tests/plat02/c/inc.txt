@@ -1,0 +1,25 @@
+await setup()
+await patch({...await sheet(),iniciativa:'5'})
+await cmd('equipar',{item:'parcial',versao:'1'})
+const map=U(),token=U()
+await q('update mesas set mapas=$2,mapa_ativo_jogadores_id=$3 where id=$1',[m,JSON.stringify([{id:map,slot:1,nome:'Lab',grid_cols:24}]),map])
+await q("insert into mesa_tokens(id,mesa_id,mapa_id,owner_type,owner_ref,owner_user_id,display_name,iniciativa,visible_to_players) values($1,$2,$3,'player',$4,$5,'Lab',5,true)",[token,m,map,f.p,ids.p])
+const battle=await as('gm',"select gerenciar_combate(p_mesa_id=>$1,p_acao=>'iniciar',p_participantes=>$2) v",[m,JSON.stringify([{token_id:token,modo:'ficha',prioridade:1}])])
+let ctx=async()=>(await inv()).contexto
+let d=await params('recarregar',{item:'parcial',versao:2,modalidade:'arma_curta',contexto:await ctx()})
+let o=await params('oferecer',{item:'parcial',versao:2,destino:f.b})
+await y.query('begin')
+try{
+ await claims('p',y);await y.query("select plat02_pessoal($1,$2,$3,$4,$5,$6)",d)
+ await no('B2-04','oferta concorrente',()=>exec('p',o),/OCUPADO/)
+}finally{await y.query('rollback')}
+let r=await exec('p',d)
+console.log('pagas',r.pagas,r.total,r.rota)
+ok(r.pagas>0&&r.pagas<r.total);ok.equal((await get('parcial')).ammoCurrent,2)
+await no('B2-02','oferta reservada',()=>cmd('oferecer',o[5]))
+await no('B2-02','desequipar',()=>cmd('desequipar',{item:'parcial',versao:2}))
+const next=async()=>{let v=await ctx();await as('gm',"select gerenciar_combate(p_mesa_id=>$1,p_acao=>'proximo',p_versao=>$2,p_combate_id=>$3) v",[m,v.versao,v.combate])}
+await patch({...await sheet(),activeConditions:[{nome:'Inconsciente'}]})
+let st=await one("select estado from com13_integridade.recargas_em_combate where mesa=$1 and op=$2",[m,r.op])
+ok.notEqual(st.estado,'pendente');ok.equal((await get('parcial')).ammoCurrent,2)
+ev('B2-03','incapacidade',st.estado);return checks}

@@ -1,0 +1,16 @@
+await setup()
+await access()
+let buyId=async(lista,modelo)=>(await cmd('comprar',{lista,modelo,quantidade:1})).item
+let w=await buyId('espingardas_de_repeticao','Carabina')
+let s=await buyId('equipamentos_comuns','Luneta Aprimorada')
+let op=U(),bind=(action='install',id=op)=>rpc('p','gerenciar_acoplamento_luneta_ficha',f.p,action,s,w,id,null)
+let r=await bind()
+ok.equal((await get(w)).installedScopeId,s)
+ok.equal((await get(s)).attachedWeaponId,w)
+await bind()
+await no('B2-14','depositar acessório',()=>move(s))
+await no('B2-14','depositar par',()=>move(w))
+await no('B2-14','remoção',()=>bind('remove',U()),/0A000/)
+ok.equal((await get(w)).installedScopeId,s)
+ev('B2-14','vínculo preservado')
+return checks}

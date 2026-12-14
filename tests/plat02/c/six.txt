@@ -1,0 +1,11 @@
+for(const six of [false,true]){
+await setup()
+if(six)await q('insert into com13_integridade.mesas_6b_ativo(mesa_id) values($1)',[m])
+await cmd('equipar',{item:'parcial',versao:'1'})
+const act=async(t,v)=>cmd(t,{item:'parcial',versao:v,modalidade:'arma_curta',contexto:(await inv()).contexto})
+if(six)await no('B2-06','RPC de disparo pessoal com 6B',()=>act('disparar',2))
+else {await act('disparar',2);await act('disparar',3);ok.equal((await get('parcial')).ammoCurrent,0);await no('B2-06','sem carga',()=>act('disparar',4))}
+await act('recarregar',six?2:4);ok.equal((await get('parcial')).ammoCurrent,6)
+ev('B2-01','recarga fora de combate 6B '+six)
+}
+return checks}

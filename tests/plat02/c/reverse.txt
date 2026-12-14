@@ -1,0 +1,13 @@
+await setup()
+let o=await params('oferecer',{item:'parcial',versao:1,destino:f.b})
+const recharge=async()=>cmd('recarregar',{item:'parcial',versao:1,contexto:(await inv()).contexto,modalidade:'arma_curta'})
+await y.query('begin')
+try{
+ await claims('p',y);await y.query("select plat02_pessoal($1,$2,$3,$4,$5,$6)",o)
+ await no('B2-01','oferta primeiro, bloqueio',recharge,/OCUPADO/)
+}finally{await y.query('rollback')}
+await exec('p',o)
+await no('B2-01','recarga após oferta',recharge)
+await no('B2-01','equipar oferecido',()=>cmd('equipar',{item:'parcial',versao:1}))
+ok.equal((await get('parcial')).ammoCurrent,2)
+return checks}

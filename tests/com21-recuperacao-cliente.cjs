@@ -53,7 +53,11 @@ async function verificarReinscricao() {
   const trecho=(inicio,fim)=>{const a=mesa.indexOf(inicio),b=mesa.indexOf(fim,a+1);assert.ok(a>=0 && b>a);return mesa.slice(a,b);};
   const timers=new Map(), channels=[], status=[];let next=0, reads=0, resolveRead, master=sheriff;
   const later=(fn,ms)=>{const id=++next;timers.set(id,{fn,ms});return id;};
-  const client={removeChannel:async()=>{},async rpc(name,args){
+  const client={removeChannel:async()=>{},from(name){
+    assert.equal(name,"fichas");
+    return {select(){return this;},eq(){return this;},order(){return this;},limit(){return this;},
+      async maybeSingle(){return {data:null,error:null};}};
+  },async rpc(name,args){
     assert.equal(name,"ler_municao_sobrenatural");
     assert.equal(args.p_mesa,room);
     return {data:[],error:null};

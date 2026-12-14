@@ -9,7 +9,7 @@ async function run() {
   try {
     for (const name of ["config", "state", "ui", "dice", "modal", "cylinder", "skills", "combat", "storage",
       "equipment", "equipCatalog", "gameData", "catalogModal", "inventoryUI", "magiasUI", "characterManager",
-      "individual6B", "homeScreen", "mesaScreen", "mesaMaps", "turnTracker", "mesaTokenStatus", "mesaNotes", "mesaDeliveries"]) {
+      "individual6B", "homeScreen", "mesaScreen", "mesaMaps", "turnTracker", "mesaTokenStatus", "mesaNotes", "mesaDeliveries", "stash"]) {
       await import("/js/" + name + ".js");
     }
     const OS = window.OS, s = OS.activeMesaState;
@@ -48,6 +48,7 @@ async function run() {
     OS.getSupabaseClient = () => ({
       from:query,
       rpc:async (name, args) => {
+        if (name === "plat02_ler_stash") return {data:{habilitado:false,protegido:false,xerife:s.isMestre}};
         if (name === "confirmar_entrega_item") {
           if (!remote.dados.inventoryItems?.some(i => i.id === "receipt" && i.qty === 2)) throw Error("early ack");
           ack = true;
@@ -63,6 +64,8 @@ async function run() {
         getPublicUrl:()=>({data:{publicUrl:location.origin + "/portrait.png"}})
       })}
     });
+    OS.authSession = {userId:"user"};
+    OS.isAuthenticated = () => true;
     OS.getCurrentUserId = async () => "user";
     OS.loadMesaTokens = async () => {};
     OS.renderMesaCombat = OS.renderMesaNpcsList = OS.renderMesaFloatingPopups = OS.renderMesaSceneCards = () => {};

@@ -1,0 +1,27 @@
+
+await setup();await cmd('equipar',{item:'parcial',versao:'1'})
+const map=U(),token=U()
+await q('update mesas set mapas=$2,mapa_ativo_jogadores_id=$3 where id=$1',[m,JSON.stringify([{id:map,slot:1,nome:'Lab',grid_cols:24}]),map])
+await q("insert into mesa_tokens(id,mesa_id,mapa_id,owner_type,owner_ref,owner_user_id,display_name,iniciativa,visible_to_players) values($1,$2,$3,'player',$4,$5,'Lab',65,true)",[token,m,map,f.p,ids.p])
+const target=U()
+await q("insert into mesa_tokens(id,mesa_id,mapa_id,owner_type,owner_ref,owner_user_id,display_name,iniciativa,visible_to_players) values($1,$2,$3,'player',$4,$5,'Alvo',5,true)",[target,m,map,f.b,ids.b])
+await q("update fichas set dados=dados||'{\"iniciativa\":\"5\"}'::jsonb where id=$1",[f.b])
+const battle=await as('gm',"select gerenciar_combate(p_mesa_id=>$1,p_acao=>'iniciar',p_participantes=>$2) v",[m,JSON.stringify([{token_id:token,modo:'ficha',prioridade:1},{token_id:target,modo:'ficha',prioridade:2}])])
+
+const aim=(op='invest')=>as('p',"select gerenciar_mira_combate($1,$2,$3,$4,$5,'arma_curta','parcial','Colt Usado',false,false,$6) v",[m,battle.combate.id,token,op,U(),target])
+console.log('current',battle.combate.ordem[battle.combate.turno_atual_idx].token_id===token)
+if(battle.combate.ordem[battle.combate.turno_atual_idx].token_id!==token)await as('gm',"select gerenciar_combate(p_mesa_id=>$1,p_acao=>'proximo',p_versao=>$2,p_combate_id=>$3) v",[m,battle.combate.versao,battle.combate.id])
+await aim()
+const ctx=async()=> (await inv()).contexto
+const fire={item:'parcial',versao:'2',contexto:await ctx(),modalidade:'arma_curta'}
+ok(fire.contexto.mira)
+await no('B2-05','ignorar mira',()=>cmd('disparar',fire))
+await no('B2-05','consume direto',()=>aim('consume'))
+const args=await params('disparar',{...fire,linhaDeVisao:true})
+const r=await exec('p',args)
+ok.equal(r.ataque,args[1]);ok(r.mira.totalBonus>=1);ok.equal(r.saldoCarga,1)
+ok.deepEqual(await exec('p',args),{...r,repetido:true})
+await no('B2-06','versão anterior',()=>cmd('disparar',fire))
+ok.equal((await get('parcial')).ammoCurrent,1)
+ev('B2-05','mira',r.mira)
+return checks}

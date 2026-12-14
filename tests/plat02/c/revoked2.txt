@@ -1,0 +1,58 @@
+let browser=await require('playwright-core').chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-background-networking','--disable-sync','--host-resolver-rules=MAP * ~NOTFOUND']})
+const page=await browser.newPage({serviceWorkers:'block'})
+try{
+page.setDefaultTimeout(4900)
+let origin='http://127.0.0.1:56999',src=file('dist/index.html')
+let html='<meta charset="utf-8"><div id="home-screen">Lab</div><button id="btn-stash-reconcile">Conciliar</button><button id="btn-stash">Depósito</button>'+src.match(/<dialog id="stash-panel"[\s\S]+?<\/dialog>/)[0]
+let mutations=0,lost=false
+await page.route('**/*',async route=>{
+ let req=route.request(),url=new URL(req.url()),p=url.pathname
+ if(url.origin!==origin)return route.abort()
+ if(p==='/')return route.fulfill({body:html,contentType:'text/html'})
+ if(/^\/js\/(vendor\/supabase|app|stashRpc|stashPanel|stash|updateSafety)\.js$/.test(p))return route.fulfill({body:file('dist'+p),contentType:'text/javascript'})
+ if(!p.startsWith('/rest/v1/'))return route.abort()
+ if(p.endsWith('movimentar'))mutations++
+ let r=await fetch('http://127.0.0.1:'+ports.rest+p.slice(8)+url.search,{method:req.method(),body:req.postData(),headers:{authorization:'Bearer '+acc.p.access_token,'content-type':'application/json',accept:req.headers().accept||'*/*'},redirect:'error'})
+ let body=await r.text()
+ if(p.endsWith('movimentar')&&r.ok&&!lost){lost=true;return route.abort('connectionreset')}
+ if(!r.ok)console.log(p,r.status,body.slice(0,80))
+ return route.fulfill({status:r.status,contentType:'application/json',body})
+})
+page.on('pageerror',e=>console.log(e.message.slice(0,120)))
+page.on('dialog',d=>d.accept())
+await page.goto(origin)
+await page.addScriptTag({url:'/js/vendor/supabase.js'})
+await page.evaluate(async([m,u,f])=>{
+ const {OS}=await import('/js/app.js'),{inventoryResponse}=await import('/js/stashRpc.js')
+ const {observeFetch}=await import("/js/updateSafety.js")
+ const client=window.supabase.createClient(location.origin,'synthetic',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:(...a)=>inventoryResponse(a[0],observeFetch(...a))}})
+ Object.assign(OS,{getSupabaseClient:()=>client,SUPABASE_URL:location.origin,activeMesaState:{mesaId:m,currentUserId:u,playerFichaId:f,isMestre:false},authSession:{userId:u},mesaSessionKey:()=>'lab',isAuthenticated:()=>true,prepareStashWrite:async()=>true,applyStashSnapshot:row=>row.id===f,getEquippedCategories:()=>[],showMesaToast:t=>window.note=t,verifyAuthSession:async()=>true})
+ await import('/js/stash.js')
+ const r=await inventoryResponse(location.origin+'/rest/v1/rpc/plat02_ler_stash',Promise.resolve(new Response('{"v":9007199254740993,"d":"2026-01-01T12:34:56.123456Z"}')))
+ const z=await r.json();if(z.v!=="9007199254740993"||!z.d.endsWith('123456Z'))throw Error('precision')
+},[room.m,acc.p.user.id,room.p])
+await page.click('#btn-stash')
+const btn=(name,s=page)=>s.getByRole('button',{name,exact:true})
+const idle=()=>page.waitForFunction(()=>!OS.stash.busy())
+const item=page.locator('[data-key="single"]')
+await btn('Minha ficha').click()
+await btn('Depositar',item).click()
+await idle()
+ok.equal((await read()).estoque.length,1)
+ok(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('oeste.plat02.pendente.'))))
+ok(await page.evaluate(async()=>{const {assertSafe}=await import('/js/updateSafety.js');try{assertSafe();return false}catch{return true}}))
+await page.keyboard.press('Escape')
+await page.evaluate(()=>{OS.stash.reset();OS.activeMesaState={}})
+let count=()=>page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('oeste.plat02.pendente.')).length)
+const check=async()=>{await page.click('#btn-stash-reconcile');await page.waitForFunction(()=>!document.getElementById("btn-stash-reconcile").disabled)}
+await check()
+ok.equal(await count(),1)
+ok(await page.evaluate(async()=>{const {assertSafe,atRest}=await import('/js/updateSafety.js');if(!atRest())return false;try{assertSafe();return false}catch{return true}}))
+await q("delete from membros_mesa where mesa_id=$1 and usuario_id=$2",[room.m,acc.p.user.id])
+await check()
+ok.equal(await count(),0)
+ok(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('oeste.plat02.arquivo.'))))
+await page.evaluate(async()=>{const {confirmSaves}=await import('/js/updateSafety.js');await confirmSaves()})
+ok.equal(mutations,1);console.log('archive OK')
+save('revoked.json',{lost,mutations,blockedWithoutProof:true,archivedAfterRevocation:true})
+}catch(e){console.log(await page.evaluate(()=>[window.note,document.body.innerText.slice(0,180)]));throw e}finally{await browser.close()}

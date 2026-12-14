@@ -134,7 +134,10 @@ function decide(box,c,r,api) {
   const submit=reject=>{
     if(!reason.reportValidity())return;
     const args={intencao:r.op,resultado:reject?"recusado":result.value,motivo:reason.value.trim()};
-    if(!reject && r.tipo==="profissao")args.bonusConferidos=r.bonus;
+    if(!reject && r.tipo==="profissao"){
+      if(r.bonus?.length && !window.confirm("Você conferiu a origem e a vigência dos modificadores de "+r.person+" para esta semana?"))return;
+      args.bonusConferidos=r.bonus;
+    }
     if(!reject && !adjust){
       if(!total.reportValidity() || !difficulty.reportValidity())return;
       Object.assign(args,{total:total.valueAsNumber,dificuldade:difficulty.valueAsNumber});

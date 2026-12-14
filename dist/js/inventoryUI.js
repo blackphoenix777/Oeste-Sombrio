@@ -224,7 +224,7 @@ function ammoBalance(value, capacity) {
 }
 
 function hasNoAmmunition(item) {
-  return ["armas_corpo_a_corpo","municoes","municoes_alquimicas"].includes(item.listId) &&
+  return ["armas_corpo_a_corpo","municoes","municoes_alquimicas","arcos_e_bestas"].includes(item.listId) &&
     item.ammoCurrent==null && item.ammoMax==null && !item.autoReloadCount &&
     !/[0-9]/.test(String(item.attrs?.tambor??"")+String(item.attrs?.municao??""));
 }

@@ -1,0 +1,18 @@
+await setup()
+let ask=await cmd('profissao',{semana:'1'})
+let decide={intencao:ask.op,resultado:'autorizado',motivo:'C',bonusConferidos:[]}
+let d=await params('decidir',decide,'gm'),other=await params('decidir',decide,'gm')
+let sql='select plat02_pessoal($1,$2,$3,$4,$5,$6) v'
+await y.query('begin')
+try{
+ await claims('gm',y)
+ await y.query(sql,d)
+ await no('B2-08','parecer paralelo',()=>exec('gm',other),/OCUPADO/)
+}finally{await y.query('rollback')}
+ok.equal(+(await sheet()).dinheiro,800)
+ok(!(await sheet()).downtimeWeeks)
+let r=await exec('gm',other)
+await no('B2-08','segunda decisão',()=>exec('gm',d))
+ok.equal(+(await sheet()).dinheiro,800+r.rendimento)
+ev('B2-08','rollback e crédito único')
+return checks}
