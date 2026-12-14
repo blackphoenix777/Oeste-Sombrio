@@ -1,0 +1,6 @@
+const {pwd,verify,ports}=require('./env.cjs'),fs=require('fs')
+verify('db')
+const a=require('child_process').spawnSync(process.argv[2],['db','advisors','--remote=postgresql://postgres:'+pwd+'@127.0.0.1:'+ports.db+'/postgres?sslmode=disable','--type','security','-o','json'],{cwd:__dirname,encoding:'utf8',timeout:45000,windowsHide:true})
+const scrub=s=>s.replaceAll(pwd,'***').replace(/[A-Za-z0-9_-]{34,}/g,'[omitido]')
+console.log(a.status,scrub(a.stderr||'').slice(-340),scrub(a.stdout||'').slice(0,220))
+if(a.status===0)fs.writeFileSync(__dirname+'/advisor.json',scrub(a.stdout))

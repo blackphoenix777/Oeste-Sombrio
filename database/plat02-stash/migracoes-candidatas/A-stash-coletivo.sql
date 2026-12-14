@@ -250,7 +250,7 @@ create function com13_integridade.plat02_provisionar(
   sala uuid, conferencia_id uuid, revisado jsonb, com18_conferida boolean,
   sem_fonte_anterior boolean, escritores_homologados boolean)
 returns void language plpgsql security invoker set search_path='' as $provision$
-declare m public.mesas; f public.fichas; i jsonb; visto jsonb:='{}'; e com13_integridade.equipamentos;
+declare m public.mesas; f public.fichas; i jsonb; visto jsonb:='{}'::jsonb;
 begin
   if current_user<>'postgres' or conferencia_id is null or sem_fonte_anterior is not true
      or escritores_homologados is not true or jsonb_typeof(revisado) is distinct from 'object'
@@ -288,7 +288,7 @@ begin
   for f in select * from public.fichas where mesa_id=sala order by id loop
     for i in select value from jsonb_array_elements(com13_integridade.inventario(f.dados)) loop
       perform com13_integridade.plat02_quantidade(i);
-      select * into e from com13_integridade.equipamentos where mesa=sala and arma=i->>'id';
+      perform 1 from com13_integridade.equipamentos where mesa=sala and arma=i->>'id';
       if not found then
         insert into com13_integridade.equipamentos(mesa,arma,ficha,estado)
           values(sala,i->>'id',f.id,i);
@@ -490,7 +490,15 @@ begin
      or coalesce(i->>'scopeAttached','false')<>'false'
      or coalesce(i->>'lunetaAcoplada','false')<>'false'
      or i->>'listId'='animais'
-     or (i->>'group'='armas' and (
+     -- Algumas representações pessoais não têm contador de carga. Só aceitar
+     -- a ausência do par inteiro em listas sem carga e sem capacidade positiva.
+     or (i->>'group'='armas' and not (
+          coalesce(i->>'listId','') in ('armas_corpo_a_corpo','municoes','municoes_alquimicas')
+          and not (i ?| array['ammoCurrent','ammoMax'])
+          and coalesce(i->>'autoReloadCount','0')='0' and not e.carregador_automatico
+          and coalesce(i#>>'{attrs,tambor}','') !~ '[0-9]'
+          and coalesce(i#>>'{attrs,municao}','') !~ '[0-9]'
+        ) and (
           coalesce(i->>'ammoCurrent','') !~ '^[0-9]{1,9}$' or coalesce(i->>'ammoMax','') !~ '^[0-9]{1,9}$'
           or (i->>'ammoCurrent')::numeric>(i->>'ammoMax')::numeric
           or coalesce(i->>'autoReloadCount','0') !~ '^[0-9]{1,9}$'))
@@ -504,7 +512,7 @@ begin
         join public.fichas dst on dst.id::text=o.pedido#>>'{detalhes,destino}' and dst.mesa_id=e.mesa
         where o.mesa=e.mesa and o.pedido->>'acao' in ('oferecer','oferecer_xerife')
           and o.pedido->>'arma'=e.arma and o.pedido->>'ficha'=e.ficha::text
-          and o.pedido->>'versao'=e.versao::text and o.resposta->'item'=i
+          and o.pedido->>'versao'=e.versao::text and o.resposta->'item'=jsonb_strip_nulls(i)
           and o.resposta->'origemAtualizada' is not distinct from to_jsonb(src.updated_at)
           and o.resposta->'destinoAtualizado' is not distinct from to_jsonb(dst.updated_at))
   then raise exception 'EQUIPAMENTO_INDISPONIVEL' using errcode='PT409'; end if;

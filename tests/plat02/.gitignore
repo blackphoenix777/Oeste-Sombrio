@@ -1,0 +1,5 @@
+*
+!*.cjs
+!.gitignore
+!.gitattributes
+!LEIA-ME.md
