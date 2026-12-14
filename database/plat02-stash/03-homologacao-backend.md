@@ -23,7 +23,7 @@ Também não foi possível comprovar equivalência integral com a pré-história
 | Revisão ensaiada e auxiliares | `d65e4ff6a6cc6c0f2c655d942a67fffd0aa669fe` |
 | Final, 48.755 bytes | `25be27d9d779f91a3796b2c34857c91d73e1f2a6168ccc9efa1f49966886685c` |
 
-O arquivo da revisão inicial é recuperável no mesmo caminho no commit 3dbb830. O commit documental é posterior à revisão do SQL. O manifesto abrange relatório, evidências, candidata, referências e auxiliares, excluindo a si próprio.
+O arquivo da revisão inicial é recuperável no mesmo caminho no commit 3dbb830. O commit documental ab93ae1b6d10a1dccc84a0b4a7a23830cf41519e registra as evidências. A revisão de integridade fixa LF inclusive no próprio arquivo de atributos. O manifesto abrange relatório, evidências, candidata, referências e auxiliares, excluindo a si próprio.
 
 Docker Desktop inicialmente parado. Na leitura inicial do Windows havia 1.462.348 KiB físicos livres de 8.273.864 KiB e cerca de 25 GB livres em C. Docker Engine 29.1.3, PostgreSQL 17.12, WAL lógico, Auth 2.199.0, PostgREST 14.18, Realtime 2.177.1, Node 24.12.0 e pg 8.16.3. Dois ciclos sucessivos de um laboratório, diagnóstico e reprodução limpa. Imagens locais sem pull, rede exclusiva `plat02-b1697378`, credenciais aleatórias por ciclo, banco em tmpfs e portas vinculadas apenas a 127.0.0.1. Banco 56381, Auth 56382, REST 56383 e Realtime 56384. Uma ponte efêmera de loopback forneceu o Host do tenant ao WebSocket. Não houve vínculo com projeto hospedado. A rede Docker não foi configurada para impedir toda saída. As conexões do ensaio foram locais.
 
