@@ -43,7 +43,7 @@ export function cacheResult(key, ok) {
 const readOnlyRpc = new Set([
   "listar_mesas_acessiveis", "obter_mapa_publico", "obter_cena_publica",
   "consultar_registros_operacao", "ler_6b_individual", "ler_municao_sobrenatural",
-  "listar_consequencias_ataque", "plat02_ler_stash", "plat02_inventario", "plat02_historico"
+  "listar_consequencias_ataque", "plat02_ler_stash", "plat02_inventario", "plat02_historico", "plat02_estado_autor"
 ]);
 
 // Block handoff during other Supabase mutations, uploads and session renewals.

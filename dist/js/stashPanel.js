@@ -72,6 +72,11 @@ function inventory(c,api,personal) {
     button(actions,personal?"Depositar":"Retirar",()=>send(personal?"Depositar":"Retirar",n=>
       api.move(c,personal?"depositar":"retirar",row,n)),!state.acessoEfetivo || !!item?.equipped,true);
     if(personal && state.tradicional){
+      if(c.gm && item?.group==="armas" && item.equipped && ammo<cap && !own.recarga){
+        const modalidade=OS.getEquippedCategories(item).find(slot=>["arma_curta","arma_longa"].includes(slot));
+        if(modalidade)button(actions,"Recarregar",()=>confirm("Recarregar "+name+" pelas regras da ficha? Sem orçamento em combate, não é possível atestar as próprias ações.",()=>
+          act("recarregar",{modalidade,contexto:own.contexto})));
+      }
       button(actions,"Consumir",()=>send("Consumir",n=>act("consumir",{quantidade:n})),!!item.equipped);
       button(actions,"Retirar da ficha",()=>confirm("Retirar a pilha pessoal inteira? Ela poderá ser reposta.",()=>act("retirar")),state.combate||!!item.equipped);
       const d=add(box,"details");add(d,"summary","Oferecer a outro personagem");
@@ -84,10 +89,10 @@ function inventory(c,api,personal) {
   }
   if(personal) {
     line(host,"Identificador da sua ficha · "+c.sheet);
-    if(state.tradicional)line(host,"Para comprar ou fabricar, use o catálogo e Tempo livre da ficha. O Xerife analisa pedidos na aba Solicitações.");
+    if(state.tradicional)line(host,"Use o catálogo para comprar ou pedir saque novo e Tempo livre para trabalhar ou fabricar. Confira os pareceres em Solicitações.");
     if(!state.tradicional)line(host,"Use o painel de equipamentos para compras, consumo, ofertas e ofícios da COM-21.");
     else{
-      const box=card(host,"Solicitar ajuste ao Xerife","ajuste"), form=controls(box);
+      const box=card(host,"Ajuste ou recompensa monetária","ajuste"), form=controls(box);
       const amount=field(form,"Valor (+ ou −)","number");amount.step="0.01";amount.required=true;
       amount.addEventListener("input",()=>{
         const n=amount.valueAsNumber;
@@ -107,12 +112,17 @@ function inventory(c,api,personal) {
 function decide(box,c,r,api) {
   const form=add(box,"div",null,"stash-actions");
   const reason=field(form,"Justificativa");reason.required=true;
-  const craft=r.tipo==="fabricar", adjust=r.tipo==="ajuste";
+  const craft=r.tipo==="fabricar", adjust=["ajuste","profissao","saque"].includes(r.tipo);
   const results=craft?[["sucesso","Sucesso"],["critico_tempo","Crítico · tempo"],["critico_materiais","Crítico · materiais"],
     ["falha","Falha"],["falha_critica","Falha crítica"]]:[[adjust?"autorizado":"sucesso","Autorizar"]];
   const result=add(form,"select",null,"field-line");result.setAttribute("aria-label","Resultado do parecer");
   for(const [value,label] of results)add(result,"option",label).value=value;
   let total,difficulty,tools,recipe;
+  if(r.tipo==="profissao"){
+    line(box,"Confira a semana e os modificadores de Profissão antes de autorizar o teste.");
+    for(const mod of r.bonus||[])line(box,(mod.nome||"Modificador")+" · "+(mod.dados||mod.fixo));
+    if(!r.bonus?.length)line(box,"Sem modificadores aplicáveis.");
+  }
   if(!adjust){
     total=field(form,"Total","number");difficulty=field(form,"Dificuldade","number");
     total.required=difficulty.required=true;
@@ -124,6 +134,7 @@ function decide(box,c,r,api) {
   const submit=reject=>{
     if(!reason.reportValidity())return;
     const args={intencao:r.op,resultado:reject?"recusado":result.value,motivo:reason.value.trim()};
+    if(!reject && r.tipo==="profissao")args.bonusConferidos=r.bonus;
     if(!reject && !adjust){
       if(!total.reportValidity() || !difficulty.reportValidity())return;
       Object.assign(args,{total:total.valueAsNumber,dificuldade:difficulty.valueAsNumber});
@@ -138,6 +149,29 @@ function requests(c,api,tracking) {
   const {requests,sent,state}=c.data;
   const list=add(host,"div",null,"stash-grid");
   for(const r of requests){
+    if(r.tipo==="recarga"){
+      const box=card(list,"Recarga · "+r.nome,r.intencao+"-"+r.pagas), acts=controls(box);
+      line(box,r.person+" · "+r.pagas+" de "+r.total+" ações · "+r.rota);
+      line(box,"Item "+r.item+" · Pedido "+r.intencao);
+      const args={intencao:r.intencao,pagas:r.pagas,contexto:r.contexto};
+      if(r.owner===c.user && r.sheet===c.sheet){
+        if(r.rota==="orcamento")button(acts,"Continuar",()=>confirm("Gastar as ações disponíveis até completar a recarga?",()=>
+          api.personal(c,"continuar_recarga",args,r.sheet,r.stamp)));
+        else line(box,"Aguarde a confirmação do Xerife.");
+        button(acts,"Abandonar",()=>confirm("Perder o progresso sem devolver ações?",()=>
+          api.personal(c,"abandonar",{intencao:r.intencao},r.sheet,r.stamp)));
+      }else if(r.rota==="narrativa" && state.xerife && r.titular!==c.user && r.owner===r.titular){
+        const amount=field(acts,"Ações cumpridas nesta parcela","number");
+        amount.min="1";amount.max=String(r.total-r.pagas);amount.step="1";amount.required=true;
+        button(acts,"Atestar ações",()=>{
+          if(!amount.reportValidity())return;
+          const acoes=amount.valueAsNumber;
+          confirm("Atestar "+acoes+" ação(ões) de "+r.person+" para "+r.nome+"?",()=>
+            api.personal(c,"atestar_recarga",{...args,acoes},r.sheet,r.stamp));
+        });
+      }
+      continue;
+    }
     const box=card(list,r.tipo+" · "+(r.nome||r.args.item||r.person),r.op);
     if(r.foto && r.ficha===r.sheet && r.foto!==r.stamp)line(box,"A ficha mudou desde o pedido. Cancele e reemita após conferir os dados.");
     line(box,r.person+" · Pendente"+(r.solicitante?" · Solicitante "+r.solicitante:""));
@@ -158,7 +192,7 @@ function requests(c,api,tracking) {
       api.personal(c,"cancelar",{intencao:r.op},r.sheet,r.stamp)));
   }
   for(const ref of tracking) {
-    const box=card(list,"Acompanhar · "+ref.action,"follow"+ref.op);
+    const box=card(list,ref.action==="disparar"?"Último disparo · somente recibo":"Acompanhar · "+ref.action,"follow"+ref.op);
     line(box,ref.op);
     button(box,"Consultar desfecho",()=>api.consult(c,ref));
   }

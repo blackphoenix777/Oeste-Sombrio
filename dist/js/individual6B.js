@@ -109,8 +109,21 @@ function dispatchIndividual(client,cmd) {
 }
 
 OS.reloadSheetCartridge = async function(weapon,slot) {
-  if (OS.stash?.mode()==="traditional")return error("Sem protocolo de recarga autorizado nesta mesa. Consulte o Xerife.");
   const c=context(); if (!c) return error("Abra sua ficha na mesa.");
+  let regime;
+  try { regime=await OS.stash.requireMode(); }
+  catch(e){ return error(e.message); }
+  if(!current(c))return null;
+  if(regime==="traditional"){
+    const item=OS.inventoryItems.find(i=>i.id===weapon);
+    if(!item?.equipped)return error("Confira a arma equipada.");
+    if(c.st.combateAtivo?.ativo && !window.confirm("Iniciar recarga de "+item.name+"? As ações disponíveis serão gastas ou o Xerife deverá atestar as ações cumpridas."))return null;
+    const result=await OS.stash.item("recarregar",item,{modalidade:slot});
+    if(!current(c))return null;
+    if(result && c.st.combateAtivo?.ativo)OS.loadMesaCombat?.();
+    if(result?.emCurso)OS.showMesaToast?.("Abra Solicitações no depósito para acompanhar, continuar ou abandonar a recarga.");
+    return result;
+  }
   const b=c.st.combateAtivo, args={arma:weapon,modalidade:slot};
   const combat={};
   if (b?.ativo) {

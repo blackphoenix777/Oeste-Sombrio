@@ -3276,10 +3276,12 @@ OS.fatigueZeroedChambers = [];
       const regime=await OS.stash.requireMode();
       if(!current())return;
       if(regime==="traditional") {
-        if(acao!=="fabricar"){
-          feedback("Para um rendimento não verificável, solicite um ajuste no depósito. O tempo de profissão exige conciliação.");
+        if(acao==="trabalhar"){
+          const trabalho=await OS.stash.personal("profissao",{});
+          if(current() && trabalho?.situacao==="pendente")feedback("Semana "+trabalho.semana+" enviada. Acompanhe o parecer no depósito.");
           return;
         }
+        if(acao!=="fabricar")return feedback("Atividade indisponível nesta mesa.");
         if(!escolha?.listId || !escolha.name)return feedback("Escolha um modelo do catálogo.");
         if(!window.confirm("Solicitar fabricação de "+escolha.name+" ao Xerife?"))return;
         const complementar=window.confirm("Em caso de falha comum, autoriza o complemento de materiais? Cancelar mantém o pedido sem complemento.");

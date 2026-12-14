@@ -11,7 +11,7 @@ const fields=new Map();
 function guardInputs(mode) {
   for(const [input,previous] of fields)input.readOnly=previous;
   fields.clear();
-  for(const id of mode==="traditional"?["dinheiro","downtime-days"]:mode==="com18"?["dinheiro"]:[]){
+  for(const id of mode==="traditional"?["dinheiro","downtime-days","downtime-weeks"]:mode==="com18"?["dinheiro"]:[]){
     const input=document.getElementById(id);
     if(input){fields.set(input,input.readOnly);input.readOnly=true;}
   }
@@ -53,6 +53,12 @@ function tracking(c) {
 }
 function track(c,ref,result) {
   const {key,list}=tracking(c);
+  if(ref.action==="disparar" && result.ataque===ref.op){
+    // A consulta do último disparo nunca executa a rolagem local.
+    const others=list.filter(r=>r.action!=="disparar" || r.sheet!==ref.sheet);
+    localStorage.setItem(key,JSON.stringify([...others,ref]));
+    return;
+  }
   if(result.situacao==="pendente" && !list.some(r=>r.op===ref.op))
     localStorage.setItem(key,JSON.stringify([...list,ref]));
   if(result.situacao==="resolvido")
@@ -77,7 +83,9 @@ function fail(c,error) {
 function confirmMode(c,mode) {
   if(mode==="unprotected" && localStorage.getItem(c.known))throw Error("Proteção anterior detectada. Confirme o regime da mesa.");
   if(mode==="traditional" || mode==="com18")localStorage.setItem(c.known,"1");
+  const firstTraditional=mode==="traditional" && c.mode!==mode;
   c.mode=mode;
+  if(firstTraditional && !c.gm)OS.renderInventory?.();
   if(!c.gm)guardInputs(mode);
 }
 async function discover(c) {
@@ -162,6 +170,7 @@ async function load(c,apply,valid=()=>true) {
 }
 function collect(data,row,inv) {
   const meta={owner:row.usuario_id,person:row.nome_personagem||row.id,sheet:row.id,stamp:inv.atualizada};
+  if(inv.recarga)data.requests.push({...meta,...inv.recarga,tipo:"recarga",contexto:inv.contexto});
   for(const request of inv.pendentes)data.requests.push({...meta,...request});
   for(const sent of inv.ofertasEmitidas||[])data.sent.push({...meta,...sent});
 }
@@ -223,6 +232,11 @@ function success(r) {
   const labels={confirmado:"Confirmado",pendente:"Pedido pendente",resolvido:"Pedido resolvido",cancelado:"Cancelado",encerrado:"Encerrado"};
   const extras=[detail.situacao==="cancelado"?"Cancelado":detail.resultado,detail.custo!=null?"Custo $"+detail.custo:null,
     detail.dias!=null?detail.dias+" dia(s)":null,detail.quantidade!=null?"Quantidade "+detail.quantidade:null,
+    detail.semana!=null?"Semana "+detail.semana:null, detail.rendimento!=null?"Rendimento $"+detail.rendimento:null,
+    detail.recarga?"Recarga "+(detail.total?detail.pagas+"/"+detail.total+" · ":"")+
+      (detail.emCurso?"continue em Solicitações":detail.estadoRecarga||"concluída"):null,
+    detail.ataque?"Disparo "+detail.ataque:null,detail.mira?"Mira +"+detail.mira.totalBonus:null,
+    detail.saldoCarga!=null?"Carga no envio "+detail.saldoCarga:null,
     detail.saldo!=null?"Saldo $"+detail.saldo:null];
   return [labels[r.situacao],...extras].filter(Boolean).join(" · ");
 }
@@ -318,7 +332,21 @@ function personalAction(action,args,opts={}) {
       if(!row || (args.versao!=null && version(row.versao)!==version(args.versao)))throw Error(stale);
       args={...args,versao:version(row.versao)};
     }
-    if(action==="decidir" && !state.xerife)throw Error(revoked);
+    if(["decidir","atestar_recarga"].includes(action) && !state.xerife)throw Error(revoked);
+    if(["recarregar","disparar","continuar_recarga","atestar_recarga"].includes(action)){
+      if(!inv.tradicional || !inv.contexto)throw Error(stale);
+      const seen=c.st.combateAtivo;
+      if(!!seen?.ativo!==!!inv.contexto.combate ||
+         (seen?.ativo && (String(seen.id)!==inv.contexto.combate || String(seen.versao)!==inv.contexto.versao)))
+        throw Error("Releia o combate antes de continuar.");
+      if(args.contexto && JSON.stringify(inv.contexto)!==JSON.stringify(args.contexto))throw Error(stale);
+      args={...args,contexto:inv.contexto};
+    }
+    if(action==="profissao"){
+      if(!inv.tradicional || !inv.semana || state.xerife)throw Error("A atividade exige parecer de outro usuário.");
+      if(!window.confirm("Solicitar a semana "+inv.semana+" de Profissão? O Xerife confirma o trabalho e o servidor calcula o pagamento."))return null;
+      args={semana:version(inv.semana)};
+    }
     return send(c,personal(sheet,action,inv.atualizada,args));
   });
 }
@@ -398,6 +426,38 @@ OS.stash={
     return personalAction(action,{item:item.id,versao:version,...extra},{context:c,stamp:c.data.own.atualizada});
   }
 };
+// Fora da visita, somente uma prova mínima do próprio autor encerra a incerteza.
+// Não reabrir a mesa, solicitar termos, cancelar nem repetir a operação.
+async function reconcileAfterRevocation(event){
+  const button=event.currentTarget, session=OS.authSession, user=session?.userId;
+  const valid=()=>session===OS.authSession && OS.isAuthenticated?.() && !OS.activeMesaState?.mesaId;
+  if(!user || !valid() || button.disabled)return;
+  const start=prefix+user+".";
+  button.disabled=true;
+  try{
+    const keys=Object.keys(localStorage).filter(key=>key.startsWith(start));
+    if(!keys.length)return OS.showToast?.("Nenhum envio incerto do depósito nesta conta.");
+    if(!navigator.onLine)throw Error(offline);
+    for(const key of keys){
+      if(!valid())return;
+      const raw=localStorage.getItem(key), ref=JSON.parse(raw);
+      const [room,op]=key.slice(start.length).split(".");
+      if(!room || !op || op!==ref?.op || key!==start+room+"."+op)throw Error(unknown);
+      const {data,error}=await OS.getSupabaseClient().rpc("plat02_estado_autor",{p_mesa:room,p_op:op});
+      if(!valid())return;
+      if(error || data?.op!==op || !["confirmado","pendente","cancelado","encerrado"].includes(data.situacao))
+        throw Error("Sem comprovante de perda de acesso e registro. Consulte a mesa se disponível. A referência foi preservada.");
+      const status=data.situacao==="pendente"?"recebido, aguardava parecer no envio":data.situacao;
+      if(!window.confirm("Envio "+op+" · "+status+". Arquivar somente o comprovante de envio?"))continue;
+      if(!valid() || localStorage.getItem(key)!==raw)return;
+      localStorage.setItem("oeste.plat02.arquivo."+user+"."+op,JSON.stringify({op,situacao:data.situacao}));
+      localStorage.removeItem(key);
+      terms.delete(op);
+    }
+  }catch(e){if(valid())OS.showToast?.(e.message||unknown,"error");}
+  finally{button.disabled=false;}
+}
+document.getElementById("btn-stash-reconcile")?.addEventListener("click",reconcileAfterRevocation);
 document.getElementById("btn-stash")?.addEventListener("click",open);
 window.addEventListener("offline",suspend);
 window.addEventListener("online",async()=>{

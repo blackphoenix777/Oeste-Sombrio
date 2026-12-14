@@ -223,7 +223,14 @@ function ammoBalance(value, capacity) {
   return Number.isSafeInteger(amount) && amount >= 0 ? Math.min(amount, capacity) : 0;
 }
 
+function hasNoAmmunition(item) {
+  return ["armas_corpo_a_corpo","municoes","municoes_alquimicas"].includes(item.listId) &&
+    item.ammoCurrent==null && item.ammoMax==null && !item.autoReloadCount &&
+    !/[0-9]/.test(String(item.attrs?.tambor??"")+String(item.attrs?.municao??""));
+}
+
 function ensureWeaponAmmoInitialized(invItem) {
+  if(invItem && hasNoAmmunition(invItem))return;
   if (!invItem || invItem.group !== "armas") return;
   var maxAmmo = getWeaponMaxAmmo(invItem);
   if (typeof invItem.ammoMax !== "number" || invItem.ammoMax <= 0) {
@@ -979,17 +986,24 @@ OS.executeConfirmedWeaponRoll = function (invId, slotCategory, selectedChambers,
   }
 
   if(ranged && !individual && (regime==="traditional" || regime==="com18")){
-    if(!cats.includes(resolvedSlot) || hasActiveAim || regime==="com18"){
+    if(!cats.includes(resolvedSlot) || regime==="com18"){
       OS.showMesaToast?.("Concilie a mira e o protocolo de combate antes de confirmar o disparo.",true);
       return null;
     }
     const visit=OS.mesaSessionKey(), sheet=OS.activeMesaState.playerFichaId;
-    return OS.stash.item("disparar",invItem,{modalidade:resolvedSlot}).then(r=>{
+    return OS.stash.item("disparar",invItem,{modalidade:resolvedSlot,linhaDeVisao:!!hasActiveAim}).then(r=>{
       if(r?.situacao!=="confirmado" || visit!==OS.mesaSessionKey() || sheet!==OS.activeMesaState.playerFichaId)return null;
+      if(r.repetido || r.ataque!==r.op || !!r.mira!==!!hasActiveAim){
+        OS.showMesaToast?.("Confira o recibo em Solicitações. A rolagem não será repetida.",true);
+        return null;
+      }
       invItem=OS.inventoryItems.find(i=>i.id===invId);
-      if(!invItem?.equipped)return null;
+      if(!invItem?.equipped || invItem.ammoCurrent!==r.saldoCarga)return null;
       confirmedShot=true;
-      return completeConfirmedWeaponRoll(null);
+      const aimRoll=r.mira?{...r.mira,breakdown:"d"+r.mira.lados+" = "+r.mira.total+
+        (r.mira.elevacao?" + "+r.mira.elevacao+" de elevação":"")}:null;
+      if(r.mira)OS.loadMesaCombat?.();
+      return completeConfirmedWeaponRoll({confirmed:true,applied:!!aimRoll,opId:r.ataque,aimRoll});
     });
   }
   if (individual) {
@@ -1304,7 +1318,7 @@ OS.renderFichaEquippedItems = function (presentation = getInventoryPresentation(
           row.appendChild(detailsBtn);
         }
         // No bloco de armas corpo a corpo (ou ataque natural) NÃO exibe munição; apenas em arma_curta e arma_longa
-        if (catKey !== "corpo_a_corpo" && !isNatural) {
+        if (catKey !== "corpo_a_corpo" && !isNatural && !hasNoAmmunition(invItem)) {
           var ammoSpan = document.createElement("span");
           ammoSpan.className = "weapon-ammo-tracker";
           ammoSpan.dataset.invId = invItem.id;
@@ -1337,7 +1351,7 @@ OS.renderFichaEquippedItems = function (presentation = getInventoryPresentation(
             row.appendChild(local);
           }
           if (["escopetas","revolveres","pistolas","rifles","espingardas_de_repeticao"].includes(invItem.listId) &&
-              mesa?.playerFichaId && !mesa.isMestre && !OS.isReadOnlySheet && mesa.legacy6BRoom!==mesa.mesaId &&
+              mesa?.playerFichaId && !mesa.isMestre && !OS.isReadOnlySheet && (OS.stash.mode()==="traditional" || mesa.legacy6BRoom!==mesa.mesaId) &&
               invItem.ammoCurrent<invItem.ammoMax) {
             const reload=document.createElement("button");
             reload.type="button"; reload.className="btn btn-small"; reload.textContent=invItem.listId==="escopetas" ? "Repor 1 cartucho" : "Recarregar";
@@ -2682,10 +2696,12 @@ function normalizeSavedItems(list) {
     if (raw.installedScopeName) item.installedScopeName = String(raw.installedScopeName);
     if (raw.scopeName) item.scopeName = String(raw.scopeName);
     if (item.group === "armas") {
-      var maxAmmo = getWeaponMaxAmmo(item);
-      item.ammoMax = typeof raw.ammoMax === "number" && raw.ammoMax > 0 ? raw.ammoMax : maxAmmo;
-      item.ammoCurrent = ammoBalance(raw.ammoCurrent, item.ammoMax);
-      item.autoReloadCount = typeof raw.autoReloadCount === "number" ? raw.autoReloadCount : 0;
+      if(!hasNoAmmunition(raw)){
+        var maxAmmo = getWeaponMaxAmmo(item);
+        item.ammoMax = typeof raw.ammoMax === "number" && raw.ammoMax > 0 ? raw.ammoMax : maxAmmo;
+        item.ammoCurrent = ammoBalance(raw.ammoCurrent, item.ammoMax);
+        item.autoReloadCount = typeof raw.autoReloadCount === "number" ? raw.autoReloadCount : 0;
+      }
       if (typeof raw.lastWeaponRoll === "number") item.lastWeaponRoll = raw.lastWeaponRoll;
       item.lastWeaponRollText = typeof raw.lastWeaponRollText === "string" ? raw.lastWeaponRollText : "";
       item.lastMeleeRollText = typeof raw.lastMeleeRollText === "string" ? raw.lastMeleeRollText : "";
@@ -2929,6 +2945,11 @@ function toggleEquip(id) {
   if(OS.stash.mode()==="unknown")return blockedInventory();
   if(OS.stash.guarded()){
     if(mountSlot!==null){
+      if(willEquip && invItem.listId==="equipamentos_de_montaria" && Number(invItem.qty)>1 &&
+          OS.stash.mode()==="traditional" && normalizeStorageLocation(invItem.storageLocation)==="solto"){
+        if(!window.confirm("Separar uma unidade de "+invItem.name+"? Depois selecione a unidade separada para equipar."))return {ok:false};
+        return OS.stash.item("mover",invItem,{quantidade:1,destino:"solto"});
+      }
       if(invItem.listId!=="equipamentos_de_montaria" || Number(invItem.qty??1)!==1)
         return blockedInventory("Separe uma unidade do equipamento de montaria do catálogo antes de equipar.");
       if(willEquip && !OS.hasActiveHorse())return blockedInventory("Você precisa de um Cavalo.");
@@ -3117,9 +3138,11 @@ OS.collectInventoryState = function () {
       if (i.installedScopeId) entry.installedScopeId = String(i.installedScopeId);
       if (i.installedScopeName) entry.installedScopeName = String(i.installedScopeName);
       if (i.scopeName) entry.scopeName = String(i.scopeName);
-      entry.ammoCurrent = i.ammoCurrent;
-      entry.ammoMax = i.ammoMax;
-      entry.autoReloadCount = i.autoReloadCount || 0;
+      if(!hasNoAmmunition(i)){
+        entry.ammoCurrent = i.ammoCurrent;
+        entry.ammoMax = i.ammoMax;
+        entry.autoReloadCount = i.autoReloadCount || 0;
+      }
       if (typeof i.lastWeaponRoll === "number") entry.lastWeaponRoll = i.lastWeaponRoll;
       entry.lastWeaponRollText = i.lastWeaponRollText || "";
       entry.lastMeleeRollText = i.lastMeleeRollText || "";

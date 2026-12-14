@@ -4841,6 +4841,15 @@ async function savePlayerInVisit(stateArg,visit) {
   }
   const remote=latest.data.dados || {};
   const remoteChanged=JSON.stringify(remote)!==JSON.stringify(baseline);
+  // Retreino e Profissão usam o mesmo contador. O mesmo ordinal não pode
+  // representar dois trabalhos concorrentes, mesmo se os valores coincidirem.
+  if(OS.stash?.mode()==="traditional"){
+    const weeks=d=>String(d.downtimeWeeks??d["downtime-weeks"]??0);
+    if(weeks(state)!==weeks(baseline) && weeks(remote)!==weeks(baseline)){
+      OS.showMesaToast?.("O período mudou em outra sessão. Confira a semana antes de salvar o retreino.",true);
+      return false;
+    }
+  }
   const merged={...remote};
   for (const key of Object.keys(state)) {
     if (OS.stash?.guarded() && OS.stash.protectedField(key))continue;

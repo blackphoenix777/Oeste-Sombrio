@@ -30,6 +30,17 @@ export function message(error) {
   if (error.code === "42501") return revoked;
   if (error.code === "PT409" || error.code === "55P03") return ({
     COMBATE_ATIVO:"Ação suspensa durante o combate.", OCUPADO:"Mesa ocupada. Atualize antes de tentar novamente.",
+    CAPACIDADE_INSUFICIENTE:"Confira os volumes disponíveis e o recipiente equipado.",
+    EQUIPAMENTO_RESERVADO:"Resolva a oferta ou a recarga em Solicitações antes de movimentar.",
+    VOLUME_DIVERGENTE:"Concilie os atributos históricos com o registro do item.",
+    BONUS_NAO_CONCILIADO:"Confira os modificadores de Profissão antes de autorizar.",
+    SEM_ACOES:"Aguarde um turno com ações disponíveis.",
+    TURNO_DIVERGENTE:"Aguarde o turno do personagem e atualize os pedidos.",
+    MIRA_DIVERGENTE:"Atualize a mira, o alvo e a arma antes de disparar.",
+    SEMANA_DIVERGENTE:"Confira o período e os pedidos em aberto antes de trabalhar.",
+    PILHA_INCOMPATIVEL:"Esta pilha exige conciliação. Confira a carga e os acessórios.",
+    VINCULO_INCOMPATIVEL:"Confira o vínculo da luneta com a arma. Não separe o par manualmente.",
+    CARGA_NAO_RECONHECIDA:"Confira o modelo e a capacidade com o Xerife. A carga não foi alterada.",
     OFERTA_VIGENTE:"Cancele a oferta antes de movimentar este item.",
     SALDO_INSUFICIENTE:"Saldo insuficiente.", ACESSO_BLOQUEADO:"O Xerife bloqueou as transferências.",
     EQUIPAMENTO_INDISPONIVEL:"Confira a carga, as reservas e os vínculos do equipamento.",
@@ -39,6 +50,7 @@ export function message(error) {
     CONCILIE_EQUIPAMENTO:"Separe o item no inventário solto e confira os vínculos."
   })[error.reason] || stale;
   if (error.code === "22023") return "Confira a quantidade, o modelo e os termos do pedido.";
+  if (error.reason==="SEM_PARECER_INDEPENDENTE")return "O Xerife não pode atestar as próprias ações.";
   if (error.code === "55000") return "Operação indisponível neste regime de mesa.";
   return error instanceof Error ? error.message : "Não foi possível confirmar o estado da mesa.";
 }

@@ -588,14 +588,15 @@ async function addToInventory() {
       const regime=await OS.stash.requireMode();
       if(visit!==OS.mesaSessionKey?.() || playerFichaId!==mesa.playerFichaId || target!==(isMut?state.activeVariant:state.activeItem))return;
       if(regime==="traditional"){
-        if(state.mode==="loot" || state.activeGroup==="criados")
-          throw Error("Solicite ao Xerife a entrega deste item.");
-        const modelo=getItemDisplayName(target);
-        if(!window.confirm("Comprar "+qty+" × "+modelo+" com o saldo da ficha?"))return;
-        const completed=await OS.stash.personal("comprar",{lista:resolvedListId,modelo,quantidade:qty,destino:dest});
+        if(state.activeGroup==="criados")throw Error("Solicite ao Xerife a entrega deste item.");
+        const modelo=getItemDisplayName(target), found=state.mode==="loot";
+        const terms={lista:resolvedListId,modelo,quantidade:qty};
+        if(!window.confirm(found?"Solicitar "+qty+" × "+modelo+" como saque novo? Para itens existentes, use transferência.":
+          "Comprar "+qty+" × "+modelo+" com o saldo da ficha?"))return;
+        const completed=await OS.stash.personal(found?"saque":"comprar",found?terms:{...terms,destino:dest});
         if(visit!==OS.mesaSessionKey?.() || playerFichaId!==mesa.playerFichaId)return;
         if(completed){renderItemList();renderItemDetail();}
-        if(hint)hint.textContent=completed?"Compra confirmada · saldo $"+completed.saldo:"Confira a operação no depósito.";
+        if(hint)hint.textContent=!completed?"Confira a operação no depósito.":found?"Saque solicitado ao Xerife.":"Compra confirmada · saldo $"+completed.saldo;
         return;
       }
       purchaseGate=regime==="com18" || !!localStorage.getItem(pendingKey) || OS.attackResolution?.enabled();
