@@ -1,0 +1,1048 @@
+{
+  "bloco": "PLAT-02 A2",
+  "base": "8a82f38fddc10b550ce53809fe8339ae7e0f6c51",
+  "inicio": "ee5fa2bde583cb171e4dfafd09018310761ff17e",
+  "implementacao": "d47115b22156333bbf38a68a0b6208b1345a4111",
+  "arvore39": "58cebb071ae983dd8aec703192e025487041c472",
+  "A": "25be27d9d779f91a3796b2c34857c91d73e1f2a6168ccc9efa1f49966886685c",
+  "A2": "2635bd6a7c33811d8a311cb75047cb58533b6b94381ff3a4e0627591a472d4c8",
+  "ambiente": {
+    "postgres": "17.12 Windows x64 SCRAM loopback 56492",
+    "postgresPacote": "@embedded-postgres/windows-x64@17.12.0-beta.19",
+    "postgresTgz": "7abb702ed3b9b82fe2807e48938f53638ee61f91f9f79454895c28b9205b956a",
+    "postgrest": "16.8 Windows x64 loopback 56493",
+    "postgrestZip": "e78d098287053bd4cdc81158a96028f45257210a2509e4f47828c22ac648e750",
+    "postgrestExe": "f98c15b8c726548179917a5e72d418cf35b0b413e0c3a4348243eff57c02bce2",
+    "auth": "claims e JWT sintéticos, sem GoTrue",
+    "realtime": "somente publicação, revisão e releitura, sem WebSocket",
+    "docker": "stopping, API 500 antes e após nova tentativa",
+    "cli": "3.2.0"
+  },
+  "historico": {
+    "aplicados": "1–36 e 39, depois A e A2 no clone",
+    "efeitosParciais": [
+      {
+        "source": "20261214025821_com22a_f1.sql",
+        "error": "F1: contrato divergente em public.handle_new_user(), etapa 0"
+      },
+      {
+        "source": "20261214025824_com22a_f2.sql",
+        "error": "F2: contrato divergente em public.entrar_mesa_por_codigo(text), etapa 0"
+      }
+    ],
+    "registroManual": false
+  },
+  "matriz": [
+    {
+      "id": "A2-01",
+      "criterio": "Compra sem COM-18",
+      "cenarios": "S20, S23",
+      "resultado": "APROVADO",
+      "evidencia": "0,15 e 0,20. Preço injetado, catálogo inexistente e insuficiência negados."
+    },
+    {
+      "id": "A2-02",
+      "criterio": "Fabricação sem COM-18",
+      "cenarios": "S23",
+      "resultado": "APROVADO",
+      "evidencia": "Alquimia, engenharia, ferramentas, receita, falha, complemento e críticos."
+    },
+    {
+      "id": "A2-03",
+      "criterio": "Consumo sem COM-18",
+      "cenarios": "S08, S15, S23",
+      "resultado": "APROVADO",
+      "evidencia": "7 → 5 e última unidade. Excesso, reposição de consumido e item coletivo recusados."
+    },
+    {
+      "id": "A2-04",
+      "criterio": "Modificação sem COM-18",
+      "cenarios": "S13, S14, S23",
+      "resultado": "APROVADO",
+      "evidencia": "Atributo confirmado, original preservado e campo de identidade recusado."
+    },
+    {
+      "id": "A2-05",
+      "criterio": "Economia",
+      "cenarios": "S10, S23, S30",
+      "resultado": "APROVADO",
+      "evidencia": "Amostras de preços, dias, materiais, saldo, recompensa e desconto após adesão. Limite de precisão abaixo."
+    },
+    {
+      "id": "A2-06",
+      "criterio": "Emissão e procedência",
+      "cenarios": "S05, S06, S10, S23",
+      "resultado": "APROVADO",
+      "evidencia": "Emissão única por intenção, aceite sem emissão e entrega repetida sem cópia."
+    },
+    {
+      "id": "A2-07",
+      "criterio": "Autorização do Xerife",
+      "cenarios": "S04, S17, S23",
+      "resultado": "APROVADO",
+      "evidencia": "Ex-Xerife, autoaprovação inclusive do mestre, parecer repetido e foto alterada recusados."
+    },
+    {
+      "id": "A2-08",
+      "criterio": "Idempotência e recibos",
+      "cenarios": "S10, S12",
+      "resultado": "APROVADO",
+      "evidencia": "Consulta, reenvio, conflito, timeout, encerramento e pedido tardio."
+    },
+    {
+      "id": "A2-09",
+      "criterio": "Atomicidade",
+      "cenarios": "S11, S19",
+      "resultado": "APROVADO",
+      "evidencia": "Quatro interrupções diferidas. Comparações completas por mesa."
+    },
+    {
+      "id": "A2-10",
+      "criterio": "Escritores antigos",
+      "cenarios": "S20, S21, S27",
+      "resultado": "APROVADO",
+      "evidencia": "UPDATE, INSERT, UPSERT, vínculo, campos protegidos, saldo e desconto."
+    },
+    {
+      "id": "A2-11",
+      "criterio": "Ofertas e entregas",
+      "cenarios": "S21, S23, S25",
+      "resultado": "APROVADO",
+      "evidencia": "Cancelamento nos dois regimes, aceite com nulo, oferta vencida e reserva."
+    },
+    {
+      "id": "A2-12",
+      "criterio": "Concorrência",
+      "cenarios": "S08, S09, S22",
+      "resultado": "APROVADO",
+      "evidencia": "Oito disputas com segunda sessão, seguidas de commit ou rollback."
+    },
+    {
+      "id": "A2-13",
+      "criterio": "Mesas COM-18",
+      "cenarios": "S20, S23, S30",
+      "resultado": "APROVADO",
+      "evidencia": "RPCs históricas, fabricação concluída e recusa do caminho econômico alternativo."
+    },
+    {
+      "id": "A2-14",
+      "criterio": "Sem provisionamento",
+      "cenarios": "S20, S30",
+      "resultado": "APROVADO",
+      "evidencia": "Escrita tradicional ou compra COM-21, conforme a adesão."
+    },
+    {
+      "id": "A2-15",
+      "criterio": "Avulsas",
+      "cenarios": "S30",
+      "resultado": "APROVADO",
+      "evidencia": "INSERT e UPDATE de ficha sem mesa no banco. Sem execução nativa."
+    },
+    {
+      "id": "A2-16",
+      "criterio": "Pausa",
+      "cenarios": "S03, S07, S30",
+      "resultado": "APROVADO",
+      "evidencia": "Compra aceita, omissão de inventário negada e retomada."
+    },
+    {
+      "id": "A2-17",
+      "criterio": "Confirmação online",
+      "cenarios": "S12, S18, S30",
+      "resultado": "APROVADO",
+      "evidencia": "Contrato de servidor e HTTP. Perda de resposta reproduzida na conexão SQL."
+    },
+    {
+      "id": "A2-18",
+      "criterio": "COM-22A",
+      "cenarios": "S19, S24",
+      "resultado": "INCONCLUSIVO",
+      "evidencia": "Catálogo local preservado. Faltam equivalência histórica e prova do canal nesta revisão."
+    },
+    {
+      "id": "A2-19",
+      "criterio": "Contratos de integração",
+      "cenarios": "S20, S23, S29",
+      "resultado": "APROVADO",
+      "evidencia": "Assinaturas, parâmetros, erros e conciliação documentados. Sem UI."
+    },
+    {
+      "id": "A2-20",
+      "criterio": "Base e candidatas",
+      "cenarios": "S01, S24, S27",
+      "resultado": "APROVADO",
+      "evidencia": "39 blobs, candidata A íntegra e A2 separada, sem timestamp."
+    }
+  ],
+  "limpeza": {
+    "antesDaParada": {
+      "outrasSessoes": 0,
+      "clones": 0,
+      "contas": 0
+    },
+    "pg_ctl": "smart, server stopped",
+    "portasLivres": [
+      56492,
+      56493
+    ],
+    "diretorioTemporarioF": false
+  },
+  "utc": "2026-12-14T16:47:17.126Z",
+  "candidate": "2635bd6a7c33811d8a311cb75047cb58533b6b94381ff3a4e0627591a472d4c8",
+  "before": {
+    "sha": "b116544fb945ab9edb1b31a8fa9c4d8d1889ff22346b8f551797ab53eaae43cb",
+    "published": [
+      "eventos_mesa",
+      "itens_entregues_pendentes",
+      "mesa_6b_aberto",
+      "mesa_6b_instancia",
+      "mesa_combate_sinais",
+      "mesa_mapa_sinais",
+      "mesa_token_status",
+      "mesa_tokens",
+      "mesas"
+    ],
+    "functions": 9,
+    "acl": [
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "grantee": "postgres"
+      },
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "grantee": "service_role"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "grantee": "authenticated"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "grantee": "postgres"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "grantee": "service_role"
+      },
+      {
+        "proname": "handle_new_user",
+        "grantee": "postgres"
+      },
+      {
+        "proname": "handle_new_user",
+        "grantee": "service_role"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "grantee": "authenticated"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "grantee": "postgres"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "grantee": "service_role"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "grantee": "authenticated"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "grantee": "postgres"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "grantee": "service_role"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "grantee": "postgres"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "grantee": "service_role"
+      }
+    ],
+    "policies": 4,
+    "triggers": 8
+  },
+  "after": {
+    "sha": "b116544fb945ab9edb1b31a8fa9c4d8d1889ff22346b8f551797ab53eaae43cb",
+    "published": [
+      "eventos_mesa",
+      "itens_entregues_pendentes",
+      "mesa_6b_aberto",
+      "mesa_6b_instancia",
+      "mesa_combate_sinais",
+      "mesa_mapa_sinais",
+      "mesa_token_status",
+      "mesa_tokens",
+      "mesas"
+    ],
+    "functions": 9,
+    "acl": [
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "grantee": "postgres"
+      },
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "grantee": "service_role"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "grantee": "authenticated"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "grantee": "postgres"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "grantee": "service_role"
+      },
+      {
+        "proname": "handle_new_user",
+        "grantee": "postgres"
+      },
+      {
+        "proname": "handle_new_user",
+        "grantee": "service_role"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "grantee": "authenticated"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "grantee": "postgres"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "grantee": "service_role"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "grantee": "authenticated"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "grantee": "postgres"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "grantee": "service_role"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "grantee": "postgres"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "grantee": "service_role"
+      }
+    ],
+    "policies": 4,
+    "triggers": 8
+  },
+  "security": {
+    "roles": [
+      {
+        "role": "anon",
+        "reach": "anon",
+        "inherited": true,
+        "private_schema": false,
+        "api": 0,
+        "internal": 0
+      },
+      {
+        "role": "authenticated",
+        "reach": "authenticated",
+        "inherited": true,
+        "private_schema": false,
+        "api": 7,
+        "internal": 0
+      },
+      {
+        "role": "service_role",
+        "reach": "service_role",
+        "inherited": true,
+        "private_schema": false,
+        "api": 0,
+        "internal": 0
+      }
+    ],
+    "denials": [
+      [
+        "anon",
+        "update com13_integridade.equipamentos set em_stash=false where false",
+        "42501"
+      ],
+      [
+        "anon",
+        "delete from com13_integridade.movimentos_equipamento where false",
+        "42501"
+      ],
+      [
+        "anon",
+        "update com13_integridade.stash_controle set habilitado=false where false",
+        "42501"
+      ],
+      [
+        "anon",
+        "set local role postgres",
+        "42501"
+      ],
+      [
+        "anon",
+        "set local role service_role",
+        "42501"
+      ],
+      [
+        "authenticated",
+        "update com13_integridade.equipamentos set em_stash=false where false",
+        "42501"
+      ],
+      [
+        "authenticated",
+        "delete from com13_integridade.movimentos_equipamento where false",
+        "42501"
+      ],
+      [
+        "authenticated",
+        "update com13_integridade.stash_controle set habilitado=false where false",
+        "42501"
+      ],
+      [
+        "authenticated",
+        "set local role postgres",
+        "42501"
+      ],
+      [
+        "authenticated",
+        "set local role service_role",
+        "42501"
+      ]
+    ],
+    "advisor": {
+      "enabled": true,
+      "status": 0,
+      "summary": " Target: custom Postgres (127.0.0.1:56492)\nNo issues found\nA new version of Supabase CLI is available: v3.6.0 (currently installed v3.2.0)\nWe recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli\n"
+    }
+  },
+  "checks": [
+    [
+      "S10",
+      "outro titular",
+      "42501 SEM_AUTORIZACAO"
+    ],
+    [
+      "S10",
+      "mesmo UUID outros termos",
+      "PT409 OPERACAO_INCOMPATIVEL"
+    ],
+    [
+      "S21",
+      "foto antiga",
+      "PT409 Inventário omite equipamento ativo. Releia a ficha."
+    ],
+    [
+      "S23",
+      "compra e desconto único",
+      [
+        0.15,
+        799.85,
+        0.2,
+        799.65
+      ]
+    ],
+    [
+      "S10",
+      "reuso autorização",
+      "PT409 INTENCAO_INDISPONIVEL"
+    ],
+    [
+      "S23",
+      "alquimia",
+      [
+        4,
+        1.5,
+        798.15,
+        1
+      ]
+    ],
+    [
+      "S23",
+      "consumo e melhoria",
+      [
+        5,
+        8,
+        2
+      ]
+    ],
+    [
+      "S23",
+      "saldo insuficiente",
+      "PT409 SALDO_INSUFICIENTE"
+    ],
+    [
+      "S23",
+      "preço fornecido",
+      "22023 COMPRA_INVALIDA"
+    ],
+    [
+      "S23",
+      "modelo inexistente",
+      "55000 PRECO_OU_MODELO_INDEFINIDO"
+    ],
+    [
+      "S23",
+      "atributo de identidade",
+      "22023 ATRIBUTO_INVALIDO"
+    ],
+    [
+      "S25",
+      "equipado",
+      "PT409 EQUIPAMENTO_INDISPONIVEL"
+    ],
+    [
+      "S15",
+      "quantidade excedente",
+      "PT409 QUANTIDADE_INSUFICIENTE"
+    ],
+    [
+      "S16",
+      "externo",
+      "42501 SEM_AUTORIZACAO"
+    ],
+    [
+      "S16",
+      "outro membro",
+      "42501 SEM_AUTORIZACAO"
+    ],
+    [
+      "S12",
+      "tardio",
+      "PT409 OPERACAO_INCOMPATIVEL"
+    ],
+    [
+      "S23",
+      "retirada e reposição",
+      true
+    ],
+    [
+      "S21",
+      "dupla oferta",
+      "PT409 OFERTA_VIGENTE"
+    ],
+    [
+      "S21",
+      "reserva de oferta",
+      "PT409 OFERTA_VIGENTE"
+    ],
+    [
+      "S21",
+      "cancelada",
+      "PT409 INTENCAO_INDISPONIVEL"
+    ],
+    [
+      "S21",
+      "oferta velha",
+      "PT409 ESTADO_DESATUALIZADO"
+    ],
+    [
+      "S23",
+      "aceite sem compra e divisão conservativa",
+      true
+    ],
+    [
+      "S14",
+      "consumo sob custódia coletiva",
+      "PT409 CUSTODIA_INDISPONIVEL"
+    ],
+    [
+      "S13/S14",
+      "ida e volta exata com melhoria",
+      true
+    ],
+    [
+      "S08",
+      "reposição de consumido",
+      "PT409 EQUIPAMENTO_INDISPONIVEL"
+    ],
+    [
+      "S21",
+      "saldo forjado",
+      "PT409 ECONOMIA_SEM_COMANDO"
+    ],
+    [
+      "S21",
+      "desconto reaberto",
+      "PT409 ECONOMIA_SEM_COMANDO"
+    ],
+    [
+      "S21",
+      "foto id",
+      "PT409 Equipamento requer aquisição, entrega ou conciliação de origem"
+    ],
+    [
+      "S21",
+      "foto attrs",
+      "PT409 Equipamento diverge do estado reconhecido"
+    ],
+    [
+      "S21",
+      "foto qty",
+      "PT409 Equipamento diverge do estado reconhecido"
+    ],
+    [
+      "S21",
+      "foto ammoCurrent",
+      "PT409 Equipamento diverge do estado reconhecido"
+    ],
+    [
+      "S17",
+      "autoaprovação",
+      "42501 SEM_AUTORIZACAO"
+    ],
+    [
+      "S23",
+      "recompensa confirmada uma vez",
+      801.15
+    ],
+    [
+      "S30",
+      "proteção na pausa",
+      "PT409 Inventário omite equipamento ativo. Releia a ficha."
+    ],
+    [
+      "S30",
+      "pausa com compra e retomada",
+      true
+    ],
+    [
+      "S25",
+      "entrega pendente false",
+      "PT409 EQUIPAMENTO_INDISPONIVEL"
+    ],
+    [
+      "S21",
+      "recibo velho false",
+      "PT409 Identidade indisponível"
+    ],
+    [
+      "S23",
+      "entrega única COM18=false",
+      true
+    ],
+    [
+      "S25",
+      "entrega pendente true",
+      "PT409 EQUIPAMENTO_INDISPONIVEL"
+    ],
+    [
+      "S21",
+      "recibo velho true",
+      "PT409 Identidade indisponível"
+    ],
+    [
+      "S23",
+      "entrega única COM18=true",
+      true
+    ],
+    [
+      "S30",
+      "regime aderido",
+      "55000 USAR_COM21"
+    ],
+    [
+      "S21",
+      "cancelamento COM18",
+      "PT409 Oferta indisponível"
+    ],
+    [
+      "S25",
+      "reserva com nulos COM18",
+      "PT409 EQUIPAMENTO_INDISPONIVEL"
+    ],
+    [
+      "S23",
+      "COM18 compra retirada reposição consumo oferta melhoria fabricação",
+      "sucesso"
+    ],
+    [
+      "S11",
+      "rollback com13_integridade.equipamentos",
+      "P0001 interrupcao_a2"
+    ],
+    [
+      "S11",
+      "rollback com13_integridade.movimentos_equipamento",
+      "P0001 interrupcao_a2"
+    ],
+    [
+      "S11",
+      "rollback public.mesa_combate_sinais",
+      "P0001 interrupcao_a2"
+    ],
+    [
+      "S11",
+      "rollback public.fichas",
+      "P0001 interrupcao_a2"
+    ],
+    [
+      "S11",
+      "quatro comparações integrais após abortos",
+      true
+    ],
+    [
+      "S19",
+      "sinal agrupado e releitura RLS",
+      [
+        8,
+        9,
+        [
+          "mesa_id",
+          "revisao"
+        ]
+      ]
+    ],
+    [
+      "S22",
+      "salvar x comprar",
+      "PT409 OCUPADO"
+    ],
+    [
+      "S21",
+      "versão antiga após salvar",
+      "PT409 ESTADO_DESATUALIZADO"
+    ],
+    [
+      "S22",
+      "autoridade x compra",
+      "PT409 OCUPADO"
+    ],
+    [
+      "S22",
+      "vínculo x consumo",
+      "PT409 OCUPADO"
+    ],
+    [
+      "S22",
+      "retirada x modificação",
+      "PT409 OCUPADO"
+    ],
+    [
+      "S22",
+      "modificação x oferta",
+      "PT409 OCUPADO"
+    ],
+    [
+      "S22",
+      "fabricação x transferência",
+      "PT409 OCUPADO"
+    ],
+    [
+      "S22",
+      "última unidade x depósito",
+      "PT409 OCUPADO"
+    ],
+    [
+      "S08",
+      "depósito após consumo",
+      "PT409 EQUIPAMENTO_INDISPONIVEL"
+    ],
+    [
+      "S21",
+      "aprovação após mudança da ficha",
+      "PT409 ESTADO_DESATUALIZADO"
+    ],
+    [
+      "S17",
+      "ex-Xerife",
+      "42501 SEM_AUTORIZACAO"
+    ],
+    [
+      "S17",
+      "removido",
+      "42501 SEM_AUTORIZACAO"
+    ],
+    [
+      "S17",
+      "removido recibo",
+      "42501 Mesa indisponível"
+    ],
+    [
+      "S25",
+      "combate",
+      "PT409 COMBATE_ATIVO"
+    ],
+    [
+      "S22",
+      "adesão x compra",
+      "PT409 OCUPADO"
+    ],
+    [
+      "S30",
+      "adesão posterior",
+      "55000 USAR_COM21"
+    ],
+    [
+      "S30",
+      "sem controle true",
+      "55000 NAO_PROVISIONADA"
+    ],
+    [
+      "S30",
+      "sem stash COM18=true",
+      true
+    ],
+    [
+      "S30",
+      "sem controle false",
+      "55000 NAO_PROVISIONADA"
+    ],
+    [
+      "S30",
+      "sem stash COM18=false",
+      true
+    ],
+    [
+      "S30",
+      "avulsa SQL",
+      true
+    ],
+    [
+      "S23",
+      "teste não comprovado",
+      "22023 RESULTADO_INCOMPATIVEL"
+    ],
+    [
+      "S23",
+      "ferramentas ausentes",
+      "22023 RESULTADO_INCOMPATIVEL"
+    ],
+    [
+      "S23",
+      "engenharia emissão única",
+      [
+        1.5,
+        1,
+        1
+      ]
+    ],
+    [
+      "S23",
+      "falha",
+      [
+        1.5,
+        1,
+        0
+      ]
+    ],
+    [
+      "S23",
+      "falha com opção",
+      [
+        3,
+        1,
+        4
+      ]
+    ],
+    [
+      "S23",
+      "falha_critica com opção",
+      [
+        1.5,
+        1,
+        0
+      ]
+    ],
+    [
+      "S23",
+      "critico_materiais",
+      [
+        0.75,
+        1,
+        4
+      ]
+    ],
+    [
+      "S23",
+      "critico_tempo",
+      [
+        1.5,
+        0.5,
+        4
+      ]
+    ],
+    [
+      "S23",
+      "parecer terminal",
+      "PT409 INTENCAO_INDISPONIVEL"
+    ],
+    [
+      "S17",
+      "Xerife sobre a própria ficha",
+      "42501 SEM_AUTORIZACAO"
+    ],
+    [
+      "S23",
+      "preço composto ou X equipamentos_comuns",
+      0.5
+    ],
+    [
+      "S23",
+      "preço composto ou X componentes_quimicos",
+      1
+    ],
+    [
+      "S23",
+      "preço composto ou X arcos_e_bestas",
+      0
+    ],
+    [
+      "S21",
+      "INSERT",
+      "PT409 Equipamento requer aquisição, entrega ou conciliação de origem"
+    ],
+    [
+      "S21",
+      "UPSERT",
+      "PT409 Equipamento requer aquisição, entrega ou conciliação de origem"
+    ],
+    [
+      "S27",
+      "desvincular",
+      "PT409 Concilie os equipamentos reconhecidos antes de mudar a ficha de mesa"
+    ],
+    [
+      "S16",
+      "outra mesa",
+      "42501 SEM_AUTORIZACAO"
+    ],
+    [
+      "S16",
+      "destino de outra mesa",
+      "42501 SEM_AUTORIZACAO"
+    ],
+    [
+      "S12",
+      "perda de conexão antes commit",
+      "desconhecido"
+    ],
+    [
+      "S12",
+      "perda de conexão após commit",
+      "confirmado"
+    ],
+    [
+      "S12",
+      "timeout na transação",
+      "57014 canceling statement due to statement timeout"
+    ],
+    [
+      "S12",
+      "retry idêntico após timeout",
+      true
+    ],
+    [
+      "S04/S20/S23",
+      "PostgREST 16.8",
+      [
+        [
+          "anon",
+          "inventario",
+          401,
+          "42501"
+        ],
+        [
+          "out",
+          "inventario",
+          403,
+          "42501"
+        ],
+        [
+          "b",
+          "inventario",
+          403,
+          "42501"
+        ],
+        [
+          "guest",
+          "inventario",
+          403,
+          "42501"
+        ],
+        [
+          "p",
+          "inventario",
+          200,
+          "leitura"
+        ],
+        [
+          "p",
+          "comprar",
+          200,
+          "confirmado"
+        ],
+        [
+          "p",
+          "comprar",
+          200,
+          "confirmado"
+        ],
+        [
+          "p",
+          "comprar",
+          409,
+          "PT409"
+        ],
+        [
+          "p",
+          "inventario",
+          200,
+          "leitura"
+        ],
+        [
+          "p",
+          "consumir",
+          200,
+          "confirmado"
+        ],
+        [
+          "p",
+          "inventario",
+          200,
+          "leitura"
+        ],
+        [
+          "p",
+          "fabricar",
+          200,
+          "pendente"
+        ],
+        [
+          "gm",
+          "inventario",
+          200,
+          "leitura"
+        ],
+        [
+          "gm",
+          "decidir",
+          200,
+          "confirmado"
+        ],
+        [
+          "p",
+          "inventario",
+          200,
+          "leitura"
+        ]
+      ]
+    ]
+  ]
+}
