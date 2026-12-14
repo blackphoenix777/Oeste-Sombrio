@@ -1,0 +1,3348 @@
+{
+  "captured": "2026-12-14T03:12:10.250Z",
+  "environment": {
+    "images": [
+      {
+        "name": "/f14-76bf-db",
+        "image": "postgres:17",
+        "sha": "sha256:0d938e975177bef9f1f61f3f9dbcf2e0aa0a139568f66d3415ed8892eb97f6ac",
+        "created": "2026-12-14T03:00:01.054790635Z",
+        "running": true,
+        "oom": false,
+        "ports": [],
+        "net": [
+          "f14-76bf"
+        ]
+      },
+      {
+        "name": "/f14-76bf-auth",
+        "image": "supabase/gotrue:v2.199.0",
+        "sha": "sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f",
+        "created": "2026-12-14T03:01:31.255892905Z",
+        "running": true,
+        "oom": false,
+        "ports": [],
+        "net": [
+          "f14-76bf"
+        ]
+      },
+      {
+        "name": "/f14-76bf-rest",
+        "image": "postgrest/postgrest:v14.18",
+        "sha": "sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+        "created": "2026-12-14T03:01:32.489276866Z",
+        "running": true,
+        "oom": false,
+        "ports": [],
+        "net": [
+          "f14-76bf"
+        ]
+      },
+      {
+        "name": "/f14-76bf-rt",
+        "image": "supabase/realtime:v2.177.1",
+        "sha": "sha256:d7592d8b5dc9dff915ffe4494b32b55cd3e3453f8a60a36ca24e0a97d46b600d",
+        "created": "2026-12-14T03:03:33.924844692Z",
+        "running": true,
+        "oom": false,
+        "ports": [],
+        "net": [
+          "f14-76bf"
+        ]
+      },
+      {
+        "name": "/f14-76bf-storage",
+        "image": "supabase/storage-api:v1.98.7",
+        "sha": "sha256:4d72e2a446855a8c5e9c91b5772b39a28e9f492ef032bb30f2bb9e9749efca6f",
+        "created": "2026-12-14T03:01:34.224027053Z",
+        "running": true,
+        "oom": false,
+        "ports": [],
+        "net": [
+          "f14-76bf"
+        ]
+      },
+      {
+        "name": "/f14-76bf-peer",
+        "image": "supabase/storage-api:v1.98.7",
+        "sha": "sha256:4d72e2a446855a8c5e9c91b5772b39a28e9f492ef032bb30f2bb9e9749efca6f",
+        "created": "2026-12-14T03:01:01.842495788Z",
+        "running": true,
+        "oom": false,
+        "ports": [],
+        "net": [
+          "f14-76bf"
+        ]
+      }
+    ],
+    "version": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "node": "v24.12.0",
+    "network": "true",
+    "wal": {
+      "x": [
+        {
+          "output_plugin_libraries": "pgoutput, test_decoding, wal2json"
+        }
+      ],
+      "hash": "3cddde38f635df88329f26e6a5eacf412a5010dc6141da7f3144dd2cdca714db"
+    }
+  },
+  "contract": {
+    "inspect": [
+      {
+        "name": "iniciar_nova_sessao_mesa",
+        "execute": false,
+        "quoted": false,
+        "references": [
+          "public.is_mestre_da_mesa",
+          "public.fichas",
+          "public.eventos_mesa",
+          "auth.uid"
+        ]
+      },
+      {
+        "name": "rls_auto_enable",
+        "execute": true,
+        "quoted": true,
+        "references": [
+          "pg_catalog.pg_class"
+        ]
+      },
+      {
+        "name": "handle_new_user",
+        "execute": false,
+        "quoted": false,
+        "references": [
+          "public.usuarios"
+        ]
+      },
+      {
+        "name": "is_mestre_da_mesa",
+        "execute": false,
+        "quoted": false,
+        "references": [
+          "public.mesas",
+          "auth.uid"
+        ]
+      },
+      {
+        "name": "entrar_mesa_por_codigo",
+        "execute": false,
+        "quoted": false,
+        "references": [
+          "auth.uid",
+          "public.mesas",
+          "public.membros_mesa"
+        ]
+      },
+      {
+        "name": "entrar_na_mesa_por_codigo",
+        "execute": false,
+        "quoted": false,
+        "references": [
+          "auth.uid",
+          "public.mesas",
+          "public.membros_mesa"
+        ]
+      }
+    ],
+    "uid": [
+      {
+        "owner": "supabase_auth_admin",
+        "prosecdef": false
+      }
+    ],
+    "mat": [
+      {
+        "users": "6",
+        "rooms": "2",
+        "sheets": "1",
+        "tokens": "1",
+        "objects": "1",
+        "profiles": "6"
+      }
+    ]
+  },
+  "delta": [
+    28,
+    18,
+    15
+  ],
+  "history": [
+    {
+      "version": "20261213155349",
+      "name": "com22a_a",
+      "n": 25,
+      "sha": "d1ba726d3518acc2f6ebde0ec63e75a0caf2abab16d73bb72f8241e91a5cecab"
+    },
+    {
+      "version": "20261214025821",
+      "name": "com22a_f1",
+      "n": 5,
+      "sha": "be0f6d0aba89bd4c31e1c579c31675f461e9a6d6118095cd699b0724a4eab41e"
+    },
+    {
+      "version": "20261214025824",
+      "name": "com22a_f2",
+      "n": 5,
+      "sha": "5e72d6b7ee8af74d6174a20dfe68da07e030087019eb6fcbd4ab2d57bfedf8df"
+    }
+  ],
+  "totals": [
+    36,
+    37,
+    38
+  ],
+  "units": {
+    "units": [
+      {
+        "file": "20261214025821_com22a_f1.sql",
+        "bytes": 8073,
+        "sha": "d565066c3e3fb635f3e5874db8de521af03ebf426e394303f3d0eea01241e0ce",
+        "source": "6e8e8d77f52119e9870c40cb8d6017339fabaf862ba119756f0992b978bdf81c",
+        "inverse": true
+      },
+      {
+        "file": "20261214025824_com22a_f2.sql",
+        "bytes": 4218,
+        "sha": "3c4c663be2c6ee914f10f34fcc3648dc631014ff2987ce9187fcfa8e4c0f8ec5",
+        "source": "1f45139945c5dc13a2de8fe7f48db139b80e4da17401d1c6f1b097ac402f46e5",
+        "inverse": true
+      }
+    ],
+    "baseline": 36,
+    "remapped": 9
+  },
+  "negative1": {
+    "results": [
+      {
+        "id": "marker",
+        "code": "P0001",
+        "msg": "F1: contexto não autorizado"
+      },
+      {
+        "id": "schema",
+        "code": "P0001",
+        "msg": "F1: criação fora do perímetro de confiança em public"
+      },
+      {
+        "id": "role",
+        "code": "P0001",
+        "msg": "F1: ACL divergente em public.handle_new_user(), etapa 0"
+      },
+      {
+        "id": "identity",
+        "code": "P0001",
+        "msg": "F1: contrato divergente em public.entrar_na_mesa_por_codigo(text), etapa 0"
+      },
+      {
+        "id": "precommit",
+        "passed": true
+      }
+    ],
+    "dry": true,
+    "code": "23514",
+    "rollback": true,
+    "state": "28748811f6b6f6c394d63fc7f35ebe4a8a4f47ba00e2cef0a47f779f32bb68b5"
+  },
+  "negative2": {
+    "results": [
+      {
+        "id": "marker",
+        "code": "P0001",
+        "msg": "F2: contexto não autorizado"
+      },
+      {
+        "id": "role",
+        "code": "P0001",
+        "msg": "F2: ACL divergente em public.entrar_mesa_por_codigo(text), etapa 0"
+      },
+      {
+        "id": "identity",
+        "code": "P0001",
+        "msg": "F2: contrato divergente em public.entrar_na_mesa_por_codigo(text), etapa 0"
+      },
+      {
+        "id": "precommit",
+        "passed": true
+      }
+    ],
+    "dry": true,
+    "code": "23514",
+    "rollback": true,
+    "state": "deb13b2512d440b73287c34ef7c90df70558dfeff0ab6d9f9f67e7c351152d48"
+  },
+  "cat0": {
+    "fn": [
+      {
+        "oid": 17511,
+        "proname": "entrar_mesa_por_codigo",
+        "args": "p_codigo text",
+        "ret": "jsonb",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "owner": "postgres",
+        "ddl": "5969eb32b95f1cb286edd76cd55ca97cff096aae3c46140449bcb8a98762f33d",
+        "corpo": "e30c4c8e21a519fce317d32feca9000f7d769676e2b3d746d800f4d5b42d1c4e",
+        "acl": [
+          [
+            "-",
+            "postgres",
+            false
+          ],
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "anon",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17581,
+        "proname": "entrar_na_mesa_por_codigo",
+        "args": "p_codigo text",
+        "ret": "uuid",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "owner": "postgres",
+        "ddl": "91045d0729bfd3e2406778ba75cf7bf9ee23b7fc046d00362993a5d1ec1ac37b",
+        "corpo": "88230d5720064a49e72a19c5dbb31d833451ffaf84d4684cd607930d748688db",
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17509,
+        "proname": "handle_new_user",
+        "args": "",
+        "ret": "trigger",
+        "prosecdef": true,
+        "proconfig": null,
+        "owner": "postgres",
+        "ddl": "8eb3e9eed5d0872b6a22b814458f2ffd82c95c10a042edd4af6694553100174b",
+        "corpo": "39f3c3daf8ccc18c3485d045749c03f6ec1ab209f9d2775de38659dca8cd967b",
+        "acl": [
+          [
+            "-",
+            "postgres",
+            false
+          ],
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "anon",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17505,
+        "proname": "iniciar_nova_sessao_mesa",
+        "args": "p_mesa_id uuid",
+        "ret": "jsonb",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=public, pg_temp"
+        ],
+        "owner": "postgres",
+        "ddl": "434ad372090f44a397edb00b256eeb3568b6dc71b5673a5307990d650e4c67bf",
+        "corpo": "29b85b4a6ca848388421e1149aa254a412a81e42b618d161fac9835a5522ffe3",
+        "acl": [
+          [
+            "-",
+            "postgres",
+            false
+          ],
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "anon",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17510,
+        "proname": "is_mestre_da_mesa",
+        "args": "p_mesa_id uuid",
+        "ret": "boolean",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "owner": "postgres",
+        "ddl": "5d001315668686ca98045220a07e86123d18c3470f077a33350a206ac55bd86f",
+        "corpo": "4037bf677092d2ab65cdd5d30538ade85acfb2303cdab23bdffeff87c3d5dc86",
+        "acl": [
+          [
+            "-",
+            "postgres",
+            false
+          ],
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "anon",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17508,
+        "proname": "rls_auto_enable",
+        "args": "",
+        "ret": "event_trigger",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=pg_catalog"
+        ],
+        "owner": "postgres",
+        "ddl": "b21d88816c445d14cef5032c3cd4abaebc1db2001fcb3435022ab6b496182ca4",
+        "corpo": "325ae266d9b166715ef5230ceaf7ff9d523e483cf5610dfb9779ab3f183f4af9",
+        "acl": [
+          [
+            "-",
+            "postgres",
+            false
+          ],
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "anon",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      }
+    ],
+    "eff": [
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "rolname": "anon",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "rolname": "authenticated",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{anon,authenticated,authenticator,dashboard_user,pg_checkpoint,pg_create_subscription,pg_database_owner,pg_execute_server_program,pg_maintain,pg_monitor,pg_read_all_data,pg_read_all_settings,pg_read_all_stats,pg_read_server_files,pg_signal_backend,pg_stat_scan_tables,pg_use_reserved_connections,pg_write_all_data,pg_write_server_files,service_role,supabase_admin,supabase_auth_admin,supabase_realtime_admin,supabase_storage_admin}",
+        "inherited": "{anon,authenticated,authenticator,dashboard_user,pg_checkpoint,pg_create_subscription,pg_database_owner,pg_execute_server_program,pg_maintain,pg_monitor,pg_read_all_data,pg_read_all_settings,pg_read_all_stats,pg_read_server_files,pg_signal_backend,pg_stat_scan_tables,pg_use_reserved_connections,pg_write_all_data,pg_write_server_files,service_role,supabase_admin,supabase_auth_admin,supabase_realtime_admin,supabase_storage_admin}"
+      },
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "rolname": "anon",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "rolname": "authenticated",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{authenticated,service_role,supabase_admin}",
+        "inherited": "{authenticated,service_role,supabase_admin}"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "handle_new_user",
+        "rolname": "anon",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "handle_new_user",
+        "rolname": "authenticated",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "handle_new_user",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{anon,authenticated,authenticator,dashboard_user,pg_checkpoint,pg_create_subscription,pg_database_owner,pg_execute_server_program,pg_maintain,pg_monitor,pg_read_all_data,pg_read_all_settings,pg_read_all_stats,pg_read_server_files,pg_signal_backend,pg_stat_scan_tables,pg_use_reserved_connections,pg_write_all_data,pg_write_server_files,service_role,supabase_admin,supabase_auth_admin,supabase_realtime_admin,supabase_storage_admin}",
+        "inherited": "{anon,authenticated,authenticator,dashboard_user,pg_checkpoint,pg_create_subscription,pg_database_owner,pg_execute_server_program,pg_maintain,pg_monitor,pg_read_all_data,pg_read_all_settings,pg_read_all_stats,pg_read_server_files,pg_signal_backend,pg_stat_scan_tables,pg_use_reserved_connections,pg_write_all_data,pg_write_server_files,service_role,supabase_admin,supabase_auth_admin,supabase_realtime_admin,supabase_storage_admin}"
+      },
+      {
+        "proname": "handle_new_user",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "rolname": "anon",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "rolname": "authenticated",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{anon,authenticated,authenticator,dashboard_user,pg_checkpoint,pg_create_subscription,pg_database_owner,pg_execute_server_program,pg_maintain,pg_monitor,pg_read_all_data,pg_read_all_settings,pg_read_all_stats,pg_read_server_files,pg_signal_backend,pg_stat_scan_tables,pg_use_reserved_connections,pg_write_all_data,pg_write_server_files,service_role,supabase_admin,supabase_auth_admin,supabase_realtime_admin,supabase_storage_admin}",
+        "inherited": "{anon,authenticated,authenticator,dashboard_user,pg_checkpoint,pg_create_subscription,pg_database_owner,pg_execute_server_program,pg_maintain,pg_monitor,pg_read_all_data,pg_read_all_settings,pg_read_all_stats,pg_read_server_files,pg_signal_backend,pg_stat_scan_tables,pg_use_reserved_connections,pg_write_all_data,pg_write_server_files,service_role,supabase_admin,supabase_auth_admin,supabase_realtime_admin,supabase_storage_admin}"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "rolname": "anon",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "rolname": "authenticated",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{anon,authenticated,authenticator,dashboard_user,pg_checkpoint,pg_create_subscription,pg_database_owner,pg_execute_server_program,pg_maintain,pg_monitor,pg_read_all_data,pg_read_all_settings,pg_read_all_stats,pg_read_server_files,pg_signal_backend,pg_stat_scan_tables,pg_use_reserved_connections,pg_write_all_data,pg_write_server_files,service_role,supabase_admin,supabase_auth_admin,supabase_realtime_admin,supabase_storage_admin}",
+        "inherited": "{anon,authenticated,authenticator,dashboard_user,pg_checkpoint,pg_create_subscription,pg_database_owner,pg_execute_server_program,pg_maintain,pg_monitor,pg_read_all_data,pg_read_all_settings,pg_read_all_stats,pg_read_server_files,pg_signal_backend,pg_stat_scan_tables,pg_use_reserved_connections,pg_write_all_data,pg_write_server_files,service_role,supabase_admin,supabase_auth_admin,supabase_realtime_admin,supabase_storage_admin}"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "rolname": "anon",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "rolname": "authenticated",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{anon,authenticated,authenticator,dashboard_user,pg_checkpoint,pg_create_subscription,pg_database_owner,pg_execute_server_program,pg_maintain,pg_monitor,pg_read_all_data,pg_read_all_settings,pg_read_all_stats,pg_read_server_files,pg_signal_backend,pg_stat_scan_tables,pg_use_reserved_connections,pg_write_all_data,pg_write_server_files,service_role,supabase_admin,supabase_auth_admin,supabase_realtime_admin,supabase_storage_admin}",
+        "inherited": "{anon,authenticated,authenticator,dashboard_user,pg_checkpoint,pg_create_subscription,pg_database_owner,pg_execute_server_program,pg_maintain,pg_monitor,pg_read_all_data,pg_read_all_settings,pg_read_all_stats,pg_read_server_files,pg_signal_backend,pg_stat_scan_tables,pg_use_reserved_connections,pg_write_all_data,pg_write_server_files,service_role,supabase_admin,supabase_auth_admin,supabase_realtime_admin,supabase_storage_admin}"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      }
+    ],
+    "deps": [
+      {
+        "proname": "handle_new_user",
+        "obj": "trigger on_auth_user_created on table auth.users"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy combate_sinais_select_membros on table public.mesa_combate_sinais"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy entregas_leitura on table public.itens_entregues_pendentes"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy eventos_insert_own on table public.eventos_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy eventos_select_visiveis on table public.eventos_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy Jogadores leem suas fichas on table public.fichas"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mapa_sinais_select_membros on table public.mesa_mapa_sinais"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy membros_delete_self_or_mestre on table public.membros_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy membros_insert_mestre_self on table public.membros_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy membros_select_own_or_mestre on table public.membros_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_6b_aberto_leitura on table public.mesa_6b_aberto"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_6b_instancia_leitura on table public.mesa_6b_instancia"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_maps_delete_mestre on table storage.objects"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_maps_insert_mestre on table storage.objects"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_maps_update_mestre on table storage.objects"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_maps_update_mestre on table storage.objects"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_delete_mestre_only on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_insert_mestre_only on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_select_members_or_mestre on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy token_status_mestre_all on table public.mesa_token_status"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "obj": "event trigger ensure_rls"
+      }
+    ],
+    "sig": {
+      "ficha": {
+        "relrowsecurity": true,
+        "relacl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=arwd/postgres}"
+      },
+      "policies": 4,
+      "policyHash": "e2d3137ce123cac5b41a4f888b78ed142f222fd050b9c9efea4331bba5036c4d",
+      "refs": 19,
+      "storage": 3,
+      "triggers": [
+        "com22a_agrupar_revisao",
+        "com22a_ficha_edicao",
+        "com22a_ficha_vinculo",
+        "com22a_identidade",
+        "com22a_membro",
+        "com22a_membro_edicao",
+        "com22a_primeira_revisao",
+        "com22a_xerife",
+        "on_auth_user_created"
+      ],
+      "triggerHash": "f19927c9aa81d749ac2b806be9f8cfdd48e0d5d57eadb22b4a86caf65fae1fc2",
+      "priv": [
+        {
+          "proname": "com22a_agrupar",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "owner": "postgres",
+          "def": "af042bd414050ec0e5f1a8c5dbcbe8cf"
+        },
+        {
+          "proname": "com22a_identidade",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "owner": "postgres",
+          "def": "68afc77899c4604e5b11638e9d99b2b0"
+        },
+        {
+          "proname": "com22a_sinal",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "owner": "postgres",
+          "def": "ca1229f16e74b47aa94c6bcedf6f753c"
+        }
+      ],
+      "pub": [
+        {
+          "tablename": "eventos_mesa",
+          "attnames": "{id,mesa_id,usuario_id,tipo,visivel_para,conteudo,created_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "fichas",
+          "attnames": "{id,usuario_id,mesa_id,nome_personagem,nivel,classe,raca,dados,created_at,updated_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "itens_entregues_pendentes",
+          "attnames": "{id,mesa_id,ficha_id,destinatario_user_id,item_data,quantidade,entregue,created_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_6b_aberto",
+          "attnames": "{mesa_id,versao,dados,resultados,usados}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_6b_instancia",
+          "attnames": "{mesa_id,instance_id,mapa_id,token_id,source_id,source_type,enabled,versao,dados,resultados_originais,resultados,consumidos,bloqueados,zerados_fadiga,usados,fadiga,esgotado,last_op_id,updated_at,fadiga_absorvida}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_combate_sinais",
+          "attnames": "{mesa_id,revisao}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_mapa_sinais",
+          "attnames": "{mesa_id,mapa_ativo_id,revisao,updated_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_token_status",
+          "attnames": "{token_id,mesa_id,mapa_id,owner_type,owner_ref,six_b_total,danos_bloqueados,rem_current,rem_max,updated_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_tokens",
+          "attnames": "{id,mesa_id,owner_type,owner_ref,owner_user_id,display_name,image_url,grid_x,grid_y,created_at,updated_at,visible_to_players,iniciativa,mapa_id}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesas",
+          "attnames": "{id,nome,descricao,sistema,mestre_id,codigo_convite,created_at,cena_ativa,mapa_url,npcs_mesa,grid_cols,combate_ativo,mapas,mapa_ativo_jogadores_id,notas_mestre,notas_mestre_versao,versao_cena_6b}",
+          "rowfilter": null
+        }
+      ],
+      "evt": [
+        {
+          "evtname": "ensure_rls",
+          "evtevent": "ddl_command_end",
+          "evtenabled": "O",
+          "evttags": [
+            "CREATE TABLE",
+            "CREATE TABLE AS",
+            "SELECT INTO"
+          ],
+          "owner": "postgres"
+        }
+      ],
+      "objects": [
+        {
+          "obj": "public.eventos_mesa",
+          "resolved": true,
+          "owner": "postgres"
+        },
+        {
+          "obj": "public.fichas",
+          "resolved": true,
+          "owner": "postgres"
+        },
+        {
+          "obj": "public.membros_mesa",
+          "resolved": true,
+          "owner": "postgres"
+        },
+        {
+          "obj": "public.mesas",
+          "resolved": true,
+          "owner": "postgres"
+        },
+        {
+          "obj": "public.usuarios",
+          "resolved": true,
+          "owner": "postgres"
+        }
+      ],
+      "paths": [
+        {
+          "rolname": "pg_database_owner"
+        },
+        {
+          "rolname": "postgres"
+        },
+        {
+          "rolname": "supabase_admin"
+        }
+      ],
+      "roles": [
+        {
+          "role": "authenticator",
+          "target": "anon",
+          "inherited": false,
+          "assumable": true
+        },
+        {
+          "role": "authenticator",
+          "target": "authenticated",
+          "inherited": false,
+          "assumable": true
+        },
+        {
+          "role": "authenticator",
+          "target": "service_role",
+          "inherited": false,
+          "assumable": true
+        }
+      ]
+    },
+    "history": [
+      {
+        "version": "20261213155349",
+        "name": "com22a_a",
+        "n": 25,
+        "sha": "d1ba726d3518acc2f6ebde0ec63e75a0caf2abab16d73bb72f8241e91a5cecab"
+      }
+    ],
+    "historyHash": "b682df3de032af0c9cba341871241cf472f571cc538884bdfac5356502d9bfff"
+  },
+  "cat1": {
+    "fn": [
+      {
+        "oid": 17511,
+        "proname": "entrar_mesa_por_codigo",
+        "args": "p_codigo text",
+        "ret": "jsonb",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "owner": "postgres",
+        "ddl": "5969eb32b95f1cb286edd76cd55ca97cff096aae3c46140449bcb8a98762f33d",
+        "corpo": "e30c4c8e21a519fce317d32feca9000f7d769676e2b3d746d800f4d5b42d1c4e",
+        "acl": [
+          [
+            "-",
+            "postgres",
+            false
+          ],
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "anon",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17581,
+        "proname": "entrar_na_mesa_por_codigo",
+        "args": "p_codigo text",
+        "ret": "uuid",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "owner": "postgres",
+        "ddl": "91045d0729bfd3e2406778ba75cf7bf9ee23b7fc046d00362993a5d1ec1ac37b",
+        "corpo": "88230d5720064a49e72a19c5dbb31d833451ffaf84d4684cd607930d748688db",
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17509,
+        "proname": "handle_new_user",
+        "args": "",
+        "ret": "trigger",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "owner": "postgres",
+        "ddl": "7c5f1d8a17f1b37e4dc332c5ae1850e5fbb7e30283acca8b429fa5608e93e3dc",
+        "corpo": "39f3c3daf8ccc18c3485d045749c03f6ec1ab209f9d2775de38659dca8cd967b",
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17505,
+        "proname": "iniciar_nova_sessao_mesa",
+        "args": "p_mesa_id uuid",
+        "ret": "jsonb",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "owner": "postgres",
+        "ddl": "ae0e8b180bb2330d7769e6daea1f5c78b40d149a84efc62037fd5e10afb705de",
+        "corpo": "29b85b4a6ca848388421e1149aa254a412a81e42b618d161fac9835a5522ffe3",
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17510,
+        "proname": "is_mestre_da_mesa",
+        "args": "p_mesa_id uuid",
+        "ret": "boolean",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "owner": "postgres",
+        "ddl": "5d001315668686ca98045220a07e86123d18c3470f077a33350a206ac55bd86f",
+        "corpo": "4037bf677092d2ab65cdd5d30538ade85acfb2303cdab23bdffeff87c3d5dc86",
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17508,
+        "proname": "rls_auto_enable",
+        "args": "",
+        "ret": "event_trigger",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=pg_catalog"
+        ],
+        "owner": "postgres",
+        "ddl": "b21d88816c445d14cef5032c3cd4abaebc1db2001fcb3435022ab6b496182ca4",
+        "corpo": "325ae266d9b166715ef5230ceaf7ff9d523e483cf5610dfb9779ab3f183f4af9",
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      }
+    ],
+    "eff": [
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "rolname": "anon",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "rolname": "authenticated",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{anon,authenticated,authenticator,dashboard_user,pg_checkpoint,pg_create_subscription,pg_database_owner,pg_execute_server_program,pg_maintain,pg_monitor,pg_read_all_data,pg_read_all_settings,pg_read_all_stats,pg_read_server_files,pg_signal_backend,pg_stat_scan_tables,pg_use_reserved_connections,pg_write_all_data,pg_write_server_files,service_role,supabase_admin,supabase_auth_admin,supabase_realtime_admin,supabase_storage_admin}",
+        "inherited": "{anon,authenticated,authenticator,dashboard_user,pg_checkpoint,pg_create_subscription,pg_database_owner,pg_execute_server_program,pg_maintain,pg_monitor,pg_read_all_data,pg_read_all_settings,pg_read_all_stats,pg_read_server_files,pg_signal_backend,pg_stat_scan_tables,pg_use_reserved_connections,pg_write_all_data,pg_write_server_files,service_role,supabase_admin,supabase_auth_admin,supabase_realtime_admin,supabase_storage_admin}"
+      },
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "rolname": "anon",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "rolname": "authenticated",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{authenticated,service_role,supabase_admin}",
+        "inherited": "{authenticated,service_role,supabase_admin}"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "handle_new_user",
+        "rolname": "anon",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "handle_new_user",
+        "rolname": "authenticated",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "handle_new_user",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{service_role,supabase_admin}",
+        "inherited": "{service_role,supabase_admin}"
+      },
+      {
+        "proname": "handle_new_user",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "rolname": "anon",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "rolname": "authenticated",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{authenticated,service_role,supabase_admin}",
+        "inherited": "{authenticated,service_role,supabase_admin}"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "rolname": "anon",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "rolname": "authenticated",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{authenticated,service_role,supabase_admin}",
+        "inherited": "{authenticated,service_role,supabase_admin}"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "rolname": "anon",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "rolname": "authenticated",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{service_role,supabase_admin}",
+        "inherited": "{service_role,supabase_admin}"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      }
+    ],
+    "deps": [
+      {
+        "proname": "handle_new_user",
+        "obj": "trigger on_auth_user_created on table auth.users"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy combate_sinais_select_membros on table public.mesa_combate_sinais"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy entregas_leitura on table public.itens_entregues_pendentes"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy eventos_insert_own on table public.eventos_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy eventos_select_visiveis on table public.eventos_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy Jogadores leem suas fichas on table public.fichas"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mapa_sinais_select_membros on table public.mesa_mapa_sinais"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy membros_delete_self_or_mestre on table public.membros_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy membros_insert_mestre_self on table public.membros_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy membros_select_own_or_mestre on table public.membros_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_6b_aberto_leitura on table public.mesa_6b_aberto"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_6b_instancia_leitura on table public.mesa_6b_instancia"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_maps_delete_mestre on table storage.objects"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_maps_insert_mestre on table storage.objects"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_maps_update_mestre on table storage.objects"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_maps_update_mestre on table storage.objects"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_delete_mestre_only on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_insert_mestre_only on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_select_members_or_mestre on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy token_status_mestre_all on table public.mesa_token_status"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "obj": "event trigger ensure_rls"
+      }
+    ],
+    "sig": {
+      "ficha": {
+        "relrowsecurity": true,
+        "relacl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=arwd/postgres}"
+      },
+      "policies": 4,
+      "policyHash": "e2d3137ce123cac5b41a4f888b78ed142f222fd050b9c9efea4331bba5036c4d",
+      "refs": 19,
+      "storage": 3,
+      "triggers": [
+        "com22a_agrupar_revisao",
+        "com22a_ficha_edicao",
+        "com22a_ficha_vinculo",
+        "com22a_identidade",
+        "com22a_membro",
+        "com22a_membro_edicao",
+        "com22a_primeira_revisao",
+        "com22a_xerife",
+        "on_auth_user_created"
+      ],
+      "triggerHash": "f19927c9aa81d749ac2b806be9f8cfdd48e0d5d57eadb22b4a86caf65fae1fc2",
+      "priv": [
+        {
+          "proname": "com22a_agrupar",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "owner": "postgres",
+          "def": "af042bd414050ec0e5f1a8c5dbcbe8cf"
+        },
+        {
+          "proname": "com22a_identidade",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "owner": "postgres",
+          "def": "68afc77899c4604e5b11638e9d99b2b0"
+        },
+        {
+          "proname": "com22a_sinal",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "owner": "postgres",
+          "def": "ca1229f16e74b47aa94c6bcedf6f753c"
+        }
+      ],
+      "pub": [
+        {
+          "tablename": "eventos_mesa",
+          "attnames": "{id,mesa_id,usuario_id,tipo,visivel_para,conteudo,created_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "fichas",
+          "attnames": "{id,usuario_id,mesa_id,nome_personagem,nivel,classe,raca,dados,created_at,updated_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "itens_entregues_pendentes",
+          "attnames": "{id,mesa_id,ficha_id,destinatario_user_id,item_data,quantidade,entregue,created_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_6b_aberto",
+          "attnames": "{mesa_id,versao,dados,resultados,usados}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_6b_instancia",
+          "attnames": "{mesa_id,instance_id,mapa_id,token_id,source_id,source_type,enabled,versao,dados,resultados_originais,resultados,consumidos,bloqueados,zerados_fadiga,usados,fadiga,esgotado,last_op_id,updated_at,fadiga_absorvida}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_combate_sinais",
+          "attnames": "{mesa_id,revisao}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_mapa_sinais",
+          "attnames": "{mesa_id,mapa_ativo_id,revisao,updated_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_token_status",
+          "attnames": "{token_id,mesa_id,mapa_id,owner_type,owner_ref,six_b_total,danos_bloqueados,rem_current,rem_max,updated_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_tokens",
+          "attnames": "{id,mesa_id,owner_type,owner_ref,owner_user_id,display_name,image_url,grid_x,grid_y,created_at,updated_at,visible_to_players,iniciativa,mapa_id}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesas",
+          "attnames": "{id,nome,descricao,sistema,mestre_id,codigo_convite,created_at,cena_ativa,mapa_url,npcs_mesa,grid_cols,combate_ativo,mapas,mapa_ativo_jogadores_id,notas_mestre,notas_mestre_versao,versao_cena_6b}",
+          "rowfilter": null
+        }
+      ],
+      "evt": [
+        {
+          "evtname": "ensure_rls",
+          "evtevent": "ddl_command_end",
+          "evtenabled": "O",
+          "evttags": [
+            "CREATE TABLE",
+            "CREATE TABLE AS",
+            "SELECT INTO"
+          ],
+          "owner": "postgres"
+        }
+      ],
+      "objects": [
+        {
+          "obj": "public.eventos_mesa",
+          "resolved": true,
+          "owner": "postgres"
+        },
+        {
+          "obj": "public.fichas",
+          "resolved": true,
+          "owner": "postgres"
+        },
+        {
+          "obj": "public.membros_mesa",
+          "resolved": true,
+          "owner": "postgres"
+        },
+        {
+          "obj": "public.mesas",
+          "resolved": true,
+          "owner": "postgres"
+        },
+        {
+          "obj": "public.usuarios",
+          "resolved": true,
+          "owner": "postgres"
+        }
+      ],
+      "paths": [
+        {
+          "rolname": "pg_database_owner"
+        },
+        {
+          "rolname": "postgres"
+        },
+        {
+          "rolname": "supabase_admin"
+        }
+      ],
+      "roles": [
+        {
+          "role": "authenticator",
+          "target": "anon",
+          "inherited": false,
+          "assumable": true
+        },
+        {
+          "role": "authenticator",
+          "target": "authenticated",
+          "inherited": false,
+          "assumable": true
+        },
+        {
+          "role": "authenticator",
+          "target": "service_role",
+          "inherited": false,
+          "assumable": true
+        }
+      ]
+    },
+    "history": [
+      {
+        "version": "20261213155349",
+        "name": "com22a_a",
+        "n": 25,
+        "sha": "d1ba726d3518acc2f6ebde0ec63e75a0caf2abab16d73bb72f8241e91a5cecab"
+      },
+      {
+        "version": "20261214025821",
+        "name": "com22a_f1",
+        "n": 5,
+        "sha": "be0f6d0aba89bd4c31e1c579c31675f461e9a6d6118095cd699b0724a4eab41e"
+      }
+    ],
+    "historyHash": "b0d70c3f835e9bcd03f8f826e07cae737b626be28d2535edb379f3b4318efb14"
+  },
+  "cat2": {
+    "fn": [
+      {
+        "oid": 17511,
+        "proname": "entrar_mesa_por_codigo",
+        "args": "p_codigo text",
+        "ret": "jsonb",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "owner": "postgres",
+        "ddl": "5969eb32b95f1cb286edd76cd55ca97cff096aae3c46140449bcb8a98762f33d",
+        "corpo": "e30c4c8e21a519fce317d32feca9000f7d769676e2b3d746d800f4d5b42d1c4e",
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17581,
+        "proname": "entrar_na_mesa_por_codigo",
+        "args": "p_codigo text",
+        "ret": "uuid",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "owner": "postgres",
+        "ddl": "91045d0729bfd3e2406778ba75cf7bf9ee23b7fc046d00362993a5d1ec1ac37b",
+        "corpo": "88230d5720064a49e72a19c5dbb31d833451ffaf84d4684cd607930d748688db",
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17509,
+        "proname": "handle_new_user",
+        "args": "",
+        "ret": "trigger",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "owner": "postgres",
+        "ddl": "7c5f1d8a17f1b37e4dc332c5ae1850e5fbb7e30283acca8b429fa5608e93e3dc",
+        "corpo": "39f3c3daf8ccc18c3485d045749c03f6ec1ab209f9d2775de38659dca8cd967b",
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17505,
+        "proname": "iniciar_nova_sessao_mesa",
+        "args": "p_mesa_id uuid",
+        "ret": "jsonb",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "owner": "postgres",
+        "ddl": "ae0e8b180bb2330d7769e6daea1f5c78b40d149a84efc62037fd5e10afb705de",
+        "corpo": "29b85b4a6ca848388421e1149aa254a412a81e42b618d161fac9835a5522ffe3",
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17510,
+        "proname": "is_mestre_da_mesa",
+        "args": "p_mesa_id uuid",
+        "ret": "boolean",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "owner": "postgres",
+        "ddl": "5d001315668686ca98045220a07e86123d18c3470f077a33350a206ac55bd86f",
+        "corpo": "4037bf677092d2ab65cdd5d30538ade85acfb2303cdab23bdffeff87c3d5dc86",
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      },
+      {
+        "oid": 17508,
+        "proname": "rls_auto_enable",
+        "args": "",
+        "ret": "event_trigger",
+        "prosecdef": true,
+        "proconfig": [
+          "search_path=pg_catalog"
+        ],
+        "owner": "postgres",
+        "ddl": "b21d88816c445d14cef5032c3cd4abaebc1db2001fcb3435022ab6b496182ca4",
+        "corpo": "325ae266d9b166715ef5230ceaf7ff9d523e483cf5610dfb9779ab3f183f4af9",
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ]
+      }
+    ],
+    "eff": [
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "rolname": "anon",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "rolname": "authenticated",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{service_role,supabase_admin}",
+        "inherited": "{service_role,supabase_admin}"
+      },
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "rolname": "anon",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "rolname": "authenticated",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{authenticated,service_role,supabase_admin}",
+        "inherited": "{authenticated,service_role,supabase_admin}"
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "handle_new_user",
+        "rolname": "anon",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "handle_new_user",
+        "rolname": "authenticated",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "handle_new_user",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{service_role,supabase_admin}",
+        "inherited": "{service_role,supabase_admin}"
+      },
+      {
+        "proname": "handle_new_user",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "rolname": "anon",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "rolname": "authenticated",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{authenticated,service_role,supabase_admin}",
+        "inherited": "{authenticated,service_role,supabase_admin}"
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "rolname": "anon",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "rolname": "authenticated",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{authenticated,service_role,supabase_admin}",
+        "inherited": "{authenticated,service_role,supabase_admin}"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "rolname": "anon",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "rolname": "authenticated",
+        "exec": false,
+        "via_set": "{}",
+        "inherited": "{}"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "rolname": "postgres",
+        "exec": true,
+        "via_set": "{service_role,supabase_admin}",
+        "inherited": "{service_role,supabase_admin}"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "rolname": "service_role",
+        "exec": true,
+        "via_set": "{}",
+        "inherited": "{}"
+      }
+    ],
+    "deps": [
+      {
+        "proname": "handle_new_user",
+        "obj": "trigger on_auth_user_created on table auth.users"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy combate_sinais_select_membros on table public.mesa_combate_sinais"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy entregas_leitura on table public.itens_entregues_pendentes"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy eventos_insert_own on table public.eventos_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy eventos_select_visiveis on table public.eventos_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy Jogadores leem suas fichas on table public.fichas"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mapa_sinais_select_membros on table public.mesa_mapa_sinais"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy membros_delete_self_or_mestre on table public.membros_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy membros_insert_mestre_self on table public.membros_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy membros_select_own_or_mestre on table public.membros_mesa"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_6b_aberto_leitura on table public.mesa_6b_aberto"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_6b_instancia_leitura on table public.mesa_6b_instancia"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_maps_delete_mestre on table storage.objects"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_maps_insert_mestre on table storage.objects"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_maps_update_mestre on table storage.objects"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_maps_update_mestre on table storage.objects"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_delete_mestre_only on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_insert_mestre_only on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_select_members_or_mestre on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens"
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "obj": "policy token_status_mestre_all on table public.mesa_token_status"
+      },
+      {
+        "proname": "rls_auto_enable",
+        "obj": "event trigger ensure_rls"
+      }
+    ],
+    "sig": {
+      "ficha": {
+        "relrowsecurity": true,
+        "relacl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=arwd/postgres}"
+      },
+      "policies": 4,
+      "policyHash": "e2d3137ce123cac5b41a4f888b78ed142f222fd050b9c9efea4331bba5036c4d",
+      "refs": 19,
+      "storage": 3,
+      "triggers": [
+        "com22a_agrupar_revisao",
+        "com22a_ficha_edicao",
+        "com22a_ficha_vinculo",
+        "com22a_identidade",
+        "com22a_membro",
+        "com22a_membro_edicao",
+        "com22a_primeira_revisao",
+        "com22a_xerife",
+        "on_auth_user_created"
+      ],
+      "triggerHash": "f19927c9aa81d749ac2b806be9f8cfdd48e0d5d57eadb22b4a86caf65fae1fc2",
+      "priv": [
+        {
+          "proname": "com22a_agrupar",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "owner": "postgres",
+          "def": "af042bd414050ec0e5f1a8c5dbcbe8cf"
+        },
+        {
+          "proname": "com22a_identidade",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "owner": "postgres",
+          "def": "68afc77899c4604e5b11638e9d99b2b0"
+        },
+        {
+          "proname": "com22a_sinal",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "proacl": "{postgres=X/postgres}",
+          "owner": "postgres",
+          "def": "ca1229f16e74b47aa94c6bcedf6f753c"
+        }
+      ],
+      "pub": [
+        {
+          "tablename": "eventos_mesa",
+          "attnames": "{id,mesa_id,usuario_id,tipo,visivel_para,conteudo,created_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "fichas",
+          "attnames": "{id,usuario_id,mesa_id,nome_personagem,nivel,classe,raca,dados,created_at,updated_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "itens_entregues_pendentes",
+          "attnames": "{id,mesa_id,ficha_id,destinatario_user_id,item_data,quantidade,entregue,created_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_6b_aberto",
+          "attnames": "{mesa_id,versao,dados,resultados,usados}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_6b_instancia",
+          "attnames": "{mesa_id,instance_id,mapa_id,token_id,source_id,source_type,enabled,versao,dados,resultados_originais,resultados,consumidos,bloqueados,zerados_fadiga,usados,fadiga,esgotado,last_op_id,updated_at,fadiga_absorvida}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_combate_sinais",
+          "attnames": "{mesa_id,revisao}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_mapa_sinais",
+          "attnames": "{mesa_id,mapa_ativo_id,revisao,updated_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_token_status",
+          "attnames": "{token_id,mesa_id,mapa_id,owner_type,owner_ref,six_b_total,danos_bloqueados,rem_current,rem_max,updated_at}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesa_tokens",
+          "attnames": "{id,mesa_id,owner_type,owner_ref,owner_user_id,display_name,image_url,grid_x,grid_y,created_at,updated_at,visible_to_players,iniciativa,mapa_id}",
+          "rowfilter": null
+        },
+        {
+          "tablename": "mesas",
+          "attnames": "{id,nome,descricao,sistema,mestre_id,codigo_convite,created_at,cena_ativa,mapa_url,npcs_mesa,grid_cols,combate_ativo,mapas,mapa_ativo_jogadores_id,notas_mestre,notas_mestre_versao,versao_cena_6b}",
+          "rowfilter": null
+        }
+      ],
+      "evt": [
+        {
+          "evtname": "ensure_rls",
+          "evtevent": "ddl_command_end",
+          "evtenabled": "O",
+          "evttags": [
+            "CREATE TABLE",
+            "CREATE TABLE AS",
+            "SELECT INTO"
+          ],
+          "owner": "postgres"
+        }
+      ],
+      "objects": [
+        {
+          "obj": "public.eventos_mesa",
+          "resolved": true,
+          "owner": "postgres"
+        },
+        {
+          "obj": "public.fichas",
+          "resolved": true,
+          "owner": "postgres"
+        },
+        {
+          "obj": "public.membros_mesa",
+          "resolved": true,
+          "owner": "postgres"
+        },
+        {
+          "obj": "public.mesas",
+          "resolved": true,
+          "owner": "postgres"
+        },
+        {
+          "obj": "public.usuarios",
+          "resolved": true,
+          "owner": "postgres"
+        }
+      ],
+      "paths": [
+        {
+          "rolname": "pg_database_owner"
+        },
+        {
+          "rolname": "postgres"
+        },
+        {
+          "rolname": "supabase_admin"
+        }
+      ],
+      "roles": [
+        {
+          "role": "authenticator",
+          "target": "anon",
+          "inherited": false,
+          "assumable": true
+        },
+        {
+          "role": "authenticator",
+          "target": "authenticated",
+          "inherited": false,
+          "assumable": true
+        },
+        {
+          "role": "authenticator",
+          "target": "service_role",
+          "inherited": false,
+          "assumable": true
+        }
+      ]
+    },
+    "history": [
+      {
+        "version": "20261213155349",
+        "name": "com22a_a",
+        "n": 25,
+        "sha": "d1ba726d3518acc2f6ebde0ec63e75a0caf2abab16d73bb72f8241e91a5cecab"
+      },
+      {
+        "version": "20261214025821",
+        "name": "com22a_f1",
+        "n": 5,
+        "sha": "be0f6d0aba89bd4c31e1c579c31675f461e9a6d6118095cd699b0724a4eab41e"
+      },
+      {
+        "version": "20261214025824",
+        "name": "com22a_f2",
+        "n": 5,
+        "sha": "5e72d6b7ee8af74d6174a20dfe68da07e030087019eb6fcbd4ab2d57bfedf8df"
+      }
+    ],
+    "historyHash": "b1013d350fbb13045ec33c6dcedf6b668fee40f3280349c42a8bbd4d71cfb713"
+  },
+  "auth": {
+    "counts": [
+      {
+        "profiles": "6",
+        "unique_ids": "6",
+        "owned": "6"
+      }
+    ],
+    "accounts": {
+      "X": [
+        200,
+        204,
+        200,
+        200
+      ],
+      "N": [
+        200,
+        204,
+        200,
+        200
+      ],
+      "J": [
+        200,
+        204,
+        200,
+        200
+      ],
+      "P": [
+        200,
+        204,
+        200,
+        200
+      ],
+      "E": [
+        200,
+        204,
+        200,
+        200
+      ],
+      "K": [
+        200,
+        204,
+        200,
+        200
+      ]
+    }
+  },
+  "ddl": {
+    "probe": [
+      {
+        "relrowsecurity": true
+      }
+    ],
+    "denials": 4
+  },
+  "invites": {
+    "invite": {
+      "invalid": [
+        400,
+        "22023",
+        null
+      ],
+      "current": "uuid",
+      "normalized": 3,
+      "rejoined": 3,
+      "old": [
+        200,
+        null,
+        null
+      ],
+      "oldType": "jsonb",
+      "uuidDenied": "P0001"
+    },
+    "sheet": {
+      "wrongRoom": [
+        403,
+        "42501",
+        null
+      ],
+      "otherOwner": [
+        403,
+        "42501",
+        null
+      ],
+      "gmWrite": [
+        200,
+        null,
+        0
+      ],
+      "ownerEdit": 1,
+      "tokenUpdate": [
+        200,
+        null,
+        1
+      ]
+    }
+  },
+  "storage": {
+    "upload": [
+      200,
+      null,
+      null
+    ],
+    "X": [
+      200,
+      null,
+      null
+    ],
+    "J": [
+      200,
+      null,
+      null
+    ],
+    "P": [
+      200,
+      null,
+      null
+    ],
+    "E": [
+      400,
+      "NoSuchKey",
+      null
+    ],
+    "anon": [
+      400,
+      "NoSuchKey",
+      null
+    ],
+    "crossWrite": [
+      400,
+      "AccessDenied",
+      null
+    ]
+  },
+  "beforeRoles": {
+    "X": {
+      "fichas": [
+        200,
+        null,
+        1
+      ],
+      "membros_mesa": [
+        200,
+        null,
+        4
+      ],
+      "mesa_tokens": [
+        200,
+        null,
+        1
+      ],
+      "mesa_combate_sinais": [
+        200,
+        null,
+        1
+      ],
+      "mesa_mapa_sinais": [
+        200,
+        null,
+        1
+      ],
+      "map": [
+        200,
+        null,
+        null
+      ],
+      "helper": [
+        200,
+        null,
+        null
+      ],
+      "authority": true,
+      "storage": [
+        200,
+        null,
+        null
+      ]
+    },
+    "N": {
+      "fichas": [
+        200,
+        null,
+        0
+      ],
+      "membros_mesa": [
+        200,
+        null,
+        1
+      ],
+      "mesa_tokens": [
+        200,
+        null,
+        0
+      ],
+      "mesa_combate_sinais": [
+        200,
+        null,
+        1
+      ],
+      "mesa_mapa_sinais": [
+        200,
+        null,
+        1
+      ],
+      "map": [
+        200,
+        null,
+        null
+      ],
+      "helper": [
+        200,
+        null,
+        null
+      ],
+      "authority": false,
+      "storage": [
+        200,
+        null,
+        null
+      ]
+    },
+    "J": {
+      "fichas": [
+        200,
+        null,
+        1
+      ],
+      "membros_mesa": [
+        200,
+        null,
+        1
+      ],
+      "mesa_tokens": [
+        200,
+        null,
+        1
+      ],
+      "mesa_combate_sinais": [
+        200,
+        null,
+        1
+      ],
+      "mesa_mapa_sinais": [
+        200,
+        null,
+        1
+      ],
+      "map": [
+        200,
+        null,
+        null
+      ],
+      "helper": [
+        200,
+        null,
+        null
+      ],
+      "authority": false,
+      "storage": [
+        200,
+        null,
+        null
+      ]
+    },
+    "P": {
+      "fichas": [
+        200,
+        null,
+        0
+      ],
+      "membros_mesa": [
+        200,
+        null,
+        1
+      ],
+      "mesa_tokens": [
+        200,
+        null,
+        0
+      ],
+      "mesa_combate_sinais": [
+        200,
+        null,
+        1
+      ],
+      "mesa_mapa_sinais": [
+        200,
+        null,
+        1
+      ],
+      "map": [
+        200,
+        null,
+        null
+      ],
+      "helper": [
+        200,
+        null,
+        null
+      ],
+      "authority": false,
+      "storage": [
+        200,
+        null,
+        null
+      ]
+    },
+    "E": {
+      "fichas": [
+        200,
+        null,
+        0
+      ],
+      "membros_mesa": [
+        200,
+        null,
+        0
+      ],
+      "mesa_tokens": [
+        200,
+        null,
+        0
+      ],
+      "mesa_combate_sinais": [
+        200,
+        null,
+        0
+      ],
+      "mesa_mapa_sinais": [
+        200,
+        null,
+        0
+      ],
+      "map": [
+        403,
+        "42501",
+        null
+      ],
+      "helper": [
+        200,
+        null,
+        null
+      ],
+      "authority": false,
+      "storage": [
+        400,
+        "NoSuchKey",
+        null
+      ]
+    },
+    "anon": {
+      "fichas": [
+        401,
+        "42501",
+        null
+      ],
+      "membros_mesa": [
+        401,
+        "42501",
+        null
+      ],
+      "mesa_tokens": [
+        200,
+        null,
+        0
+      ],
+      "mesa_combate_sinais": [
+        401,
+        "42501",
+        null
+      ],
+      "mesa_mapa_sinais": [
+        401,
+        "42501",
+        null
+      ],
+      "map": [
+        401,
+        "42501",
+        null
+      ],
+      "helper": [
+        401,
+        "42501",
+        null
+      ],
+      "authority": null,
+      "storage": [
+        400,
+        "NoSuchKey",
+        null
+      ]
+    }
+  },
+  "afterRoles": {
+    "X": {
+      "fichas": [
+        200,
+        null,
+        0
+      ],
+      "membros_mesa": [
+        200,
+        null,
+        0
+      ],
+      "mesa_tokens": [
+        200,
+        null,
+        0
+      ],
+      "mesa_combate_sinais": [
+        200,
+        null,
+        0
+      ],
+      "mesa_mapa_sinais": [
+        200,
+        null,
+        0
+      ],
+      "map": [
+        403,
+        "42501",
+        null
+      ],
+      "helper": [
+        200,
+        null,
+        null
+      ],
+      "authority": false,
+      "storage": [
+        400,
+        "NoSuchKey",
+        null
+      ]
+    },
+    "N": {
+      "fichas": [
+        200,
+        null,
+        1
+      ],
+      "membros_mesa": [
+        200,
+        null,
+        2
+      ],
+      "mesa_tokens": [
+        200,
+        null,
+        1
+      ],
+      "mesa_combate_sinais": [
+        200,
+        null,
+        1
+      ],
+      "mesa_mapa_sinais": [
+        200,
+        null,
+        1
+      ],
+      "map": [
+        200,
+        null,
+        null
+      ],
+      "helper": [
+        200,
+        null,
+        null
+      ],
+      "authority": true,
+      "storage": [
+        200,
+        null,
+        null
+      ]
+    },
+    "J": {
+      "fichas": [
+        200,
+        null,
+        1
+      ],
+      "membros_mesa": [
+        200,
+        null,
+        1
+      ],
+      "mesa_tokens": [
+        200,
+        null,
+        1
+      ],
+      "mesa_combate_sinais": [
+        200,
+        null,
+        1
+      ],
+      "mesa_mapa_sinais": [
+        200,
+        null,
+        1
+      ],
+      "map": [
+        200,
+        null,
+        null
+      ],
+      "helper": [
+        200,
+        null,
+        null
+      ],
+      "authority": false,
+      "storage": [
+        200,
+        null,
+        null
+      ]
+    },
+    "P": {
+      "fichas": [
+        200,
+        null,
+        0
+      ],
+      "membros_mesa": [
+        200,
+        null,
+        0
+      ],
+      "mesa_tokens": [
+        200,
+        null,
+        0
+      ],
+      "mesa_combate_sinais": [
+        200,
+        null,
+        0
+      ],
+      "mesa_mapa_sinais": [
+        200,
+        null,
+        0
+      ],
+      "map": [
+        403,
+        "42501",
+        null
+      ],
+      "helper": [
+        200,
+        null,
+        null
+      ],
+      "authority": false,
+      "storage": [
+        400,
+        "NoSuchKey",
+        null
+      ]
+    },
+    "E": {
+      "fichas": [
+        200,
+        null,
+        0
+      ],
+      "membros_mesa": [
+        200,
+        null,
+        0
+      ],
+      "mesa_tokens": [
+        200,
+        null,
+        0
+      ],
+      "mesa_combate_sinais": [
+        200,
+        null,
+        0
+      ],
+      "mesa_mapa_sinais": [
+        200,
+        null,
+        0
+      ],
+      "map": [
+        403,
+        "42501",
+        null
+      ],
+      "helper": [
+        200,
+        null,
+        null
+      ],
+      "authority": false,
+      "storage": [
+        400,
+        "NoSuchKey",
+        null
+      ]
+    },
+    "anon": {
+      "fichas": [
+        401,
+        "42501",
+        null
+      ],
+      "membros_mesa": [
+        401,
+        "42501",
+        null
+      ],
+      "mesa_tokens": [
+        200,
+        null,
+        0
+      ],
+      "mesa_combate_sinais": [
+        401,
+        "42501",
+        null
+      ],
+      "mesa_mapa_sinais": [
+        401,
+        "42501",
+        null
+      ],
+      "map": [
+        401,
+        "42501",
+        null
+      ],
+      "helper": [
+        401,
+        "42501",
+        null
+      ],
+      "authority": null,
+      "storage": [
+        400,
+        "NoSuchKey",
+        null
+      ]
+    }
+  },
+  "session": {
+    "anon": {
+      "fichas": [
+        401,
+        "42501",
+        null
+      ],
+      "membros_mesa": [
+        401,
+        "42501",
+        null
+      ],
+      "mesa_tokens": [
+        200,
+        null,
+        0
+      ],
+      "mesa_combate_sinais": [
+        401,
+        "42501",
+        null
+      ],
+      "mesa_mapa_sinais": [
+        401,
+        "42501",
+        null
+      ],
+      "map": [
+        401,
+        "42501",
+        null
+      ],
+      "helper": [
+        401,
+        "42501",
+        null
+      ],
+      "authority": null,
+      "storage": [
+        400,
+        "NoSuchKey",
+        null
+      ]
+    },
+    "session": {
+      "J": [
+        "42501",
+        403,
+        "42501",
+        null
+      ],
+      "P": [
+        "42501",
+        403,
+        "42501",
+        null
+      ],
+      "X": [
+        "42501",
+        403,
+        "42501",
+        null
+      ],
+      "E": [
+        "42501",
+        403,
+        "42501",
+        null
+      ],
+      "anon": [
+        "42501",
+        401,
+        "42501",
+        null
+      ],
+      "N": [
+        200,
+        true,
+        1
+      ]
+    },
+    "eventDelta": 1,
+    "fateTotal": 1,
+    "noDeniedEffects": true
+  },
+  "rt-first": {
+    "phase": 1,
+    "before": 6,
+    "after": 7,
+    "records": {
+      "J_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "P_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "E_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "anon_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "X_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "anon_fichas": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "J_fichas": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      }
+    }
+  },
+  "rt1": {
+    "phase": 1,
+    "before": 7,
+    "after": 8,
+    "records": {
+      "J_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 1,
+        "columns": [
+          "mesa_id",
+          "revisao"
+        ],
+        "revision": 8
+      },
+      "P_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 1,
+        "columns": [
+          "mesa_id",
+          "revisao"
+        ],
+        "revision": 8
+      },
+      "E_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "anon_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "X_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 1,
+        "columns": [
+          "mesa_id",
+          "revisao"
+        ],
+        "revision": 8
+      },
+      "anon_fichas": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "J_fichas": {
+        "join": "ok",
+        "system": "ok",
+        "received": 2,
+        "columns": [
+          "classe",
+          "created_at",
+          "dados",
+          "id",
+          "mesa_id",
+          "nivel",
+          "nome_personagem",
+          "raca",
+          "updated_at",
+          "usuario_id"
+        ]
+      }
+    }
+  },
+  "loss1": {
+    "phase": 1,
+    "before": 11,
+    "after": 12,
+    "records": {
+      "J_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 1,
+        "columns": [
+          "mesa_id",
+          "revisao"
+        ],
+        "revision": 12
+      },
+      "P_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "E_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "anon_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "X_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "N_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 1,
+        "columns": [
+          "mesa_id",
+          "revisao"
+        ],
+        "revision": 12
+      },
+      "anon_fichas": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      },
+      "J_fichas": {
+        "join": "ok",
+        "system": "ok",
+        "received": 2,
+        "columns": [
+          "classe",
+          "created_at",
+          "dados",
+          "id",
+          "mesa_id",
+          "nivel",
+          "nome_personagem",
+          "raca",
+          "updated_at",
+          "usuario_id"
+        ]
+      }
+    }
+  },
+  "flows1": {
+    "removed": 10,
+    "owners": [
+      {
+        "fn": "auth.uid()",
+        "owner": "supabase_auth_admin"
+      },
+      {
+        "fn": "public.is_mestre_da_mesa(uuid)",
+        "owner": "postgres"
+      }
+    ],
+    "createVia": [],
+    "anon": {
+      "code": "42501"
+    },
+    "memberDenied": [
+      401,
+      "42501",
+      null
+    ],
+    "shadows": [],
+    "oldInsert": true,
+    "verified": true
+  },
+  "flows2": {
+    "K": {
+      "sql": "42501",
+      "http": [
+        403,
+        "42501",
+        null
+      ],
+      "participations": 0,
+      "signalUnchanged": true
+    },
+    "anon": {
+      "sql": "42501",
+      "http": [
+        401,
+        "42501",
+        null
+      ],
+      "participations": 0,
+      "signalUnchanged": true
+    },
+    "rights": [
+      {
+        "rolname": "anon",
+        "allowed": false
+      },
+      {
+        "rolname": "authenticated",
+        "allowed": false
+      },
+      {
+        "rolname": "postgres",
+        "allowed": true
+      },
+      {
+        "rolname": "service_role",
+        "allowed": true
+      }
+    ],
+    "current": {
+      "normalized": true,
+      "reentry": true,
+      "participations": 1,
+      "uuid": true
+    },
+    "wrongRoom": [
+      403,
+      "42501",
+      null
+    ],
+    "edit": [
+      200,
+      null,
+      1
+    ],
+    "signalRead": true
+  },
+  "rt2": {
+    "phase": 2,
+    "before": 16,
+    "after": 17,
+    "records": {
+      "J_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 1,
+        "columns": [
+          "mesa_id",
+          "revisao"
+        ],
+        "revision": 17
+      },
+      "E_mesa_combate_sinais": {
+        "join": "ok",
+        "system": "ok",
+        "received": 0,
+        "columns": []
+      }
+    }
+  },
+  "logout": {
+    "before": 6,
+    "logout": [
+      204,
+      204,
+      204,
+      204,
+      204,
+      204
+    ],
+    "after": 0,
+    "objectDelete": 200,
+    "afterFiles": 0
+  },
+  "cleanup": {
+    "end": [
+      [
+        "rt",
+        0,
+        false
+      ],
+      [
+        "storage",
+        0,
+        false
+      ],
+      [
+        "rest",
+        255,
+        false
+      ],
+      [
+        "auth",
+        0,
+        false
+      ],
+      [
+        "db",
+        0,
+        false
+      ],
+      [
+        "peer",
+        0,
+        false
+      ]
+    ],
+    "containers": 0,
+    "networks": 0,
+    "time": "2026-12-14T03:14:04.793Z",
+    "noOtherRunning": true,
+    "localBridge": "processo ausente, portas 55436 a 55440 livres"
+  },
+  "official": {
+    "before": {
+      "exe": "D83F50214FA0D76FB10D3541470690B5C3C7A0D0831825B1FC4C870AEA487A61",
+      "version": "1.4.9",
+      "registro": "1.4.9",
+      "perfil": 640,
+      "metadados": "207F6998692CABE34170183737A4D0D53F68920CB95CD38676AA1DAEC8F48DFB",
+      "aberto": false,
+      "artefatos": 4
+    },
+    "after": {
+      "exe": "D83F50214FA0D76FB10D3541470690B5C3C7A0D0831825B1FC4C870AEA487A61",
+      "version": "1.4.9",
+      "registro": "1.4.9",
+      "perfil": 640,
+      "metadados": "207F6998692CABE34170183737A4D0D53F68920CB95CD38676AA1DAEC8F48DFB",
+      "aberto": false,
+      "artefatos": 4
+    }
+  },
+  "audit": {
+    "base": "b2dbc5a477c01cb8d430b6358686b8b4e7700048",
+    "tree": "37ebe9fe256581e68876236ecb4b747aa75663da",
+    "cli": "3.4.0",
+    "originalF": "304da8270a08bd41db124e3501242deaf093b8485aebf90f0fb57262c25aa5a1",
+    "historicalTest": "ad6f890703096eb7c0b46e3a92c471118469d46a034ef4fff09af7855c056bbb",
+    "active": 36
+  }
+}

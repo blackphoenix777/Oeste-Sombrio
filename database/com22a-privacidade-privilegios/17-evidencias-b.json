@@ -1,0 +1,109 @@
+{
+  "preparation": {
+    "utc": "2026-12-14T11:27:03.057Z",
+    "rev": "b2dbc5a477c01cb8d430b6358686b8b4e7700048",
+    "cli": "3.4.0",
+    "marker": "set local com22a.fase='B-corte-aprovado';",
+    "source": "7d21824c601a102c2e7a492459ad3366e5a076821f3373aec6181210a7b56560",
+    "sourceBytes": 2840,
+    "sha": "b1a4d0f5ce3a9eb379e9250b3a39cc04a31f3337394ae539d507fc8cfbe09035",
+    "bytes": 2867,
+    "file": "20261214112618_com22a_b.sql",
+    "reverse": "7d21824c601a102c2e7a492459ad3366e5a076821f3373aec6181210a7b56560",
+    "map": "670749bdbad442a793c377cd2b5d7d28b96683b5a06a9496b367929ae0536ef1",
+    "verified": 38,
+    "historical": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+    ]
+  },
+  "verifiedLocalFiles": 39,
+  "historicalDdl": "alter publication supabase_realtime drop table public.fichas;",
+  "reference16": {
+    "history": {
+      "n": 38,
+      "prefix": "443d8850a736e2700c89ee6ac13209bbd7b5b8c87c7789ea53bd03fae03f333d",
+      "total": "8a27d237264cc49c54f216d7bb77dc1ccb5f80d4c4a3296cee05621499dac773"
+    },
+    "originalPublication": [
+      "eventos_mesa",
+      "fichas",
+      "itens_entregues_pendentes",
+      "mesa_6b_aberto",
+      "mesa_6b_instancia",
+      "mesa_combate_sinais",
+      "mesa_mapa_sinais",
+      "mesa_token_status",
+      "mesa_tokens",
+      "mesas"
+    ],
+    "other": [
+      [
+        "supabase_realtime_messages_publication",
+        "realtime",
+        "messages"
+      ]
+    ],
+    "expectedAfter": [
+      "eventos_mesa",
+      "itens_entregues_pendentes",
+      "mesa_6b_aberto",
+      "mesa_6b_instancia",
+      "mesa_combate_sinais",
+      "mesa_mapa_sinais",
+      "mesa_token_status",
+      "mesa_tokens",
+      "mesas"
+    ]
+  },
+  "candidateMap": "a98a28f21037b9851f2dac1b3deac865d19e36f0016d66c244e2e6897c7b2927",
+  "staticVerifiedAt": "2026-12-14T11:28:53.116Z",
+  "environment": {
+    "date": "2026-12-14",
+    "timezone": "America/Sao_Paulo",
+    "firstCheck": "08:24:52",
+    "logicalProcessors": 4,
+    "cpuLoadPercent": 100,
+    "physicalTotalKiB": 8273864,
+    "physicalAvailableKiB": 1382728,
+    "virtualAvailableKiB": 6534096,
+    "pagefileMiB": 8192,
+    "pagefileUsedMiB": 763,
+    "freeCBytes": 24689201152,
+    "freeFBytes": 59442237440,
+    "dockerInitial": "stopping",
+    "dockerContexts": {
+      "desktop-linux": 500,
+      "default": 500
+    },
+    "restartTimeoutSeconds": 100,
+    "restart": "deadline exceeded",
+    "start": "already running",
+    "lastCheck": "08:29:05",
+    "lastDesktop": "stopping",
+    "wal2json": "unverified",
+    "otherLocalEngineFound": false
+  },
+  "actions": {
+    "syntheticLabCreated": false,
+    "productionRead": false,
+    "productionWrite": false,
+    "remoteStagingAccess": false,
+    "dryRun": false,
+    "productionBackupCreated": false,
+    "productionCommit": false,
+    "productionResourcesCreated": 0,
+    "historyCommandsSHA256": null,
+    "history39SHA256": null,
+    "decision": "interrompida antes do laboratório",
+    "DEC09": "vigente"
+  },
+  "candidateMapStatus": "Projeção local. Linha 39 ainda sem homologação ou registro em Produção."
+}

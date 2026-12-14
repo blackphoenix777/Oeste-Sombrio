@@ -1,0 +1,239 @@
+{
+  "previous": {
+    "channel": [
+      "1.4.9",
+      [
+        "windows-x86_64",
+        "windows-x86_64-nsis",
+        "windows-x86_64-msi"
+      ],
+      "09d3a0f730af539334ba716487e67d1ea5e2f4473f3eebdd8663ede009c8f5ed",
+      [
+        [
+          "github.com/blackphoenix777/Oeste-Sombrio/releases/latest/download/latest.json",
+          302
+        ],
+        [
+          "github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.9/latest.json",
+          302
+        ],
+        [
+          "release-assets.githubusercontent.com",
+          200
+        ]
+      ]
+    ],
+    "releases": 9,
+    "assets": 29,
+    "workflows": [
+      1,
+      [
+        [
+          ".github/workflows/release.yml",
+          "active"
+        ]
+      ]
+    ],
+    "hooks": 0,
+    "deployments": 0
+  },
+  "draft": {
+    "id": 480800279,
+    "created": "2026-12-13T20:56:15.676Z"
+  },
+  "authenticated": {
+    "id": 480800279,
+    "time": "2026-12-13T20:57:20.773Z",
+    "date": "2026-12-13T20:57:17.801Z",
+    "sums": [
+      [
+        "Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+        5665991,
+        "167a5c9c732b16097983ed8d2c86c71b05ec0d2c7a0c17294483d45c3222b469"
+      ],
+      [
+        "Dark.West.Character.Sheet_1.4.10_x64-setup.exe.sig",
+        444,
+        "f2b4ba50903e6710c70b16a0a0fbc36d888fef73d9d089905196714f86398b82"
+      ],
+      [
+        "notas-de-lancamento.md",
+        1696,
+        "04d251ddcca0d5f05cb42decf995e8a707d244e480d2d7bc796900bed0800241"
+      ],
+      [
+        "latest.json",
+        2457,
+        "eb2dd17992af881e34da5633467ca1c6842e695e98420c37617542b85271ffc1"
+      ]
+    ],
+    "traces": {
+      "Dark.West.Character.Sheet_1.4.10_x64-setup.exe.sig": [
+        [
+          "api.github.com/repos/blackphoenix777/Oeste-Sombrio/releases/assets/876367649",
+          302
+        ],
+        [
+          "release-assets.githubusercontent.com",
+          200
+        ]
+      ],
+      "notas-de-lancamento.md": [
+        [
+          "api.github.com/repos/blackphoenix777/Oeste-Sombrio/releases/assets/876367687",
+          302
+        ],
+        [
+          "release-assets.githubusercontent.com",
+          200
+        ]
+      ],
+      "latest.json": [
+        [
+          "api.github.com/repos/blackphoenix777/Oeste-Sombrio/releases/assets/876371097",
+          302
+        ],
+        [
+          "release-assets.githubusercontent.com",
+          200
+        ]
+      ],
+      "Dark.West.Character.Sheet_1.4.10_x64-setup.exe": [
+        [
+          "api.github.com/repos/blackphoenix777/Oeste-Sombrio/releases/assets/876367543",
+          302
+        ],
+        [
+          "release-assets.githubusercontent.com",
+          200
+        ]
+      ]
+    },
+    "assets": [
+      [
+        "Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+        876367543,
+        5665991,
+        "sha256:167a5c9c732b16097983ed8d2c86c71b05ec0d2c7a0c17294483d45c3222b469"
+      ],
+      [
+        "Dark.West.Character.Sheet_1.4.10_x64-setup.exe.sig",
+        876367649,
+        444,
+        "sha256:f2b4ba50903e6710c70b16a0a0fbc36d888fef73d9d089905196714f86398b82"
+      ],
+      [
+        "latest.json",
+        876371097,
+        2457,
+        "sha256:eb2dd17992af881e34da5633467ca1c6842e695e98420c37617542b85271ffc1"
+      ],
+      [
+        "notas-de-lancamento.md",
+        876367687,
+        1696,
+        "sha256:04d251ddcca0d5f05cb42decf995e8a707d244e480d2d7bc796900bed0800241"
+      ]
+    ]
+  },
+  "release": {
+    "id": 480800279,
+    "tag": "v1.4.10",
+    "draft": false,
+    "pre": false,
+    "target": "b2dbc5a477c01cb8d430b6358686b8b4e7700048",
+    "public": "2026-12-13T20:57:21Z",
+    "html": "https://github.com/blackphoenix777/Oeste-Sombrio/releases/tag/v1.4.10",
+    "files": 4
+  },
+  "public": {
+    "id": 480800279,
+    "start": "2026-12-13T20:57:56.452Z",
+    "end": "2026-12-13T20:57:59.485Z",
+    "at": "2026-12-13T20:57:21Z",
+    "traces": {
+      "notas-de-lancamento.md": [
+        [
+          "github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/notas-de-lancamento.md",
+          302
+        ],
+        [
+          "release-assets.githubusercontent.com",
+          200
+        ]
+      ],
+      "Dark.West.Character.Sheet_1.4.10_x64-setup.exe.sig": [
+        [
+          "github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/Dark.West.Character.Sheet_1.4.10_x64-setup.exe.sig",
+          302
+        ],
+        [
+          "release-assets.githubusercontent.com",
+          200
+        ]
+      ],
+      "html": [
+        [
+          "github.com/blackphoenix777/Oeste-Sombrio/releases/tag/v1.4.10",
+          200
+        ]
+      ],
+      "latest.json": [
+        [
+          "github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/latest.json",
+          302
+        ],
+        [
+          "release-assets.githubusercontent.com",
+          200
+        ]
+      ],
+      "channel": [
+        [
+          "github.com/blackphoenix777/Oeste-Sombrio/releases/latest/download/latest.json",
+          302
+        ],
+        [
+          "github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/latest.json",
+          302
+        ],
+        [
+          "release-assets.githubusercontent.com",
+          200
+        ]
+      ],
+      "Dark.West.Character.Sheet_1.4.10_x64-setup.exe": [
+        [
+          "github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+          302
+        ],
+        [
+          "release-assets.githubusercontent.com",
+          200
+        ]
+      ]
+    },
+    "main": "b2dbc5a477c01cb8d430b6358686b8b4e7700048",
+    "tag": "e1ab1ba86f4542935aa1d3b4ea2f377afb84fa34",
+    "revision": "b2dbc5a477c01cb8d430b6358686b8b4e7700048",
+    "prev": 9,
+    "preserved": 29,
+    "hooks": 0,
+    "deployments": 0,
+    "runs": 7,
+    "checks": 0
+  },
+  "inputs": 182,
+  "migrations": 36,
+  "postBuild": [
+    "database/com22a-privacidade-privilegios/10-dependencias-1410.tsv",
+    "database/com22a-privacidade-privilegios/10-entradas-1410.tsv",
+    "database/com22a-privacidade-privilegios/10-evidencias-1410.json",
+    "database/com22a-privacidade-privilegios/10-manifesto-sha256.tsv",
+    "database/com22a-privacidade-privilegios/10-preparacao-release-1410.md",
+    "database/com22a-privacidade-privilegios/11-evidencias-roteamento.json",
+    "database/com22a-privacidade-privilegios/11-manifesto-sha256.tsv",
+    "database/com22a-privacidade-privilegios/11-notas-1410-nsis.md",
+    "database/com22a-privacidade-privilegios/11-roteamento-distribuicao-nsis.md"
+  ]
+}

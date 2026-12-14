@@ -6,3 +6,6 @@ migrations/20261212013806_com20_intervencoes.sql text eol=lf
 migrations/20261212013814_com20_reacao_paga.sql text eol=lf
 migrations/20261212013825_com21_consolidacao.sql text eol=lf
 migrations/20261213155349_com22a_a.sql text eol=lf
+migrations/20261214025821_com22a_f1.sql text eol=lf
+migrations/20261214025824_com22a_f2.sql text eol=lf
+migrations/20261214112618_com22a_b.sql text eol=lf
