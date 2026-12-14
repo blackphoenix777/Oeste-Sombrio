@@ -1,0 +1,10 @@
+# PLAT-02 • Complemento local
+
+Usar somente em Windows com um diretório descartável novo F:/plat02cc-0ea604f, acesso restrito, PLAT02_ROOT apontando para a worktree, PostgreSQL portátil 17.12 e pg 8.16.3. O procedimento de [A2](../a2/LEIA-ME.md) descreve inicialização, segredo exclusivo e validação da instância. Trocar apenas o diretório de A2 pelo do complemento. Usar 127.0.0.1 porta 56492 livre, banco vazio, SCRAM e limite de conexões. Não passar variáveis de bancos externos. Nunca executar contra instalações existentes.
+
+1. Na pasta privada, montar os roteiros com node "$env:PLAT02_ROOT/tests/plat02/cc/montar.cjs". O gerador usa apenas fontes locais e recusa sobrescrita. O adaptador pg valida o diretório, a porta e a identidade do processo e do servidor.
+2. Executar node base.cjs e conferir baseA2.json. Na base sintética as guardas históricas F1 e F2 rejeitam os corpos de teste. O auxiliar reproduz os efeitos separados no clone, sem registrar as migrações. Isso não valida S24. Executar node stage.cjs A2-inventario-pessoal B-integracao B2-continuidade-funcional C-correcoes-integradas. Executar node cg.cjs para comparar os hashes locais com os históricos.
+3. Executar node run.cjs seguido por um nome de cada vez. Usar positivo, cap3, mount, prof3, money, focus, sess, ccvis e hist. Os últimos dois exigem Chrome e playwright-core, perfil descartável, TEMP e TMP no laboratório, repositório local confiável e tags disponíveis. As requisições das páginas são interceptadas. Não carregar configurações do Supabase. Os resultados de navegador não substituem visitas com Auth e Realtime.
+4. Examinar os arquivos de resultados no diretório descartável. Não transportar identificadores, segredos, perfis, logs ou o cluster para o Git. Usar pg_ctl stop em modo smart só no cluster criado, conferir os processos e portas e eliminar a pasta após validar caminho e pontos de reanálise.
+
+Os trechos .txt são corpos de teste. O gerador usa os auxiliares iniciais de a2/flow.cjs e as três regressões de C. Cada cenário cria exclusivamente linhas sintéticas.

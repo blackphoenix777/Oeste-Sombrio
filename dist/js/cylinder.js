@@ -3226,6 +3226,18 @@ OS.fatigueZeroedChambers = [];
       return false;
     }
 
+    // Cada face tem uma única caixa. Uma combinação repetida (2d12)
+    // perderia um dado antes mesmo de o servidor receber a fotografia.
+    for (const [key, level] of [[src, srcLv - 1], [tgt, tgtLv + 1]]) {
+      const prefix = /^(pericia|combate)-/.test(key) ? key : "pericia-" + key;
+      const dice = levelToDice(level);
+      if (new Set(dice).size !== dice.length ||
+          !dice.every(die => OS.$(prefix + "-" + die))) {
+        if (fb) fb.textContent = "A ficha não consegue registrar os dados desse nível. Retreino cancelado sem alterar perícias ou gastar a semana.";
+        return false;
+      }
+    }
+
     OS.setSkillLevelByKey(src, srcLv - 1);
     OS.setSkillLevelByKey(tgt, tgtLv + 1);
     OS.addDowntime(1, 0);

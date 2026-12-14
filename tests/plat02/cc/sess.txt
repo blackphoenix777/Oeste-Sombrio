@@ -1,0 +1,28 @@
+await setup();await access()
+let old=await sheet(), req=await params('comprar',buy)
+const sql='select plat02_pessoal($1,$2,$3,$4,$5,$6) v'
+await y.query('begin')
+try{
+ await claims('p',y)
+ await y.query("update fichas set dados=dados||jsonb_build_object('campoLivre','CC') where id=$1",[f.p])
+ await no('B18','save em curso',()=>exec('p',req),/OCUPADO/)
+ await y.query('commit')
+} catch(e){await y.query('rollback');throw e}
+await no('B18','versão obsoleta',()=>exec('p',req))
+const next=await params('comprar',buy)
+let bought=await exec('p',next)
+ok.equal((await sheet()).campoLivre,'CC')
+await no('B18','inventário antigo',()=>patch(old))
+ok.equal((await get(bought.item)).qty,2)
+ok.equal(+(await sheet()).dinheiro,bought.saldo)
+let lost=await params('comprar',buy)
+await y.query('begin');await claims('p',y);await y.query(sql,lost);await y.query('rollback')
+await q('delete from membros_mesa where mesa_id=$1 and usuario_id=$2',[m,ids.p])
+for(const [intent,state] of [[next,'confirmado'],[lost,'desconhecido']]){
+ const op=intent[1]
+ ok.deepEqual(await rpc('p','plat02_estado_autor',m,op),{situacao:state,op})
+ ok.deepEqual(await rpc('b','plat02_estado_autor',m,op),{situacao:'desconhecido',op})
+ await no('B2-16','sem acesso após revogação',()=>exec('p',intent))
+ ev('B2-16','consulta própria',state)
+}
+return checks}

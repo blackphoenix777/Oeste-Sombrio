@@ -1,0 +1,34 @@
+await setup()
+let before=await sheet()
+await patch({...before,downtimeDays:0.5,'downtime-days':'0.5','pericia-blefe-d4':true})
+let d=await sheet()
+for(const [k,v] of Object.entries({duplo:{downtimeWeeks:2},semPerda:{'pericia-blefe-d4':true},semGanho:{'pericia-profissao-d4':false},negativo:{downtimeWeeks:-1},duasTrocas:{'pericia-engenharia-d4':true},acimaDoLimite:{'pericia-profissao-d12':true,'pericia-profissao-d10':true,'pericia-profissao-d8':true}}))
+ await no('B2-07',k,()=>patch({...d,'pericia-blefe-d4':false,'pericia-profissao-d4':true,downtimeWeeks:1,...v}),/SEMANA_DIVERGENTE/)
+await patch({...d,'pericia-blefe-d4':false,'pericia-profissao-d4':true,downtimeWeeks:1})
+await no('B2-07','regredir',()=>patch(d),/SEMANA_DIVERGENTE/)
+const valid={nome:'Orientação Espiritual',tipo_efeito:'buff_geral',caminho:'Vodu',diceExpr:'1d6',flatValue:0}
+const cases={semBonus:[],vodu:[valid],comDefesa:[valid,{tipo_efeito:'buff_defesa',flatValue:1}],duplicado:[valid,valid],fixo:[{...valid,flatValue:1}],dado:[{...valid,diceExpr:'2d6'}],origem:[{...valid,caminho:'inexistente'}],arbitrario:[{tipo_efeito:'buff_pericia',pericias_afetadas:['Profissão'],flatValue:2000}]}
+for(let [k,activeBuffs] of Object.entries(cases)){
+ await setup()
+ let purchase=await cmd('comprar',buy)
+ await patch({...await sheet(),downtimeDays:0.5,'downtime-days':'0.5',activeBuffs,'pericia-profissao-d4':k!=='semBonus'})
+ let p=await cmd('profissao',{semana:1})
+ let a={intencao:p.op,resultado:'autorizado',motivo:'CC',bonusConferidos:(await inv('gm','p')).pendentes[0].bonus}
+ await no('B2-07','total livre '+k,()=>cmd('decidir',{...a,total:500},'gm'))
+ if(!['semBonus','vodu','comDefesa'].includes(k)){
+   await no('B2-07',k,()=>cmd('decidir',a,'gm'),/BONUS_NAO_CONCILIADO/)
+   ok.equal(+(await sheet()).dinheiro,purchase.saldo);continue
+ }
+ let r=await cmd('decidir',a,'gm')
+ let t=r.teste
+ ok.equal(t.maior6B,8)
+ ok.equal(t.total,8+Math.max(...t.rolagens.map(g=>g.total))-(k==='semBonus'?2:0)+t.facesBonus.reduce((s,v)=>s+v,0))
+ ok.equal(t.bonus,t.facesBonus.reduce((s,v)=>s+v,0))
+ ok(t.facesBonus.every(x=>Number.isInteger(x)&&x>=1&&x<=6))
+ ok.equal(t.facesBonus.length,k==='semBonus'?0:1)
+ ok.equal(Math.round(+(await sheet()).dinheiro*100),Math.round(purchase.saldo*100)+Math.round(t.total*100))
+ ok.equal(+(await sheet()).downtimeDays,0.5)
+ await no('B2-07','segunda semana 1',()=>cmd('profissao',{semana:1}))
+ ev('B2-07',k,{t,saldo:r.saldo,dias:0.5})
+}
+return checks}

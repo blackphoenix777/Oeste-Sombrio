@@ -1,0 +1,31 @@
+for(let combat of [false,true]){
+ await setup()
+ await q("insert into com13_integridade.mesas_6b_ativo(mesa_id) values($1)",[m])
+ await cmd('equipar',{item:'parcial',versao:'1'})
+ const arm={arma:'parcial',modalidade:'arma_curta'}
+ let op=U(),v=await rpc('p','ler_6b_individual',m,f.p)
+ let c=[null,null,null,null]
+ if(combat){
+ const map=U(),token=U()
+await q('update mesas set mapas=$2,mapa_ativo_jogadores_id=$3 where id=$1',[m,JSON.stringify([{id:map,slot:1,nome:'Lab',grid_cols:24}]),map])
+await q("insert into mesa_tokens(id,mesa_id,mapa_id,owner_type,owner_ref,owner_user_id,display_name,iniciativa,visible_to_players) values($1,$2,$3,'player',$4,$5,'Lab',65,true)",[token,m,map,f.p,ids.p])
+const battle=await as('gm',"select gerenciar_combate(p_mesa_id=>$1,p_acao=>'iniciar',p_participantes=>$2) v",[m,JSON.stringify([{token_id:token,modo:'ficha',prioridade:1}])])
+
+ let ctx=(await inv()).contexto
+ c=[ctx.combate,ctx.token,ctx.rodada,ctx.acao]
+ arm.versaoCombate=Number(ctx.versao)
+ }
+ const fire=()=>rpc('p','operar_6b_individual',m,f.p,v.versao,op,combat?'ATAQUE':'CONSUMO',[0],...c,arm)
+ const res=await fire()
+ let after=await rpc('p','ler_6b_individual',m,f.p,op)
+ ok.equal(after.recibo.opId,op)
+ ok.equal(+after.versao,+v.versao+1)
+ ok.equal((await get('parcial')).ammoCurrent,1)
+ ok((await fire()).replay)
+ ok.equal((await get('parcial')).ammoCurrent,1)
+ await no('B13','rota pessoal concorrente',async()=>cmd('disparar',{item:'parcial',versao:(await inv()).itens.find(i=>i.id==='parcial').versao,modalidade:'arma_curta',contexto:(await inv()).contexto}))
+ ok.equal((await get('parcial')).ammoCurrent,1)
+ ok(!(await one('select 1 from com13_integridade.mesas_com18 where mesa=$1',[m])))
+ ev('B13','6B individual '+(combat?'ATAQUE':'CONSUMO'),{saldo:1,protocolo:true,replay:true,recibo:true,delta:+after.versao-v.versao})
+}
+return checks}

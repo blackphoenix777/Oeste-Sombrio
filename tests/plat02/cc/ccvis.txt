@@ -1,0 +1,98 @@
+await setup();await access()
+const initial=await sheet()
+await move('med')
+const active=await read()
+await rpc('gm','plat02_acesso',m,U(),'bloquear',active.versaoAcesso)
+const blocked=await read()
+ok.equal(blocked.acessoEfetivo,false)
+const {root}=require('./pg.cjs'),path=require('node:path'),fs=require('node:fs')
+const url='http://127.0.0.1:56999'
+const browser=await require('playwright-core').chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-background-networking','--disable-sync','--host-resolver-rules=MAP * ~NOTFOUND']})
+try{
+const html=file('dist/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
+const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1024,height:700}})
+let tag=null,errors=[];page.on('pageerror',e=>errors.push(e.message.slice(0,105)))
+page.setDefaultTimeout(18000)
+await page.route('**/*',async r=>{
+ let u=new URL(r.request().url()),p=u.pathname
+ if(u.origin!==url||p.includes('..')||p.match(/supabase|authSession|main.js/))return r.abort()
+ if(p==='/')return r.fulfill({body:html,contentType:'text/html'})
+ if(!/^\/(js\/[a-zA-Z0-9_\/-]+\.js|[a-zA-Z]+\.css|fonts\/[a-zA-Z0-9_./-]+)$/.test(p))return r.abort()
+ if(tag&&p.endsWith('.js')){
+ let b=require('child_process').execFileSync('git',['show',tag+':dist'+p],{cwd:root})
+ return r.fulfill({body:b,contentType:'text/javascript'})
+ }
+ if(!fs.existsSync(path.join(root,'dist',p)))return r.abort()
+ return r.fulfill({path:path.join(root,'dist',p)})
+})
+await page.goto(url)
+await page.evaluate(async([state,sheet,own,record])=>{
+ let b=document.querySelector('#btn-stash')
+ document.body.prepend(b)
+ const {panel}=await import('/js/stashPanel.js')
+ window.view={data:{state,own,items:own.itens.map(i=>({...i,projection:record.inventoryItems.find(j=>i.id===j.id)})),requests:[],sent:[]},sheet}
+ b.onclick=()=>{panel.open();panel.render(view,[],{},[])}
+ b.focus()
+},[blocked,f.p,await inv(),await sheet()])
+await page.keyboard.press('Enter')
+const dialog=page.getByRole('dialog',{name:'Depósito coletivo'})
+await dialog.waitFor()
+ok(await dialog.getByRole('button',{name:'Retirar'}).isDisabled())
+ok(await page.locator('[data-dismiss]').evaluate(b=>b===document.activeElement))
+await page.keyboard.press('Tab')
+ok(await page.evaluate(()=>document.activeElement.textContent==='Depósito'))
+await page.keyboard.press('Tab');await page.keyboard.press('Enter')
+ok(await page.evaluate(()=>document.activeElement.getAttribute('aria-pressed')==='true'))
+await page.keyboard.press('Shift+Tab');await page.keyboard.press('Enter')
+for(let w of [1024,375]){
+ await page.setViewportSize({width:w,height:700})
+ let view=await dialog.evaluate(d=>({width:d.clientWidth,scroll:d.scrollWidth,live:d.querySelector('[role=status]').getAttribute('aria-live'),missing:[...d.querySelectorAll('button,input')].filter(b=>!b.textContent&&!b.labels?.length&&!b.ariaLabel).length}))
+ console.log(w,view);ev('B25','painel '+w,view)
+ ok(view.scroll<=view.width);ok.equal(view.live,'polite');ok.equal(view.missing,0)
+ await dialog.screenshot({path:'dialog'+w+'.png'})
+}
+await page.keyboard.press('Escape')
+await page.waitForFunction(()=>document.activeElement.id==='btn-stash')
+ev('B25','Escape e foco')
+ok.deepEqual(errors,[])
+const levels=await page.evaluate(async()=>{
+ const {OS}=await import('/js/app.js')
+ for(const name of ['config','state','ui','dice','skills','cylinder','storage'])await import('/js/'+name+'.js')
+ OS.renderSkills()
+ const pairs=[0,1,5,8,9,10].map(n=>{OS.setSkillLevelByKey('pericia-profissao',n);return [n,OS.getSkillLevelByKey('pericia-profissao')]})
+ OS.setSkillLevelByKey('pericia-blefe',1)
+ OS.setSkillLevelByKey('pericia-profissao',9)
+ OS.$('downtime-weeks').value='2';OS.$('downtime-days').value='0.5'
+ const read=()=>[OS.getSkillLevelByKey('pericia-blefe'),OS.getSkillLevelByKey('pericia-profissao'),OS.$('downtime-weeks').value,OS.$('downtime-days').value]
+ const start=read()
+ let result=OS.retrainSkill('pericia-blefe','pericia-profissao')
+ const after=read()
+ OS.setSkillLevelByKey('pericia-profissao',8)
+ let success=OS.retrainSkill('pericia-blefe','pericia-profissao')
+ return {pairs,start,result,after,success,end:read()}
+})
+console.log('levels',levels);ev('B2-07','roundtrip',levels)
+ok.deepEqual(levels.start,[1,9,'2','0.5'])
+ok.equal(levels.result,false)
+ok.deepEqual(levels.after,levels.start)
+ok.equal(levels.success,true)
+ok.deepEqual(levels.end,[0,9,'3','0.5'])
+for(tag of ['v1.4.8','v1.4.9','v1.4.10']){
+ await page.goto(url+'/?'+tag)
+ const convert=async items=>page.evaluate(async items=>{
+ const {OS}=await import('/js/app.js');await import('/js/inventoryUI.js');OS.inventoryItems=items;return OS.collectInventoryState()
+ },items)
+ let current=await sheet()
+ let bad=await convert(current.inventoryItems)
+ bad.find(i=>i.id==='parcial').ammoCurrent=6
+ await no("S20",tag+" carga indevida",()=>patch({...current,inventoryItems:bad}))
+ await no("S20",tag+" formato ambíguo",()=>patch({...current,inventoryItems:undefined,inventario:bad}))
+ await no('S20',tag+' foto antiga',async()=>patch({...current,inventoryItems:await convert(initial.inventoryItems)}))
+ ok.equal((await get('med')).qty,6)
+ const normal=await convert(current.inventoryItems)
+ try{await patch({...current,inventoryItems:normal,nota:'CC'})
+ ev('S20',tag+' atual','aceito')}catch(e){if(!/PT409|42501|22023/.test(e.code))throw e;ev('S20',tag+' atual',e.code+' '+e.message.slice(0,64))}
+ ok.equal((await get('parcial')).ammoCurrent,2);ok.equal((await sheet()).nota,'CC');ok.equal((await read()).estoque.length,1)
+}
+ok.deepEqual(errors,[]);console.log(checks.slice(-6));return checks
+}finally{await browser.close()}}
