@@ -1,0 +1,3744 @@
+{
+  "geradoUTC": "2026-12-14T23:02:38.699Z",
+  "base": {
+    "arquivos": 39,
+    "guardas": [
+      [
+        "20261214025821_com22a_f1.sql",
+        "F1: contrato divergente em public.handle_new_user(), etapa 0"
+      ],
+      [
+        "20261214025824_com22a_f2.sql",
+        "F2: contrato divergente em public.entrar_mesa_por_codigo(text), etapa 0"
+      ]
+    ]
+  },
+  "A": {
+    "hash": "25be27d9d779f91a3796b2c34857c91d73e1f2a6168ccc9efa1f49966886685c",
+    "rollback": true
+  },
+  "sequencia": [
+    {
+      "name": "A2-inventario-pessoal",
+      "sha": "2635bd6a7c33811d8a311cb75047cb58533b6b94381ff3a4e0627591a472d4c8",
+      "before": "133f66f9cbfafab19863320064ae6096b7d36aac67452a397dc7eb4645c186fa",
+      "after": "f90a92f002a028bf2f02e16cd0bf2c50c4bbca0aef951c14cf88a1ce4a346972",
+      "rollback": true
+    },
+    {
+      "name": "B-integracao",
+      "sha": "63a8c8a25ccb9d52776cb7c4598f22e22d61704b5d30d2244cf12dde5da71eb1",
+      "before": "f90a92f002a028bf2f02e16cd0bf2c50c4bbca0aef951c14cf88a1ce4a346972",
+      "after": "eeffaba0c61d909b145ee7412bf79a5d2c83d7fdac66d548119efa5509de20c9",
+      "rollback": true
+    },
+    {
+      "name": "B2-continuidade-funcional",
+      "sha": "df6c0d28a664aab0a3ce1b404317a3ba2cd7157d46698897a51fb953be972fc8",
+      "before": "eeffaba0c61d909b145ee7412bf79a5d2c83d7fdac66d548119efa5509de20c9",
+      "after": "ecd179e25c228df4b6bf24b8580dddf12c62c8f717174119b268248ea4bb45f6",
+      "rollback": true
+    },
+    {
+      "name": "C-correcoes-integradas",
+      "sha": "1fa9121be12ae4ccb794bc60c21726e7693ad94a6c337c39df9e22db973af051",
+      "before": "ecd179e25c228df4b6bf24b8580dddf12c62c8f717174119b268248ea4bb45f6",
+      "after": "ba9a2efcc8d992ee01e1b6549c88355e6b7594230ba3a88b9d6d554546bd713a",
+      "rollback": true
+    }
+  ],
+  "antesDasMassas": [
+    {
+      "stash": "0",
+      "pubs": "9",
+      "rls": "4",
+      "trig": "8"
+    }
+  ],
+  "acl": [
+    {
+      "proname": "plat02_acesso",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": true,
+      "anon": false
+    },
+    {
+      "proname": "plat02_autorizar",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02_combate",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02_conferir",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02_disponibilidade",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02_disponivel",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02_entrega",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02_estado_autor",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": true,
+      "anon": false
+    },
+    {
+      "proname": "plat02_ficha",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02_historico",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": true,
+      "anon": false
+    },
+    {
+      "proname": "plat02_inventario",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": true,
+      "anon": false
+    },
+    {
+      "proname": "plat02_ler_stash",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": true,
+      "anon": false
+    },
+    {
+      "proname": "plat02_movimentar",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": true,
+      "anon": false
+    },
+    {
+      "proname": "plat02_pessoal",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": true,
+      "anon": false
+    },
+    {
+      "proname": "plat02_precondicoes",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02_proteger_equipamento",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02_provisionar",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02_quantidade",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02_recibo",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": true,
+      "anon": false
+    },
+    {
+      "proname": "plat02_registrar",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02_sinal",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02_transicao",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_bonus",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_carga",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_contexto",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_decimal",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_disparo",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_divisivel",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_emitido",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_ficha",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_oferta",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_para_uso",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_profissao",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_recarga",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_reserva",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_sem_carga",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_semana",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02b_uso",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02c_bonus",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02c_retreino",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02x_economia",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02x_guardar",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02x_ofertado",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    },
+    {
+      "proname": "plat02x_reserva",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "auth": false,
+      "anon": false
+    }
+  ],
+  "aposC": [
+    {
+      "stash": "35",
+      "pubs": "9",
+      "rls": "4",
+      "trig": "8"
+    }
+  ],
+  "registros": {
+    "api": [
+      [
+        null,
+        "S04",
+        "sessions",
+        5
+      ],
+      [
+        "sem18",
+        "S01",
+        "atestado",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S01",
+        "foto",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S01",
+        "reconhecidos",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S04",
+        "out ler_stash",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "out historico",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "out acesso",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "out movimentar",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "out recibo",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "guest ler_stash",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "guest historico",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "guest acesso",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "guest movimentar",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "guest recibo",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "anon ler_stash",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "anon historico",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "anon acesso",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "anon movimentar",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "anon recibo",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "historico p",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "liberar p",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "bloquear p",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "historico b",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "liberar b",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "bloquear b",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S04",
+        "privado",
+        "PGRST106"
+      ],
+      [
+        "sem18",
+        "S04",
+        "alheia",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S16",
+        "outra mesa",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S07",
+        "bloqueado",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S07",
+        "bloqueado gm",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S02",
+        "versao",
+        2
+      ],
+      [
+        "sem18",
+        "S03",
+        "versao antiga",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S10",
+        "confirmado",
+        "confirmado"
+      ],
+      [
+        "sem18",
+        "S10",
+        "parametros",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S10",
+        "ator",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S12",
+        "tardio",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S07",
+        "retirada p",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S07",
+        "retirada gm",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S07",
+        "retirada b",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S03",
+        "bloqueio",
+        true
+      ],
+      [
+        "sem18",
+        "S25",
+        "equipado",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S14",
+        "carga parcial",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S15",
+        "limite 0",
+        "22023"
+      ],
+      [
+        "sem18",
+        "S15",
+        "limite -1",
+        "22023"
+      ],
+      [
+        "sem18",
+        "S15",
+        "limite 0.5",
+        "22P02"
+      ],
+      [
+        "sem18",
+        "S15",
+        "limite 2147483648",
+        "22003"
+      ],
+      [
+        "sem18",
+        "S15",
+        "limite 8",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S15",
+        "incompativel",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S15",
+        "depositar",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S15",
+        "depositar",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S15",
+        "retirar",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S15",
+        "retirar",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S25",
+        "combate",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S26",
+        "combate, mapa, fim",
+        true
+      ],
+      [
+        "sem18",
+        "S30",
+        "pausa",
+        "55000"
+      ],
+      [
+        "sem18",
+        "S30",
+        "guarda mantida",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S27",
+        "delete from fichas",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S27",
+        "update fichas set mesa_id=null",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S27",
+        "delete from mesas",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S28",
+        "empate, cursor, painel",
+        28
+      ],
+      [
+        "sem18",
+        "S17",
+        "ex-Xerife histórico",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S17",
+        "ex-Xerife recibo",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S17",
+        "ex-Xerife acesso",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S17",
+        "p ler_stash",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S17",
+        "p historico",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S17",
+        "p acesso",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S17",
+        "p movimentar",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S17",
+        "p recibo",
+        "42501"
+      ],
+      [
+        "com18",
+        "S01",
+        "atestado",
+        "42501"
+      ],
+      [
+        "com18",
+        "S01",
+        "foto",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S01",
+        "reconhecidos",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S04",
+        "out ler_stash",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "out historico",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "out acesso",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "out movimentar",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "out recibo",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "guest ler_stash",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "guest historico",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "guest acesso",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "guest movimentar",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "guest recibo",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "anon ler_stash",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "anon historico",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "anon acesso",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "anon movimentar",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "anon recibo",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "historico p",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "liberar p",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "bloquear p",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "historico b",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "liberar b",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "bloquear b",
+        "42501"
+      ],
+      [
+        "com18",
+        "S04",
+        "privado",
+        "PGRST106"
+      ],
+      [
+        "com18",
+        "S04",
+        "alheia",
+        "42501"
+      ],
+      [
+        "com18",
+        "S16",
+        "outra mesa",
+        "42501"
+      ],
+      [
+        "com18",
+        "S07",
+        "bloqueado",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S07",
+        "bloqueado gm",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S02",
+        "versao",
+        2
+      ],
+      [
+        "com18",
+        "S03",
+        "versao antiga",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S10",
+        "confirmado",
+        "confirmado"
+      ],
+      [
+        "com18",
+        "S10",
+        "parametros",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S10",
+        "ator",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S12",
+        "tardio",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S07",
+        "retirada p",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S07",
+        "retirada gm",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S07",
+        "retirada b",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S03",
+        "bloqueio",
+        true
+      ],
+      [
+        "com18",
+        "S25",
+        "equipado",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S14",
+        "carga parcial",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S15",
+        "limite 0",
+        "22023"
+      ],
+      [
+        "com18",
+        "S15",
+        "limite -1",
+        "22023"
+      ],
+      [
+        "com18",
+        "S15",
+        "limite 0.5",
+        "22P02"
+      ],
+      [
+        "com18",
+        "S15",
+        "limite 2147483648",
+        "22003"
+      ],
+      [
+        "com18",
+        "S15",
+        "limite 8",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S15",
+        "incompativel",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S15",
+        "depositar",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S15",
+        "depositar",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S15",
+        "retirar",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S15",
+        "retirar",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S25",
+        "combate",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S26",
+        "combate, mapa, fim",
+        true
+      ],
+      [
+        "com18",
+        "S30",
+        "pausa",
+        "55000"
+      ],
+      [
+        "com18",
+        "S30",
+        "saida COM18",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S27",
+        "delete from fichas",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S27",
+        "update fichas set mesa_id=null",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S27",
+        "delete from mesas",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S28",
+        "empate, cursor, painel",
+        28
+      ],
+      [
+        "com18",
+        "S17",
+        "ex-Xerife histórico",
+        "42501"
+      ],
+      [
+        "com18",
+        "S17",
+        "ex-Xerife recibo",
+        "42501"
+      ],
+      [
+        "com18",
+        "S17",
+        "ex-Xerife acesso",
+        "42501"
+      ],
+      [
+        "com18",
+        "S17",
+        "p ler_stash",
+        "42501"
+      ],
+      [
+        "com18",
+        "S17",
+        "p historico",
+        "42501"
+      ],
+      [
+        "com18",
+        "S17",
+        "p acesso",
+        "42501"
+      ],
+      [
+        "com18",
+        "S17",
+        "p movimentar",
+        "42501"
+      ],
+      [
+        "com18",
+        "S17",
+        "p recibo",
+        "42501"
+      ]
+    ],
+    "race": [
+      [
+        null,
+        "S04",
+        "sessions",
+        5
+      ],
+      [
+        "sem18",
+        "S01",
+        "atestado",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S01",
+        "foto",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S01",
+        "reconhecidos",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S09",
+        "depósitos",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S22",
+        "movimento primeiro",
+        "55P03"
+      ],
+      [
+        "sem18",
+        "S22",
+        "save concorrente",
+        "55P03"
+      ],
+      [
+        "sem18",
+        "S09",
+        "depósito p",
+        "2026-12-14 22:53:23.138787+00"
+      ],
+      [
+        "sem18",
+        "S09",
+        "depósito b",
+        "2026-12-14 22:53:23.287868+00"
+      ],
+      [
+        "sem18",
+        "S09",
+        "retirada single",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S09",
+        "retirada b1",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S09",
+        "retirada p",
+        "2026-12-14 22:53:23.392315+00"
+      ],
+      [
+        "sem18",
+        "S08",
+        "perdedor após releitura",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S08",
+        "única + retirada distinta",
+        "2026-12-14 22:53:23.454845+00"
+      ],
+      [
+        "sem18",
+        "S22",
+        "bloqueio primeiro",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S09",
+        "bloqueio",
+        "2026-12-14 22:53:23.482869+00"
+      ],
+      [
+        "sem18",
+        "S22",
+        "após bloqueio",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S22",
+        "concorrência mapa",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S22",
+        "abortado mapa",
+        "2026-12-14 22:53:23.542065+00"
+      ],
+      [
+        "sem18",
+        "S22",
+        "concorrência xerife",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S22",
+        "abortado xerife",
+        "2026-12-14 22:53:23.55972+00"
+      ],
+      [
+        "sem18",
+        "S22",
+        "concorrência participante",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S22",
+        "abortado participante",
+        "2026-12-14 22:53:23.575765+00"
+      ],
+      [
+        "sem18",
+        "S22",
+        "concorrência ficha",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S09",
+        "save",
+        "2026-12-14 22:53:23.602683+00"
+      ],
+      [
+        "sem18",
+        "S22",
+        "save antigo",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S22",
+        "concorrência combate",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S22",
+        "abortado combate",
+        "2026-12-14 22:53:23.655203+00"
+      ],
+      [
+        "sem18",
+        "S11",
+        "recibo",
+        "P0001"
+      ],
+      [
+        "sem18",
+        "S11",
+        "origem",
+        "P0001"
+      ],
+      [
+        "sem18",
+        "S11",
+        "destino",
+        "P0001"
+      ],
+      [
+        "sem18",
+        "S11",
+        "ficha",
+        "P0001"
+      ],
+      [
+        "sem18",
+        "S11",
+        "revisao",
+        "P0001"
+      ],
+      [
+        "sem18",
+        "S11",
+        "sinal",
+        "P0001"
+      ],
+      [
+        "sem18",
+        "S11",
+        "diferido",
+        "P0001"
+      ],
+      [
+        "sem18",
+        "S11",
+        "7 fotografias iguais",
+        "1d3ed160e2aaf98ccb0f12e73dbd3aaec7f96888c304e13466fedb9d4f31e99b"
+      ],
+      [
+        "sem18",
+        "S12",
+        "socket interrompido pré",
+        "desconhecido"
+      ],
+      [
+        "sem18",
+        "S12",
+        "socket interrompido pós",
+        "confirmado"
+      ],
+      [
+        "sem18",
+        "S01",
+        "concorrente",
+        "55P03"
+      ],
+      [
+        "sem18",
+        "S09",
+        "nova mesa",
+        "2026-12-14 22:53:27.676847+00"
+      ],
+      [
+        "sem18",
+        "S01",
+        "repetir",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S01",
+        "ambígua",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S01",
+        "atestado",
+        "42501"
+      ],
+      [
+        "com18",
+        "S01",
+        "foto",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S01",
+        "reconhecidos",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S09",
+        "depósitos",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S22",
+        "movimento primeiro",
+        "55P03"
+      ],
+      [
+        "com18",
+        "S22",
+        "save concorrente",
+        "55P03"
+      ],
+      [
+        "com18",
+        "S09",
+        "depósito p",
+        "2026-12-14 22:53:28.394265+00"
+      ],
+      [
+        "com18",
+        "S09",
+        "depósito b",
+        "2026-12-14 22:53:28.5567+00"
+      ],
+      [
+        "com18",
+        "S09",
+        "retirada single",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S09",
+        "retirada b1",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S09",
+        "retirada p",
+        "2026-12-14 22:53:28.887071+00"
+      ],
+      [
+        "com18",
+        "S08",
+        "perdedor após releitura",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S08",
+        "única + retirada distinta",
+        "2026-12-14 22:53:29.09338+00"
+      ],
+      [
+        "com18",
+        "S22",
+        "bloqueio primeiro",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S09",
+        "bloqueio",
+        "2026-12-14 22:53:29.426918+00"
+      ],
+      [
+        "com18",
+        "S22",
+        "após bloqueio",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S22",
+        "concorrência mapa",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S22",
+        "abortado mapa",
+        "2026-12-14 22:53:29.588787+00"
+      ],
+      [
+        "com18",
+        "S22",
+        "concorrência xerife",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S22",
+        "abortado xerife",
+        "2026-12-14 22:53:29.684755+00"
+      ],
+      [
+        "com18",
+        "S22",
+        "concorrência participante",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S22",
+        "abortado participante",
+        "2026-12-14 22:53:29.719262+00"
+      ],
+      [
+        "com18",
+        "S22",
+        "concorrência ficha",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S09",
+        "save",
+        "2026-12-14 22:53:29.759507+00"
+      ],
+      [
+        "com18",
+        "S22",
+        "save antigo",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S22",
+        "concorrência combate",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S22",
+        "abortado combate",
+        "2026-12-14 22:53:29.821342+00"
+      ],
+      [
+        "com18",
+        "S11",
+        "recibo",
+        "P0001"
+      ],
+      [
+        "com18",
+        "S11",
+        "origem",
+        "P0001"
+      ],
+      [
+        "com18",
+        "S11",
+        "destino",
+        "P0001"
+      ],
+      [
+        "com18",
+        "S11",
+        "ficha",
+        "P0001"
+      ],
+      [
+        "com18",
+        "S11",
+        "revisao",
+        "P0001"
+      ],
+      [
+        "com18",
+        "S11",
+        "sinal",
+        "P0001"
+      ],
+      [
+        "com18",
+        "S11",
+        "diferido",
+        "P0001"
+      ],
+      [
+        "com18",
+        "S11",
+        "7 fotografias iguais",
+        "5b88906139a36b3e03caab26fa98a8c1a71645e955589e817592e14acdc8fdd6"
+      ],
+      [
+        "com18",
+        "S12",
+        "socket interrompido pré",
+        "desconhecido"
+      ],
+      [
+        "com18",
+        "S12",
+        "socket interrompido pós",
+        "confirmado"
+      ],
+      [
+        "com18",
+        "S01",
+        "concorrente",
+        "55P03"
+      ],
+      [
+        "com18",
+        "S09",
+        "nova mesa",
+        "2026-12-14 22:53:34.501802+00"
+      ],
+      [
+        "com18",
+        "S01",
+        "repetir",
+        "PT409"
+      ]
+    ],
+    "extra": [
+      [
+        null,
+        "S04",
+        "sessions",
+        5
+      ],
+      [
+        "sem18",
+        "S01",
+        "atestado",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S01",
+        "foto",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S01",
+        "reconhecidos",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S27",
+        "ficha só com histórico",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S15",
+        "versão destino",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S15",
+        "munições: separação e fusão",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S21",
+        "milissegundos",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S26",
+        "fim narrativo durante combate",
+        true
+      ],
+      [
+        "sem18",
+        "S16",
+        "ficha alheia",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S28",
+        "cursor incompleto",
+        "22023"
+      ],
+      [
+        "sem18",
+        "S28",
+        "limite",
+        "22023"
+      ],
+      [
+        "sem18",
+        "S27",
+        "retitular",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S16",
+        "outra mesa real",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S16",
+        "destino de outra sala",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S27",
+        "exclusão vazia",
+        "23503"
+      ],
+      [
+        "com18",
+        "S01",
+        "atestado",
+        "42501"
+      ],
+      [
+        "com18",
+        "S01",
+        "foto",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S01",
+        "reconhecidos",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S27",
+        "ficha só com histórico",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S15",
+        "versão destino",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S15",
+        "munições: separação e fusão",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S21",
+        "milissegundos",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S26",
+        "fim narrativo durante combate",
+        true
+      ],
+      [
+        "com18",
+        "S16",
+        "ficha alheia",
+        "42501"
+      ],
+      [
+        "com18",
+        "S28",
+        "cursor incompleto",
+        "22023"
+      ],
+      [
+        "com18",
+        "S28",
+        "limite",
+        "22023"
+      ],
+      [
+        "com18",
+        "S27",
+        "retitular",
+        "42501"
+      ],
+      [
+        "com18",
+        "S16",
+        "outra mesa real",
+        "42501"
+      ],
+      [
+        "com18",
+        "S16",
+        "destino de outra sala",
+        "42501"
+      ],
+      [
+        "com18",
+        "S27",
+        "exclusão vazia",
+        "23503"
+      ]
+    ],
+    "smoke": [
+      [
+        null,
+        "S04",
+        "sessions",
+        5
+      ],
+      [
+        "sem18",
+        "S01",
+        "atestado",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S01",
+        "foto",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S01",
+        "reconhecidos",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S25",
+        "recarga",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S25",
+        "reserva de reação",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S25",
+        "instância",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip parcial",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip melee",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip ammo",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip med",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip mod",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip loaded",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip single",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip tonic",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip completo",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S13",
+        "roundtrip semCarga",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S01",
+        "atestado",
+        "42501"
+      ],
+      [
+        "com18",
+        "S01",
+        "foto",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S01",
+        "reconhecidos",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S25",
+        "recarga",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S25",
+        "reserva de reação",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S25",
+        "instância",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip parcial",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip melee",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip ammo",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip med",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip mod",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip loaded",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip single",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip tonic",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip completo",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S13",
+        "roundtrip semCarga",
+        "ver roteiro"
+      ]
+    ],
+    "legacy": [
+      [
+        null,
+        "S04",
+        "sessions",
+        5
+      ],
+      [
+        "sem18",
+        "S01",
+        "atestado",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S01",
+        "foto",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S01",
+        "reconhecidos",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S21",
+        "1.4.8 UPDATE",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S21",
+        "id alterado",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S21",
+        "legado",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S21",
+        "1.4.10 snapshot",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S20",
+        "1.4.9 CAS anterior",
+        0
+      ],
+      [
+        "sem18",
+        "S21",
+        "INSERT",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S21",
+        "UPSERT",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S20",
+        "1.4.10 CAS atual",
+        true
+      ],
+      [
+        "sem18",
+        "S25",
+        "aguarda entrega",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S21",
+        "recibo antigo",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S23",
+        "entrega repetida",
+        true
+      ],
+      [
+        "sem18",
+        "S23",
+        "RPC buy",
+        "55000"
+      ],
+      [
+        "sem18",
+        "S23",
+        "RPC retirar",
+        "55000"
+      ],
+      [
+        "sem18",
+        "S23",
+        "RPC oferta",
+        "55000"
+      ],
+      [
+        "sem18",
+        "S23",
+        "RPC consumo",
+        "55000"
+      ],
+      [
+        "sem18",
+        "S23",
+        "RPC reconhecer",
+        "55000"
+      ],
+      [
+        "sem18",
+        "S23",
+        "RPC fabricar",
+        "55000"
+      ],
+      [
+        "sem18",
+        "S23",
+        "compra local",
+        {
+          "protegida": true,
+          "aceito": false
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "fabricação local",
+        {
+          "protegida": true,
+          "aceito": false
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "consumo local",
+        {
+          "protegida": true,
+          "aceito": false
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "atributo local",
+        {
+          "protegida": true,
+          "aceito": false
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "localização pessoal",
+        {
+          "protegida": true,
+          "aceito": false
+        }
+      ],
+      [
+        "sem18",
+        "S30",
+        "não provisionada",
+        "55000"
+      ],
+      [
+        "sem18",
+        "S23",
+        "compra local",
+        {
+          "protegida": false,
+          "aceito": true
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "fabricação local",
+        {
+          "protegida": false,
+          "aceito": true
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "consumo local",
+        {
+          "protegida": false,
+          "aceito": true
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "atributo local",
+        {
+          "protegida": false,
+          "aceito": true
+        }
+      ],
+      [
+        "sem18",
+        "S23",
+        "localização pessoal",
+        {
+          "protegida": false,
+          "aceito": true
+        }
+      ],
+      [
+        "sem18",
+        "S20",
+        "avulsa",
+        true
+      ],
+      [
+        "com18",
+        "S01",
+        "atestado",
+        "42501"
+      ],
+      [
+        "com18",
+        "S01",
+        "foto",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S01",
+        "reconhecidos",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S25",
+        "oferta vigente",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S21",
+        "aceite antigo",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S21",
+        "1.4.8 UPDATE",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S21",
+        "id alterado",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S21",
+        "legado",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S21",
+        "1.4.10 snapshot",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S20",
+        "1.4.9 CAS anterior",
+        0
+      ],
+      [
+        "com18",
+        "S21",
+        "INSERT",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S21",
+        "UPSERT",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S20",
+        "1.4.10 CAS atual",
+        true
+      ],
+      [
+        "com18",
+        "S25",
+        "aguarda entrega",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S21",
+        "recibo antigo",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S23",
+        "entrega repetida",
+        true
+      ],
+      [
+        "com18",
+        "S23",
+        "compra, retirar, repor, consumo, aceite",
+        true
+      ],
+      [
+        "com18",
+        "S23",
+        "melhoria e fabricação iniciada",
+        true
+      ],
+      [
+        "com18",
+        "S23",
+        "fabricação final",
+        "sucesso"
+      ],
+      [
+        "com18",
+        "S30",
+        "não provisionada",
+        "55000"
+      ],
+      [
+        "com18",
+        "S23",
+        "reconhecimento controle",
+        true
+      ],
+      [
+        "com18",
+        "S20",
+        "avulsa",
+        true
+      ]
+    ],
+    "rt": [
+      [
+        null,
+        "S04",
+        "sessions",
+        5
+      ],
+      [
+        "sem18",
+        "S01",
+        "atestado",
+        "42501"
+      ],
+      [
+        "sem18",
+        "S01",
+        "foto",
+        "PT409"
+      ],
+      [
+        "sem18",
+        "S01",
+        "reconhecidos",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S19",
+        "rt",
+        "ver roteiro"
+      ],
+      [
+        "sem18",
+        "S18",
+        "rt",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S01",
+        "atestado",
+        "42501"
+      ],
+      [
+        "com18",
+        "S01",
+        "foto",
+        "PT409"
+      ],
+      [
+        "com18",
+        "S01",
+        "reconhecidos",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S19",
+        "rt",
+        "ver roteiro"
+      ],
+      [
+        "com18",
+        "S18",
+        "rt",
+        "ver roteiro"
+      ]
+    ],
+    "flow3-results": [
+      [
+        "PG",
+        "S10",
+        "outro titular",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "S10",
+        "mesmo UUID outros termos",
+        "PT409 OPERACAO_INCOMPATIVEL"
+      ],
+      [
+        "PG",
+        "S21",
+        "foto antiga",
+        "PT409 Inventário omite equipamento ativo. Releia a ficha."
+      ],
+      [
+        "PG",
+        "S23",
+        "compra e desconto único",
+        "ver roteiro"
+      ],
+      [
+        "PG",
+        "S10",
+        "reuso autorização",
+        "PT409 INTENCAO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "S23",
+        "alquimia",
+        "ver roteiro"
+      ],
+      [
+        "PG",
+        "S23",
+        "consumo e melhoria",
+        "ver roteiro"
+      ],
+      [
+        "PG",
+        "S23",
+        "saldo insuficiente",
+        "PT409 SALDO_INSUFICIENTE"
+      ],
+      [
+        "PG",
+        "S23",
+        "preço fornecido",
+        "22023 COMPRA_INVALIDA"
+      ],
+      [
+        "PG",
+        "S23",
+        "modelo inexistente",
+        "55000 PRECO_OU_MODELO_INDEFINIDO"
+      ],
+      [
+        "PG",
+        "S23",
+        "atributo de identidade",
+        "22023 ATRIBUTO_INVALIDO"
+      ],
+      [
+        "PG",
+        "S25",
+        "equipado",
+        "PT409 EQUIPAMENTO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "S15",
+        "quantidade excedente",
+        "PT409 QUANTIDADE_INSUFICIENTE"
+      ],
+      [
+        "PG",
+        "S16",
+        "externo",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "S16",
+        "outro membro",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "S12",
+        "tardio",
+        "PT409 OPERACAO_INCOMPATIVEL"
+      ],
+      [
+        "PG",
+        "S23",
+        "retirada e reposição",
+        true
+      ],
+      [
+        "PG",
+        "S21",
+        "dupla oferta",
+        "PT409 OFERTA_VIGENTE"
+      ],
+      [
+        "PG",
+        "S21",
+        "reserva de oferta",
+        "PT409 OFERTA_VIGENTE"
+      ],
+      [
+        "PG",
+        "S21",
+        "cancelada",
+        "PT409 INTENCAO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "S21",
+        "oferta velha",
+        "PT409 ESTADO_DESATUALIZADO"
+      ],
+      [
+        "PG",
+        "S23",
+        "aceite sem compra e divisão conservativa",
+        true
+      ],
+      [
+        "PG",
+        "S14",
+        "consumo sob custódia coletiva",
+        "PT409 CUSTODIA_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "S13/S14",
+        "ida e volta exata com melhoria",
+        true
+      ],
+      [
+        "PG",
+        "S08",
+        "reposição de consumido",
+        "PT409 EQUIPAMENTO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "S21",
+        "saldo forjado",
+        "PT409 ECONOMIA_SEM_COMANDO"
+      ],
+      [
+        "PG",
+        "S21",
+        "desconto reaberto",
+        "PT409 ECONOMIA_SEM_COMANDO"
+      ],
+      [
+        "PG",
+        "S21",
+        "foto id",
+        "PT409 Equipamento requer aquisição, entrega ou conciliação de origem"
+      ],
+      [
+        "PG",
+        "S21",
+        "foto attrs",
+        "PT409 Equipamento diverge do estado reconhecido"
+      ],
+      [
+        "PG",
+        "S21",
+        "foto qty",
+        "PT409 Equipamento diverge do estado reconhecido"
+      ],
+      [
+        "PG",
+        "S21",
+        "foto ammoCurrent",
+        "PT409 Equipamento diverge do estado reconhecido"
+      ],
+      [
+        "PG",
+        "S17",
+        "autoaprovação",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "S23",
+        "recompensa confirmada uma vez",
+        801.15
+      ],
+      [
+        "PG",
+        "S30",
+        "proteção na pausa",
+        "PT409 Inventário omite equipamento ativo. Releia a ficha."
+      ],
+      [
+        "PG",
+        "S30",
+        "pausa com compra e retomada",
+        true
+      ],
+      [
+        "PG",
+        "S25",
+        "entrega pendente false",
+        "PT409 EQUIPAMENTO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "S21",
+        "recibo velho false",
+        "PT409 Identidade indisponível"
+      ],
+      [
+        "PG",
+        "S23",
+        "entrega única COM18=false",
+        true
+      ],
+      [
+        "PG",
+        "S25",
+        "entrega pendente true",
+        "PT409 EQUIPAMENTO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "S21",
+        "recibo velho true",
+        "PT409 Identidade indisponível"
+      ],
+      [
+        "PG",
+        "S23",
+        "entrega única COM18=true",
+        true
+      ],
+      [
+        "PG",
+        "S30",
+        "regime aderido",
+        "55000 USAR_COM21"
+      ],
+      [
+        "PG",
+        "S21",
+        "cancelamento COM18",
+        "PT409 Oferta indisponível"
+      ],
+      [
+        "PG",
+        "S25",
+        "reserva com nulos COM18",
+        "PT409 EQUIPAMENTO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "S23",
+        "COM18 compra retirada reposição consumo oferta melhoria fabricação",
+        "sucesso"
+      ],
+      [
+        "PG",
+        "S11",
+        "rollback com13_integridade.equipamentos",
+        "P0001 interrupcao_a2"
+      ],
+      [
+        "PG",
+        "S11",
+        "rollback com13_integridade.movimentos_equipamento",
+        "P0001 interrupcao_a2"
+      ],
+      [
+        "PG",
+        "S11",
+        "rollback public.mesa_combate_sinais",
+        "P0001 interrupcao_a2"
+      ],
+      [
+        "PG",
+        "S11",
+        "rollback public.fichas",
+        "P0001 interrupcao_a2"
+      ],
+      [
+        "PG",
+        "S11",
+        "quatro comparações integrais após abortos",
+        true
+      ],
+      [
+        "PG",
+        "S19",
+        "sinal agrupado e releitura RLS",
+        "ver roteiro"
+      ],
+      [
+        "PG",
+        "S22",
+        "salvar x comprar",
+        "PT409 OCUPADO"
+      ],
+      [
+        "PG",
+        "S21",
+        "versão antiga após salvar",
+        "PT409 ESTADO_DESATUALIZADO"
+      ],
+      [
+        "PG",
+        "S22",
+        "autoridade x compra",
+        "PT409 OCUPADO"
+      ],
+      [
+        "PG",
+        "S22",
+        "vínculo x consumo",
+        "PT409 OCUPADO"
+      ],
+      [
+        "PG",
+        "S22",
+        "retirada x modificação",
+        "PT409 OCUPADO"
+      ],
+      [
+        "PG",
+        "S22",
+        "modificação x oferta",
+        "PT409 OCUPADO"
+      ],
+      [
+        "PG",
+        "S22",
+        "fabricação x transferência",
+        "PT409 OCUPADO"
+      ],
+      [
+        "PG",
+        "S22",
+        "última unidade x depósito",
+        "PT409 OCUPADO"
+      ],
+      [
+        "PG",
+        "S08",
+        "depósito após consumo",
+        "PT409 EQUIPAMENTO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "S21",
+        "aprovação após mudança da ficha",
+        "PT409 ESTADO_DESATUALIZADO"
+      ],
+      [
+        "PG",
+        "S17",
+        "ex-Xerife",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "S17",
+        "removido",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "S17",
+        "removido recibo",
+        "42501 Mesa indisponível"
+      ],
+      [
+        "PG",
+        "S25",
+        "combate",
+        "PT409 COMBATE_ATIVO"
+      ],
+      [
+        "PG",
+        "S22",
+        "adesão x compra",
+        "PT409 OCUPADO"
+      ],
+      [
+        "PG",
+        "S30",
+        "adesão posterior",
+        "55000 USAR_COM21"
+      ],
+      [
+        "PG",
+        "S30",
+        "sem controle true",
+        "55000 NAO_PROVISIONADA"
+      ],
+      [
+        "PG",
+        "S30",
+        "sem stash COM18=true",
+        true
+      ],
+      [
+        "PG",
+        "S30",
+        "sem controle false",
+        "55000 NAO_PROVISIONADA"
+      ],
+      [
+        "PG",
+        "S30",
+        "sem stash COM18=false",
+        true
+      ],
+      [
+        "PG",
+        "S30",
+        "avulsa SQL",
+        true
+      ],
+      [
+        "PG",
+        "S23",
+        "teste não comprovado",
+        "22023 RESULTADO_INCOMPATIVEL"
+      ],
+      [
+        "PG",
+        "S23",
+        "ferramentas ausentes",
+        "22023 RESULTADO_INCOMPATIVEL"
+      ],
+      [
+        "PG",
+        "S23",
+        "engenharia emissão única",
+        "ver roteiro"
+      ],
+      [
+        "PG",
+        "S23",
+        "falha",
+        "ver roteiro"
+      ],
+      [
+        "PG",
+        "S23",
+        "falha com opção",
+        "ver roteiro"
+      ],
+      [
+        "PG",
+        "S23",
+        "falha_critica com opção",
+        "ver roteiro"
+      ],
+      [
+        "PG",
+        "S23",
+        "critico_materiais",
+        "ver roteiro"
+      ],
+      [
+        "PG",
+        "S23",
+        "critico_tempo",
+        "ver roteiro"
+      ],
+      [
+        "PG",
+        "S23",
+        "parecer terminal",
+        "PT409 INTENCAO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "S17",
+        "Xerife sobre a própria ficha",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "S23",
+        "preço composto ou X equipamentos_comuns",
+        0.5
+      ],
+      [
+        "PG",
+        "S23",
+        "preço composto ou X componentes_quimicos",
+        1
+      ],
+      [
+        "PG",
+        "S23",
+        "preço composto ou X arcos_e_bestas",
+        0
+      ],
+      [
+        "PG",
+        "S21",
+        "INSERT",
+        "PT409 Equipamento requer aquisição, entrega ou conciliação de origem"
+      ],
+      [
+        "PG",
+        "S21",
+        "UPSERT",
+        "PT409 Equipamento requer aquisição, entrega ou conciliação de origem"
+      ],
+      [
+        "PG",
+        "S27",
+        "desvincular",
+        "PT409 Concilie os equipamentos reconhecidos antes de mudar a ficha de mesa"
+      ],
+      [
+        "PG",
+        "S16",
+        "outra mesa",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "S16",
+        "destino de outra mesa",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "S12",
+        "perda de conexão antes commit",
+        "desconhecido"
+      ],
+      [
+        "PG",
+        "S12",
+        "perda de conexão após commit",
+        "confirmado"
+      ],
+      [
+        "PG",
+        "S12",
+        "timeout na transação",
+        "57014 canceling statement due to statement timeout"
+      ],
+      [
+        "PG",
+        "S12",
+        "retry idêntico após timeout",
+        true
+      ]
+    ],
+    "focus-results": [
+      [
+        "PG",
+        "B2-08",
+        "40 semanas",
+        "PT409 SEMANA_DIVERGENTE"
+      ],
+      [
+        "PG",
+        "B2-08",
+        "dois ganhos",
+        "PT409 SEMANA_DIVERGENTE"
+      ],
+      [
+        "PG",
+        "B2-08",
+        "retreino",
+        true
+      ],
+      [
+        "PG",
+        "B2-07",
+        "fixo inventado",
+        "PT409 BONUS_NAO_CONCILIADO"
+      ],
+      [
+        "PG",
+        "B2-08",
+        "duplicar semana",
+        "PT409 SEMANA_DIVERGENTE"
+      ],
+      [
+        "PG",
+        "B2-09",
+        "parecer próprio",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "B2-08",
+        "repetir semana",
+        "PT409 SEMANA_DIVERGENTE"
+      ],
+      [
+        "PG",
+        "B2-07",
+        "semana única",
+        8
+      ],
+      [
+        "PG",
+        "B2-16",
+        "removido",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "B2-16",
+        "resolvido próprio sem conteúdo",
+        true
+      ],
+      [
+        "PG",
+        "B2-08",
+        "duplicar semana",
+        "PT409 SEMANA_DIVERGENTE"
+      ],
+      [
+        "PG",
+        "B2-09",
+        "parecer próprio",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "B2-08",
+        "repetir semana",
+        "PT409 SEMANA_DIVERGENTE"
+      ],
+      [
+        "PG",
+        "B2-07",
+        "semana única",
+        14
+      ],
+      [
+        "PG",
+        "B2-16",
+        "removido",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "B2-16",
+        "resolvido próprio sem conteúdo",
+        true
+      ],
+      [
+        "PG",
+        "B2-10",
+        "saque sem carga",
+        true
+      ]
+    ],
+    "money-results": [
+      [
+        "PG",
+        "B2-08",
+        "parecer paralelo",
+        "PT409 OCUPADO"
+      ],
+      [
+        "PG",
+        "B2-08",
+        "segunda decisão",
+        "PT409 INTENCAO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "B2-08",
+        "rollback e crédito único",
+        true
+      ]
+    ],
+    "aim-results": [
+      [
+        "PG",
+        "B2-05",
+        "ignorar mira",
+        "PT409 MIRA_DIVERGENTE"
+      ],
+      [
+        "PG",
+        "B2-05",
+        "consume direto",
+        "55000 USE_DISPARO_VINCULADO"
+      ],
+      [
+        "PG",
+        "B2-06",
+        "versão anterior",
+        "PT409 VERSAO_ITEM"
+      ],
+      [
+        "PG",
+        "B2-05",
+        "mira",
+        "ver roteiro"
+      ]
+    ],
+    "loss-results": [
+      [
+        "PG",
+        "B2-05",
+        "ignorar mira",
+        "PT409 MIRA_DIVERGENTE"
+      ],
+      [
+        "PG",
+        "B2-05",
+        "consume direto",
+        "55000 USE_DISPARO_VINCULADO"
+      ],
+      [
+        "PG",
+        "B2-05",
+        "perda de conexão antes commit",
+        "desconhecido"
+      ],
+      [
+        "PG",
+        "B2-05",
+        "perda de conexão após commit",
+        "confirmado"
+      ]
+    ],
+    "reload2-results": [
+      [
+        "PG",
+        "B2-04",
+        "oferta concorrente",
+        "PT409 OCUPADO"
+      ],
+      [
+        "PG",
+        "B2-02",
+        "oferta reservada",
+        "PT409 COMBATE_ATIVO"
+      ],
+      [
+        "PG",
+        "B2-02",
+        "desequipar",
+        "PT409 EQUIPAMENTO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "B2-02",
+        "parcela",
+        2
+      ],
+      [
+        "PG",
+        "B2-02",
+        "parcela",
+        3
+      ]
+    ],
+    "abandon-results": [
+      [
+        "PG",
+        "B2-04",
+        "oferta concorrente",
+        "PT409 OCUPADO"
+      ],
+      [
+        "PG",
+        "B2-02",
+        "oferta reservada",
+        "PT409 COMBATE_ATIVO"
+      ],
+      [
+        "PG",
+        "B2-02",
+        "desequipar",
+        "PT409 EQUIPAMENTO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "B2-03",
+        "retomar abandonada",
+        "PT409 ESTADO_DESATUALIZADO"
+      ],
+      [
+        "PG",
+        "B2-03",
+        "abandono",
+        true
+      ]
+    ],
+    "inc-results": [
+      [
+        "PG",
+        "B2-04",
+        "oferta concorrente",
+        "PT409 OCUPADO"
+      ],
+      [
+        "PG",
+        "B2-02",
+        "oferta reservada",
+        "PT409 COMBATE_ATIVO"
+      ],
+      [
+        "PG",
+        "B2-02",
+        "desequipar",
+        "PT409 EQUIPAMENTO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "B2-03",
+        "incapacidade",
+        "interrompida"
+      ]
+    ],
+    "narr2-results": [
+      [
+        "PG",
+        "B2-04",
+        "próprio",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "B2-04",
+        "parcela excedente",
+        "PT409 PARCELA_DIVERGENTE"
+      ],
+      [
+        "PG",
+        "B2-04",
+        "parcela antiga",
+        "PT409 PARCELA_DIVERGENTE"
+      ],
+      [
+        "PG",
+        "B2-04",
+        "ex-Xerife",
+        "42501 SEM_AUTORIZACAO"
+      ],
+      [
+        "PG",
+        "B2-04",
+        "duas parcelas com troca de autoridade",
+        true
+      ]
+    ],
+    "six-results": [
+      [
+        "PG",
+        "B2-06",
+        "sem carga",
+        "PT409 ACAO_INCOMPATIVEL"
+      ],
+      [
+        "PG",
+        "B2-01",
+        "recarga fora de combate 6B false",
+        true
+      ],
+      [
+        "PG",
+        "B2-06",
+        "RPC de disparo pessoal com 6B",
+        "PT409 ACAO_INCOMPATIVEL"
+      ],
+      [
+        "PG",
+        "B2-01",
+        "recarga fora de combate 6B true",
+        true
+      ]
+    ],
+    "rider3-results": [
+      [
+        "PG",
+        "B2-11",
+        "segunda sela",
+        "PT409 CONCILIE_MONTARIA"
+      ],
+      [
+        "PG",
+        "B2-13",
+        "duas unidades e atributos",
+        true
+      ],
+      [
+        "PG",
+        "B2-12",
+        "alforge acima do limite",
+        "PT409 CAPACIDADE_INSUFICIENTE"
+      ],
+      [
+        "PG",
+        "B2-11",
+        "ocupado",
+        "PT409 CONCILIE_MONTARIA"
+      ],
+      [
+        "PG",
+        "B2-12",
+        "mochila acima do limite",
+        "PT409 CAPACIDADE_INSUFICIENTE"
+      ],
+      [
+        "PG",
+        "B2-11",
+        "versão inválida",
+        "PT409 VERSAO_ITEM"
+      ],
+      [
+        "PG",
+        "B2-11",
+        "troca após interrupção",
+        true
+      ]
+    ],
+    "scope2-results": [
+      [
+        "PG",
+        "B2-14",
+        "depositar acessório",
+        "PT409 EQUIPAMENTO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "B2-14",
+        "depositar par",
+        "PT409 EQUIPAMENTO_INDISPONIVEL"
+      ],
+      [
+        "PG",
+        "B2-14",
+        "remoção",
+        "0A000 Remoção ou transferência de luneta instalada está bloqueada"
+      ],
+      [
+        "PG",
+        "B2-14",
+        "vínculo preservado",
+        true
+      ]
+    ],
+    "reverse-results": [
+      [
+        "B2-01",
+        "oferta primeiro, bloqueio",
+        "PT409 OCUPADO"
+      ],
+      [
+        "B2-01",
+        "recarga após oferta",
+        "PT409 EQUIPAMENTO_INDISPONIVEL"
+      ],
+      [
+        "B2-01",
+        "equipar oferecido",
+        "PT409 OFERTA_VIGENTE"
+      ]
+    ]
+  },
+  "sessoes": [
+    {
+      "reconnected": false,
+      "pos": {
+        "joined": true,
+        "extension": true,
+        "events": [
+          [
+            true,
+            10,
+            [
+              "mesa_id",
+              "revisao"
+            ]
+          ]
+        ],
+        "started": true,
+        "anteriores": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "negResult": {
+        "joined": true,
+        "extension": true,
+        "events": [],
+        "started": true
+      },
+      "delta": 1
+    },
+    {
+      "reconnected": true,
+      "pos": {
+        "joined": true,
+        "extension": true,
+        "events": [
+          [
+            true,
+            11,
+            [
+              "mesa_id",
+              "revisao"
+            ]
+          ]
+        ],
+        "started": true
+      },
+      "negResult": {
+        "joined": true,
+        "extension": true,
+        "events": [],
+        "started": true
+      },
+      "delta": 1
+    }
+  ],
+  "ui": {
+    "mutations": 2,
+    "deposit": true,
+    "withdraw": true,
+    "escape": true,
+    "offline": true,
+    "online": true,
+    "bigint": true
+  },
+  "interrupcao": {
+    "lost": true,
+    "mutations": 2,
+    "deposit": true,
+    "withdraw": true,
+    "escape": true,
+    "offline": true,
+    "online": true,
+    "bigint": true
+  },
+  "revogacao": {
+    "lost": true,
+    "mutations": 1,
+    "blockedWithoutProof": true,
+    "archivedAfterRevocation": true
+  },
+  "persistencia": "PASS: entrega salva antes do recibo e saldo persistido [true,null,\"41.75\"] | entrega sem duplicidade | conflito real de inventário preserva remoto | ficha vinculada sem linha confirmada | 55P03 mantém visita e rascunho | PT409 mantém visita e rascunho | ficha vinculada confirmada | saída aguarda debounce da ficha vinculada | upload de retrato | espelho idêntico não grava antes de carregar mapa | editor do Xerife | notas pendentes | notas confirmadas na saída | aguardou cena antes de limpar mapa | saída limpa após gravação | invalidação de contexto",
+  "linhas": 506,
+  "catalogo": {
+    "publicacao": [
+      {
+        "tablename": "eventos_mesa"
+      },
+      {
+        "tablename": "itens_entregues_pendentes"
+      },
+      {
+        "tablename": "mesa_6b_aberto"
+      },
+      {
+        "tablename": "mesa_6b_instancia"
+      },
+      {
+        "tablename": "mesa_combate_sinais"
+      },
+      {
+        "tablename": "mesa_mapa_sinais"
+      },
+      {
+        "tablename": "mesa_token_status"
+      },
+      {
+        "tablename": "mesa_tokens"
+      },
+      {
+        "tablename": "mesas"
+      }
+    ],
+    "privilegios": [
+      {
+        "proname": "entrar_mesa_por_codigo",
+        "concessoes": 2
+      },
+      {
+        "proname": "entrar_na_mesa_por_codigo",
+        "concessoes": 3
+      },
+      {
+        "proname": "handle_new_user",
+        "concessoes": 2
+      },
+      {
+        "proname": "iniciar_nova_sessao_mesa",
+        "concessoes": 3
+      },
+      {
+        "proname": "is_mestre_da_mesa",
+        "concessoes": 3
+      },
+      {
+        "proname": "rls_auto_enable",
+        "concessoes": 2
+      }
+    ],
+    "autorizadas": [
+      "plat02_acesso",
+      "plat02_estado_autor",
+      "plat02_historico",
+      "plat02_inventario",
+      "plat02_ler_stash",
+      "plat02_movimentar",
+      "plat02_pessoal",
+      "plat02_recibo"
+    ]
+  },
+  "gm": {
+    "bloqueio": true,
+    "liberar": true,
+    "profissao": true,
+    "historico": true,
+    "encerrar": true
+  },
+  "controlesAdicionais": {
+    "com21": "Recuperação por UUID, segunda perda, histórico e isolamento verificados",
+    "plat03": [
+      "pending, reverse order, retry, negative results, cache, marker, conflict",
+      "GET and stable POST RPC",
+      "NOWAIT",
+      "unknown write remains blocked"
+    ],
+    "amostrasAntesDeC": {
+      "doisGanhos": 40,
+      "modificador": 1000000,
+      "rendimento": 1000008,
+      "parecerResolvido": "pendente",
+      "improvisada": "CARGA_NAO_RECONHECIDA"
+    }
+  },
+  "fimEnsaiosUTC": "2026-12-14T23:05:12.762Z"
+}
