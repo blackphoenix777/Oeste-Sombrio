@@ -1,0 +1,48 @@
+// Validação documental offline, a partir da raiz do checkout.
+const fs=require('node:fs'),ok=require('node:assert/strict'),crypto=require('node:crypto')
+const dir='database/plat02-stash/14-',e=JSON.parse(fs.readFileSync(dir+'evidencias.json'))
+const hash=s=>crypto.createHash('sha256').update(s).digest('hex')
+const lines=fs.readFileSync(dir+'mapa-migracoes.tsv','utf8').trim().split(/\r?\n/).slice(1)
+ok.equal(e.clean.length,45)
+ok.equal(lines.length,45)
+const history=[]
+for(const [i,m] of e.map.entries()){
+ const stage=e.clean[i],v=m.name.slice(0,14)
+ ok.equal(m.pos,i+1);ok.equal(stage.i,m.pos);ok.equal(stage.exit,0)
+ ok.equal(stage.unit.version,v);ok.equal(stage.unit.name,m.name.slice(15,-4))
+ ok.equal(stage.before.history,hash(JSON.stringify(history)))
+ history.push(stage.unit)
+ ok.equal(stage.after.history,hash(JSON.stringify(history)))
+ ok.equal(stage.after.n,i+1)
+ ok(Object.values(stage.after.adh).every(n=>n===0))
+ if(i)ok.deepEqual(stage.before,e.clean[i-1].after)
+ const line=lines[i].split('\t')
+ ok.equal(line[2],m.name);ok.equal(line[5],m.sha);ok.equal(line[7],m.op||m.sha)
+ ok.equal(line[12],e.compare.units[i].sha);ok.equal(line[13],stage.unit.sha)
+ const src=fs.readFileSync(m.file,'utf8').replaceAll('\r\n','\n')
+ ok.equal(hash(src),m.sha)
+ if(i<39)continue
+ ok(v>e.map[i-1].name.slice(0,14))
+ const buf=Buffer.from(src.replace(/^begin;$/m,'').replace(/^commit;$/m,''))
+ ok.equal(hash(buf),m.op)
+ const add=(b,n,s)=>Buffer.concat([b.subarray(0,n),Buffer.from(s),b.subarray(n)])
+ ok.equal(hash(add(add(buf,m.inverse.beginByte,'begin;'),m.inverse.commitByteAfterBegin,'commit;')),m.sha)
+ for(const rec of [e.guard[i-39],e.register[i-39]]){
+  ok(rec.exit!==0);ok.deepEqual(rec.pre,rec.post);ok.deepEqual(rec.injected,rec.failed)
+ }
+ const [,tx,h]=e.register[i-39].marker.match(/_TX_(\d+)_HIST_(\d+)/)
+ ok.equal(tx,h);ok(e.guard[i-39].found)
+ const fault=e.prefixes.fault[i-39],normal=e.prefixes.clean[i-39]
+ ok.equal(fault.after.catalog,stage.after.catalog);ok.equal(fault.after.history,stage.after.history)
+ ok.equal(normal.stale,i);ok.equal(fault.stale,i)
+ for(const k of ['fault','clean'])ok.deepEqual(e.plans['plan'+k+m.pos][1].pending,[m.name])
+}
+ok.equal(e.map.length,45)
+ok.equal(e.plans.planall[1].pending.length,6)
+ok.deepEqual(e.plans.plancleanend[1].pending,[])
+ok.deepEqual(e.lock.pre,e.lock.post);ok.deepEqual(e.lostBefore.pre,e.lostBefore.post)
+ok.equal(e.security.pub.length,9);ok(!e.security.pub.some(r=>r.tablename==='fichas'))
+ok.equal(e.security.tables.length,22);ok.equal(e.security.rights.length,50)
+ok(e.tests.length===25&&e.tests.every(r=>r.exit===0))
+ok(e.cleanup.inventoryEqual&&e.cleanup.folderAbsent&&!e.cleanup.namedProcesses)
+console.log('45 unidades, 12 reversões, 6 inversas, 25 execuções e limpeza conferidas')
