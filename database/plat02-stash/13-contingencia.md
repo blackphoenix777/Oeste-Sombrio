@@ -1,0 +1,44 @@
+# DEP-04 • Plano de contingência e restauração
+
+**Documento de planejamento da DEP-01.** Nenhuma cópia real foi consultada e nenhuma recuperação foi executada. Os resultados de rollback local da [HIST-02](12-hist02-homologacao-historica.md) não comprovam restauração de dados após commit. A [matriz de passagem](13-gates.md) exige evidência adicional.
+
+## Objetivos para deliberação
+
+| Indicador | Proposta a discutir | Como medir e quando impedir o avanço |
+|---|---|---|
+| RPO operacional | Zero perda de operações confirmadas, recibos, fichas e saldos. Nenhum resultado incerto descartado. | Comparar o último estado consistente, a trilha posterior e a releitura restaurada. Se houver intervalo não coberto, proibir restauração destrutiva. |
+| RTO do serviço | Usar 60 minutos como hipótese de ensaio, não compromisso. O proprietário deve fixar o limite. | Medir da interrupção efetiva até leitura e escrita autorizadas, Auth, Storage e sinais verificados. Cronometrar também decisão e conciliação. |
+| Recuperação do cliente | Medir separadamente por perfil e canal até a primeira janela utilizável com dados e marcadores íntegros. | Não inferir que restaurar o serviço recupera arquivos avulsos, sessão ou perfil. Registrar quem não voltou a operar. |
+| Limite da janela | Aprovar após medições em carga representativa e reserva de tempo para desistir. | Só iniciar outra unidade se restar tempo para executá-la, validar e concluir o caminho de recuperação ensaiado. |
+
+Sem aprovação das metas e sem prova sob as condições escolhidas, manter NO-GO. A integridade exigida não pode ser reduzida por prazo vencido.
+
+## Preparação e prova do backup
+
+1. Em DEP-04 usar primeiro dados e credenciais sintéticos. Qualquer captura real futura exige autorização própria. Registrar versão do PostgreSQL, cliente, CLI, instante em UTC, revisão, posição histórica e relação entre o ponto de captura do banco e os arquivos de Storage. Suspender alterações ou definir um ponto consistente e uma trilha posterior recuperável. Não presumir disponibilidade de recuperação pontual do provedor.
+2. Inventariar esquema e dados necessários, funções e configurações, donos, ACLs, políticas, gatilhos, dependências, índices, sequências, publicações e histórico. Cobrir Auth, vínculos, Storage com objetos e respectivos metadados, mesas, fichas, NPCs, cenas, sinais, equipamentos, reservas, decisões, operações e recibos. Um dump SQL isolado não contém necessariamente os bytes do Storage.
+3. Reutilizar o procedimento protegido descrito na COM-22A para cópias novas e versionadas em C e F com ACL restrita e DPAPI CurrentUser, sem sobrescrever cópias anteriores. Verificar espaço, integridade, hashes, igualdade, leitura e decifração de ambas. Testar restauração em alvo isolado usando o tratamento já corrigido de constraint triggers. Verificar armazenamento separado de material de recuperação e direitos do operador. Duas cópias dependentes do mesmo usuário não demonstram recuperação após perda da identidade Windows ou da máquina.
+4. Antes de distribuir, preservar sob o usuário legítimo arquivos avulsos, rascunhos, configurações, perfil WebView, referências e comprovantes, registro, versão e identificação do instalador. Confirmar fechamento limpo e gravações antes da cópia. Não solicitar senhas, copiar tokens para relatórios nem mesclar perfis entre usuários. A cópia prévia não pode substituir indiscriminadamente o estado atual.
+5. Restaurar em destino descartável identificado, sem integração externa, envio real de mensagens ou replicação para o serviço hospedado. Verificar que os artefatos recuperados correspondem ao mesmo corte. Manter o original imutável. Se o ambiente exigir acesso real, parar e solicitar decisão específica.
+6. Comparar histórico e hashes do estágio, contagens e impressões por relação, incluídas as linhas alteradas depois da captura. Conferir titulares, mapa de permissões, RLS, nove relações, inscrição e sinal positivo pareado com externo, leitura autorizada, login, perfis, objetos de Storage e integridade dos arquivos. Usar somente massa sintética nos testes funcionais. Registrar cobertura de registros lógicos e limites sobre logs e estado físico.
+
+## Decisão por ponto de falha
+
+| Momento | Conduta imediata | Recuperação possível | Impedimento |
+|---|---|---|---|
+| Antes de qualquer commit novo | Suspender o processo e confirmar rollback da transação aberta. Em desconexão, apurar o resultado por leitura consistente antes de qualquer ação. | Confirmar catálogo e histórico do último estado conhecido. Se a linha de base estiver idêntica e nenhum cliente novo tiver escrito, reabrir somente após validação autorizada. | Histórico e catálogo discordantes, operação em voo ou resultado desconhecido. |
+| Após um ou mais commits, antes de tráfego novo | Manter contenção, identificar último prefixo íntegro e confirmar que não houve adesão ou escrita posterior. | Corrigir a causa externa e continuar apenas com a sequência já ensaiada, se o destino for inequívoco. Diante de erro de conteúdo, propor correção versionada. Restaurar só com prova de consistência e autorização. | O rollback da unidade atual não desfaz commits anteriores. Não editar migração confirmada nem inserir histórico manualmente. |
+| Após retomar tráfego, mesmo sem ativação | Preservar as duas imagens, delimitar o primeiro vetor RET-01 e salvar diferenças de fichas, NPCs, cenas e economia. | Preferir correção progressiva que aceite os formatos válidos já gravados. Se necessário reconstruir em paralelo e conciliar mudanças legítimas. | Um único documento incompatível impede retorno cego ao formato anterior. |
+| Após distribuição | Interromper expansão e avaliar suspensão controlada da oferta. Identificar formatos escritos, processos ativos e instalações que já atualizaram. | Suporte por canal e usuário, verificação de pacote, versão realmente instalada e perfil. Priorizar cliente corrigido compatível. Eventual reinstalação só por instalador verificado e após prova de compatibilidade. | Não promover downgrade, sobrepor NSIS a MSI, retirar marcador ou restaurar perfil velho sobre dados novos. |
+| Após provisionamento ou movimentação | Interromper novas ações, bloquear pelo Xerife ou pausar administrativamente conforme autoridade. Conter também escritas pessoais afetadas, que podem continuar em pausa. | Preservar linha de controle, revisões e custódia. Reconciliar cada alteração e validar o estoque antes de retomar bloqueado. | Não remover a FK, a linha de controle, os gatilhos, a prova de origem ou registros de intenção. Não confundir bloqueio com reversão. |
+
+As dimensões de distribuição e ativação são cumulativas. Se ambas ocorreram, aplicar as duas linhas. Um executável anterior não desfaz mudança de formato, movimentação ou registro de migração.
+
+## Reconciliação posterior ao ponto de captura
+
+- Preservar o estado afetado, último histórico confirmado, instante e evidências de falha. Comparar um clone recuperado com o estado mais recente sob contenção. Classificar separadamente alterações da implantação, dados legítimos posteriores, efeitos sintéticos e resultados incertos.
+- Correlacionar operação, mesa, autor e UUID, pedido original, recibo, eventuais desfechos e versões. Não reexecutar compras, fabricação, pagamento, transferência ou rolagem para reconstituir um resultado. Referências desconhecidas precisam de prova ou encerramento legítimo. Restaurar um estado que esqueça recibos pode reabrir a possibilidade de duplicação.
+- Por item, conferir origem, identidade, linhagem de divisão e fusão, quantidades, localização exclusiva, acessórios, reservas, capacidade e estado. Somar pessoal e coletivo e explicar cada diferença por criação, consumo ou baixa autorizada. Conferir saldo decimal, períodos, frações, semanas e pagamentos únicos. Para perícias, preservar vetor, selo e rascunhos em conjunto.
+- Se a trilha não cobrir todas as mudanças, manter a cópia afetada protegida e serviço contido. Criar proposta específica para os dados divergentes. Não adivinhar saldos, mesclar por horário apenas, emitir itens substitutos ou apagar duplicatas sem investigação.
+- Preferir correção progressiva quando o estado for confiável e existirem novos formatos ou operações confirmadas. Considerar restauração somente diante de dano que não se possa corrigir com segurança, com ponto íntegro, recuperação isolada ensaiada, cobertura posterior aceita, plano para clientes já distribuídos e autorização expressa. Antes de redirecionar tráfego, repetir os controles essenciais da DEP-02 e a reabertura do cliente da DEP-03.
+- Encerrar com linha do tempo, hashes, tempos realizados, perdas apuradas, pendências, responsável pela retomada e limpeza exclusivamente do ambiente de teste. Não republicar fichas no Realtime nem relaxar F1/F2, RLS ou privilégios para obter continuidade.
