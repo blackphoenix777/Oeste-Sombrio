@@ -1,0 +1,91 @@
+const k='pericia-profissao'
+const double=k=>({[k+'-d12']:true,[k+'-d12-2']:true,[k+'-ret01']:U()})
+const faces=async(d,key=k)=>(await one('select com13_integridade.ret01_faces($1,$2) v',[d,key])).v
+const all=[[],[4],[6],[8],[10],[12],[4,12],[6,12],[8,12],[10,12],[12,12]]
+for(const [level,pool] of all.entries()){
+ await setup()
+ const add=level===10?double(k):Object.fromEntries(pool.map(n=>[k+'-d'+n,true]))
+ await patch({...await sheet(),...add})
+ ok.deepEqual(await faces(await sheet())||[],pool)
+ const op=await cmd('profissao',{semana:1})
+ const a=await params('decidir',{intencao:op.op,resultado:'autorizado',motivo:'RET',bonusConferidos:[]},'gm')
+ const r=await exec('gm',a),t=r.teste
+ ok.deepEqual(t.rolagens.map(v=>v.lados),level?pool:[4])
+ ok.equal(t.total,8+Math.max(...t.rolagens.map(v=>v.total))-(level?0:2))
+ ok.equal(r.rendimento,t.total)
+ const saved=await sheet()
+ ok.equal(+saved.dinheiro,800+t.total)
+ ok.equal(+saved.downtimeDays,0.5)
+ ok.equal(+saved.downtimeWeeks,1)
+ ok.deepEqual(await exec('gm',a),{...r,repetido:true})
+ await no('RET-T04','semana repetida '+level,()=>cmd('profissao',{semana:1}))
+ ok.deepEqual(await sheet(),saved)
+ ev('RET-T04','nível '+level,{pool,roll:t.rolagens.map(r=>r.total),total:t.total,replay:true})
+}
+for(const mode of ['tradicional','6B','pausa','sem adesão','COM18']){
+ await setup(mode==='COM18',mode!=='sem adesão')
+ if(mode==='6B')await q("insert into com13_integridade.mesas_6b_ativo(mesa_id) values($1)",[m])
+ const pause=v=>q('select com13_integridade.plat02_disponibilidade($1,$2,$3,(select versao_acesso from com13_integridade.stash_controle where mesa=$1),false,true)',[m,v,U()])
+ if(mode==='pausa')await pause(false)
+ const old={...await sheet(),[k+'-d12']:true},now={...old,...double(k)}
+ await patch(old)
+ ok.deepEqual(await faces(await sheet()),[12])
+ await patch(now)
+ for(const [caseName,d] of Object.entries({antigo:old,semSelo:{...old,[k+'-d12-2']:false},orfao:{...now,[k+'-d12']:false},extra:{...now,[k+'-d4']:true},escalar:{...now,[k]:'d12'},troca:{...now,...double(k)}})){
+  await no('RET-T06',mode+' '+caseName,()=>patch(d),/RET01/)
+  ok.deepEqual(await sheet(),now)
+ }
+ await patch({...now,nota:'livre'})
+ ok.deepEqual(await faces(await sheet()),[12,12]);ev('RET-T08',mode+' preservado')
+}
+await setup()
+const base={...await sheet(),[k+'-d12']:true,[k+'-d10']:true,'pericia-blefe-d4':true}
+await patch(base)
+const ten={...base,...double(k),[k+'-d10']:false,'pericia-blefe-d4':false,downtimeWeeks:1}
+await no('RET-T06','sem origem',()=>patch({...ten,'pericia-blefe-d4':true}),/SEMANA_DIVERGENTE/)
+ok.deepEqual(await sheet(),base)
+await y.query('begin')
+try{
+ await claims('p',y)
+ await y.query('update fichas set dados=$2 where id=$1',[f.p,ten])
+ const contender=patch({...base,nota:'antiga'}).then(()=>null,e=>e.code)
+ let waiting=false
+ for(let i=0;i<60&&!waiting;i++)waiting=(await one("select pg_backend_pid()=any(pg_blocking_pids($1)) v from pg_sleep(0.005)",[x.processID],y)).v
+ await y.query('commit')
+ const code=await contender
+ ok(waiting);ok.equal(code,'PT409');ok.deepEqual(await sheet(),ten)
+ ev('RET-T07','duas conexões',{waiting,code})
+ const back={...base,[k+'-d12-2']:false,[k+'-ret01']:ten[k+'-ret01'],downtimeWeeks:2}
+ await patch(back)
+ await no('RET-T07','reuso do selo anterior',()=>patch({...ten,downtimeWeeks:3}),/RET01/)
+ ok.deepEqual(await sheet(),back)
+ await patch({...ten,downtimeWeeks:3,[k+'-ret01']:U()})
+ ok.deepEqual(await faces(await sheet()),[12,12])
+}finally{await y.query('rollback')}
+const d={...ten,defesa:6,hasPerformedInitialReload:true,inventoryItems:[{qty:5}],...double('pericia-atletismo')}
+ok.equal((await one("select com13_integridade.defesa_jogador($1) v",[d])).v,6)
+ok.equal((await one("select com13_integridade.defesa_jogador($1) v",[{...d,'pericia-atletismo-d12-2':false,defesa:1}])).v,1)
+ev('RET-T05','defesa para 5 itens com um e dois dados',[1,6])
+for(const job of ['profissao','engenharia']){
+ await setup(true)
+ await patch({...await sheet(),...double('pericia-'+job)})
+ const work=async(u,t,d)=>rpc(u,'operar_oficio_mesa',m,f.p,U(),t,(await sheet()).revisaoDinheiro||0,d)
+ const rule=await work('gm','parametrizar',{motivo:'lab',pericia:job,lista:buy.lista,modelo:buy.modelo,dificuldade:4,ferramentas:'lab'})
+ ok.deepEqual(rule.dados,[12,12])
+ const proc=await work('p',job==='profissao'?'trabalhar':'fabricar',{regra:rule.op})
+ await work('gm','avancar_tempo',{dias:7,dia:0,motivo:'laboratório'})
+ let fin=await work('p','concluir',{processo:proc.op})
+ ok.deepEqual(fin.teste.rolagens.map(v=>v.lados),[12,12])
+ ev('RET-T05','COM18 '+job,{pool:rule.dados,roll:fin.teste.rolagens.map(r=>r.total)})
+}
+await setup(false,false)
+for(const [col,id] of [['npcs_mesa','mesaNpcId'],['cena_ativa','instanceId']]){
+ const old={[id]:U(),data:{'combate-corpo-a-corpo-d12':true}}
+ const now={...old,data:double('combate-corpo-a-corpo')}
+ // A base sintética não concede UPDATE de mesas. Isolar a guarda sem modificar ACL.
+ const put=async data=>(await one('update mesas set '+col+'=$2 where id=$1 returning id v',[m,JSON.stringify([data])])).v
+ ok.equal(await put(now),m)
+ await no('RET-T08','guarda estrutural de '+col,()=>put(old),/RET01/)
+ ok.deepEqual((await one('select '+col+' v from mesas where id=$1',[m])).v,[now])
+}
+return checks}

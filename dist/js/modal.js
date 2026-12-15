@@ -3,7 +3,7 @@
  */
 import { OS } from "./app.js";
 import { sheetMeleeSelection, sheetUsesMeleeSelection, snapshotPreview } from "./meleeEffort.js";
-import { getMisticismoLevel, calculateRemMax, levelToDice, diceToLevel } from "./rules/index.js";
+import { getMisticismoLevel, calculateRemMax } from "./rules/index.js";
 
 var modalEventsBound = false;
 
@@ -1329,12 +1329,41 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback, v
     addGroup("Perícias de Combate", OS.COMBAT_SKILLS, "combat");
   };
 
+  function skillTarget(id, type, points, leveling) {
+    const key = (type === "combat" ? "combate-" : "pericia-") + id;
+    const base = leveling ? OS.getSkillLevelByKey(key) :
+      Number(OS._initialSkillsSelected.some(s => s.id === id && s.type === type));
+    return { key, level: base + points };
+  }
+
+  function applySkillPlan(leveling) {
+    const plan = [];
+    for (const [skills, type] of [[OS.SKILLS, "pericia"], [OS.COMBAT_SKILLS, "combat"]]) {
+      for (const {id} of skills) {
+        const points = OS._skillPointsState.skillAllocations[id + "_" + type] || 0;
+        if (leveling && !points) continue;
+        const {key, level} = skillTarget(id, type, points, leveling);
+        if (!OS.canSetSkillLevel(key, level)) {
+          OS.showToast?.("Revise a distribuição de pontos e os dados da perícia.", "error");
+          return false;
+        }
+        plan.push({key, level});
+      }
+    }
+    for (const {key, level} of plan) OS.writeSkillLevel(key, level);
+    return true;
+  }
+
   OS.adjustSkillPoints = function (skillId, type, delta) {
     var key = skillId + "_" + type;
     var current = OS._skillPointsState.skillAllocations[key] || 0;
     var newValue = current + delta;
     
     if (newValue < 0) return;
+    if (delta > 0 && skillTarget(skillId, type, newValue, OS._skillPointsState.mode === "levelup").level > 10) {
+      OS.showToast?.("A perícia já atingiu o nível 10.", "error");
+      return;
+    }
     
     if (OS._skillPointsState.mode === "levelup") {
       var totalUsedAll = OS.getGeneralPointsUsed() + OS.getCombatPointsUsed();
@@ -1423,34 +1452,7 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback, v
         return;
       }
 
-      function applyLevelUpGroup(skills, type, prefix) {
-        skills.forEach(function (skill) {
-          var points = OS._skillPointsState.skillAllocations[skill.id + "_" + type] || 0;
-          if (points <= 0) return;
-
-          var currentDice = [];
-          ["d4", "d6", "d8", "d10", "d12"].forEach(function (die) {
-            var cb = OS.$(prefix + skill.id + "-" + die);
-            if (cb && cb.checked) currentDice.push(die);
-          });
-          var baseLevel = diceToLevel(currentDice);
-          var effectiveLevel = baseLevel + points;
-
-          ["d4", "d6", "d8", "d10", "d12"].forEach(function (die) {
-            var cb = OS.$(prefix + skill.id + "-" + die);
-            if (cb) cb.checked = false;
-          });
-
-          var newDice = levelToDice(effectiveLevel);
-          newDice.forEach(function (die) {
-            var cb = OS.$(prefix + skill.id + "-" + die);
-            if (cb) cb.checked = true;
-          });
-        });
-      }
-
-      applyLevelUpGroup(OS.SKILLS, "pericia", "pericia-");
-      applyLevelUpGroup(OS.COMBAT_SKILLS, "combat", "combate-");
+      if (!applySkillPlan(true)) return;
 
       var nivelEl = OS.$("nivel");
       if (nivelEl && OS._skillPointsState.targetLevel) {
@@ -1470,74 +1472,7 @@ OS.openXerife6BCreatureAttackModal = function (entity, atk, onConfirmCallback, v
       return;
     }
     
-    // Limpar todos os checkboxes de perícia primeiro
-    OS.SKILLS.forEach(function (skill) {
-      ["d4", "d6", "d8", "d10", "d12"].forEach(function (die) {
-        var cb = OS.$("pericia-" + skill.id + "-" + die);
-        if (cb) cb.checked = false;
-      });
-    });
-    OS.COMBAT_SKILLS.forEach(function (skill) {
-      ["d4", "d6", "d8", "d10", "d12"].forEach(function (die) {
-        var cb = OS.$("combate-" + skill.id + "-" + die);
-        if (cb) cb.checked = false;
-      });
-    });
-    
-    // Aplicar pontos usando levelToDice para cada perícia
-    OS.SKILLS.forEach(function (skill) {
-      var points = OS._skillPointsState.skillAllocations[skill.id + "_pericia"] || 0;
-      var wasInitiallySelected = OS._initialSkillsSelected.some(function(s) {
-        return s.id === skill.id && s.type === "pericia";
-      });
-      
-      var effectiveLevel = points;
-      if (wasInitiallySelected) {
-        effectiveLevel += 1; // Base d4 = nível 1
-      }
-      
-      if (effectiveLevel > 0) {
-        var dice = levelToDice(effectiveLevel);
-        // Contar quantos dados de cada tipo
-        var dieCounts = {};
-        dice.forEach(function(die) {
-          dieCounts[die] = (dieCounts[die] || 0) + 1;
-        });
-        
-        // Marcar checkboxes (para dados duplicados, marcar o mesmo checkbox)
-        Object.keys(dieCounts).forEach(function(die) {
-          var cb = OS.$("pericia-" + skill.id + "-" + die);
-          if (cb) cb.checked = true;
-        });
-      }
-    });
-    
-    OS.COMBAT_SKILLS.forEach(function (skill) {
-      var points = OS._skillPointsState.skillAllocations[skill.id + "_combat"] || 0;
-      var wasInitiallySelected = OS._initialSkillsSelected.some(function(s) {
-        return s.id === skill.id && s.type === "combat";
-      });
-      
-      var effectiveLevel = points;
-      if (wasInitiallySelected) {
-        effectiveLevel += 1; // Base d4 = nível 1
-      }
-      
-      if (effectiveLevel > 0) {
-        var dice = levelToDice(effectiveLevel);
-        // Contar quantos dados de cada tipo
-        var dieCounts = {};
-        dice.forEach(function(die) {
-          dieCounts[die] = (dieCounts[die] || 0) + 1;
-        });
-        
-        // Marcar checkboxes (para dados duplicados, marcar o mesmo checkbox)
-        Object.keys(dieCounts).forEach(function(die) {
-          var cb = OS.$("combate-" + skill.id + "-" + die);
-          if (cb) cb.checked = true;
-        });
-      }
-    });
+    if (!applySkillPlan(false)) return;
     
     if (OS.sync6BAndRemUI) OS.sync6BAndRemUI({ resetSpent: true });
     if (OS.updateStatsFields) OS.updateStatsFields(false);

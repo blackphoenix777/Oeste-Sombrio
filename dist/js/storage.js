@@ -2,6 +2,11 @@
  * Persistência localStorage
  */
 import { OS } from "./app.js";
+import { skillDice, validateSkillWrite } from "./rules/skill-progression.js";
+
+function skillSlots() {
+  return document.querySelectorAll('#ficha input.die-checkbox[id$="-d12-2"]');
+}
 import { observeSave, sheetKey, cacheResult } from "./updateSafety.js";
 
 OS.freeEdit = false;
@@ -557,6 +562,14 @@ OS.collectState = function () {
     } else if (!OS.freeEdit && OS.activeCharacterMesaId) {
       state.mesa_id = OS.activeCharacterMesaId;
     }
+    for (const slot of skillSlots()) {
+      const key = slot.id.slice(0, -6);
+      if (slot.checked && slot.dataset.active !== "true") slot.dataset.seal = crypto.randomUUID();
+      slot.dataset.active = String(slot.checked);
+      if (slot.dataset.seal) state[key + "-ret01"] = slot.dataset.seal;
+      if (slot.dataset.legacy) state[key] = null;
+    }
+    validateSkillWrite(state);
     state.retrato_url = OS.characterPortraitUrl || "";
     OS.activeCharacterState = state;
 
@@ -567,6 +580,7 @@ OS.collectState = function () {
     if (!state || typeof state !== "object") return;
     options = options || {};
 
+    validateSkillWrite(state);
     var allChambersZeroInState = true;
     for (var ci = 0; ci < 6; ci++) {
       var cVal = state["chamber-" + ci];
@@ -634,14 +648,17 @@ OS.collectState = function () {
       }
 
       if (el.type === "checkbox") {
-        if (key in state) {
-          el.checked = !!state[key];
-        } else if (el.classList.contains("die-checkbox")) {
-          var legacyName = (key || "").replace(/-(d4|d6|d8|d10|d12)$/, "");
-          if (legacyName in state && state[legacyName] === el.value) {
-            el.checked = true;
+        if (el.classList.contains("die-checkbox")) {
+          const prefix = key.replace(/-d(?:4|6|8|10|12|12-2)$/, "");
+          if (key.endsWith("-d12-2")) {
+            el.checked = state[key] === true;
+            el.dataset.seal = state[prefix + "-ret01"] || "";
+            el.dataset.active = String(el.checked);
+            el.dataset.legacy = OS.DICE.includes(String(state[prefix] ?? "").trim().toLowerCase()) ? "1" : "";
+          } else {
+            el.checked = skillDice(state, prefix).includes(el.value);
           }
-        }
+        } else if (key in state) el.checked = !!state[key];
       } else if (el.type === "radio") {
         if (el.name in state && el.value === state[el.name]) {
           el.checked = true;
@@ -974,6 +991,7 @@ OS.collectState = function () {
       cacheResult(key, true);
       if (OS.activeCharacterFilename && OS.persistActiveCharacter) {
         observeSave("payload/" + key, OS.persistActiveCharacter()).catch(function (err) {
+          OS.setStatus("Arquivo não salvo. Confira a versão da ficha antes de tentar novamente.", false);
           console.error("character file:", err);
         });
       }
@@ -1004,7 +1022,7 @@ OS.collectState = function () {
       return true;
     } catch (err) {
       cacheResult(key, false);
-      OS.setStatus("Erro ao salvar — armazenamento cheio?", false);
+      OS.setStatus(err.message?.startsWith("Perícia") ? err.message : "Erro ao salvar — confira o armazenamento.", false);
       console.error("localStorage:", err);
       return false;
     }
@@ -1058,6 +1076,11 @@ OS.collectState = function () {
       OS.isBestiaryCustom = false;
     }
     OS.activeCharacterMesaId = null;
+    for (const slot of skillSlots()) {
+      delete slot.dataset.seal;
+      delete slot.dataset.active;
+      delete slot.dataset.legacy;
+    }
 
     OS.getFormElements().forEach(function (el) {
       if (el.type === "checkbox" || el.type === "radio") {

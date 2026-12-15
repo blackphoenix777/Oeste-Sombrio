@@ -1,3 +1,4 @@
+import { skillDice, skillKeys, validateSkillWrite } from "./rules/skill-progression.js";
 import { projectFatigueTransition, cumulativeSheetPenalty, distributeEffective6B } from "./rules/fatigueRules.js";
 import { eligibleDamageIndices, validateDamageChoice, changeSheetWound, consumedSheetIndices } from "./rules/vitalityRules.js";
 /**
@@ -4850,6 +4851,17 @@ async function savePlayerInVisit(stateArg,visit) {
       return false;
     }
   }
+  // As faces de uma perícia são uma unidade de conflito, nunca um OR entre sessões.
+  try {
+    for (const key of skillKeys(baseline, state, remote)) {
+      const vector = data => skillDice(data, key).join() + "/" + (data[key + "-ret01"] || "");
+      if (vector(state) !== vector(baseline) && vector(remote) !== vector(baseline) &&
+          vector(state) !== vector(remote)) throw new Error("Perícia alterada em outra sessão.");
+    }
+  } catch (err) {
+    OS.showMesaToast?.(err.message + " Rascunho mantido.", true);
+    return false;
+  }
   const merged={...remote};
   for (const key of Object.keys(state)) {
     if (OS.stash?.guarded() && OS.stash.protectedField(key))continue;
@@ -4861,6 +4873,8 @@ async function savePlayerInVisit(stateArg,visit) {
     }
     merged[key]=state[key];
   }
+  try { validateSkillWrite(merged, remote); }
+  catch (err) { OS.showMesaToast?.(err.message + " Rascunho mantido.", true); return false; }
   state=merged;
   var query = client
     .from("fichas")
@@ -5111,6 +5125,10 @@ OS.saveCustomNpcToSupabase = async function (stateData, existingId, tipoFicha) {
         .select("*")
         .single();
 
+      if (upd?.error?.code === "PT409") {
+        OS.showMesaToast?.("Conflito na ficha. Confira a versão salva antes de reenviar.", true);
+        return null;
+      }
       if (upd && upd.data) {
         await OS.loadCustomNpcs();
         return upd.data;
@@ -5129,6 +5147,10 @@ OS.saveCustomNpcToSupabase = async function (stateData, existingId, tipoFicha) {
         .select("*")
         .single();
 
+      if (ins?.error?.code === "PT409") {
+        OS.showMesaToast?.("Confira os dados da ficha antes de tentar novamente.", true);
+        return null;
+      }
       if (ins && ins.data) {
         await OS.loadCustomNpcs();
         return ins.data;
@@ -5151,6 +5173,7 @@ OS.saveCustomNpcToSupabase = async function (stateData, existingId, tipoFicha) {
   var idx = localList.findIndex(function (x) {
     return x.id === fallbackId;
   });
+  if (idx >= 0) validateSkillWrite(cleanData, localList[idx].data || {});
   if (idx >= 0) localList[idx] = entry;
   else localList.unshift(entry);
   setCustomNpcsLocalCache(uid, localList);
@@ -6050,12 +6073,7 @@ OS.rollMesaNpc6B = function (mesaNpcId) {
 function getSlotSelectedDieFromData(d, slotCategory) {
   if (!d || typeof d !== "object") return "";
   var slug = String(slotCategory || "corpo_a_corpo").replace(/_/g, "-");
-  var prefix = "combate-" + slug + "-";
-  var diceOrder = ["d12", "d10", "d8", "d6", "d4"];
-  for (var i = 0; i < diceOrder.length; i++) {
-    if (d[prefix + diceOrder[i]]) return diceOrder[i];
-  }
-  return "";
+  return skillDice(d, "combate-" + slug).reverse().join(" + ");
 }
 
 OS.getSceneCreatureAttacks = function (instOrData) {
@@ -6138,18 +6156,12 @@ function executeCreatureAttackRoll(entity, atk, chosenChambers, chamberValues, c
     var skillTotal = 0;
     var skillBreakdown = "";
     if (skillDie) {
-      var sRoll = OS.rollSelectedDiceDetailed
-        ? OS.rollSelectedDiceDetailed([skillDie])
-        : {
-            results: [
-              OS.generateDiceResult
-                ? OS.generateDiceResult(skillDie)
-                : Math.floor(Math.random() * 6) + 1
-            ],
-            details: []
-          };
-      skillTotal = OS.getHighestRoll ? OS.getHighestRoll(sRoll.results) : sRoll.results[0];
-      skillBreakdown = "1" + skillDie + "(" + skillTotal + ")";
+      const pool = skillDie.split(" + ");
+      const sRoll = OS.rollSelectedDiceDetailed
+        ? OS.rollSelectedDiceDetailed(pool)
+        : { results: pool.map(face => OS.generateDiceResult(face)) };
+      skillTotal = Math.max(...sRoll.results);
+      skillBreakdown = pool.map(face => "1" + face).join(" · ") + "(" + skillTotal + ")";
     } else {
       var rawD4 = OS.generateDiceResult
         ? OS.generateDiceResult("d4")
@@ -8198,6 +8210,7 @@ OS.saveMesaNpcsRemote = async function () {
     .update({ npcs_mesa: payload })
     .eq("id", st.mesaId).select("id").maybeSingle();
   if (!res?.data?.id || res.error) {
+    if (res.error?.code === "PT409") OS.showMesaToast?.("Conflito nos dados do NPC. Revise a versão salva.", true);
     console.error("[saveMesaNpcsRemote] Gravação sem confirmação");
     return false;
   }
@@ -9540,7 +9553,10 @@ OS.saveActiveGmEditedSheet = function (stateArg) {
 OS.closeMesaSheetEditor = async function () {
   var editCtx = OS.activeMesaState && OS.activeMesaState.gmEditingSheet;
   if (editCtx && editCtx.mode !== "player-readonly" && !OS.isReadOnlySheet) {
-    await OS.saveActiveGmEditedSheet();
+    if (!(await OS.saveActiveGmEditedSheet())) {
+      OS.showMesaToast?.("Gravação não confirmada. O editor continua aberto.", true);
+      return;
+    }
   }
   OS.activeMesaState.gmEditingSheet = null;
   if (OS.setReadOnlyMode) OS.setReadOnlyMode(false);
@@ -9870,10 +9886,7 @@ OS.renderBestiarioModal = function () {
   var trainedSkills = [];
   if (Array.isArray(OS.SKILLS)) {
     OS.SKILLS.forEach(function (sk) {
-      var dice = [];
-      ["d4", "d6", "d8", "d10", "d12"].forEach(function (die) {
-        if (sd["pericia-" + sk.id + "-" + die]) dice.push(die);
-      });
+      var dice = skillDice(sd, "pericia-" + sk.id);
       if (dice.length) {
         trainedSkills.push(sk.name + " (" + dice.join(", ") + ")");
       }
@@ -9881,10 +9894,7 @@ OS.renderBestiarioModal = function () {
   }
   if (Array.isArray(OS.COMBAT_SKILLS)) {
     OS.COMBAT_SKILLS.forEach(function (sk) {
-      var dice = [];
-      ["d4", "d6", "d8", "d10", "d12"].forEach(function (die) {
-        if (sd["combate-" + sk.id + "-" + die]) dice.push(die);
-      });
+      var dice = skillDice(sd, "combate-" + sk.id);
       if (dice.length) {
         trainedSkills.push(sk.name + " (" + dice.join(", ") + ")");
       }

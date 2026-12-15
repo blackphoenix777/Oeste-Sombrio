@@ -1,0 +1,48 @@
+
+// Cenário sintético derivado de tests/com18-resolucao-pg17.cjs. Sem alteração do gerador de dados.
+const room=U(),map=U(),actor=U(),target=U(),instance=U(),gm=ids.gm,other=ids.b,player=ids.p,op=U()
+{
+const sheet=U()
+const quote = s => "'" + String(s).replaceAll("'", "''") + "'";
+const json = s => quote(JSON.stringify(s))+"::jsonb";
+const qRoom=quote(room), qOp=quote(op);
+const runAs=user=>"set local role authenticated; set local request.jwt.claims="+quote(JSON.stringify({sub:user,role:'authenticated',is_anonymous:false}))+";"
+const admin='reset role;'
+const read=(id=qOp)=>"public.ler_resolucao_ataque("+qRoom+","+id+")";
+const call=req=>"public.resolver_ataque("+qRoom+","+qOp+","+req+")";
+const c="(select combate_ativo from public.mesas where id="+qRoom+")";
+const script=["begin;"];
+const data={tipo_ficha:"jogador",originalChambers:[8,6,4,3,2,1],usedChambers:[],damagedChambers:[],fatigueZeroedChambers:[],
+  iniciativa:"65",defesa:"6",activeConditions:[],activeBuffs:[{tipo_efeito:"buff_geral",nome:"Bônus",flatValue:2}],
+  hasPerformedInitialReload:true,"combate-corpo-a-corpo-d12":true,"combate-corpo-a-corpo-d12-2":true,"combate-corpo-a-corpo-ret01":U(),"combate-arma-curta-d6":true,inventoryItems:[]};
+data.originalChambers.forEach((v,i)=>data["chamber-"+i]=String(v));
+script.push("insert into public.mesas(id,nome,codigo_convite,mestre_id,mapas,mapa_ativo_jogadores_id,cena_ativa) values("+
+  [qRoom,"'COM18'",quote(room.slice(0,6)),quote(gm),json([{id:map,slot:1,nome:"COM18",grid_cols:24}]),quote(map),
+    json([{instanceId:instance,data:{defesa:"18",iniciativa:"4"}}])]+");",
+  "insert into public.membros_mesa(mesa_id,usuario_id,cargo) values("+[qRoom,quote(player),"'jogador'"]+"),("+[qRoom,quote(other),"'jogador'"]+");",
+  "insert into public.fichas(id,mesa_id,usuario_id,nome_personagem,nivel,classe,dados) values("+
+    [quote(sheet),qRoom,quote(player),"'COM18'",4,"'Atirador'",json(data)]+");",
+  "insert into public.mesa_tokens(id,mesa_id,mapa_id,owner_type,owner_ref,owner_user_id,display_name,grid_x,grid_y,iniciativa,visible_to_players) values("+
+    [quote(actor),qRoom,quote(map),"'player'",quote(sheet),quote(player),"'Atacante'",2,2,65,true]+"),("+
+    [quote(target),qRoom,quote(map),"'creature'",quote(instance),"null","'Alvo'",3,2,4,true]+");",
+  admin);
+const startCombat=[runAs(gm),"select public.gerenciar_combate("+qRoom+",'iniciar',null,"+
+    json([{token_id:actor,modo:"ficha",prioridade:1},{token_id:target,modo:"ficha",prioridade:2}])+");",admin,
+  "create temporary table pedido as select "+json({mapa:map,rodada:1,atacante:actor,alvo:target,ficha:sheet,instancia:instance,
+    arma:"__unarmed__",modalidade:"corpo_a_corpo",indices:[0,1],versao6B:0,posicoes:[2,2,3,2],linhaDeVisao:false})+
+    "|| jsonb_build_object('combate',"+c+"->'id','versaoCombate',"+c+"->'versao','versaoAcao',"+c+"#>'{ordem,0,action_state,version}') as p;",
+  "grant select on pedido to authenticated;"];
+script.push("insert into com13_integridade.mesas_6b_ativo(mesa_id) values("+qRoom+");",
+ "insert into com13_integridade.mesas_com18(mesa) values("+qRoom+");",...startCombat,runAs(player))
+try{
+ await x.query(script.join('\n'))
+ const attack=call("(select p from pg_temp.pedido)")
+ await x.query('select '+attack)
+ const r=(await one("select "+read()+"#>'{resultado,pericia}' v")).v
+ console.log(r)
+ ok.equal(r.candidatos.length,2);ok.equal(r.total,Math.max(...r.candidatos.map(i=>i.total)))
+ ok((await one("select ("+attack+"->>'recuperado')::boolean v")).v)
+ ev('RET-T05','COM18 resolução e recuperação',r)
+}finally{await q('rollback')}
+}
+return checks}

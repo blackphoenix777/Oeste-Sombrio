@@ -25,7 +25,6 @@ import {
   cumulativeSheetPenalty,
   getMisticismoLevel,
   calculateRemMax,
-  levelToDice,
   diceToLevel,
   ALLOWED_6B_DIE_TYPES,
   MIN_OWN_6B_DICE,
@@ -3163,21 +3162,9 @@ OS.fatigueZeroedChambers = [];
     if (key.indexOf("pericia-") !== 0 && key.indexOf("combate-") !== 0) {
       key = "pericia-" + key;
     }
-    var lv = Math.max(0, Math.min(10, parseInt(String(newLevel || 0), 10) || 0));
-    var dieTypes = ["d4", "d6", "d8", "d10", "d12"];
-    dieTypes.forEach(function (d) {
-      var cb = OS.$(key + "-" + d);
-      if (cb) cb.checked = false;
-    });
-
-    if (lv > 0) {
-      var dice = levelToDice(lv);
-      dice.forEach(function (d) {
-        var cb = OS.$(key + "-" + d);
-        if (cb) cb.checked = true;
-      });
-    }
-
+    const lv = Number(newLevel);
+    if (!OS.canSetSkillLevel(key, lv)) return false;
+    OS.writeSkillLevel(key, lv);
     if (OS.sync6BAndRemUI) {
       OS.sync6BAndRemUI();
     }
@@ -3226,26 +3213,23 @@ OS.fatigueZeroedChambers = [];
       return false;
     }
 
-    // Cada face tem uma única caixa. Uma combinação repetida (2d12)
-    // perderia um dado antes mesmo de o servidor receber a fotografia.
-    for (const [key, level] of [[src, srcLv - 1], [tgt, tgtLv + 1]]) {
-      const prefix = /^(pericia|combate)-/.test(key) ? key : "pericia-" + key;
-      const dice = levelToDice(level);
-      if (new Set(dice).size !== dice.length ||
-          !dice.every(die => OS.$(prefix + "-" + die))) {
-        if (fb) fb.textContent = "A ficha não consegue registrar os dados desse nível. Retreino cancelado sem alterar perícias ou gastar a semana.";
-        return false;
-      }
+    // Pré-validar as duas linhas, inclusive a presença do segundo controle.
+    const normalize = key => /^(pericia|combate)-/.test(key) ? key : "pericia-" + key;
+    const from = normalize(src), to = normalize(tgt);
+    if (from === to || !OS.canSetSkillLevel(from, srcLv - 1) || !OS.canSetSkillLevel(to, tgtLv + 1)) {
+      if (fb) fb.textContent = "Confira os dados das duas perícias. Nenhuma semana foi gasta.";
+      return false;
     }
-
-    OS.setSkillLevelByKey(src, srcLv - 1);
-    OS.setSkillLevelByKey(tgt, tgtLv + 1);
+    OS.writeSkillLevel(from, srcLv - 1);
+    OS.writeSkillLevel(to, tgtLv + 1);
     OS.addDowntime(1, 0);
+    OS.sync6BAndRemUI?.();
+    OS.updateStatsFields?.(false);
 
     OS.populateRetrainSelects();
     if (fb) {
       fb.textContent =
-        "✓ Retreinamento concluído (1 semana): -1 ponto em " +
+        "Retreino aplicado à ficha (1 semana). Confira o salvamento. −1 ponto em " +
         src.replace(/^(pericia-|combate-)/, "") +
         " (" +
         srcLv +

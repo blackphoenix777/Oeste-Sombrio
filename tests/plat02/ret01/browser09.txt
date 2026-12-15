@@ -1,0 +1,165 @@
+await setup()
+const {root}=require('./pg.cjs'),path=require('node:path'),fs=require('node:fs')
+const url='http://127.0.0.1:56999'
+const browser=await require('playwright-core').chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-background-networking','--disable-sync','--host-resolver-rules=MAP * ~NOTFOUND']})
+try{
+const html=file('dist/index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
+const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1024,height:700}})
+let tag=null,errors=[];page.on('pageerror',e=>errors.push(e.message.slice(0,105)))
+page.setDefaultTimeout(18000)
+await page.route('**/*',async r=>{
+ let u=new URL(r.request().url()),p=u.pathname
+ if(u.origin!==url||p.includes('..')||p.match(/supabase|authSession|main.js/))return r.abort()
+ if(p==='/')return r.fulfill({body:html,contentType:'text/html'})
+ if(!/^\/(js\/[a-zA-Z0-9_\/-]+\.js|[a-zA-Z]+\.css|fonts\/[a-zA-Z0-9_./-]+)$/.test(p))return r.abort()
+ if(tag&&p.endsWith('.js')){
+ let b=require('child_process').execFileSync('git',['show',tag+':dist'+p],{cwd:root})
+ return r.fulfill({body:b,contentType:'text/javascript'})
+ }
+ if(!fs.existsSync(path.join(root,'dist',p)))return r.abort()
+ return r.fulfill({path:path.join(root,'dist',p)})
+})
+const init=async()=>{
+ await page.goto(url+'/?'+(tag||'ret'))
+ await page.evaluate(async()=>{
+ const {OS}=await import('/js/app.js')
+ for(const name of ['config','state','ui','dice','skills','combat','cylinder','storage','characterManager','modal']) await import('/js/'+name+'.js')
+ OS.renderSkills();OS.renderCombat()
+ Object.assign(window,{OS,level:OS.getSkillLevelByKey,set:OS.setSkillLevelByKey,collect:OS.collectState,apply:OS.applyState})
+ })
+}
+await init()
+const skill='pericia-profissao'
+const rounds=await page.evaluate(async k=>{
+ const rules=await import('/js/rules/skill-progression.js'), data=[]
+ for(let n=0;n<=10;n++){
+   set(k,n)
+   const st=collect()
+   await OS.saveCharacterFile('a.json',OS.wrapCharacterPayload(st,'A'))
+   set(k,0)
+   const saved=OS.unwrapCharacterPayload(await OS.loadCharacterFile('a.json'))
+   apply(saved)
+   data.push([n,level(k),rules.skillDice(saved,k),rules.levelToDice(n).sort()])
+ }
+ return data
+},skill)
+for(let [n,l,d,t] of rounds){ok.equal(l,n);ok.deepEqual(d.slice().sort(),t)}
+ev('RET-T01','DOM → arquivo local → DOM',rounds)
+await init()
+const reopen=await page.evaluate(async k=>{
+ apply(OS.unwrapCharacterPayload(await OS.loadCharacterFile('a.json')))
+ const before=level(k)
+ let blocked=false
+ try{await OS.saveCharacterFile('a.json',{data:{[k+'-d12']:true}})}catch(e){blocked=e.message.startsWith('Perícia')}
+ return [before,blocked,level(k)]
+},skill)
+ok.deepEqual(reopen,[10,true,10]);ev('RET-T03','nova página e escrita antiga local',reopen)
+const result=await page.evaluate(async k=>{
+ const from='pericia-blefe', combat='combate-arma-curta'
+ const snap=()=>[level(from),level(k),OS.downtimeWeeks,OS.downtimeDays]
+ const clear=()=>clearTimeout(OS.saveTimer)
+ const data=()=>Object.fromEntries(Object.entries(collect()).filter(([key])=>/^(pericia-(blefe|profissao)-|downtime)/.test(key)&&!key.includes('roll')))
+ set(from,2);set(k,8)
+ OS.$('downtime-weeks').value='0';OS.$('downtime-days').value='0.5'
+ OS.downtimeDays=0.5
+ let path=[[snap(),data()]]
+ for(const pair of [[from,k],[from,k],[k,from]]){
+   if(!OS.retrainSkill(...pair))throw Error('retreino')
+   clear();path.push([snap(),data()])
+ }
+ const before=snap()
+ let rejected=OS.retrainSkill(k,'profissao')
+ const slot=OS.$(k+'-d12-2'),holder=slot.parentElement;slot.remove()
+ let missing=OS.retrainSkill(from,k);holder.prepend(slot)
+ let after=snap()
+ set(k,5);slot.click()
+ const manual=level(k)
+ OS.$(k+'-d6').click()
+ const untouched=level(k)
+ const bad={...collect(),[k+'-d4']:true}
+ let conflict=false
+ try{apply(bad)}catch(e){conflict=e.message.includes('conflito')}
+ const rule=await import('/js/rules/index.js')
+ for(let key of [combat,'pericia-atletismo','pericia-misticismo','pericia-alquimia'])set(key,10)
+ const state=collect()
+ const reaction=rule.inspectPassiveSkillForReaction(state,combat)
+ const pool=OS.getSelectedDice(OS.$(combat+'-d12').closest('.skill-row'))
+ const rolls=OS.rollSelectedDiceDetailed(pool)
+ const levels=[rule.getAtletismoLevel(),rule.getAtletismoLevel(state),rule.getMisticismoLevel(),rule.getMisticismoLevel(state)]
+ const craft=OS.performPassiveSkillTest('alquimia')
+ await import('/js/stash.js')
+ const work=OS.workProfession();clear()
+ set(k,9)
+ OS._skillPointsState={mode:'levelup',totalAvailable:1,targetLevel:7,skillAllocations:{profissao_pericia:1}}
+ OS.confirmSkillPoints();clear()
+ return {path,before,after,rejected,missing,conflict,manual,untouched,pool,details:rolls.details.length,levels,reaction:reaction.trainedDice,craft:craft.detailText,work:work.testResult.detailText,levelup:level(k)}
+},skill)
+ok.deepEqual(result.path.map(r=>r[0]),[[2,8,0,0.5],[1,9,1,0.5],[0,10,2,0.5],[1,9,3,0.5]])
+for(let [expected,fields] of result.path){
+ await patch({...await sheet(),...fields})
+ const saved=await sheet()
+ const v=await page.evaluate(d=>{apply(d);return [level('blefe'),level('profissao'),OS.downtimeWeeks,OS.downtimeDays]},saved)
+ ok.deepEqual(v,expected)
+}
+ev('RET-T02','DOM → titular SQL → DOM',result.path.map(r=>r[0]))
+delete result.path
+ok.deepEqual(result.before,result.after);ok(!result.rejected&&!result.missing&&result.conflict)
+ok.deepEqual([result.manual,result.untouched,result.levelup],[10,10,10])
+ok.deepEqual(result.levels,[10,10,10,10]);ok.equal(result.details,2)
+ok.deepEqual(result.pool,['d12','d12']);ok.deepEqual(result.reaction,result.pool)
+ok.match(result.craft,/d12·d12/);ok.match(result.work,/d12·d12/)
+ev('RET-T05','consumidores e rejeições',result)
+await init()
+const more=await page.evaluate(async()=>{
+ const k='pericia-profissao',c='combate-corpo-a-corpo'
+ apply({[k]:'d12'})
+ const legacy=level(k)
+ OS._initialSkillsSelected=[{type:'pericia',id:'profissao'},{type:'combat',id:'corpo-a-corpo'}]
+ OS._skillPointsState={mode:'initial',generalAvailable:9,combatAvailable:9,skillAllocations:{profissao_pericia:9,'corpo-a-corpo_combat':9}}
+ OS.confirmSkillPoints()
+ const init=[level(k),level(c)]
+ const st=collect()
+ const stamp=st[k+'-ret01']
+ await OS.saveCharacterFile('transicao.json',{data:st})
+ set(k,9)
+ const down=collect()
+ await OS.saveCharacterFile('transicao.json',{data:down})
+ let error=false
+ try{await OS.saveCharacterFile('transicao.json',{data:st})}catch(e){error=e.message.includes('conflito')}
+ set(k,10)
+ const up=collect()
+ await OS.saveCharacterFile('transicao.json',{data:up})
+ const fresh=stamp!==up[k+'-ret01']
+ if(!OS.saveToStorage())throw Error("rascunho")
+ apply({[k+'-d12']:true})
+ apply(JSON.parse(localStorage.getItem(OS.STORAGE_KEY)))
+ if(level(k)!==10)throw Error("rascunho truncado")
+ apply({'pericia-blefe-d4':true,'pericia-blefe-d6':true,[k+'-d12']:true})
+ const refused=OS.retrainSkill('blefe',k)===false
+ const saved=collect()
+ const kept=saved['pericia-blefe-d4']&&saved['pericia-blefe-d6']&&level(k)===5&&!saved[k+'-ret01']
+ await import('/js/inventoryUI.js');await import('/js/mesaScreen.js')
+ const creature=OS.getSceneCreatureAttacks({...up,inventoryItems:[{name:'Sintético',group:'armas',listId:'armas_corpo_a_corpo',attrs:{alcance:'corpo-a-corpo'},equipped:true}]})[0]?.skillDie
+ return {legacy,init,error,fresh,refused,kept,creature}
+})
+ok.deepEqual(more,{legacy:5,init:[10,10],error:true,fresh:true,refused:true,kept:true,creature:'d12 + d12'})
+ev('RET-T05','criação, histórico, criatura e versão da ocorrência',more)
+for(tag of ['v1.4.8','v1.4.9','v1.4.10']){
+ await init()
+ await setup(false,false)
+ const k=skill
+ const old={...await sheet(),[k+'-d12']:true}
+ await patch(old)
+ const now={...old,[k+'-d12-2']:true,[k+'-ret01']:U()}
+ await patch(now)
+ const [single,lost]=await page.evaluate(([a,b,k])=>{
+   apply(a);let single=collect()[k+'-d12']
+   apply(b)
+   return [single,Object.fromEntries(Object.entries(collect()).filter(([n])=>n.startsWith(k+'-d')))]
+ },[old,now,k])
+ ok(single);ok.equal(lost[k+'-d12-2'],undefined)
+ await no('RET-T08',tag+' controle histórico sem segundo slot',()=>patch({...old,...lost}),/RET01/)
+ ok.deepEqual(await sheet(),now)
+}
+ok.deepEqual(errors,[]);return checks
+}finally{await browser.close()}}

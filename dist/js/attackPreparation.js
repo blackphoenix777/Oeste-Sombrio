@@ -6,7 +6,8 @@ import { computeGridDistanceBetweenTokens, DEFAULT_MELEE_REACH_METERS, evaluateC
 
 const melee = "corpo_a_corpo";
 const labels = { corpo_a_corpo: "Corpo a corpo", arma_curta: "Arma curta", arma_longa: "Arma longa" };
-const dieFor = (sheet, slot) => ["d12","d10","d8","d6","d4"].find(d => sheet["combate-" + slot.replaceAll("_","-") + "-" + d]) || "d4-2";
+import { skillDice } from "./rules/skill-progression.js";
+const dieFor = (sheet, slot) => skillDice(sheet, "combate-" + slot.replaceAll("_", "-")).reverse().join(" + ") || "d4-2";
 
 function equippedOptions(sheet, player, info, instance, ammunition, model, holderId) {
   const options = [];

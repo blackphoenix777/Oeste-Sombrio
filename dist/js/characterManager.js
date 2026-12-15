@@ -3,6 +3,7 @@
  */
 import { OS } from "./app.js";
 import { observeSave } from "./updateSafety.js";
+import { validateSkillWrite } from "./rules/skill-progression.js";
 
 OS.activeCharacterFilename = null;
 OS.activeCharacterName = null;
@@ -101,7 +102,21 @@ OS.loadCharacterFile = async function (filename) {
 };
 
 OS.saveCharacterFile = async function (filename, payload) {
-  var text = JSON.stringify(payload, null, 2);
+  const text = JSON.stringify(payload, null, 2);
+  const persist = async () => {
+    const exists = OS.isTauri()
+      ? (await OS.listCharacters()).some(c => c.filename === filename)
+      : localStorage.getItem(LS_CHAR_PREFIX + filename) !== null;
+    const previous = exists ? OS.unwrapCharacterPayload(await OS.loadCharacterFile(filename)) : {};
+    validateSkillWrite(OS.unwrapCharacterPayload(JSON.parse(text)), previous);
+    return writeCharacter(filename, text);
+  };
+  if (navigator.locks) return navigator.locks.request("sheet/" + filename, persist);
+  return persist();
+};
+
+async function writeCharacter(filename, text) {
+  const payload = JSON.parse(text);
   if (OS.isTauri()) {
     await OS.invokeTauri("save_character", { filename: filename, data: text });
     return;

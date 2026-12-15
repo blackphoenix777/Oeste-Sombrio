@@ -3,6 +3,54 @@
  */
 import { OS } from "./app.js";
 
+import { canonicalSkill, levelToDice } from "./rules/skill-progression.js";
+
+function appendDice(cell, key, die, title) {
+  const primary = OS.createDieCell(key, die);
+  cell.appendChild(primary);
+  if (die !== "d12") {
+    primary.addEventListener("change", e => {
+      if (e.target.checked && OS.$(key + "-d12-2").checked) {
+        e.target.checked = false;
+        OS.showToast?.("Desmarque ×2 antes de trocar os dados.", "error");
+      }
+    });
+    return;
+  }
+  const label = document.createElement("label");
+  label.className = "skill-second";
+  const extra = document.createElement("input");
+  extra.type = "checkbox";
+  extra.id = extra.name = key + "-d12-2";
+  extra.value = "d12";
+  extra.className = "die-checkbox";
+  label.title = "Segundo d12 de " + title;
+  extra.setAttribute("aria-label", label.title);
+  label.append(extra, "×2");
+  cell.appendChild(label);
+  cell.classList.add("skill-pair");
+  cell.addEventListener("change", (event) => {
+    const dice = OS.getSelectedDice(cell.closest(".skill-row"));
+    if (extra.checked && dice.join() !== "d12,d12") {
+      event.target.checked = !event.target.checked;
+      OS.showToast?.("Marque somente o primeiro d12 antes de escolher ×2.", "error");
+    }
+  });
+}
+
+OS.canSetSkillLevel = function (key, level) {
+  const row = document.querySelector('.skill-row[data-skill-key="' + CSS.escape(key) + '"]');
+  return !!row && Number.isInteger(level) && level >= 0 && level <= 10 &&
+    canonicalSkill(OS.getSelectedDice(row)) &&
+    [...OS.DICE, "d12-2"].every(slot => row.contains(OS.$(key + "-" + slot)));
+};
+
+OS.writeSkillLevel = function (key, level) {
+  const dice = levelToDice(level);
+  for (const face of OS.DICE) OS.$(key + "-" + face).checked = dice.includes(face);
+  OS.$(key + "-d12-2").checked = level === 10;
+};
+
 OS.buildSkillRow = function (skill, prefix) {
     var row = document.createElement("div");
     row.className = prefix === "combate" ? "combate-skill-row" : "skill-row";
@@ -58,7 +106,7 @@ OS.buildSkillRow = function (skill, prefix) {
       OS.DICE.forEach(function (die) {
         var cell = document.createElement("div");
         cell.className = "die-cell";
-        cell.appendChild(OS.createDieCell(groupName, die));
+        appendDice(cell, groupName, die, skill.name);
         row.appendChild(cell);
       });
 
@@ -103,7 +151,7 @@ OS.buildSkillRow = function (skill, prefix) {
     OS.DICE.forEach(function (die) {
       var cell = document.createElement("div");
       cell.className = "die-cell";
-      cell.appendChild(OS.createDieCell(groupName, die));
+      appendDice(cell, groupName, die, skill.name);
       row.appendChild(cell);
     });
 

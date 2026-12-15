@@ -1,3 +1,4 @@
+import { skillDice } from "./skill-progression.js";
 import {
   CANONICAL_ACTION_COSTS,
   ALLOWED_REACTION_ACTION_TYPES,
@@ -479,16 +480,10 @@ export function inspectPassiveSkillForReaction(sheetData, skillKey, options) {
     ? ["pericia-" + bareKey, "combate-" + bareKey]
     : ["combate-" + bareKey, "pericia-" + bareKey];
 
-  var diceOrder = ["d4", "d6", "d8", "d10", "d12"];
   var trainedDice = [];
-  for (var p = 0; p < prefixes.length; p++) {
-    for (var i = 0; i < diceOrder.length; i++) {
-      var field = prefixes[p] + "-" + diceOrder[i];
-      if (d[field] === true || d[field] === "true") {
-        if (trainedDice.indexOf(diceOrder[i]) < 0) trainedDice.push(diceOrder[i]);
-      }
-    }
-    if (trainedDice.length > 0) break;
+  for (const prefix of prefixes) {
+    trainedDice = skillDice(d, prefix);
+    if (trainedDice.length) break;
   }
 
   var max6B = null;
