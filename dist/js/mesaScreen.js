@@ -4862,8 +4862,18 @@ async function savePlayerInVisit(stateArg,visit) {
     OS.showMesaToast?.(err.message + " Rascunho mantido.", true);
     return false;
   }
+  // O formulário completa controles ausentes e serializa câmaras como texto.
+  // Em ficha já vinculada ao 6B, só o protocolo individual grava o cilindro.
+  const preserveCylinder = OS.activeMesaState.confirmed6BRoom === mesaId &&
+    remote.tipo_ficha === "jogador" && Array.isArray(remote.originalChambers);
+  const cylinderKeys = new Set([
+    "originalChambers", "consumedChambers", "damagedChambers", "usedChambers",
+    "markedChambers", "fatigueZeroedChambers", "fatigueAbsorbed6B", "defenseIndices6B",
+    "versao6B", "hasPerformedInitialReload", "tipo_ficha", "freeEdit"
+  ]);
   const merged={...remote};
   for (const key of Object.keys(state)) {
+    if (preserveCylinder && (key.startsWith("chamber-") || cylinderKeys.has(key))) continue;
     if (OS.stash?.guarded() && OS.stash.protectedField(key))continue;
     const wanted=JSON.stringify(state[key]), was=JSON.stringify(baseline[key]), now=JSON.stringify(remote[key]);
     if (wanted===was || wanted===now) continue;
