@@ -1,0 +1,1034 @@
+{
+  "ensaios": {
+    "absent": {
+      "utc": "2026-12-15T14:01:06.934Z",
+      "sha256": "3f98d2ec0c5d99d583b1ca1490ddc79e99489443409dde5ed02d545770fcda92",
+      "checks": [
+        [
+          "login e visita",
+          [
+            "live",
+            "live",
+            2
+          ]
+        ],
+        [
+          "sem comprovante",
+          {
+            "barreira": true,
+            "preservado": true,
+            "situacao": "desconhecido"
+          }
+        ],
+        [
+          "acesso restaurado",
+          {
+            "encerrado": true
+          }
+        ]
+      ]
+    },
+    "cas": {
+      "utc": "2026-12-15T13:57:38.330Z",
+      "sha256": "77a36eef5efcb698792786adad91971d360e518981b9c4a069e1b20d8cea8dc4",
+      "checks": [
+        [
+          "login e visita",
+          [
+            "live",
+            "live",
+            2
+          ]
+        ],
+        [
+          "CAS",
+          {
+            "saved": false,
+            "concurrent": true,
+            "draft": [
+              "rascunho",
+              "rascunho"
+            ]
+          }
+        ],
+        [
+          "conciliação",
+          {
+            "old": "PT409",
+            "qty": 6
+          }
+        ]
+      ]
+    },
+    "extra": {
+      "utc": "2026-12-15T13:58:48.878Z",
+      "sha256": "a1551cce6c480dead2b1bf0c9f3c285d7307cbb9cadec2bead9c8eb6e8f9c519",
+      "checks": [
+        [
+          "login e visita",
+          [
+            "live",
+            "live",
+            2
+          ]
+        ],
+        [
+          "modelo",
+          {
+            "made": true,
+            "saved": true,
+            "updated": true
+          }
+        ],
+        [
+          "Xerife",
+          {
+            "list": true,
+            "scene": true,
+            "pool": [
+              "d12",
+              "d12"
+            ],
+            "passive": [
+              "d12",
+              "d12"
+            ],
+            "base": 1
+          }
+        ],
+        [
+          "banco",
+          [
+            true,
+            true,
+            false
+          ]
+        ],
+        [
+          "editado",
+          [
+            true,
+            true
+          ]
+        ]
+      ]
+    },
+    "fault": {
+      "utc": "2026-12-15T13:49:56.480Z",
+      "sha256": "3eee081ec9285a318fb9b83725d30b918baf3a7ea24f1e4b2fb495d622252b0b",
+      "checks": [
+        [
+          "login e visita",
+          [
+            "live",
+            "live",
+            2
+          ]
+        ],
+        [
+          "before Encerrar se ausente",
+          {
+            "first": "desconhecido",
+            "end": "encerrado",
+            "n": 0,
+            "uuids": 1,
+            "calls": 5,
+            "blocked": true
+          }
+        ],
+        [
+          "before Repetir o mesmo pedido",
+          {
+            "first": "desconhecido",
+            "end": "confirmado",
+            "n": 1,
+            "uuids": 1,
+            "calls": 2,
+            "blocked": true
+          }
+        ],
+        [
+          "after Consultar",
+          {
+            "first": "confirmado",
+            "end": "confirmado",
+            "n": 2,
+            "uuids": 1,
+            "calls": 5,
+            "status": 200,
+            "blocked": true
+          }
+        ]
+      ]
+    },
+    "first": {
+      "utc": "2026-12-15T13:46:39.095Z",
+      "sha256": "18a9f36dc6a6f1482fef825ee50b251063d78d84b4837a5b7a368f5c7ed4b64e",
+      "checks": [
+        [
+          "login e visita",
+          [
+            "live",
+            "live",
+            2
+          ]
+        ],
+        [
+          "controle",
+          true
+        ],
+        [
+          "ida e volta",
+          {
+            "total": 31,
+            "marks": []
+          }
+        ],
+        [
+          "retorno",
+          {
+            "itens": 10,
+            "marcadores": 0
+          }
+        ]
+      ]
+    },
+    "native": {
+      "utc": "2026-12-15T14:05:29.888Z",
+      "sha256": "944f4f5b542398f055af44eb2634af9113b318665f2c521f7d3c4bc755722480",
+      "checks": [
+        [
+          "binário",
+          "9bfec87b698aa75d6fd08790150d0eff796962304388d348a53d6e98711b8768"
+        ],
+        [
+          "webview",
+          {
+            "phase": 1,
+            "real": true,
+            "level": 10,
+            "draft": true
+          }
+        ],
+        [
+          "webview",
+          {
+            "quit": true
+          }
+        ],
+        [
+          "arquivo",
+          {
+            "phase": 1,
+            "names": [
+              "antigo.json",
+              "e2e.json"
+            ],
+            "exit": 0,
+            "hash": "56c7811e15f733ada308e478152b5bf9351c72d0240934b7cfbf1e4d03bc5055"
+          }
+        ],
+        [
+          "webview",
+          {
+            "phase": 2,
+            "draft": true,
+            "old": 5,
+            "rejected": true,
+            "copy": 10,
+            "linked": true,
+            "ficha": true,
+            "tier": 8
+          }
+        ],
+        [
+          "webview",
+          {
+            "quit": true
+          }
+        ],
+        [
+          "arquivo",
+          {
+            "phase": 2,
+            "names": [
+              "PLAT02-p.json",
+              "antigo.json",
+              "copia.json",
+              "e2e.json"
+            ],
+            "exit": 0,
+            "hash": "b2d397de6e1e0740ffa64c293fce72c27895404eadc61c5624c72a1bf6215bf2"
+          }
+        ]
+      ]
+    },
+    "npc": {
+      "utc": "2026-12-15T13:50:11.909Z",
+      "sha256": "39df781c98a93a127c5a37560ce38b31ebbd25560283ef7aa7013ba790c26894",
+      "checks": [
+        [
+          "login e visita",
+          [
+            "live",
+            "live",
+            2
+          ]
+        ],
+        [
+          "Xerife",
+          {
+            "list": true,
+            "scene": true,
+            "pool": [
+              "d12",
+              "d12"
+            ],
+            "passive": [
+              "d12",
+              "d12"
+            ],
+            "base": 1
+          }
+        ],
+        [
+          "banco",
+          [
+            true,
+            true,
+            false
+          ]
+        ]
+      ]
+    },
+    "old": {
+      "utc": "2026-12-15T13:55:48.942Z",
+      "sha256": "52aa688149eb2db9d72dd07c96eb121119b2a1750b04e9b0003882d92b979ff7",
+      "checks": [
+        [
+          "1.4.10",
+          {
+            "hydrated": true,
+            "second": false,
+            "saved": false
+          }
+        ],
+        [
+          "preservado",
+          {
+            "nome": false,
+            "selo": true,
+            "qty": 9
+          }
+        ]
+      ]
+    },
+    "partial": {
+      "utc": "2026-12-15T13:44:28.317Z",
+      "sha256": "0b3023335614344ca46b46b1ac2b8440097bad0d50aa4c23e0981b13b5152009",
+      "checks": [
+        [
+          "A isolada",
+          {
+            "ler": true,
+            "modo": "undefined",
+            "inventario": "PGRST202",
+            "antigo": "PT409"
+          }
+        ]
+      ]
+    },
+    "pre": {
+      "utc": "2026-12-15T13:41:51.443Z",
+      "sha256": "b38ad0178d5aad65009c745b3c0c660aaefbec876fd46a54997310691865eca2",
+      "checks": [
+        [
+          "sem candidatas",
+          {
+            "ficha": true,
+            "mesa": true,
+            "ausente": "PGRST202"
+          }
+        ]
+      ]
+    },
+    "regimes": {
+      "utc": "2026-12-15T13:56:57.965Z",
+      "sha256": "621cf79a9ab0c78f38466351ae1bbea3f6434a05ea7c727c648681de8be85be5",
+      "checks": [
+        [
+          "unprotected",
+          {
+            "mode": "unprotected",
+            "saved": true,
+            "protected": false,
+            "enabled": false
+          }
+        ],
+        [
+          "6B com18",
+          {
+            "preserved": true,
+            "stale": "PT409"
+          }
+        ],
+        [
+          "com18",
+          {
+            "mode": "com18",
+            "saved": true,
+            "protected": true,
+            "enabled": true
+          }
+        ],
+        [
+          "6B individual",
+          {
+            "preserved": true,
+            "stale": "PT409"
+          }
+        ],
+        [
+          "individual",
+          {
+            "mode": "traditional",
+            "saved": true,
+            "protected": true,
+            "enabled": true
+          }
+        ],
+        [
+          "pause",
+          {
+            "mode": "traditional",
+            "saved": true,
+            "protected": true,
+            "enabled": false
+          }
+        ]
+      ]
+    },
+    "ret": {
+      "utc": "2026-12-15T13:58:05.480Z",
+      "sha256": "59009f7b848cd8a9a4bbf510033ff951ed524fd09923fd776e526bfacc1e946a",
+      "checks": [
+        [
+          "login e visita",
+          [
+            "live",
+            "live",
+            2
+          ]
+        ],
+        [
+          "nível 9",
+          {
+            "weeks": 1,
+            "days": 0.5,
+            "stamp": false
+          }
+        ],
+        [
+          "nível 10",
+          {
+            "weeks": 2,
+            "days": 0.5,
+            "stamp": true
+          }
+        ],
+        [
+          "volta10",
+          {
+            "old": "PT409",
+            "level": 10
+          }
+        ],
+        [
+          "nível 9",
+          {
+            "weeks": 3,
+            "days": 0.5,
+            "stamp": true
+          }
+        ]
+      ]
+    },
+    "rev": {
+      "utc": "2026-12-15T13:51:43.425Z",
+      "sha256": "123e91ac48886e1dace3b6f031dd33d07f2b03b8feb71a6fbdcb492ac16db2df",
+      "checks": [
+        [
+          "login e visita",
+          [
+            "live",
+            "live",
+            2
+          ]
+        ],
+        [
+          "troca",
+          {
+            "status": 200,
+            "semAcesso": true,
+            "barreira": true,
+            "obsoleta": true
+          }
+        ],
+        [
+          "autor",
+          {
+            "keys": [
+              "op",
+              "situacao"
+            ],
+            "situacao": "confirmado",
+            "liberado": true
+          }
+        ]
+      ]
+    },
+    "roundtrip": {
+      "utc": "2026-12-15T14:06:32.584Z",
+      "sha256": "f1e1f54238d843604fe2441bae095f7a821a5022be3b311bdcfe2bcb9ece2465",
+      "checks": [
+        [
+          "binário",
+          "9bfec87b698aa75d6fd08790150d0eff796962304388d348a53d6e98711b8768"
+        ],
+        [
+          "webview",
+          {
+            "phase": 1,
+            "real": true,
+            "level": 10,
+            "draft": true
+          }
+        ],
+        [
+          "webview",
+          {
+            "quit": true
+          }
+        ],
+        [
+          "cópia exata",
+          {
+            "bytes": 6800,
+            "sha256": "c6eba62daa17b122c264150fb454ee610ac3ecbb15ced7ab5db83016ffb96a69"
+          }
+        ],
+        [
+          "arquivo",
+          {
+            "phase": 1,
+            "names": [
+              "PLAT02-p.json",
+              "antigo.json",
+              "copia.json",
+              "e2e.json",
+              "importado.json",
+              "legado.json",
+              "origem.json"
+            ],
+            "exit": 0,
+            "hash": "b6cc8a84508c317bcb8bfe2b6a4b691e6c81b2e25c1b9a9a5032c23e88eac5d1"
+          }
+        ],
+        [
+          "webview",
+          {
+            "phase": 2,
+            "draft": true,
+            "old": 5,
+            "rejected": true,
+            "copy": 10,
+            "linked": true,
+            "ficha": true,
+            "tier": 8
+          }
+        ],
+        [
+          "webview",
+          {
+            "quit": true
+          }
+        ],
+        [
+          "regravação",
+          {
+            "campos": [
+              "chamber-0",
+              "chamber-1",
+              "chamber-2",
+              "chamber-3",
+              "chamber-4",
+              "chamber-5",
+              "originalChambers"
+            ],
+            "total": 7
+          }
+        ],
+        [
+          "arquivo",
+          {
+            "phase": 2,
+            "names": [
+              "PLAT02-p.json",
+              "antigo.json",
+              "copia.json",
+              "e2e.json",
+              "importado.json",
+              "legado.json",
+              "origem.json",
+              "outra.json"
+            ],
+            "exit": 0,
+            "hash": "b6cc8a84508c317bcb8bfe2b6a4b691e6c81b2e25c1b9a9a5032c23e88eac5d1"
+          }
+        ]
+      ]
+    },
+    "second": {
+      "utc": "2026-12-15T13:48:19.634Z",
+      "sha256": "e5af129798d9b874546e26f6294bb6bc5f6d63a5cbf3aee5701fe589bdc77a4b",
+      "checks": [
+        [
+          "login e visita",
+          [
+            "live",
+            "live",
+            2
+          ]
+        ],
+        [
+          "corte",
+          [
+            "reconnecting",
+            "reconnecting",
+            7,
+            "rascunho"
+          ]
+        ],
+        [
+          "reconexão",
+          {
+            "up": 4,
+            "saved": true,
+            "marks": [
+              [
+                "gm",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                10
+              ],
+              [
+                "p",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                10
+              ],
+              [
+                "gm",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                11
+              ],
+              [
+                "p",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                11
+              ],
+              [
+                "gm",
+                "extension",
+                "ok"
+              ],
+              [
+                "p",
+                "extension",
+                "ok"
+              ],
+              [
+                "p",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                12
+              ],
+              [
+                "gm",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                12
+              ],
+              [
+                "p",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                13
+              ],
+              [
+                "gm",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                13
+              ]
+            ]
+          }
+        ],
+        [
+          "movimento",
+          [
+            [
+              "gm",
+              "extension",
+              "ok"
+            ],
+            [
+              "p",
+              "extension",
+              "ok"
+            ],
+            [
+              "p",
+              "mesa_combate_sinais",
+              "mesa_id,revisao",
+              12
+            ],
+            [
+              "gm",
+              "mesa_combate_sinais",
+              "mesa_id,revisao",
+              12
+            ],
+            [
+              "p",
+              "mesa_combate_sinais",
+              "mesa_id,revisao",
+              13
+            ],
+            [
+              "gm",
+              "mesa_combate_sinais",
+              "mesa_id,revisao",
+              13
+            ]
+          ]
+        ]
+      ]
+    },
+    "stale": {
+      "utc": "2026-12-15T14:02:52.187Z",
+      "sha256": "dd2d44b63bf4d47b08b60fefa4089e01012980326febbd5401eafc7d7f586220",
+      "checks": [
+        [
+          "login e visita",
+          [
+            "live",
+            "live",
+            2
+          ]
+        ],
+        [
+          "foto",
+          {
+            "saved": true,
+            "saldo": "PT409",
+            "carga": "PT409",
+            "signals": [
+              [
+                "gm",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                9
+              ],
+              [
+                "p",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                9
+              ],
+              [
+                "p",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                10
+              ],
+              [
+                "gm",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                10
+              ],
+              [
+                "p",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                11
+              ],
+              [
+                "gm",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                11
+              ],
+              [
+                "gm",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                12
+              ],
+              [
+                "p",
+                "mesa_combate_sinais",
+                "mesa_id,revisao",
+                12
+              ]
+            ],
+            "antes": "800",
+            "depois": "799.80"
+          }
+        ]
+      ]
+    },
+    "work": {
+      "utc": "2026-12-15T13:52:58.110Z",
+      "sha256": "8f208a87d6b25111efef4bd133894f2645018d2bee44af1db021bc62a31688b5",
+      "checks": [
+        [
+          "login e visita",
+          [
+            "live",
+            "live",
+            2
+          ]
+        ],
+        [
+          "profissao",
+          {
+            "status": "resolvido",
+            "weeks": 1,
+            "days": 0.5,
+            "qty": 9,
+            "deltaCentavos": 1500
+          }
+        ],
+        [
+          "fabricar",
+          {
+            "status": "resolvido",
+            "weeks": 1,
+            "days": 1.5,
+            "qty": 10,
+            "deltaCentavos": -5
+          }
+        ]
+      ]
+    }
+  },
+  "pares": [
+    {
+      "reconnected": false,
+      "pos": {
+        "joined": true,
+        "extension": true,
+        "events": [
+          [
+            true,
+            10,
+            [
+              "mesa_id",
+              "revisao"
+            ]
+          ]
+        ],
+        "started": true,
+        "anteriores": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "negResult": {
+        "joined": true,
+        "extension": true,
+        "events": [],
+        "started": true
+      },
+      "delta": 1
+    },
+    {
+      "reconnected": true,
+      "pos": {
+        "joined": true,
+        "extension": true,
+        "events": [
+          [
+            true,
+            11,
+            [
+              "mesa_id",
+              "revisao"
+            ]
+          ]
+        ],
+        "started": true
+      },
+      "negResult": {
+        "joined": true,
+        "extension": true,
+        "events": [],
+        "started": true
+      },
+      "delta": 1
+    }
+  ],
+  "estrutura": [
+    {
+      "name": "A-stash-coletivo",
+      "sha": "25be27d9d779f91a3796b2c34857c91d73e1f2a6168ccc9efa1f49966886685c",
+      "rollback": true
+    },
+    {
+      "name": "A2-inventario-pessoal",
+      "sha": "2635bd6a7c33811d8a311cb75047cb58533b6b94381ff3a4e0627591a472d4c8",
+      "rollback": true
+    },
+    {
+      "name": "B-integracao",
+      "sha": "63a8c8a25ccb9d52776cb7c4598f22e22d61704b5d30d2244cf12dde5da71eb1",
+      "rollback": true
+    },
+    {
+      "name": "B2-continuidade-funcional",
+      "sha": "df6c0d28a664aab0a3ce1b404317a3ba2cd7157d46698897a51fb953be972fc8",
+      "rollback": true
+    },
+    {
+      "name": "C-correcoes-integradas",
+      "sha": "1fa9121be12ae4ccb794bc60c21726e7693ad94a6c337c39df9e22db973af051",
+      "rollback": true
+    }
+  ],
+  "ret": {
+    "before": {
+      "pubs": "9",
+      "policies": "4",
+      "triggers": "21",
+      "contracts": "336ecd575c1a4361427a8b9872e5952d",
+      "bodies": "450a28f686ee61bc99f97e2dd706827c",
+      "helpers": "0"
+    },
+    "rollback": true,
+    "after": {
+      "pubs": "9",
+      "policies": "4",
+      "triggers": "22",
+      "contracts": "336ecd575c1a4361427a8b9872e5952d",
+      "bodies": "ddf8d853d5235a6e788627de3bc79fa2",
+      "helpers": "3"
+    },
+    "acl": 0,
+    "sha256": "d71dd54ffa0c287fd1843f3528550c71c1dc56253130d3e60d76fc7682f27d34"
+  },
+  "ambiente": {
+    "entrada": "2b376df8303cc77ef42126a6564e98e05232322c",
+    "correcao": "d83387f4fbb6d4e0b07b16b1a5aaeb38ce5c7d6c",
+    "roteiros": "11003aa0791881ccf6a56071c6282add25467c58",
+    "docker": {
+      "fim": "2026-12-15T14:08:37.522Z",
+      "residuos": 0,
+      "servicos": [
+        [
+          "plat02e2e-8b25b915-rt",
+          "supabase/realtime:v2.177.1",
+          "sha256:d7592d8b5dc9dff915ffe4494b32b55cd3e3453f8a60a36ca24e0a97d46b600d",
+          "2026-12-15T13:41:46.459101318Z"
+        ],
+        [
+          "plat02e2e-8b25b915-rest",
+          "postgrest/postgrest:v14.18",
+          "sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+          "2026-12-15T13:41:23.515590007Z"
+        ],
+        [
+          "plat02e2e-8b25b915-auth",
+          "supabase/gotrue:v2.199.0",
+          "sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f",
+          "2026-12-15T13:41:05.553533864Z"
+        ],
+        [
+          "plat02e2e-8b25b915-db",
+          "public.ecr.aws/supabase/postgres:17.12.0.000",
+          "sha256:8630950b489ecc70563300180287a98c192a4a48f5ae00b4febdaeea1abe85de",
+          "2026-12-15T13:40:21.675659907Z"
+        ]
+      ]
+    },
+    "antesDepois": {
+      "conteineresVisiveis": 2,
+      "redes": 4,
+      "volumes": 45,
+      "imagensListadas": 10,
+      "debugInternoPreservado": true
+    },
+    "oomPorConteiner": false,
+    "reinicios": 0,
+    "memoriaKiB": [
+      {
+        "etapa": "preparo",
+        "fisica": 870008,
+        "virtual": 5469208
+      },
+      {
+        "etapa": "pausa",
+        "fisica": 215772,
+        "virtual": 3326108
+      },
+      {
+        "etapa": "retomada",
+        "fisica": 2135772,
+        "virtual": 5483268
+      },
+      {
+        "etapa": "nativo",
+        "fisica": 1150532,
+        "virtual": 4246348
+      }
+    ]
+  },
+  "incidente": {
+    "id": "E2E-D01",
+    "antes": [
+      "unprotected:salvo",
+      "com18:409",
+      "individual:409",
+      "pause:salvo"
+    ],
+    "mensagem": "Mesa aderiu ao protocolo do 6B",
+    "depois": "regimes, cas, ret, stale"
+  },
+  "notas": [
+    "Os hashes internos de ensaios identificam os JSONs incrementais de origem. A versão consolidada omite deltas de diagnóstico do formulário e converte deltas monetários em centavos.",
+    "O vetor de sinais de first ficou vazio por limitação do observador inicial. Conferir second, stale e pares.",
+    "Em roundtrip, o hash de arquivo identifica os dados de origem. A comparação da cópia importada após regravação indicou somente seis textos vazios de câmaras e sua lista convertidos em zeros textuais."
+  ],
+  "limpeza": {
+    "verificada": "2026-12-15T11:09:39-03:00",
+    "portasSemOuvinte": [
+      56381,
+      56382,
+      56383,
+      56384,
+      56999
+    ],
+    "perfisTemporariosRemovidos": true,
+    "pastaPrivadaRemovida": true
+  }
+}
