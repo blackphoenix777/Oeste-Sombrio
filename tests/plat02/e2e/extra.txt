@@ -1,0 +1,47 @@
+
+await prepare(false);await visits()
+const edit=await gm.evaluate(async()=>{
+ const k='pericia-profissao'
+ const data={nome:'Modelo',tipo_ficha:'npc',[k+'-d12']:true}
+ const old=await app.saveCustomNpcToSupabase(data,null,'npc')
+ if(!old?.id)return {made:false}
+ const fixed={...data,[k+'-d12-2']:true,[k+'-ret01']:crypto.randomUUID()}
+ const r=await app.saveCustomNpcToSupabase(fixed,old.id,'npc')
+ const final=await app.getSupabaseClient().from("fichas").select("dados").eq("id",old.id).single()
+ return {made:true,saved:!!r,updated:!!final.data?.dados?.[k+'-d12-2']}
+})
+record('modelo',edit)
+ok(edit.updated)
+
+const outcome=await gm.evaluate(async()=>{
+ const st=app.activeMesaState
+ const k='combate-arma-curta'
+ app.setSkillLevelByKey(k,10)
+ const state={nome:'E2E',isCriatura:true,[k+'-d12']:true,[k+'-d12-2']:true,[k+'-ret01']:crypto.randomUUID()}
+ const rule=await import('/js/rules/index.js')
+ const pool=app.getSelectedDice(app.$(k+'-d12').closest('.skill-row'))
+ const npc={mesaNpcId:crypto.randomUUID(),name:state.nome,baseName:state.nome,data:state,isCriatura:true}
+ st.npcsMesa=[npc]
+ const list=await app.saveMesaNpcsRemote()
+ const actor=app.addCreatureToScene(npc,{returnMeta:true}).instance
+ const scene=await app.flushMesaSceneRemoteSave()
+ return {list,scene,pool,passive:rule.inspectPassiveSkillForReaction(state,k).trainedDice,base:st.sceneBaseVersion}
+})
+record('Xerife',outcome)
+const row=await one('select npcs_mesa,cena_ativa,mapas from mesas where id=$1',[room.m])
+const twice=o=>JSON.stringify(o).includes('arma-curta-d12-2')
+record('banco',[twice(row.npcs_mesa),twice(row.cena_ativa),twice(row.mapas)])
+ok(outcome.list&&outcome.scene&&twice(row.npcs_mesa)&&(twice(row.cena_ativa)||twice(row.mapas)))
+
+const edited=await gm.evaluate(async()=>{
+ const st=app.activeMesaState
+ const k='combate-arma-curta'
+ for(const item of [st.npcsMesa[0],st.sceneCreatures[0]]){
+  const d=item.data;d[k+'-d12-2']=false;d[k+'-d10']=true
+ }
+ return [await app.saveMesaNpcsRemote(),await app.flushMesaSceneRemoteSave()]
+})
+const again=await one('select npcs_mesa,cena_ativa from mesas where id=$1',[room.m])
+ok(edited.every(Boolean))
+for(const o of [again.npcs_mesa,again.cena_ativa])ok(o[0].data['combate-arma-curta-d10']&&!o[0].data['combate-arma-curta-d12-2'])
+record('editado',edited)

@@ -1,0 +1,24 @@
+
+await prepare(false);await visits()
+const total=await count()
+await open(gm);await open(p);await click(p,'Minha ficha')
+const b=panel(p).locator('[data-key="med"] button').filter({hasText:'Depositar'})
+ok(await b.isDisabled())
+await click(gm,'Liberar');await poll(()=>b.isEnabled(),'liberar')
+await click(gm,'Bloquear');await poll(()=>b.isDisabled(),'bloquear')
+await click(gm,'Liberar');await poll(()=>b.isEnabled(),'reabrir')
+record('controle',true)
+await moveOne(p,'med','Depositar')
+const id=(await stock())[0].id
+const visible=()=>panel(gm).locator('[data-key="'+id+'"]').isVisible()
+await poll(visible,'estoque gm')
+ok.equal(await qty(p),6);ok.equal(inv(await sheet()).find(i=>i.id==='med').qty,6)
+await click(p,'Depósito');await moveOne(p,id,'Retirar')
+await poll(async()=>!await visible(),'retirada gm')
+ok.equal((await stock()).length,0);ok.equal(await count(),total)
+record('ida e volta',{total,marks:marks.slice(-8)})
+for(const t of [p,gm]){
+ await close(t);await t.evaluate(()=>app.leaveMesaScreen())
+ await enter(t,t===gm?'outside':'traditional');await live(t)
+}
+ok.equal(await qty(p),6);record('retorno',{itens:inv(await sheet()).length,marcadores:await marker(p)})

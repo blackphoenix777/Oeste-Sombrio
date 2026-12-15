@@ -1,0 +1,23 @@
+
+await prepare(false);await access()
+const k='pericia-profissao'
+const d=await sheet()
+const now={...d.dados,[k+'-d8']:false,[k+'-d12-2']:true,[k+'-ret01']:U()}
+await patch(now)
+
+ g=await require('./gateway.cjs')()
+ browser=await require('playwright-core').chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-background-networking','--disable-sync','--disable-extensions','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--renderer-process-limit=3','--disable-gpu']})
+ g.legacy=true;p=await openPage('p')
+
+await p.evaluate(m=>app.openMesa(m),room.m)
+await live(p)
+const trial=await p.evaluate(async k=>{
+ const st=app.collectState()
+ app.$('nome').value='versaoAnterior'
+ app.saveToStorage()
+ return {hydrated:!!app.activeMesaState.playerFichaId,second:!!st[k+'-d12-2'],saved:await app._lastSheetSavePromise}
+},k)
+record('1.4.10',trial)
+ok(trial.hydrated&&!trial.second);const final=(await sheet()).dados
+ok.equal(final[k+'-ret01'],now[k+'-ret01']);ok(final[k+'-d12-2']);ok.deepEqual(final.inventoryItems,now.inventoryItems)
+record('preservado',{nome:final.nome==='versaoAnterior',selo:true,qty:inv(await sheet()).length})

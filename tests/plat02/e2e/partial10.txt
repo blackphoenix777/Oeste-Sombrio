@@ -1,0 +1,19 @@
+if(run==='pre'){
+ await prepare(false,false)
+ save('partial.json',room)
+ const row=await sheet()
+ ok.equal(row.id,room.p)
+ const found=await rpc('listar_mesas_acessiveis','p',{p_mesa_id:room.m})
+ ok.equal(found.length,1)
+ await neg('T08','sem RPC',()=>read(),/PGRST202/)
+ record('sem candidatas',{ficha:true,mesa:true,ausente:log.at(-1).at(-1).code})
+}else{
+ room=require('./partial.json')
+ await provision(false,await pack())
+ const r=await read()
+ await neg('T08','parcial sem inventário',()=>call('inventario','p',{p_ficha:room.p}),/PGRST202/)
+ const d=await sheet()
+ await neg('T08','foto obsoleta A',()=>patch({...d.dados,inventoryItems:[]}),/PT409|42501|22023|55000/)
+ ok.deepEqual((await sheet()).dados,d.dados)
+ record('A isolada',{ler:true,modo:typeof r.protegido,inventario:log.at(-2).at(-1).code,antigo:log.at(-1).at(-1).code})
+}

@@ -1,0 +1,153 @@
+const {db,ports,hash,file,root,cand,jwt}=require('./env.cjs'),fs=require('fs'),path=require('path'),{randomUUID:U}=require('crypto'),ok=require('node:assert/strict')
+const save=(n,v)=>fs.writeFileSync(path.join(__dirname,n),JSON.stringify(v,null,2)), log=[], run=process.argv[2]||'smoke'
+let x,who=['gm','p','b','out','guest'],acc={},room,mode,items
+const ev=(s,n,result)=>{log.push([mode,s,n,result]);if(result?.error)console.log(s,n,result.error)}
+const q=async(sql,args=[],cx=x)=>(await cx.query(sql,args)).rows
+const one=async(...args)=>(await q(...args))[0]
+async function http(k,url,actor,data,method,headers={}){
+ const r=await fetch('http://127.0.0.1:'+ports[k]+url,{method:method||(data?'POST':'GET'),headers:{'Content-Type':'application/json',...actor?{Authorization:'Bearer '+acc[actor].access_token}:{},...headers},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(7000)})
+ const t=await r.text();let v=t?JSON.parse(t):null
+ if(!r.ok)throw Object.assign(Error(v?.message||v?.msg||v?.error_description||r.status+''),{code:v?.code,status:r.status,details:v?.details})
+ return v
+}
+const rpc=(n,a,p)=>http('rest','/rpc/'+n,a,p), call=(n,a,p)=>rpc('plat02_'+n,a,{p_mesa:room.m,...p})
+const read=(a='p',f=room[a])=>call('ler_stash',a,{p_ficha:f}),history=(a='gm',p={})=>call('historico',a,p)
+const access=async(acao='liberar',a='gm',v,op=U())=>call('acesso',a,{p_versao:v??(await read(a)).versaoAcesso,p_acao:acao,p_op:op})
+const receipt=(op,close=false,a='p')=>call('recibo',a,{p_op:op,p_encerrar:close})
+const sheet=async(a='p')=>(await http('rest','/fichas?id=eq.'+room[a],a))[0]
+const patch=async(d,a='p',filter='')=>{let v=await http('rest','/fichas?id=eq.'+room[a]+filter,a,{dados:d,updated_at:new Date().toISOString()},'PATCH',{Prefer:'return=representation'});ok.equal(v.length,1);return v[0]}
+const params=async(id,dir='depositar',qty=1,a='p',merge=null)=>{
+ let r=await read(a), ls=[...r.pessoais,...r.estoque]
+ return {p_mesa:room.m,p_op:U(),p_direcao:dir,p_ficha:room[a],p_item:id,p_quantidade:qty,p_versao_item:ls.find(i=>i.id===id)?.versao||1,p_versao_acesso:r.versaoAcesso,p_ficha_atualizada:r.fichaAtualizada,p_fundir:merge,p_versao_destino:merge?ls.find(i=>i.id===merge)?.versao||1:null}
+}
+const move=(p,a='p')=>call('movimentar',a,p)
+async function neg(s,name,fn,pattern){
+ try{await fn()}catch(e){if(!pattern.test(e.code+' '+e.message))throw e;ev(s,name,{code:e.code,http:e.status,msg:e.message.slice(0,104)});return e}
+ throw Error('aceito inesperadamente '+name)
+}
+const inv=a=>a.dados.inventoryItems
+function gear(id,list,qty=1,extra={}){
+ let idx=JSON.parse(file('dist/data/equip/catalog-index.json')),row=Object.values(idx).flat().find(x=>x?.id===list)
+ const src=JSON.parse(file('dist/data/equip/'+row.path)),{nome,...attrs}=(src.itens||src)[0]
+ return {id,name:nome||attrs.modelo||list,group:row.group,listId:list,attrs,qty,originalAttrs:null,upgraded:false,storageLocation:'solto',equipped:false,...extra}
+}
+const units=async()=>Number((await one("select sum(coalesce((estado->>'qty')::int,1)) n from com13_integridade.equipamentos where mesa=$1 and not retirado",[room.m])).n)
+const stock=async()=> (await read()).estoque
+async function prepare(enabled,provision=true,empty=false){
+ mode=enabled?'com18':'sem18'
+ room={map:U(),token:U(),m:U(),p:U(),gm:U(),b:U()}
+ await q("insert into public.mesas(id,nome,mestre_id,codigo_convite) values($1,'PLAT02',$2,$3)",[room.m,acc.gm.user.id,U().slice(0,8)])
+ await q("update mesas set mapas=$2,mapa_ativo_jogadores_id=$3 where id=$1",[room.m,JSON.stringify([{id:room.map,slot:1,nome:'Lab',grid_cols:24},{id:room.next=U(),slot:2,nome:'Lab2',grid_cols:24}]),room.map])
+ for(let a of ['p','b','gm','guest'])await q('insert into public.membros_mesa(mesa_id,usuario_id,cargo) values($1,$2,$3)',[room.m,acc[a].user.id,a==='gm'?'mestre':'jogador'])
+ const firearm=gear('parcial','revolveres',1,{ammoCurrent:2,ammoMax:6,autoReloadCount:1})
+ items=[firearm,gear('melee','armas_corpo_a_corpo'),gear('ammo','municoes',10),gear('med','equipamentos_comuns',7),{...firearm,id:'mod',upgraded:true,originalAttrs:firearm.attrs,attrs:{...firearm.attrs,tambor:8},ammoMax:8},{...firearm,id:'loaded',qty:2},gear('eq','equipamentos_comuns',1,{equipped:true}),gear('single','equipamentos_avancados'),gear('tonic','tonicos',3)]
+ if(run==='legacy')delete items[3].originalAttrs
+ if(run==='smoke')items.push(gear('completo','revolveres',1,{ammoCurrent:6,ammoMax:6,autoReloadCount:0}),gear('semCarga','municoes_alquimicas',2))
+ if(!empty)for(let a of ['p','b','gm'])await q('insert into public.fichas(id,mesa_id,usuario_id,nome_personagem,dados) values($1,$2,$3,$4,$5)',[room[a],room.m,acc[a].user.id,'PLAT02-'+a,{nome:'PLAT02-'+a,mesa_id:room.m,downtimeDays:0.5,'downtime-days':'0.5','pericia-blefe-d6':true,'pericia-profissao-d8':true,'pericia-profissao-d12':true,'pericia-alquimia-d12':true,'combate-arma-curta-d12':true,tipo_ficha:'jogador',originalChambers:[8,6,4,3,2,1],usedChambers:[],damagedChambers:[],fatigueZeroedChambers:[],...Object.fromEntries([8,6,4,3,2,1].map((v,i)=>['chamber-'+i,String(v)])),iniciativa:'65',dinheiro:'800',firstPurchaseDiscountUsed:true,inventoryItems:a==='p'?items:[gear(a+'1','equipamentos_comuns',2)]}])
+ if(enabled){await q('insert into com13_integridade.mesas_6b_ativo(mesa_id) values($1)',[room.m]);await q('insert into com13_integridade.mesas_com18(mesa) values($1)',[room.m])}
+ if(provision)await setup(enabled)
+}
+const pack=async()=> (await one("select coalesce(jsonb_object_agg(id::text,jsonb_build_object('titular',usuario_id,'itens',dados->'inventoryItems')),'{}') v from fichas where mesa_id=$1",[room.m])).v
+const provision=(enabled,v,c=x,att=true)=>q('select com13_integridade.plat02_provisionar($1,$2,$3,$4,$5,true)',[room.m,U(),v,enabled,att],c)
+async function setup(enabled){
+ let v=await pack()
+ await neg('S01','atestado',()=>provision(enabled,v,x,false),/42501/)
+ await neg('S01','foto',()=>provision(enabled,{}),/CONFERENCIA_DESATUALIZADA/)
+ await provision(enabled,v)
+ const info=await read();ok(!info.liberado&&info.estoque.length===0);ok.equal(info.pessoais.length,items.length)
+ ev('S01','reconhecidos',[info.pessoais.length,info.estoque.length,info.liberado])
+}
+const creds={},result=[],wait=n=>new Promise(r=>setTimeout(r,n))
+const safe=s=>String(s).replace(/[a-f0-9-]{32,}|[\w.-]{40,}|[\w.-]+@[\w.-]+/gi,'…').slice(0,135)
+const record=(k,detail=true)=>{result.push([k,detail]);console.log(k,JSON.stringify(detail).slice(0,185));save(run+'-evidence.json',result)}
+async function users(){
+ if(fs.existsSync('.actors'))Object.assign(creds,JSON.parse(fs.readFileSync('.actors')))
+ for(const a of who){
+ if(!creds[a]){
+  creds[a]={email:'lab'+U()+'@example.org',password:'Qa4!'+U()}
+  const u=await http('auth','/signup',null,creds[a])
+  await fetch('http://127.0.0.1:56382/logout',{method:'POST',headers:{Authorization:'Bearer '+u.access_token}})
+  save('.actors',creds)
+ }
+ acc[a]=await http('auth','/token?grant_type=password',null,creds[a])
+ ok(acc[a].access_token)
+ }
+}
+async function poll(fn,reason,limit=15000){
+ const end=Date.now()+limit
+ do{if(await fn())return;await wait(180)}while(Date.now()<end)
+ throw Error('tempo '+reason)
+}
+let browser,g,p,gm,marks=[],active=[]
+const location='http://127.0.0.1:56999'
+async function finish(){
+ for(const tab of active)if(!tab.isClosed())await tab.evaluate(async()=>{if(window.app?.authSession)await app.logoutLocalSession()}).catch(()=>{})
+ if(browser)await browser.close()
+ if(g)g.stop()
+ for(let a of Object.keys(acc))await http('auth','/logout',a,null,'POST').catch(()=>{})
+ if(x)await x.end()
+}
+async function openPage(a){
+ const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1120,height:740}})
+ active.push(page)
+ page.setDefaultTimeout(8500)
+ page.on('response',async r=>{if(r.status()===409&&r.url().includes('/fichas?'))console.log('fichas409',await r.json().then(j=>safe(j.message)).catch(()=>'-'))})
+ page.on('dialog',d=>d.accept().catch(()=>{}))
+ page.on('pageerror',e=>console.log('pageerror',safe(e.message)))
+ page.on('websocket',ws=>ws.on('framereceived',({payload})=>{
+  try{const msg=JSON.parse(payload),e=Array.isArray(msg)?{event:msg[3],payload:msg[4]}:msg
+  if(!marks.length)console.log('frame',e.event);if(e.event==='postgres_changes'){
+   const d=e.payload.data
+   marks.push([a,d.table,Object.keys(d.record||{}).sort().join(','),Number(d.record?.revisao)])
+  }
+  if(e.event==='system'&&e.payload.extension==='postgres_changes')marks.push([a,'extension',e.payload.status])
+  }catch{}
+ }))
+ await page.route('**/*',r=>new URL(r.request().url()).origin===location?r.continue():r.abort())
+ await page.goto(location,{waitUntil:'domcontentloaded',timeout:20000})
+ await page.evaluate(async()=>{window.app=(await import('/js/main.js')).OS})
+ try{await login(page,a)}catch(e){console.log(await page.evaluate(()=>[!!window.app,!!window.app?.authSession,document.querySelector("#login-error")?.textContent.slice(0,100)]));throw e}
+ return page
+}
+async function login(t,a){
+ await t.fill('#login-username',creds[a].email);await t.fill('#login-password',creds[a].password)
+ await t.click('#btn-login-submit')
+ await t.waitForFunction(uid=>app.authSession?.userId===uid&&document.querySelector('#home-screen').getClientRects().length,acc[a].user.id)
+}
+const snap=t=>t.evaluate(()=>({login:!!app.authSession,mesa:!!app.activeMesaState?.mesaId,gm:app.activeMesaState?.isMestre,ficha:!!app.activeMesaState.playerFichaId,status:app.activeMesaState.realtimeStatus,mode:app.stash.mode(),busy:app.stash.busy(),pending:app.stash.pending(),blocked:app.playerSaveBlocked(),panel:document.querySelector('#stash-panel').open,notice:document.querySelector('#stash-panel [role=status]').textContent.slice(0,80),buttons:[...document.querySelectorAll('#stash-panel button:not(:disabled)')].map(e=>e.textContent).slice(0,9)}))
+async function enter(t,regime='traditional'){
+ const value=await t.evaluate(m=>app.openMesa(m),room.m)
+ ok.equal(value,true)
+ await t.waitForFunction(mode=>app.stash.mode()===mode,regime)
+}
+const live=t=>t.waitForFunction(()=>app.activeMesaState.realtimeStatus==='live',null,{timeout:22000})
+const count=async()=>Number((await one("select sum(coalesce((estado->>'qty')::int,1)) n from com13_integridade.equipamentos where mesa=$1 and not retirado",[room.m])).n)
+const panel=t=>t.locator('#stash-panel')
+const button=(t,name)=>panel(t).getByRole('button',{name,exact:true}).first()
+const click=async(t,name)=>{await button(t,name).click();await quiet(t)}
+const quiet=async t=>{await wait(190);await t.waitForFunction(()=>!app.stash.busy());await wait(180)}
+const open=async t=>{await t.locator('#btn-stash').click();await panel(t).waitFor();await button(t,'Minha ficha').waitFor();await quiet(t)}
+const close=t=>t.keyboard.press('Escape')
+const qty=t=>t.evaluate(()=>app.inventoryItems.find(i=>i.id==='med')?.qty)
+const marker=t=>t.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('oeste.plat02.pendente.')).length)
+async function moveOne(t,id,label){
+ const card=panel(t).locator('[data-key="'+id+'"]')
+ await card.getByRole('button',{name:label,exact:true}).click()
+ await quiet(t)
+}
+async function visits(){
+ g=await require('./gateway.cjs')()
+ browser=await require('playwright-core').chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-background-networking','--disable-sync','--disable-extensions','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--renderer-process-limit=3','--disable-gpu']})
+ p=await openPage('p')
+ await enter(p)
+ await live(p)
+ gm=await openPage('gm')
+ await enter(gm,'outside')
+ await live(gm)
+ ok(await gm.evaluate(()=>app.activeMesaState.isMestre));ok.equal(await p.evaluate(()=>app.activeMesaState.playerFichaId),room.p)
+ record('login e visita',[(await snap(p)).status,(await snap(gm)).status,g.upgrades])
+}
+;(async()=>{
+ require('./env.cjs').verify('db')
+ x=await db()
+ await users()

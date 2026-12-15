@@ -1,0 +1,35 @@
+
+await prepare(false);await access();await visits();await open(p);await click(p,'Minha ficha')
+const ref=async()=>p.evaluate(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith("oeste.plat02.pendente."))))?.op)
+const barrier=async()=>p.evaluate(async()=>{try{await (await import('/js/updateSafety.js')).confirmSaves();return true}catch{return false}})
+
+let release
+const f=g.fault={route:'plat02_movimentar',mode:'hold',release:new Promise(r=>release=r)}
+const flight=moveOne(p,'med','Depositar').catch(()=>null)
+let op
+try{
+ await poll(()=>!!f.status,'em trânsito')
+ op=await ref();ok(op)
+ await q("delete from membros_mesa where mesa_id=$1 and usuario_id=$2",[room.m,acc.p.user.id])
+ await neg("rev","sem acesso",()=>read(),/42501/)
+ await p.evaluate(()=>app.reconnectMesaRealtimeNow())
+ await poll(async()=>!((await snap(p)).mesa),'autoridade',18000)
+ ok.equal(await ref(),op)
+ ok(!await barrier())
+ await p.evaluate(()=>app.logoutLocalSession())
+ await login(p,'out')
+}finally{release()}
+await flight;await wait(550)
+ok.equal(await ref(),op);ok(!await barrier());ok(!(await snap(p)).mesa)
+await access('bloquear');await wait(600)
+ok(!(await snap(p)).mesa)
+await p.click('#btn-stash-reconcile')
+ok.equal(await ref(),op)
+record('troca',{status:f.status,semAcesso:true,barreira:true,obsoleta:true})
+await p.evaluate(()=>app.logoutLocalSession());await login(p,'p')
+const meta=await call('estado_autor','p',{p_op:op})
+ok.equal(meta.situacao,'confirmado')
+ok(!await barrier())
+await p.click('#btn-stash-reconcile')
+await poll(async()=>!await marker(p),'arquivar')
+record('autor',{keys:Object.keys(meta),situacao:meta.situacao,liberado:await barrier()})

@@ -1,0 +1,18 @@
+
+await prepare(false);await access();await visits();await open(p);await click(p,'Minha ficha')
+const ref=async()=>p.evaluate(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith("oeste.plat02.pendente."))))?.op)
+const barrier=async()=>p.evaluate(async()=>{try{await (await import('/js/updateSafety.js')).confirmSaves();return true}catch{return false}})
+for(const [mode,action,exp,n] of [['before','Encerrar se ausente','encerrado',0],['before','Repetir o mesmo pedido','confirmado',1],['after','Consultar','confirmado',2]]){
+ await click(p,'Minha ficha');const f=g.fault={route:'plat02_movimentar',mode}
+ await moveOne(p,'med','Depositar')
+ g.fault=null;ok.equal(f.ids.size,1);console.log(mode,f.calls);ok(f.hit);ok.equal(await marker(p),1)
+ const op=await ref(),r=await receipt(op)
+ ok.equal(r.situacao,mode==='after'?'confirmado':'desconhecido')
+ ok(!await barrier())
+ if(mode==='before'){await click(p,'Consultar');ok.equal(await ref(),op)}
+ await click(p,action)
+ const final=await receipt(op)
+ ok.equal(final.situacao,exp);ok.equal(await marker(p),0);ok.equal((await stock()).length,n)
+ ok.equal(await qty(p),7-n)
+ record(mode+' '+action,{first:r.situacao,end:exp,n,uuids:f.ids.size,calls:f.calls,status:f.status,blocked:true})
+}

@@ -1,0 +1,29 @@
+
+await prepare(false);await access();await visits()
+const a=await openPage('p');await enter(a);await live(a)
+const saveName=(t,name)=>t.evaluate(async name=>{app.$('nome').value=name;app.saveToStorage();return await app._lastSheetSavePromise},name)
+ok(await saveName(a,'inicial'))
+await wait(900)
+const old=await sheet()
+let release
+const f=g.fault={route:'fichas',method:'GET',mode:'hold',release:new Promise(r=>release=r)}
+const pending=saveName(p,'rascunho')
+let concurrent
+try{
+ await poll(()=>!!f.status,'GET')
+ concurrent=await saveName(a,'concorrente')
+}finally{release()}
+const saved=await pending
+const draft=await p.evaluate(()=>[app.$('nome').value,JSON.parse(localStorage.getItem(app.STORAGE_KEY)).nome])
+console.log('cas',concurrent,saved,draft)
+ok(concurrent&&!saved);ok.equal((await sheet()).dados.nome,'concorrente');ok.equal(draft[1],'rascunho')
+record('CAS',{saved,concurrent,draft})
+ok(await saveName(p,'concorrente'))
+await quiet(p)
+ok(await saveName(p,'conciliado'))
+await open(a);await click(a,'Minha ficha');await moveOne(a,'med','Depositar')
+ok.equal((await stock()).length,1)
+const now=await sheet()
+const z=await neg('T02','inventário antigo',()=>patch({...now.dados,inventoryItems:old.dados.inventoryItems}),/PT409/)
+ok.equal((await sheet()).dados.nome,'conciliado');ok.equal(inv(await sheet()).find(i=>i.id==='med').qty,6)
+record('conciliação',{old:z.code,qty:6})

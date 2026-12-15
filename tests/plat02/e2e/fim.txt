@@ -1,0 +1,7 @@
+
+})().catch(async e=>{
+ console.log('FAIL',e.code||'',safe(e.message),e.stack?.split('\n').filter(l=>l.includes('.cjs')).slice(0,3))
+ for(const [name,t] of [['p',p],['gm',gm]])if(t&&!t.isClosed())console.log(name,safe(JSON.stringify(await snap(t).catch(()=>({})))),(await snap(t).catch(()=>null))?.notice,(await snap(t).catch(()=>null))?.buttons)
+ if(g)console.log(g.requests,g.errors,marks.slice(-3))
+ process.exitCode=1
+}).finally(finish)

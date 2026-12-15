@@ -1,0 +1,27 @@
+
+await prepare(false);await visits()
+await open(gm);await click(gm,'Solicitações')
+for(const craft of [false,true]){
+ const before=await sheet()
+ await p.evaluate(async c=>c?app.craftCatalogItem({skillId:'alquimia',craftEntry:{name:'Velas comuns',listId:'equipamentos_comuns'}}):app.workProfession(),craft)
+ await quiet(p)
+ const invG=()=>call('inventario','gm',{p_ficha:room.p})
+ const ped=(await invG()).pendentes[0];ok(ped)
+ ok.equal(ped.tipo,craft?'fabricar':'profissao')
+ const dlg=panel(gm)
+ await button(gm,'Confirmar parecer').waitFor()
+ await dlg.getByLabel('Justificativa').fill('E2E')
+ if(craft){
+  await dlg.getByLabel('Total',{exact:true}).fill('12')
+  await dlg.getByLabel('Dificuldade').fill('10')
+  await dlg.getByLabel('Ferramentas conferidas').check()
+ }
+ await click(gm,'Confirmar parecer')
+ const after=await sheet()
+ const r=await call('pessoal','p',{p_op:ped.op,p_ficha:room.p,p_acao:'consultar',p_atualizada:null,p_args:{}})
+ record(ped.tipo,{status:r.situacao,delta:Number(after.dados.dinheiro)-Number(before.dados.dinheiro),weeks:after.dados.downtimeWeeks,days:after.dados.downtimeDays,qty:inv(after).length})
+ ok.equal(r.situacao,'resolvido')
+ ok.equal((await invG()).pendentes.length,0)
+ if(craft)ok.equal(inv(after).length,inv(before).length+1)
+ else ok.equal(after.dados.downtimeWeeks,1)
+}

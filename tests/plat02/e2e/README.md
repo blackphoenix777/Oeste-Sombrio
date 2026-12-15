@@ -1,0 +1,17 @@
+# Roteiros locais do E2E-01
+
+Fragmentos dos ensaios de 15/12/2026. Usar somente com autorização própria, em uma cópia descartável, com usuários sintéticos e outra identidade de laboratório. Não há comando de implantação.
+
+O ambiente de referência está no relatório 10. O adaptador local de C fornece `env.cjs` com raiz do checkout, segredo efêmero, portas locais e conferência da identidade dos contêineres por rótulo, rede e estado. A pasta de execução é privada. Os roteiros não incluem banco, chaves, contas ou respostas de produção. O gateway serve os módulos da aplicação e envia o tráfego a Auth, PostgREST e Realtime no loopback. É necessário PostgreSQL com o esquema de laboratório preparado conforme C, Complementar e RET-01. Os nomes das contas são papéis sintéticos. O arquivo .actors pertence apenas ao diretório temporário do ensaio.
+
+Cada cenário foi montado concatenando `base.txt`, o trecho correspondente e `fim.txt` em um CJS temporário junto ao gateway. Passar o nome do cenário como primeiro argumento do Node. Esperar o fim de cada execução antes da próxima. A abertura usa Playwright Core e Chrome do Windows. Os auxiliares de saída gravam verificações incrementais mesmo em falha. Só a leitura dos resultados e do código de saída permite interpretar o ensaio. O roteiro regimes registra também casos de gravação negada para comparação antes e depois. Exigir quatro salvamentos positivos e os dois controles 6B na versão corrigida.
+
+- `partial10` com argumento pre antes das candidatas, depois com partial apenas com A. Em seguida aplicar A2, B, B2, C e RET-01 com os auxiliares anteriores.
+- `first` cobre visitas. `cas` e `stale` cobrem concorrência e regressão do salvamento.
+- `second`, `rev`, `fault` e `absent` cobrem o corte, o retorno e as incertezas. Usar também o par positivo e negativo real do bloco C. O coletor da primeira visita não interpretava os quadros em vetor. O leitor consolidado em base.txt inclui o ajuste posterior.
+- `ret`, `work`, `extra` cobrem a perícia, pedidos e edição pelo Xerife. `regimes` e `old` cobrem as variantes de mesa e o cliente anterior. Para old a pasta old/dist contém o índice, estilo e JS da tag local v1.4.10 sem supabaseConfig.js. Dados de catálogo e recursos estáticos são os do checkout local.
+- Os tempos limite são apenas limites de observação. O proxy mantém interrupções até o controle do ensaio liberá-las. Uma tentativa de transporte não representa uma intenção nova. Os resumos persistidos não incluem tokens, identificadores de contas ou corpos das fichas.
+
+O caso nativo usa `native.txt` e a comparação adicional usa `roundtrip.txt`. O texto do módulo do WebView é serializado dentro desses fragmentos. O executável foi gerado com Cargo offline, lock existente, perfil dev sem símbolos, incremental desligado e um processo de compilação. A cópia de src-tauri no laboratório usou identificador, diretório, título e perfil WebView2 exclusivos, devUrl no mesmo loopback e endpoint do atualizador limitado ao loopback. Bundle desligado. Conferir ausência dos diretórios de perfil, integridade e destino antes de iniciar. O gateway exige identificação efêmera do WebView no ensaio nativo. As duas passagens usam apenas a conta fictícia e os arquivos descartáveis. A segunda confere o arquivo copiado fora da pasta de personagens e sua reimportação após a saída do processo.
+
+Estes fragmentos são registro de homologação. A montagem, a configuração de laboratório e a limpeza não são executadas pelo repositório. Não apontar o roteiro a uma instalação ou a um banco reais.

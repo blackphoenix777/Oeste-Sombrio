@@ -1,0 +1,29 @@
+
+await prepare(false);await visits()
+const before=await sheet()
+const f=await p.evaluate(()=>app.collectState())
+await open(p);await open(gm);await click(p,'Minha ficha')
+await click(gm,'Liberar')
+await poll(()=>panel(p).locator('[data-key="med"]').getByText('Depositar',{exact:true}).isEnabled(),'liberado')
+await moveOne(p,'med','Depositar')
+await poll(()=>panel(gm).locator('.stash-card').count(),'painel')
+await close(p)
+const order={p_ficha:room.p,p_acao:'comprar',p_op:U(),p_atualizada:(await call('inventario','p',{p_ficha:room.p})).atualizada,p_args:{lista:'equipamentos_comuns',modelo:'Velas comuns',quantidade:2}}
+await call('pessoal','p',order)
+const current=await sheet()
+ok.notEqual(current.dados.dinheiro,before.dados.dinheiro)
+await poll(async()=>await p.evaluate(()=>app.inventoryItems.length===10),'releitura')
+const stale={...f,nome:'Releitura',dinheiro:before.dados.dinheiro,inventoryItems:JSON.parse(JSON.stringify(before.dados.inventoryItems))}
+stale.inventoryItems[0].ammoCurrent=6
+const saved=await p.evaluate(async st=>app.onSheetSavedHook(st),stale)
+const final=await sheet()
+ok.deepEqual(final.dados.inventoryItems,current.dados.inventoryItems)
+ok.equal(final.dados.dinheiro,current.dados.dinheiro)
+ok.equal(inv(final)[0].ammoCurrent,2)
+ok.equal(final.dados.nome,saved?'Releitura':current.dados.nome)
+const old=await neg('T02','saldo antigo',async()=>patch({...final.dados,dinheiro:before.dados.dinheiro}),/PT409|42501|55000/)
+const tamper=JSON.parse(JSON.stringify(final.dados))
+tamper.inventoryItems[0].ammoCurrent=6
+const e=await neg('T02','munição divergente',()=>patch(tamper),/PT409|42501|55000/)
+ok.deepEqual((await sheet()).dados,final.dados)
+record('foto',{saved,saldo:old.code,carga:e.code,signals:marks.slice(-8),antes:before.dados.dinheiro,depois:final.dados.dinheiro})

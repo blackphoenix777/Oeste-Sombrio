@@ -1,0 +1,28 @@
+
+await prepare(false);await visits()
+await open(gm);await open(p);await click(p,'Minha ficha')
+const b=panel(p).locator('[data-key="med"] button').filter({hasText:'Depositar'})
+await click(gm,'Liberar');await poll(()=>b.isEnabled(),'real')
+const up=g.upgrades
+g.cut()
+await poll(async()=> (await snap(p)).status!=='live','queda',23000)
+const campo=t=>t.evaluate(()=>app.$('nome').value)
+await p.evaluate(()=>{app.$('nome').value='rascunho';app.saveToStorage()})
+await quiet(p)
+if(await b.isVisible()&&await b.isEnabled())await moveOne(p,'med','Depositar')
+ok.equal(await marker(p),0);ok.equal((await stock()).length,0);ok.equal(await campo(p),'rascunho')
+record('corte',[(await snap(p)).status,(await snap(gm)).status,await qty(p),await campo(p)])
+g.offline=false
+for(const t of [p,gm])ok(await t.evaluate(async()=>{const a=app.getSupabaseClient().auth;const old=(await a.getSession()).data.session;const {data,error}=await a.refreshSession();return !error&&data.session.access_token!==old.access_token}))
+await live(p);await live(gm);ok(g.upgrades>=up+2)
+ok.equal(await campo(p),'rascunho')
+const saved=await p.evaluate(async()=>{app.saveToStorage();return await app._lastSheetSavePromise})
+ok(saved);ok.equal((await sheet()).dados.nome,'rascunho')
+for(const t of [gm,p]){if(!await panel(t).isVisible())await open(t);else await click(t,'Atualizar')}
+await click(p,'Minha ficha')
+await click(gm,'Bloquear');await poll(()=>b.isDisabled(),'sinal')
+await click(gm,'Liberar');await poll(()=>b.isEnabled(),'liberar')
+record('reconexão',{up:g.upgrades,saved,marks:marks.slice(-10)})
+await moveOne(p,'med','Depositar')
+ok.equal((await stock()).length,1);ok.equal(await qty(p),6)
+record('movimento',marks.slice(-6))

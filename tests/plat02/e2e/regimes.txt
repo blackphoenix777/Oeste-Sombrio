@@ -1,0 +1,32 @@
+
+await prepare(false,false)
+
+ g=await require('./gateway.cjs')()
+ browser=await require('playwright-core').chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-background-networking','--disable-sync','--disable-extensions','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--renderer-process-limit=3','--disable-gpu']})
+ p=await openPage('p')
+
+for(const regime of ['unprotected','com18','individual','pause']){
+ if(regime!=='unprotected')await prepare(regime==='com18')
+ if(regime==='individual')await q("insert into com13_integridade.mesas_6b_ativo(mesa_id) values($1)",[room.m])
+ if(regime==='pause')await q("select com13_integridade.plat02_disponibilidade($1,false,$2,$3,false,true)",[room.m,U(),(await read()).versaoAcesso])
+ await enter(p,['individual','pause'].includes(regime)?'traditional':regime);await live(p)
+ const changes=await p.evaluate(()=>{const st=app.activeMesaState,d=app.collectState(),was=st._ownPlayerSheetDados;return [st.confirmed6BRoom===st.mesaId,Object.entries(d).filter(([k,v])=>/^(chamber-|.*Chambers|.*6B|hasPerformedInitialReload|tipo_ficha|freeEdit)/.test(k)&&JSON.stringify(v)!==JSON.stringify(was[k]))]})
+record('delta '+regime,changes)
+const before=await sheet()
+const cylinder=async d=>(await one("select com13_integridade.campos_cilindro($1::jsonb) d",[d])).d
+const saved=await p.evaluate(async()=>{app.$('nome').value='regime';app.saveToStorage();return await app._lastSheetSavePromise})
+ if(!saved){record(regime,{saved});await p.evaluate(()=>app.invalidateMesaAuthority());continue}ok.equal((await sheet()).dados.nome,'regime')
+ const r=await read()
+ if(changes[0]){
+  const fresh=(await sheet()).dados
+  ok.deepEqual(await cylinder(fresh),await cylinder(before.dados))
+  await neg("T08","protocolo",()=>patch({...fresh,'chamber-0':'0'}),/PT409/)
+  record('6B '+regime,{preserved:true,stale:'PT409'})
+ }
+ if(regime!=='unprotected'){
+  await neg('regime','antigo',async()=>patch({...(await sheet()).dados,inventoryItems:[]}),/PT409|42501|55000/)
+  ok.equal(inv(await sheet()).length,9)
+ }
+ record(regime,{mode:(await snap(p)).mode,saved,protected:r.protegido,enabled:r.habilitado})
+ await p.evaluate(()=>app.leaveMesaScreen())
+}

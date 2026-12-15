@@ -1,0 +1,21 @@
+
+await prepare(false);await access();await visits();await open(p);await click(p,'Minha ficha')
+const ref=async()=>p.evaluate(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith("oeste.plat02.pendente."))))?.op)
+const barrier=async()=>p.evaluate(async()=>{try{await (await import('/js/updateSafety.js')).confirmSaves();return true}catch{return false}})
+
+const f=g.fault={route:'plat02_movimentar',mode:'before'}
+await moveOne(p,'med','Depositar');g.fault=null
+const op=await ref()
+ok(op);ok.equal((await receipt(op)).situacao,'desconhecido')
+await q("delete from membros_mesa where mesa_id=$1 and usuario_id=$2",[room.m,acc.p.user.id])
+await p.evaluate(()=>app.reconnectMesaRealtimeNow())
+await poll(async()=>!(await snap(p)).mesa,'autoridade',19000)
+const no=await call('estado_autor','p',{p_op:op}).catch(e=>({code:e.code}))
+await p.click('#btn-stash-reconcile')
+await wait(750)
+ok.equal(await ref(),op);ok(!await barrier())
+record('sem comprovante',{barreira:true,preservado:true,situacao:no.situacao,code:no.code})
+await q("insert into membros_mesa(mesa_id,usuario_id,cargo) values($1,$2,'jogador')",[room.m,acc.p.user.id])
+await enter(p);await live(p);await p.click('#btn-stash');await button(p,'Consultar').waitFor();await wait(1050);await click(p,'Consultar');ok.equal(await ref(),op);await click(p,'Encerrar se ausente')
+ok.equal((await receipt(op)).situacao,'encerrado');ok.equal(await marker(p),0)
+record('acesso restaurado',{encerrado:true})

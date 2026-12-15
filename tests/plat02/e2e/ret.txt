@@ -1,0 +1,27 @@
+
+await prepare(false);await visits()
+const skill='pericia-profissao', level=()=>p.evaluate(k=>app.getSkillLevelByKey(k),skill)
+ok.equal(await level(),8)
+ok.equal(await p.evaluate(()=>app.getSkillLevelByKey('pericia-alquimia')),5)
+const init=await sheet()
+for(const n of [9,10,9]){
+ const ret=await p.evaluate(async reverse=>{
+  const r=reverse?app.retrainSkill('profissao','blefe'):app.retrainSkill('blefe','profissao')
+  const s=app.saveToStorage()
+  return [r,s,await app._lastSheetSavePromise,app.getSkillLevelByKey('profissao')]
+ },n===9&&await level()===10)
+ console.log('etapa',ret)
+ const d=(await sheet()).dados
+ ok.equal(ret[2],true);ok.equal(await level(),n)
+ ok.equal(Number(d.downtimeDays),0.5)
+ ok.equal(!!d[skill+'-d12-2'],n===10)
+ record('nível '+n,{weeks:d.downtimeWeeks,days:d.downtimeDays,stamp:!!d[skill+'-ret01']})
+ if(n===10){
+  ok(d[skill+'-ret01'])
+  const bad={...d};delete bad[skill+'-d12-2'];delete bad[skill+'-ret01']
+  const e=await neg('RET','antigo',()=>patch(bad),/PT409|22023|42501/)
+  await p.evaluate(()=>app.leaveMesaScreen());await enter(p);await live(p);ok.equal(await level(),10)
+  ok.equal((await sheet()).dados[skill+'-ret01'],d[skill+'-ret01'])
+  record('volta10',{old:e.code,level:await level()})
+ }
+}

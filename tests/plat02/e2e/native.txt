@@ -1,0 +1,34 @@
+
+await prepare(false)
+const ident='com.stefano.plat02e2e8b25b915'
+const dir=path.join(process.env.APPDATA,ident,'characters')
+const exe=path.resolve('target/debug/app.exe')
+const config=require('./src-tauri/tauri.conf.json')
+ok.equal(config.identifier,ident);ok.equal(config.build.devUrl,location)
+ok.deepEqual(config.plugins.updater.endpoints,['https://127.0.0.1:56999/disabled'])
+const native={agent:'PLAT02-'+U()}
+let done,failed
+native.record=v=>{if(v.fail)failed=v.fail;if(v.fail||v.quit)done=true;record('webview',v)}
+g=await require('./gateway.cjs')(native)
+record('binário',hash(fs.readFileSync(exe)))
+const {spawn,execFileSync}=require('child_process')
+for(const phase of [1,2]){
+ done=false
+ native.code='const phase='+phase+',account='+JSON.stringify(creds.p)+',room='+JSON.stringify(room)+';\n'+"\nconst {OS}=await import('/js/main.js')\nlet step='start'\nconst report=v=>fetch('/__report',{method:'POST',body:JSON.stringify(v)})\nconst sleep=ms=>new Promise(r=>setTimeout(r,ms))\nconst ensure=val=>{if(!val)throw Error(step)}\ntry{\n await sleep(900)\n ensure(OS.isTauri() && OS.SUPABASE_URL===location.origin)\n step='login'\n ensure(await OS.attemptLocalLogin(account.email,account.password,false))\n const k='pericia-profissao',name='e2e.json',level=()=>OS.getSkillLevelByKey(k)\n if(phase===1){\n  step='export'\n  OS.clearForm();OS.$('nome').value='Avulsa';OS.setSkillLevelByKey(k,10);ensure(level()===10)\n  await OS.saveCharacterFile(name,OS.wrapCharacterPayload(OS.collectState(),'Avulsa'))\n  step='flat'\n  await OS.saveCharacterFile('antigo.json',{nome:'Antigo',[k+'-d12']:true})\n  step='draft'\n  OS.$('nome').value='Rascunho'\n  ensure(OS.saveToStorage())\n  ensure(!OS.activeCharacterFilename)\n  await report({phase,real:OS.isTauri(),level:level(),draft:JSON.parse(localStorage.getItem(OS.STORAGE_KEY)).nome==='Rascunho'})\n }else{\n  step='recovery';OS.loadFromStorage()\n  const draft=level()===10&&OS.$('nome').value==='Rascunho'\n  step='old';const flat=OS.unwrapCharacterPayload(await OS.loadCharacterFile('antigo.json'))\n  OS.applyState(flat);const old=level();ensure(old===5)\n  step='open'\n  await OS.openCharacter(name,'Avulsa')\n  ensure(level()===10);await OS.persistActiveCharacter()\n  const st=OS.unwrapCharacterPayload(await OS.loadCharacterFile(name))\n  ensure(st[k+'-d12-2']&&st[k+'-d12'])\n  step='old write';let rejected=false\n  try{await OS.saveCharacterFile(name,flat)}catch{rejected=true}\n  ensure(rejected)\n  step='import'\n  await OS.saveCharacterFile('copia.json',OS.wrapCharacterPayload(st,'Copia'))\n  OS.clearForm()\n  OS.applyState(OS.unwrapCharacterPayload(await OS.loadCharacterFile('copia.json')))\n  const copy=level();ensure(copy===10)\n  step='linked'\n  await OS.logoutLocalSession()\n  ensure(await OS.attemptLocalLogin(account.email,account.password,false))\n  const linked=await OS.openMesa(room.m)\n  const ficha=OS.activeMesaState.playerFichaId===room.p\n  const tier=level()\n  if(linked)await OS.leaveMesaScreen()\n  await report({phase,draft,old,rejected,copy,linked,ficha,tier})\n }\n await OS.logoutLocalSession()\n await report({quit:true})\n}catch{await report({fail:step})}"
+ const child=spawn(exe,[],{windowsHide:true,stdio:'ignore',env:{...process.env,WEBVIEW2_USER_DATA_FOLDER:path.resolve('wv'),WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--disable-background-networking --disable-sync --disable-gpu --user-agent='+native.agent+' --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE ipc.localhost"'}})
+ try{
+  await poll(()=>done||child.exitCode!==null,'janela',95000)
+ }finally{
+  if(child.exitCode===null){
+   const ps='$p=Get-Process -Id '+child.pid+'; if($p.Path -ne (Resolve-Path -LiteralPath target/debug/app.exe).Path){throw "path"}; $p.CloseMainWindow()'
+   console.log('close',execFileSync('powershell.exe',['-NoProfile','-Command',ps],{windowsHide:true,encoding:'utf8'}).trim())
+  }
+  try{await poll(()=>child.exitCode!==null,'fechamento',14000)}finally{child.unref()}
+ }
+ ok.equal(child.exitCode,0);ok(done&&!failed)
+ const names=fs.readdirSync(dir).sort()
+ const data=JSON.parse(fs.readFileSync(path.join(dir,'e2e.json'),'utf8')).data
+ ok(data['pericia-profissao-d12']&&data['pericia-profissao-d12-2'])
+ record('arquivo',{phase,names,exit:child.exitCode,hash:hash(JSON.stringify(data))})
+ await wait(1400)
+}
