@@ -1,0 +1,302 @@
+{
+  "projeto": "jxxhdqoyblykqiiyptsp",
+  "nota": "Q1 contém metadados. Q2 preserva a definição capturada com o corpo exato entre os delimitadores $function$. DDL armazenado como texto, sem execução. Em efetivo, a ordem dos booleanos é EXECUTE efetivo e existência de papel executante assumível por SET, inclusive o próprio papel.",
+  "metadados": {
+    "ro": "on",
+    "isolamento": "repeatable read",
+    "limite": "8s",
+    "pg": "17.12",
+    "captura": "2026-12-15 14:22:43.834781+00",
+    "contratos": [
+      {
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ],
+        "ddl": "5969eb32b95f1cb286edd76cd55ca97cff096aae3c46140449bcb8a98762f33d",
+        "ret": "jsonb",
+        "args": "p_codigo text",
+        "corpo": "e30c4c8e21a519fce317d32feca9000f7d769676e2b3d746d800f4d5b42d1c4e",
+        "owner": "postgres",
+        "schema": "public",
+        "efetivo": {
+          "anon": [
+            false,
+            false
+          ],
+          "service_role": [
+            true,
+            true
+          ],
+          "authenticated": [
+            false,
+            false
+          ]
+        },
+        "prokind": "f",
+        "proname": "entrar_mesa_por_codigo",
+        "linguagem": "plpgsql",
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proretset": false,
+        "prosecdef": true,
+        "argumentos": "p_codigo text",
+        "assinatura": "public.entrar_mesa_por_codigo(text)"
+      },
+      {
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ],
+        "ddl": "7c5f1d8a17f1b37e4dc332c5ae1850e5fbb7e30283acca8b429fa5608e93e3dc",
+        "ret": "trigger",
+        "args": "",
+        "corpo": "39f3c3daf8ccc18c3485d045749c03f6ec1ab209f9d2775de38659dca8cd967b",
+        "owner": "postgres",
+        "schema": "public",
+        "efetivo": {
+          "anon": [
+            false,
+            false
+          ],
+          "service_role": [
+            true,
+            true
+          ],
+          "authenticated": [
+            false,
+            false
+          ]
+        },
+        "prokind": "f",
+        "proname": "handle_new_user",
+        "linguagem": "plpgsql",
+        "proconfig": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "proretset": false,
+        "prosecdef": true,
+        "argumentos": "",
+        "assinatura": "public.handle_new_user()"
+      },
+      {
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ],
+        "ddl": "ae0e8b180bb2330d7769e6daea1f5c78b40d149a84efc62037fd5e10afb705de",
+        "ret": "jsonb",
+        "args": "p_mesa_id uuid",
+        "corpo": "29b85b4a6ca848388421e1149aa254a412a81e42b618d161fac9835a5522ffe3",
+        "owner": "postgres",
+        "schema": "public",
+        "efetivo": {
+          "anon": [
+            false,
+            false
+          ],
+          "service_role": [
+            true,
+            true
+          ],
+          "authenticated": [
+            true,
+            true
+          ]
+        },
+        "prokind": "f",
+        "proname": "iniciar_nova_sessao_mesa",
+        "linguagem": "plpgsql",
+        "proconfig": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "proretset": false,
+        "prosecdef": true,
+        "argumentos": "p_mesa_id uuid",
+        "assinatura": "public.iniciar_nova_sessao_mesa(uuid)"
+      },
+      {
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "authenticated",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ],
+        "ddl": "5d001315668686ca98045220a07e86123d18c3470f077a33350a206ac55bd86f",
+        "ret": "boolean",
+        "args": "p_mesa_id uuid",
+        "corpo": "4037bf677092d2ab65cdd5d30538ade85acfb2303cdab23bdffeff87c3d5dc86",
+        "owner": "postgres",
+        "schema": "public",
+        "efetivo": {
+          "anon": [
+            false,
+            false
+          ],
+          "service_role": [
+            true,
+            true
+          ],
+          "authenticated": [
+            true,
+            true
+          ]
+        },
+        "prokind": "f",
+        "proname": "is_mestre_da_mesa",
+        "linguagem": "sql",
+        "proconfig": [
+          "search_path=\"\""
+        ],
+        "proretset": false,
+        "prosecdef": true,
+        "argumentos": "p_mesa_id uuid",
+        "assinatura": "public.is_mestre_da_mesa(uuid)"
+      },
+      {
+        "acl": [
+          [
+            "postgres",
+            "postgres",
+            false
+          ],
+          [
+            "service_role",
+            "postgres",
+            false
+          ]
+        ],
+        "ddl": "b21d88816c445d14cef5032c3cd4abaebc1db2001fcb3435022ab6b496182ca4",
+        "ret": "event_trigger",
+        "args": "",
+        "corpo": "325ae266d9b166715ef5230ceaf7ff9d523e483cf5610dfb9779ab3f183f4af9",
+        "owner": "postgres",
+        "schema": "public",
+        "efetivo": {
+          "anon": [
+            false,
+            false
+          ],
+          "service_role": [
+            true,
+            true
+          ],
+          "authenticated": [
+            false,
+            false
+          ]
+        },
+        "prokind": "f",
+        "proname": "rls_auto_enable",
+        "linguagem": "plpgsql",
+        "proconfig": [
+          "search_path=pg_catalog"
+        ],
+        "proretset": false,
+        "prosecdef": true,
+        "argumentos": "",
+        "assinatura": "public.rls_auto_enable()"
+      }
+    ],
+    "evento": [
+      [
+        "ensure_rls",
+        "O",
+        "ddl_command_end",
+        [
+          "CREATE TABLE",
+          "CREATE TABLE AS",
+          "SELECT INTO"
+        ],
+        "postgres"
+      ]
+    ],
+    "n_eventos": 1,
+    "cadastro": [
+      [
+        "on_auth_user_created",
+        5,
+        "O",
+        false,
+        true
+      ]
+    ],
+    "n_gatilhos": 1,
+    "referencias": [
+      21,
+      19,
+      3
+    ],
+    "dependentes_legado": 0
+  },
+  "extracao": {
+    "ro": "on",
+    "isolamento": "repeatable read",
+    "limite": "8s",
+    "pg": "17.12",
+    "captura": "2026-12-15 14:23:00.978929+00",
+    "fontes": [
+      {
+        "assinatura": "public.entrar_mesa_por_codigo(text)",
+        "definicao": "CREATE OR REPLACE FUNCTION public.entrar_mesa_por_codigo(p_codigo text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nDECLARE\n  v_uid uuid;\n  v_mesa record;\nBEGIN\n  v_uid := (SELECT auth.uid());\n  IF v_uid IS NULL THEN\n    RAISE EXCEPTION 'Usuário não autenticado';\n  END IF;\n\n  SELECT id, nome, descricao, sistema, mestre_id, codigo_convite, created_at\n  INTO v_mesa\n  FROM public.mesas\n  WHERE UPPER(TRIM(codigo_convite)) = UPPER(TRIM(p_codigo))\n  LIMIT 1;\n\n  IF v_mesa.id IS NULL THEN\n    RAISE EXCEPTION 'Mesa não encontrada com este código de convite';\n  END IF;\n\n  IF NOT EXISTS (\n    SELECT 1 FROM public.membros_mesa\n    WHERE mesa_id = v_mesa.id AND usuario_id = v_uid\n  ) THEN\n    INSERT INTO public.membros_mesa (mesa_id, usuario_id, cargo)\n    VALUES (\n      v_mesa.id,\n      v_uid,\n      CASE WHEN v_mesa.mestre_id = v_uid THEN 'mestre' ELSE 'jogador' END\n    );\n  END IF;\n\n  RETURN to_jsonb(v_mesa);\nEND;\n$function$\n"
+      },
+      {
+        "assinatura": "public.handle_new_user()",
+        "definicao": "CREATE OR REPLACE FUNCTION public.handle_new_user()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\r\nBEGIN\r\n  INSERT INTO public.usuarios (id, username, email)\r\n  VALUES (\r\n    NEW.id,\r\n    COALESCE(NEW.raw_user_meta_data->>'username', split_part(NEW.email, '@', 1)),\r\n    NEW.email\r\n  );\r\n  RETURN NEW;\r\nEND;\r\n$function$\n"
+      },
+      {
+        "assinatura": "public.iniciar_nova_sessao_mesa(uuid)",
+        "definicao": "CREATE OR REPLACE FUNCTION public.iniciar_nova_sessao_mesa(p_mesa_id uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public', 'pg_temp'\nAS $function$\nDECLARE\n  v_ficha RECORD;\n  v_dados JSONB;\n  v_nivel INT;\n  v_pool_vermelha INT;\n  v_pool_azul INT;\n  v_pool_verde INT;\n  v_pool_preta INT;\n  v_total_pool INT;\n  v_rand INT;\n  v_drawn_color TEXT;\n  v_fichas_sorteadas JSONB;\n  v_cfg_6b JSONB;\n  v_cfg_6b_text TEXT;\n  v_m INT;\n  v_cycle_color TEXT;\n  v_updated_count INT := 0;\n  v_cycle TEXT[] := ARRAY['azul', 'vermelha', 'verde', 'preta'];\nBEGIN\n  -- 1. Validação estrita de permissão (Mestre da mesa)\n  IF NOT public.is_mestre_da_mesa(p_mesa_id) THEN\n    RAISE EXCEPTION 'Apenas o Mestre da mesa pode iniciar uma nova sessão.' USING ERRCODE = '42501';\n  END IF;\n\n  -- 2. Itera sobre cada ficha vinculada à mesa\n  FOR v_ficha IN\n    SELECT id, nivel, dados\n    FROM public.fichas\n    WHERE mesa_id = p_mesa_id\n    FOR UPDATE\n  LOOP\n    v_dados := COALESCE(v_ficha.dados, '{}'::jsonb);\n\n    -- Determina o nível do personagem\n    v_nivel := COALESCE(v_ficha.nivel, (v_dados->>'nivel')::int, 1);\n    IF v_nivel < 1 THEN\n      v_nivel := 1;\n    END IF;\n\n    -- Cálculo da Pool de Fichas do Destino conforme regras do Oeste Sombrio\n    -- Base no nível 1: 20 vermelhas, 10 azuis, 5 verdes, 1 preta\n    v_pool_vermelha := 20;\n    v_pool_azul := 10;\n    v_pool_verde := 5;\n    v_pool_preta := 1;\n\n    -- Progressão até o nível 10\n    IF v_nivel >= 2 THEN v_pool_preta := v_pool_preta + 1; END IF;\n    IF v_nivel >= 3 THEN v_pool_verde := v_pool_verde + 1; END IF;\n    IF v_nivel >= 4 THEN v_pool_preta := v_pool_preta + 1; END IF;\n    IF v_nivel >= 5 THEN v_pool_azul := v_pool_azul + 1; END IF;\n    IF v_nivel >= 6 THEN v_pool_preta := v_pool_preta + 1; END IF;\n    IF v_nivel >= 7 THEN v_pool_vermelha := v_pool_vermelha + 1; END IF;\n    IF v_nivel >= 8 THEN v_pool_preta := v_pool_preta + 1; END IF;\n    IF v_nivel >= 9 THEN v_pool_verde := v_pool_verde + 1; END IF;\n    IF v_nivel >= 10 THEN v_pool_preta := v_pool_preta + 1; END IF;\n\n    -- Teto de pretas até nível 10 é 5\n    IF v_pool_preta > 5 AND v_nivel <= 10 THEN\n      v_pool_preta := 5;\n    END IF;\n\n    -- Ciclo a partir do nível 11: azul, vermelha, verde, preta (+1 por nível)\n    IF v_nivel >= 11 THEN\n      FOR v_m IN 11..v_nivel LOOP\n        v_cycle_color := v_cycle[((v_m - 11) % 4) + 1];\n        IF v_cycle_color = 'azul' THEN\n          v_pool_azul := v_pool_azul + 1;\n        ELSIF v_cycle_color = 'vermelha' THEN\n          v_pool_vermelha := v_pool_vermelha + 1;\n        ELSIF v_cycle_color = 'verde' THEN\n          v_pool_verde := v_pool_verde + 1;\n        ELSIF v_cycle_color = 'preta' THEN\n          v_pool_preta := v_pool_preta + 1;\n        END IF;\n      END LOOP;\n    END IF;\n\n    -- Sorteio de 1 Ficha do Destino a partir da Pool\n    v_total_pool := v_pool_vermelha + v_pool_azul + v_pool_verde + v_pool_preta;\n    v_rand := floor(random() * v_total_pool)::int;\n\n    IF v_rand < v_pool_vermelha THEN\n      v_drawn_color := 'vermelha';\n    ELSIF v_rand < (v_pool_vermelha + v_pool_azul) THEN\n      v_drawn_color := 'azul';\n    ELSIF v_rand < (v_pool_vermelha + v_pool_azul + v_pool_verde) THEN\n      v_drawn_color := 'verde';\n    ELSE\n      v_drawn_color := 'preta';\n    END IF;\n\n    -- Monta o objeto de fichas do destino (resetando não usadas e creditando 1 sorteada)\n    v_fichas_sorteadas := jsonb_build_object(\n      'vermelha', CASE WHEN v_drawn_color = 'vermelha' THEN 1 ELSE 0 END,\n      'azul', CASE WHEN v_drawn_color = 'azul' THEN 1 ELSE 0 END,\n      'verde', CASE WHEN v_drawn_color = 'verde' THEN 1 ELSE 0 END,\n      'preta', CASE WHEN v_drawn_color = 'preta' THEN 1 ELSE 0 END\n    );\n\n    -- Configuração do 6B conforme nível\n    IF v_nivel = 1 THEN\n      v_cfg_6b := jsonb_build_object('d6', 6);\n      v_cfg_6b_text := '6d6';\n    ELSIF v_nivel >= 2 AND v_nivel <= 6 THEN\n      v_cfg_6b := jsonb_build_object('d6', 7 - v_nivel, 'd8', v_nivel - 1);\n      v_cfg_6b_text := (7 - v_nivel)::text || 'd6 + ' || (v_nivel - 1)::text || 'd8';\n    ELSIF v_nivel = 7 THEN\n      v_cfg_6b := jsonb_build_object('d8', 6);\n      v_cfg_6b_text := '6d8';\n    ELSIF v_nivel >= 8 AND v_nivel <= 12 THEN\n      v_cfg_6b := jsonb_build_object('d8', 13 - v_nivel, 'd10', v_nivel - 7);\n      v_cfg_6b_text := (13 - v_nivel)::text || 'd8 + ' || (v_nivel - 7)::text || 'd10';\n    ELSIF v_nivel = 13 THEN\n      v_cfg_6b := jsonb_build_object('d10', 6);\n      v_cfg_6b_text := '6d10';\n    ELSIF v_nivel >= 14 AND v_nivel <= 18 THEN\n      v_cfg_6b := jsonb_build_object('d10', 19 - v_nivel, 'd12', v_nivel - 13);\n      v_cfg_6b_text := (19 - v_nivel)::text || 'd10 + ' || (v_nivel - 13)::text || 'd12';\n    ELSE\n      -- Nível 19+\n      v_cfg_6b := jsonb_build_object('d12', 6);\n      v_cfg_6b_text := '6d12';\n    END IF;\n\n    -- Se a ficha estiver em modo freeEdit e já possuir uma config6B customizada, preserva-a\n    IF (v_dados->>'freeEdit')::boolean = true AND v_dados ? 'config6B' THEN\n      v_cfg_6b := v_dados->'config6B';\n      v_cfg_6b_text := COALESCE(v_dados->>'config-6b', v_cfg_6b_text);\n    END IF;\n\n    -- Atualiza os dados da ficha:\n    -- Preservação obrigatória de: damagedChambers, fadiga, condições, REM, inventário, etc.\n    v_dados := v_dados || jsonb_build_object(\n      'fateTokens', v_fichas_sorteadas,\n      'fatePool', jsonb_build_object('vermelha', v_pool_vermelha, 'azul', v_pool_azul, 'verde', v_pool_verde, 'preta', v_pool_preta),\n      'lastDrawnFateToken', v_drawn_color,\n      'lastSpecial6BPlay', null,\n      'hasPerformedInitialReload', false,\n      'usedChambers', '[]'::jsonb,\n      'markedChambers', '[]'::jsonb,\n      'chamber-0', '',\n      'chamber-1', '',\n      'chamber-2', '',\n      'chamber-3', '',\n      'chamber-4', '',\n      'chamber-5', '',\n      'config6B', v_cfg_6b,\n      'config-6b', v_cfg_6b_text\n    );\n\n    UPDATE public.fichas\n    SET dados = v_dados,\n        updated_at = NOW()\n    WHERE id = v_ficha.id;\n\n    v_updated_count := v_updated_count + 1;\n  END LOOP;\n\n  -- 3. Emite um evento de sistema em eventos_mesa para notificar o chat e acionar o Realtime\n  INSERT INTO public.eventos_mesa (mesa_id, usuario_id, tipo, visivel_para, conteudo)\n  VALUES (\n    p_mesa_id,\n    (SELECT auth.uid()),\n    'sistema',\n    'todos',\n    jsonb_build_object(\n      'subtipo', 'nova_sessao',\n      'texto', 'O Mestre iniciou uma Nova Sessão! Novas Fichas do Destino foram sorteadas e o 6B de todos os personagens foi preparado para a rolagem inicial.',\n      'fichas_atualizadas', v_updated_count,\n      'timestamp', NOW()\n    )\n  );\n\n  RETURN jsonb_build_object(\n    'ok', true,\n    'fichas_atualizadas', v_updated_count,\n    'mesa_id', p_mesa_id\n  );\nEND;\n$function$\n"
+      },
+      {
+        "assinatura": "public.is_mestre_da_mesa(uuid)",
+        "definicao": "CREATE OR REPLACE FUNCTION public.is_mestre_da_mesa(p_mesa_id uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  SELECT EXISTS (\n    SELECT 1\n    FROM public.mesas m\n    WHERE m.id = p_mesa_id\n      AND m.mestre_id = (SELECT auth.uid())\n  );\n$function$\n"
+      },
+      {
+        "assinatura": "public.rls_auto_enable()",
+        "definicao": "CREATE OR REPLACE FUNCTION public.rls_auto_enable()\n RETURNS event_trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE\n  cmd record;\n  tbl name;\nBEGIN\n  FOR cmd IN\n    SELECT *\n    FROM pg_event_trigger_ddl_commands()\n    WHERE command_tag IN ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')\n      AND object_type IN ('table','partitioned table')\n  LOOP\n     IF cmd.schema_name IS NOT NULL AND cmd.schema_name IN ('public') AND cmd.schema_name NOT IN ('pg_catalog','information_schema') AND cmd.schema_name NOT LIKE 'pg_toast%' AND cmd.schema_name NOT LIKE 'pg_temp%' THEN\n      BEGIN\n        SELECT c.relname INTO tbl FROM pg_catalog.pg_class c WHERE c.oid = cmd.objid;\n        EXECUTE format('alter table if exists %I.%I enable row level security', cmd.schema_name, tbl);\n        RAISE LOG 'rls_auto_enable: enabled RLS on %', cmd.object_identity;\n      EXCEPTION\n        WHEN OTHERS THEN\n          RAISE LOG 'rls_auto_enable: failed to enable RLS on %', cmd.object_identity;\n      END;\n     ELSE\n        RAISE LOG 'rls_auto_enable: skip % (either system schema or not in enforced list: %.)', cmd.object_identity, cmd.schema_name;\n     END IF;\n  END LOOP;\nEND;\n$function$\n"
+      }
+    ]
+  }
+}
