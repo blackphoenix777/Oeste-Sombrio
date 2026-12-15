@@ -1,0 +1,49 @@
+
+for(const enabled of [false,true]){
+ await prepare(enabled);const m=room.m
+ ok.equal((await read()).tradicional,!enabled)
+ await access()
+ const start=await sheet(),n=await units()
+ const dep=await params('single')
+ const r=await move(dep);ok.equal(r.destino,'single')
+ ok.deepEqual(await move(dep),r);ok.deepEqual(await receipt(dep.p_op),r)
+ await neg('custódia','termos',()=>move({...dep,p_quantidade:2}),/PT409/)
+ ok.equal((await stock()).length,1)
+ ok.equal(inv(await sheet()).filter(i=>i.id==='single').length,0)
+ await neg('custódia','foto',()=>patch(start.dados),/PT409/)
+ const draw=await params('single','retirar',1,'b')
+ const rb=await move(draw,'b')
+ ok.equal(rb.destino,'single')
+ ok.equal(inv(await sheet('b')).filter(i=>i.id==='single').length,1)
+ ok.equal(await units(),n)
+ ok.equal((await stock()).length,0)
+ const custody=await one("select count(*) n from com13_integridade.equipamentos where mesa=$1 and ficha=$2 and arma='single' and not em_stash and not retirado",[m,room.b])
+ ok.equal(+custody.n,1)
+ const old=(await sheet()).dados
+ await neg('saldo','gravação',()=>patch({...old,dinheiro:'980'}),/PT409|42501|55000/)
+ await neg('origem','criação',()=>patch({...old,inventoryItems:[...old.inventoryItems,{...items[7],id:U()}]}),/PT409|42501|55000/)
+ ok.deepEqual((await sheet()).dados,old)
+ record(mode+' custódia',{total:n,recibo:true,identidade:true,protegido:true})
+ const cmd={p_mesa:m,p_ficha:room.p,p_op:U(),p_grupo:'equipamentos_comuns',p_modelo:'Velas comuns',p_quantidade:1,p_destino:'solto',p_modo:'compra',p_saldo:800,p_desconto:false,p_revisao:0}
+ const buy=()=>rpc('adquirir_arma_catalogo','p',cmd)
+ if(enabled){
+  const b=await buy();ok(b.arma)
+  const paid=await sheet()
+  await buy()
+  ok.deepEqual((await sheet()).dados,paid.dados)
+  ok.equal(await units(),n+1)
+  const eq=(a,k,details,op=U())=>rpc('operar_equipamento',a,{p_mesa:m,p_ficha:room.p,p_acao:k,p_arma:'med',p_op:op,p_versao:1,p_detalhes:details})
+  const of=await eq('p','oferecer',{destino:room.b})
+  await neg('reserva','oferta',async()=>move(await params('med')),/EQUIPAMENTO_INDISPONIVEL|RESERVAD/)
+  await eq('b','aceitar',{solicitacao:of.op})
+  ok.equal(inv(await sheet('b')).find(i=>i.id==='med').qty,7)
+  ok(!inv(await sheet()).some(i=>i.id==='med'));ok.equal(await units(),n+1)
+  record('COM-21',{compraUnica:true,oferta:true,quantidade:7,saldo:paid.dados.dinheiro})
+ }else{
+  const e=await neg('regime','sem adesão',buy,/42501|PT409|55000|P0001/)
+  const order={p_ficha:room.p,p_acao:'comprar',p_op:U(),p_atualizada:(await call('inventario','p',{p_ficha:room.p})).atualizada,p_args:{lista:'equipamentos_comuns',modelo:'Velas comuns',quantidade:1}}
+  const b=await call('pessoal','p',order)
+  ok((await call('pessoal','p',order)).repetido);ok.equal(await units(),n+1)
+  record('tradicional',{recusa:e.code,compraUnica:!!b.item,saldo:(await sheet()).dados.dinheiro})
+ }
+}

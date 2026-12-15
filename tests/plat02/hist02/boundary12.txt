@@ -1,0 +1,27 @@
+await prepare(false)
+await access()
+const defs=require('./rights.json').rights.filter(r=>r.ns==='public')
+ok.equal(defs.length,8)
+for(const f of defs){
+ const args=f.id.slice(f.id.indexOf('(')+1,-1).split(',').map(t=>'null::'+t)
+ ok(/^plat02_[a-z_]+$/.test(f.proname)&&args.every(a=>/^null::[a-z0-9_ ]+$/.test(a)))
+ await q('begin')
+ try{
+  await q('set local role anon')
+  await q('select public.'+f.proname+'('+args.join(',')+')')
+  ok.fail('anon')
+ }catch(e){ok.equal(e.code,'42501');ok(e.message.includes(f.proname));record('anon '+f.proname,e.code)}
+ finally{await q('rollback')}
+}
+const mine=async f=>(await http('rest','/fichas?select=id&id=eq.'+f,'p')).length
+ok.equal(await mine(room.p),1)
+await q("delete from membros_mesa where usuario_id=$1 and mesa_id=$2",[acc.p.user.id,room.m])
+ok.equal(await mine(room.p),1);ok.equal(await mine(room.b),0)
+record('retirado',{propria:1,alheia:0})
+const revision=async()=>Number((await one("select revisao from mesa_combate_sinais where mesa_id=$1",[room.m])).revisao)
+let prior=await revision(),pos
+const negRt=await require('./rtNeg.cjs')(acc.p.access_token,room.m,async()=>{
+ pos=await require('./rt.cjs')(acc.b.access_token,room.m,async()=>{await access('bloquear')},prior)
+},prior)
+ok.equal(await revision(),prior+1)
+record('sinal',{pos,negRt,delta:1})

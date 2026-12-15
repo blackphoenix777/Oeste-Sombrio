@@ -1,0 +1,26 @@
+
+await prepare(false)
+const key=room.m+'/slot_1.png',buf=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",'base64')
+const object=async(actor,method,yes,label,slot=key)=>{
+ const url='http://127.0.0.1:56385/object/'+(method==='GET'?'authenticated/':'')+'mesa-maps/'+slot
+ const r=await fetch(url,{method,headers:{...(actor?{Authorization:'Bearer '+acc[actor].access_token}:{}),'Content-Type':'image/png'},body:method==='POST'?buf:undefined,signal:AbortSignal.timeout(11000)})
+ const body=Buffer.from(await r.arrayBuffer())
+ let code;try{code=JSON.parse(body).error}catch{}
+ record(label,{http:r.status,error:code})
+ ok.equal(r.ok,yes)
+ if(!yes)ok([400,401,403,404].includes(r.status))
+ if(yes&&method==='GET')ok.deepEqual(body,buf)
+}
+await object('gm','POST',true,'envio')
+await q("update public.mesas set mapas=jsonb_set(mapas,'{0,storage_path}',to_jsonb($1::text)) where id=$2",[key,room.m])
+await object('gm','GET',true,'xerife')
+await object('p','GET',true,'titular')
+await object('out','GET',false,'externo')
+await object(null,'GET',false,'anon')
+await object('b','POST',false,'jogador sem escrita',room.m+'/slot_2.png')
+await q("delete from public.membros_mesa where mesa_id=$1 and usuario_id=$2",[room.m,acc.p.user.id])
+await object('p','GET',false,'removido')
+await object('b','GET',true,'controle membro')
+await object('gm','DELETE',true,'exclusão')
+ok.equal(+(await one("select count(*) n from storage.objects where bucket_id='mesa-maps' and name=$1",[key])).n,0)
+record('sem resíduo')
