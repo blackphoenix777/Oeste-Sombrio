@@ -1,0 +1,1040 @@
+{
+  "utc": "2026-12-15T10:06:02.739Z",
+  "node": "v24.12.0",
+  "pg": "8.16.3",
+  "stage09": [
+    {
+      "before": {
+        "pubs": "9",
+        "policies": "4",
+        "triggers": "21",
+        "contracts": "3062c607603b6fe3c1f0f6947617ff35",
+        "bodies": "450a28f686ee61bc99f97e2dd706827c",
+        "helpers": "0"
+      },
+      "rollback": true,
+      "after": {
+        "pubs": "9",
+        "policies": "4",
+        "triggers": "22",
+        "contracts": "3062c607603b6fe3c1f0f6947617ff35",
+        "bodies": "ddf8d853d5235a6e788627de3bc79fa2",
+        "helpers": "3"
+      },
+      "acl": 0,
+      "sha256": "d71dd54ffa0c287fd1843f3528550c71c1dc56253130d3e60d76fc7682f27d34"
+    }
+  ],
+  "browser09": [
+    [
+      "RET-T01",
+      "DOM → arquivo local → DOM",
+      [
+        [
+          0,
+          0,
+          [],
+          []
+        ],
+        [
+          1,
+          1,
+          [
+            "d4"
+          ],
+          [
+            "d4"
+          ]
+        ],
+        [
+          2,
+          2,
+          [
+            "d6"
+          ],
+          [
+            "d6"
+          ]
+        ],
+        [
+          3,
+          3,
+          [
+            "d8"
+          ],
+          [
+            "d8"
+          ]
+        ],
+        [
+          4,
+          4,
+          [
+            "d10"
+          ],
+          [
+            "d10"
+          ]
+        ],
+        [
+          5,
+          5,
+          [
+            "d12"
+          ],
+          [
+            "d12"
+          ]
+        ],
+        [
+          6,
+          6,
+          [
+            "d4",
+            "d12"
+          ],
+          [
+            "d12",
+            "d4"
+          ]
+        ],
+        [
+          7,
+          7,
+          [
+            "d6",
+            "d12"
+          ],
+          [
+            "d12",
+            "d6"
+          ]
+        ],
+        [
+          8,
+          8,
+          [
+            "d8",
+            "d12"
+          ],
+          [
+            "d12",
+            "d8"
+          ]
+        ],
+        [
+          9,
+          9,
+          [
+            "d10",
+            "d12"
+          ],
+          [
+            "d10",
+            "d12"
+          ]
+        ],
+        [
+          10,
+          10,
+          [
+            "d12",
+            "d12"
+          ],
+          [
+            "d12",
+            "d12"
+          ]
+        ]
+      ]
+    ],
+    [
+      "RET-T03",
+      "nova página e escrita antiga local",
+      [
+        10,
+        true,
+        10
+      ]
+    ],
+    [
+      "RET-T02",
+      "DOM → titular SQL → DOM",
+      [
+        [
+          2,
+          8,
+          0,
+          0.5
+        ],
+        [
+          1,
+          9,
+          1,
+          0.5
+        ],
+        [
+          0,
+          10,
+          2,
+          0.5
+        ],
+        [
+          1,
+          9,
+          3,
+          0.5
+        ]
+      ]
+    ],
+    [
+      "RET-T05",
+      "consumidores e rejeições",
+      {
+        "before": [
+          1,
+          9,
+          3,
+          0.5
+        ],
+        "after": [
+          1,
+          9,
+          3,
+          0.5
+        ],
+        "rejected": false,
+        "missing": false,
+        "conflict": true,
+        "manual": 10,
+        "untouched": 10,
+        "pool": [
+          "d12",
+          "d12"
+        ],
+        "details": 2,
+        "levels": [
+          10,
+          10,
+          10,
+          10
+        ],
+        "reaction": [
+          "d12",
+          "d12"
+        ],
+        "craft": "Maior 6B (0) + Alquimia (d12·d12(5)) = 5",
+        "work": "Maior 6B (0) + Profissão (d12·d12(9)) = 9",
+        "levelup": 10
+      }
+    ],
+    [
+      "RET-T05",
+      "criação, histórico, criatura e versão da ocorrência",
+      {
+        "legacy": 5,
+        "init": [
+          10,
+          10
+        ],
+        "error": true,
+        "fresh": true,
+        "refused": true,
+        "kept": true,
+        "creature": "d12 + d12"
+      }
+    ],
+    [
+      "RET-T08",
+      "v1.4.8 controle histórico sem segundo slot",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T08",
+      "v1.4.9 controle histórico sem segundo slot",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T08",
+      "v1.4.10 controle histórico sem segundo slot",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ]
+  ],
+  "server09": [
+    [
+      "RET-T04",
+      "semana repetida 0",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "RET-T04",
+      "nível 0",
+      {
+        "pool": [],
+        "roll": [
+          3
+        ],
+        "total": 9,
+        "replay": true
+      }
+    ],
+    [
+      "RET-T04",
+      "semana repetida 1",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "RET-T04",
+      "nível 1",
+      {
+        "pool": [
+          4
+        ],
+        "roll": [
+          1
+        ],
+        "total": 9,
+        "replay": true
+      }
+    ],
+    [
+      "RET-T04",
+      "semana repetida 2",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "RET-T04",
+      "nível 2",
+      {
+        "pool": [
+          6
+        ],
+        "roll": [
+          5
+        ],
+        "total": 13,
+        "replay": true
+      }
+    ],
+    [
+      "RET-T04",
+      "semana repetida 3",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "RET-T04",
+      "nível 3",
+      {
+        "pool": [
+          8
+        ],
+        "roll": [
+          4
+        ],
+        "total": 12,
+        "replay": true
+      }
+    ],
+    [
+      "RET-T04",
+      "semana repetida 4",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "RET-T04",
+      "nível 4",
+      {
+        "pool": [
+          10
+        ],
+        "roll": [
+          2
+        ],
+        "total": 10,
+        "replay": true
+      }
+    ],
+    [
+      "RET-T04",
+      "semana repetida 5",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "RET-T04",
+      "nível 5",
+      {
+        "pool": [
+          12
+        ],
+        "roll": [
+          5
+        ],
+        "total": 13,
+        "replay": true
+      }
+    ],
+    [
+      "RET-T04",
+      "semana repetida 6",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "RET-T04",
+      "nível 6",
+      {
+        "pool": [
+          4,
+          12
+        ],
+        "roll": [
+          9,
+          4
+        ],
+        "total": 17,
+        "replay": true
+      }
+    ],
+    [
+      "RET-T04",
+      "semana repetida 7",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "RET-T04",
+      "nível 7",
+      {
+        "pool": [
+          6,
+          12
+        ],
+        "roll": [
+          5,
+          16
+        ],
+        "total": 24,
+        "replay": true
+      }
+    ],
+    [
+      "RET-T04",
+      "semana repetida 8",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "RET-T04",
+      "nível 8",
+      {
+        "pool": [
+          8,
+          12
+        ],
+        "roll": [
+          5,
+          11
+        ],
+        "total": 19,
+        "replay": true
+      }
+    ],
+    [
+      "RET-T04",
+      "semana repetida 9",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "RET-T04",
+      "nível 9",
+      {
+        "pool": [
+          10,
+          12
+        ],
+        "roll": [
+          5,
+          7
+        ],
+        "total": 15,
+        "replay": true
+      }
+    ],
+    [
+      "RET-T04",
+      "semana repetida 10",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "RET-T04",
+      "nível 10",
+      {
+        "pool": [
+          12,
+          12
+        ],
+        "roll": [
+          10,
+          6
+        ],
+        "total": 18,
+        "replay": true
+      }
+    ],
+    [
+      "RET-T06",
+      "tradicional antigo",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "tradicional semSelo",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "tradicional orfao",
+      "PT409 RET01_DUPLO_INVALIDO pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "tradicional extra",
+      "PT409 RET01_DUPLO_INVALIDO pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "tradicional escalar",
+      "PT409 RET01_LEGADO_DIVERGENTE pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "tradicional troca",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T08",
+      "tradicional preservado",
+      true
+    ],
+    [
+      "RET-T06",
+      "6B antigo",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "6B semSelo",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "6B orfao",
+      "PT409 RET01_DUPLO_INVALIDO pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "6B extra",
+      "PT409 RET01_DUPLO_INVALIDO pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "6B escalar",
+      "PT409 RET01_LEGADO_DIVERGENTE pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "6B troca",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T08",
+      "6B preservado",
+      true
+    ],
+    [
+      "RET-T06",
+      "pausa antigo",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "pausa semSelo",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "pausa orfao",
+      "PT409 RET01_DUPLO_INVALIDO pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "pausa extra",
+      "PT409 RET01_DUPLO_INVALIDO pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "pausa escalar",
+      "PT409 RET01_LEGADO_DIVERGENTE pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "pausa troca",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T08",
+      "pausa preservado",
+      true
+    ],
+    [
+      "RET-T06",
+      "sem adesão antigo",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "sem adesão semSelo",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "sem adesão orfao",
+      "PT409 RET01_DUPLO_INVALIDO pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "sem adesão extra",
+      "PT409 RET01_DUPLO_INVALIDO pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "sem adesão escalar",
+      "PT409 RET01_LEGADO_DIVERGENTE pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "sem adesão troca",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T08",
+      "sem adesão preservado",
+      true
+    ],
+    [
+      "RET-T06",
+      "COM18 antigo",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "COM18 semSelo",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "COM18 orfao",
+      "PT409 RET01_DUPLO_INVALIDO pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "COM18 extra",
+      "PT409 RET01_DUPLO_INVALIDO pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "COM18 escalar",
+      "PT409 RET01_LEGADO_DIVERGENTE pericia-profissao"
+    ],
+    [
+      "RET-T06",
+      "COM18 troca",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T08",
+      "COM18 preservado",
+      true
+    ],
+    [
+      "RET-T06",
+      "sem origem",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "RET-T07",
+      "duas conexões",
+      {
+        "waiting": true,
+        "code": "PT409"
+      }
+    ],
+    [
+      "RET-T07",
+      "reuso do selo anterior",
+      "PT409 RET01_RELEIA_A_FICHA pericia-profissao"
+    ],
+    [
+      "RET-T05",
+      "defesa para 5 itens com um e dois dados",
+      [
+        1,
+        6
+      ]
+    ],
+    [
+      "RET-T05",
+      "COM18 profissao",
+      {
+        "pool": [
+          12,
+          12
+        ],
+        "roll": [
+          7,
+          9
+        ]
+      }
+    ],
+    [
+      "RET-T05",
+      "COM18 engenharia",
+      {
+        "pool": [
+          12,
+          12
+        ],
+        "roll": [
+          8,
+          1
+        ]
+      }
+    ],
+    [
+      "RET-T08",
+      "guarda estrutural de npcs_mesa",
+      "PT409 RET01_RELEIA_A_FICHA combate-corpo-a-corpo"
+    ],
+    [
+      "RET-T08",
+      "guarda estrutural de cena_ativa",
+      "PT409 RET01_RELEIA_A_FICHA combate-corpo-a-corpo"
+    ]
+  ],
+  "attack09": [
+    [
+      "RET-T05",
+      "COM18 resolução e recuperação",
+      {
+        "faces": [
+          4
+        ],
+        "lados": 12,
+        "total": 4,
+        "candidatos": [
+          {
+            "faces": [
+              1
+            ],
+            "lados": 12,
+            "total": 1
+          },
+          {
+            "faces": [
+              4
+            ],
+            "lados": 12,
+            "total": 4
+          }
+        ]
+      }
+    ]
+  ],
+  "prof3": [
+    [
+      "B2-07",
+      "duplo",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "B2-07",
+      "semPerda",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "B2-07",
+      "semGanho",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "B2-07",
+      "negativo",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "B2-07",
+      "duasTrocas",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "B2-07",
+      "acimaDoLimite",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "B2-07",
+      "regredir",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "B2-07",
+      "total livre semBonus",
+      "22023 PARECER_INVALIDO"
+    ],
+    [
+      "B2-07",
+      "segunda semana 1",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "B2-07",
+      "semBonus",
+      {
+        "t": {
+          "bonus": 0,
+          "total": 7,
+          "maior6B": 8,
+          "pericia": "profissao",
+          "explodiu": false,
+          "rolagens": [
+            {
+              "faces": [
+                1
+              ],
+              "lados": 4,
+              "total": 1
+            }
+          ],
+          "umNatural": true,
+          "facesBonus": []
+        },
+        "saldo": 806.85,
+        "dias": 0.5
+      }
+    ],
+    [
+      "B2-07",
+      "total livre vodu",
+      "22023 PARECER_INVALIDO"
+    ],
+    [
+      "B2-07",
+      "segunda semana 1",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "B2-07",
+      "vodu",
+      {
+        "t": {
+          "bonus": 3,
+          "total": 12,
+          "maior6B": 8,
+          "pericia": "profissao",
+          "explodiu": false,
+          "rolagens": [
+            {
+              "faces": [
+                1
+              ],
+              "lados": 4,
+              "total": 1
+            }
+          ],
+          "umNatural": true,
+          "facesBonus": [
+            3
+          ]
+        },
+        "saldo": 811.85,
+        "dias": 0.5
+      }
+    ],
+    [
+      "B2-07",
+      "total livre comDefesa",
+      "22023 PARECER_INVALIDO"
+    ],
+    [
+      "B2-07",
+      "segunda semana 1",
+      "PT409 SEMANA_DIVERGENTE"
+    ],
+    [
+      "B2-07",
+      "comDefesa",
+      {
+        "t": {
+          "bonus": 6,
+          "total": 20,
+          "maior6B": 8,
+          "pericia": "profissao",
+          "explodiu": true,
+          "rolagens": [
+            {
+              "faces": [
+                4,
+                2
+              ],
+              "lados": 4,
+              "total": 6
+            }
+          ],
+          "umNatural": false,
+          "facesBonus": [
+            6
+          ]
+        },
+        "saldo": 819.85,
+        "dias": 0.5
+      }
+    ],
+    [
+      "B2-07",
+      "total livre duplicado",
+      "22023 PARECER_INVALIDO"
+    ],
+    [
+      "B2-07",
+      "duplicado",
+      "PT409 BONUS_NAO_CONCILIADO"
+    ],
+    [
+      "B2-07",
+      "total livre fixo",
+      "22023 PARECER_INVALIDO"
+    ],
+    [
+      "B2-07",
+      "fixo",
+      "PT409 BONUS_NAO_CONCILIADO"
+    ],
+    [
+      "B2-07",
+      "total livre dado",
+      "22023 PARECER_INVALIDO"
+    ],
+    [
+      "B2-07",
+      "dado",
+      "PT409 BONUS_NAO_CONCILIADO"
+    ],
+    [
+      "B2-07",
+      "total livre origem",
+      "22023 PARECER_INVALIDO"
+    ],
+    [
+      "B2-07",
+      "origem",
+      "PT409 BONUS_NAO_CONCILIADO"
+    ],
+    [
+      "B2-07",
+      "total livre arbitrario",
+      "22023 PARECER_INVALIDO"
+    ],
+    [
+      "B2-07",
+      "arbitrario",
+      "PT409 BONUS_NAO_CONCILIADO"
+    ]
+  ],
+  "money": [
+    [
+      "B2-08",
+      "parecer paralelo",
+      "PT409 OCUPADO"
+    ],
+    [
+      "B2-08",
+      "segunda decisão",
+      "PT409 INTENCAO_INDISPONIVEL"
+    ],
+    [
+      "B2-08",
+      "rollback e crédito único",
+      true
+    ]
+  ],
+  "positivo": [
+    [
+      "B13",
+      "rota pessoal concorrente",
+      "PT409 ACAO_INCOMPATIVEL"
+    ],
+    [
+      "B13",
+      "6B individual CONSUMO",
+      {
+        "saldo": 1,
+        "protocolo": true,
+        "replay": true,
+        "recibo": true,
+        "delta": 1
+      }
+    ],
+    [
+      "B13",
+      "rota pessoal concorrente",
+      "PT409 ACAO_INCOMPATIVEL"
+    ],
+    [
+      "B13",
+      "6B individual ATAQUE",
+      {
+        "saldo": 1,
+        "protocolo": true,
+        "replay": true,
+        "recibo": true,
+        "delta": 1
+      }
+    ]
+  ],
+  "aim": [
+    [
+      "B2-05",
+      "ignorar mira",
+      "PT409 MIRA_DIVERGENTE"
+    ],
+    [
+      "B2-05",
+      "consume direto",
+      "55000 USE_DISPARO_VINCULADO"
+    ],
+    [
+      "B2-06",
+      "versão anterior",
+      "PT409 VERSAO_ITEM"
+    ],
+    [
+      "B2-05",
+      "mira",
+      {
+        "faces": [
+          1
+        ],
+        "lados": 4,
+        "total": 1,
+        "elevacao": 0,
+        "totalBonus": 1
+      }
+    ]
+  ],
+  "base": "73b67ce43a202b91bbf0ef5ae2343b1f9f2ce034",
+  "commit": "3cdc919ecd56055e50080dc5853a8bd7760c5b18",
+  "ambiente": {
+    "postgres": "17.12 127.0.0.1:56492 SCRAM",
+    "pacote": "7abb702ed3b9b82fe2807e48938f53638ee61f91f9f79454895c28b9205b956a",
+    "chrome": "159.0.8154.59",
+    "docker": "desktop-linux sem pipe",
+    "isolamento": "módulos locais interceptados no navegador e clientes SQL sintéticos. Sem Auth hospedado, Realtime ou Tauri."
+  }
+}
