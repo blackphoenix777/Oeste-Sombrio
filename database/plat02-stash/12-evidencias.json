@@ -1,0 +1,1291 @@
+{
+  "ensaio": "HIST-02",
+  "inicioGit": "cb7cca840dc5f11247d46aee0f9e2c9fcaf43a95",
+  "roteiros": "7e96c020d704fabc78d07bbe4ea2d19f5144d4fb",
+  "arvore": "58cebb071ae983dd8aec703192e025487041c472",
+  "manifestos": [
+    {"path":"database/plat02-stash/08-manifesto-sha256.tsv","rev":"73b67ce43a202b91bbf0ef5ae2343b1f9f2ce034","sha":"bea0cb760859d267856d0430a5f8b99c6d86b501b5be745942e255323eb20a69","n":67},
+    {"path":"database/plat02-stash/09-manifesto-sha256.tsv","rev":"2b376df8303cc77ef42126a6564e98e05232322c","sha":"99220daafef32ac891c8eb00cc16bb6f2d20e46e4281ee8c49e635c8dd895575","n":95},
+    {"path":"database/plat02-stash/10-manifesto-sha256.tsv","rev":"dcaccb3a75617f020cb0cd21be749b695b742112","sha":"8accf0707db42fe79795e322a6da6477bee80dfb0975435d750293c55c2f97f7","n":119},
+    {"path":"database/plat02-stash/11-manifesto-sha256.tsv","rev":"cb7cca840dc5f11247d46aee0f9e2c9fcaf43a95","sha":"39a1cf4b915bed60a5fb298750f1c4a4f3667d6052f69d9dfcbae038c2b9af5d","n":5},
+    {"path":"database/com22a-privacidade-privilegios/14-manifesto-sha256.tsv","rev":"cb7cca840dc5f11247d46aee0f9e2c9fcaf43a95","sha":"4bee07f486f972feb29a8fde95a97c571a8007fbcc23742146e8456a6b81c9e0","n":12},
+    {"path":"database/com22a-privacidade-privilegios/15-manifesto-sha256.tsv","rev":"cb7cca840dc5f11247d46aee0f9e2c9fcaf43a95","sha":"31ecc3594ae617dd7919410b09a52466411d4067aca1ad10a42d1ad32e2a610f","n":16},
+    {"path":"database/com22a-privacidade-privilegios/16-manifesto-sha256.tsv","rev":"cb7cca840dc5f11247d46aee0f9e2c9fcaf43a95","sha":"b2b7b8e816f1875cf0959089a4ae8a9a46e4cfb1cda65367a5f968dcf1a2bd57","n":16}
+  ],
+  "integridade": [
+    {"crlf":0,"assinatura":"public.entrar_mesa_por_codigo(text)","bytes_corpo":806,"bytes_ddl":976,"bytes_anterior":976,"sha256_anterior":"5969eb32b95f1cb286edd76cd55ca97cff096aae3c46140449bcb8a98762f33d","sha256_corpo":"e30c4c8e21a519fce317d32feca9000f7d769676e2b3d746d800f4d5b42d1c4e","sha256_ddl_hist01":"5969eb32b95f1cb286edd76cd55ca97cff096aae3c46140449bcb8a98762f33d"},
+    {"crlf":10,"assinatura":"public.handle_new_user()","bytes_corpo":212,"bytes_ddl":395,"bytes_anterior":341,"sha256_anterior":"8eb3e9eed5d0872b6a22b814458f2ffd82c95c10a042edd4af6694553100174b","sha256_corpo":"39f3c3daf8ccc18c3485d045749c03f6ec1ab209f9d2775de38659dca8cd967b","sha256_ddl_hist01":"7c5f1d8a17f1b37e4dc332c5ae1850e5fbb7e30283acca8b429fa5608e93e3dc"},
+    {"crlf":0,"assinatura":"public.iniciar_nova_sessao_mesa(uuid)","bytes_corpo":6539,"bytes_ddl":6743,"bytes_anterior":6729,"sha256_anterior":"434ad372090f44a397edb00b256eeb3568b6dc71b5673a5307990d650e4c67bf","sha256_corpo":"29b85b4a6ca848388421e1149aa254a412a81e42b618d161fac9835a5522ffe3","sha256_ddl_hist01":"ae0e8b180bb2330d7769e6daea1f5c78b40d149a84efc62037fd5e10afb705de"},
+    {"crlf":0,"assinatura":"public.is_mestre_da_mesa(uuid)","bytes_corpo":132,"bytes_ddl":303,"bytes_anterior":303,"sha256_anterior":"5d001315668686ca98045220a07e86123d18c3470f077a33350a206ac55bd86f","sha256_corpo":"4037bf677092d2ab65cdd5d30538ade85acfb2303cdab23bdffeff87c3d5dc86","sha256_ddl_hist01":"5d001315668686ca98045220a07e86123d18c3470f077a33350a206ac55bd86f"},
+    {"crlf":0,"assinatura":"public.rls_auto_enable()","bytes_corpo":1055,"bytes_ddl":1223,"bytes_anterior":1223,"sha256_anterior":"b21d88816c445d14cef5032c3cd4abaebc1db2001fcb3435022ab6b496182ca4","sha256_corpo":"325ae266d9b166715ef5230ceaf7ff9d523e483cf5610dfb9779ab3f183f4af9","sha256_ddl_hist01":"b21d88816c445d14cef5032c3cd4abaebc1db2001fcb3435022ab6b496182ca4"}
+  ],
+  "diario": "12-migracoes.tsv",
+  "contratos": "12-contratos.tsv",
+  "catalogo": {
+    "36_A": {
+      "ro": "on",
+      "isolamento": "repeatable read",
+      "limite": "25s",
+      "pg": "17.12",
+      "captura": "2026-12-15T14:48:09.894Z",
+      "evento": [
+        [
+          "ensure_rls",
+          "O",
+          "ddl_command_end",
+          [
+            "CREATE TABLE",
+            "CREATE TABLE AS",
+            "SELECT INTO"
+          ],
+          "postgres"
+        ]
+      ],
+      "n_eventos": "1",
+      "cadastro": [
+        [
+          "on_auth_user_created",
+          5,
+          "O",
+          false,
+          true
+        ]
+      ],
+      "n_gatilhos": "1",
+      "referencias": [
+        21,
+        19,
+        3
+      ],
+      "dependentes_legado": "0",
+      "n": 28,
+      "fingerprint": "3a61fb71150bcdd1c311f9610a6652c05523fcb48dada40ab1837384c6616143",
+      "ns": {
+        "owner": "pg_database_owner",
+        "acl": [
+          "pg_database_owner=UC/pg_database_owner",
+          "=U/pg_database_owner",
+          "postgres=U/pg_database_owner",
+          "anon=U/pg_database_owner",
+          "authenticated=U/pg_database_owner",
+          "service_role=U/pg_database_owner"
+        ]
+      },
+      "creators": [
+        {
+          "rolname": "pg_database_owner"
+        },
+        {
+          "rolname": "postgres"
+        },
+        {
+          "rolname": "supabase_admin"
+        }
+      ],
+      "paths": [],
+      "deps": [
+        "policy Jogadores leem suas fichas on table public.fichas",
+        "policy combate_sinais_select_membros on table public.mesa_combate_sinais",
+        "policy entregas_leitura on table public.itens_entregues_pendentes",
+        "policy eventos_insert_own on table public.eventos_mesa",
+        "policy eventos_select_visiveis on table public.eventos_mesa",
+        "policy mapa_sinais_select_membros on table public.mesa_mapa_sinais",
+        "policy membros_delete_self_or_mestre on table public.membros_mesa",
+        "policy membros_insert_mestre_self on table public.membros_mesa",
+        "policy membros_select_own_or_mestre on table public.membros_mesa",
+        "policy mesa_6b_aberto_leitura on table public.mesa_6b_aberto",
+        "policy mesa_6b_instancia_leitura on table public.mesa_6b_instancia",
+        "policy mesa_maps_delete_mestre on table storage.objects",
+        "policy mesa_maps_insert_mestre on table storage.objects",
+        "policy mesa_maps_update_mestre on table storage.objects",
+        "policy mesa_maps_update_mestre on table storage.objects",
+        "policy mesa_tokens_delete_mestre_only on table public.mesa_tokens",
+        "policy mesa_tokens_insert_mestre_only on table public.mesa_tokens",
+        "policy mesa_tokens_select_members_or_mestre on table public.mesa_tokens",
+        "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens",
+        "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens",
+        "policy token_status_mestre_all on table public.mesa_token_status"
+      ],
+      "policies": "74bdb3d094010c8b6e5aad82f8c348cc70bbb3e36fbb990e441fff8877700a35",
+      "publicadas": [
+        "eventos_mesa",
+        "fichas",
+        "itens_entregues_pendentes",
+        "mesa_6b_aberto",
+        "mesa_6b_instancia",
+        "mesa_combate_sinais",
+        "mesa_mapa_sinais",
+        "mesa_token_status",
+        "mesa_tokens",
+        "mesas"
+      ]
+    },
+    "37_F1": {
+      "ro": "on",
+      "isolamento": "repeatable read",
+      "limite": "25s",
+      "pg": "17.12",
+      "captura": "2026-12-15T14:48:09.969Z",
+      "evento": [
+        [
+          "ensure_rls",
+          "O",
+          "ddl_command_end",
+          [
+            "CREATE TABLE",
+            "CREATE TABLE AS",
+            "SELECT INTO"
+          ],
+          "postgres"
+        ]
+      ],
+      "n_eventos": "1",
+      "cadastro": [
+        [
+          "on_auth_user_created",
+          5,
+          "O",
+          false,
+          true
+        ]
+      ],
+      "n_gatilhos": "1",
+      "referencias": [
+        21,
+        19,
+        3
+      ],
+      "dependentes_legado": "0",
+      "n": 18,
+      "fingerprint": "3a61fb71150bcdd1c311f9610a6652c05523fcb48dada40ab1837384c6616143",
+      "ns": {
+        "owner": "pg_database_owner",
+        "acl": [
+          "pg_database_owner=UC/pg_database_owner",
+          "=U/pg_database_owner",
+          "postgres=U/pg_database_owner",
+          "anon=U/pg_database_owner",
+          "authenticated=U/pg_database_owner",
+          "service_role=U/pg_database_owner"
+        ]
+      },
+      "creators": [
+        {
+          "rolname": "pg_database_owner"
+        },
+        {
+          "rolname": "postgres"
+        },
+        {
+          "rolname": "supabase_admin"
+        }
+      ],
+      "paths": [],
+      "deps": [
+        "policy Jogadores leem suas fichas on table public.fichas",
+        "policy combate_sinais_select_membros on table public.mesa_combate_sinais",
+        "policy entregas_leitura on table public.itens_entregues_pendentes",
+        "policy eventos_insert_own on table public.eventos_mesa",
+        "policy eventos_select_visiveis on table public.eventos_mesa",
+        "policy mapa_sinais_select_membros on table public.mesa_mapa_sinais",
+        "policy membros_delete_self_or_mestre on table public.membros_mesa",
+        "policy membros_insert_mestre_self on table public.membros_mesa",
+        "policy membros_select_own_or_mestre on table public.membros_mesa",
+        "policy mesa_6b_aberto_leitura on table public.mesa_6b_aberto",
+        "policy mesa_6b_instancia_leitura on table public.mesa_6b_instancia",
+        "policy mesa_maps_delete_mestre on table storage.objects",
+        "policy mesa_maps_insert_mestre on table storage.objects",
+        "policy mesa_maps_update_mestre on table storage.objects",
+        "policy mesa_maps_update_mestre on table storage.objects",
+        "policy mesa_tokens_delete_mestre_only on table public.mesa_tokens",
+        "policy mesa_tokens_insert_mestre_only on table public.mesa_tokens",
+        "policy mesa_tokens_select_members_or_mestre on table public.mesa_tokens",
+        "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens",
+        "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens",
+        "policy token_status_mestre_all on table public.mesa_token_status"
+      ],
+      "policies": "74bdb3d094010c8b6e5aad82f8c348cc70bbb3e36fbb990e441fff8877700a35",
+      "publicadas": [
+        "eventos_mesa",
+        "fichas",
+        "itens_entregues_pendentes",
+        "mesa_6b_aberto",
+        "mesa_6b_instancia",
+        "mesa_combate_sinais",
+        "mesa_mapa_sinais",
+        "mesa_token_status",
+        "mesa_tokens",
+        "mesas"
+      ]
+    },
+    "38_F2": {
+      "ro": "on",
+      "isolamento": "repeatable read",
+      "limite": "25s",
+      "pg": "17.12",
+      "captura": "2026-12-15T14:48:10.023Z",
+      "evento": [
+        [
+          "ensure_rls",
+          "O",
+          "ddl_command_end",
+          [
+            "CREATE TABLE",
+            "CREATE TABLE AS",
+            "SELECT INTO"
+          ],
+          "postgres"
+        ]
+      ],
+      "n_eventos": "1",
+      "cadastro": [
+        [
+          "on_auth_user_created",
+          5,
+          "O",
+          false,
+          true
+        ]
+      ],
+      "n_gatilhos": "1",
+      "referencias": [
+        21,
+        19,
+        3
+      ],
+      "dependentes_legado": "0",
+      "n": 15,
+      "fingerprint": "3a61fb71150bcdd1c311f9610a6652c05523fcb48dada40ab1837384c6616143",
+      "ns": {
+        "owner": "pg_database_owner",
+        "acl": [
+          "pg_database_owner=UC/pg_database_owner",
+          "=U/pg_database_owner",
+          "postgres=U/pg_database_owner",
+          "anon=U/pg_database_owner",
+          "authenticated=U/pg_database_owner",
+          "service_role=U/pg_database_owner"
+        ]
+      },
+      "creators": [
+        {
+          "rolname": "pg_database_owner"
+        },
+        {
+          "rolname": "postgres"
+        },
+        {
+          "rolname": "supabase_admin"
+        }
+      ],
+      "paths": [],
+      "deps": [
+        "policy Jogadores leem suas fichas on table public.fichas",
+        "policy combate_sinais_select_membros on table public.mesa_combate_sinais",
+        "policy entregas_leitura on table public.itens_entregues_pendentes",
+        "policy eventos_insert_own on table public.eventos_mesa",
+        "policy eventos_select_visiveis on table public.eventos_mesa",
+        "policy mapa_sinais_select_membros on table public.mesa_mapa_sinais",
+        "policy membros_delete_self_or_mestre on table public.membros_mesa",
+        "policy membros_insert_mestre_self on table public.membros_mesa",
+        "policy membros_select_own_or_mestre on table public.membros_mesa",
+        "policy mesa_6b_aberto_leitura on table public.mesa_6b_aberto",
+        "policy mesa_6b_instancia_leitura on table public.mesa_6b_instancia",
+        "policy mesa_maps_delete_mestre on table storage.objects",
+        "policy mesa_maps_insert_mestre on table storage.objects",
+        "policy mesa_maps_update_mestre on table storage.objects",
+        "policy mesa_maps_update_mestre on table storage.objects",
+        "policy mesa_tokens_delete_mestre_only on table public.mesa_tokens",
+        "policy mesa_tokens_insert_mestre_only on table public.mesa_tokens",
+        "policy mesa_tokens_select_members_or_mestre on table public.mesa_tokens",
+        "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens",
+        "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens",
+        "policy token_status_mestre_all on table public.mesa_token_status"
+      ],
+      "policies": "74bdb3d094010c8b6e5aad82f8c348cc70bbb3e36fbb990e441fff8877700a35",
+      "publicadas": [
+        "eventos_mesa",
+        "fichas",
+        "itens_entregues_pendentes",
+        "mesa_6b_aberto",
+        "mesa_6b_instancia",
+        "mesa_combate_sinais",
+        "mesa_mapa_sinais",
+        "mesa_token_status",
+        "mesa_tokens",
+        "mesas"
+      ]
+    },
+    "39_B": {
+      "ro": "on",
+      "isolamento": "repeatable read",
+      "limite": "25s",
+      "pg": "17.12",
+      "captura": "2026-12-15T14:49:11.705Z",
+      "evento": [
+        [
+          "ensure_rls",
+          "O",
+          "ddl_command_end",
+          [
+            "CREATE TABLE",
+            "CREATE TABLE AS",
+            "SELECT INTO"
+          ],
+          "postgres"
+        ]
+      ],
+      "n_eventos": "1",
+      "cadastro": [
+        [
+          "on_auth_user_created",
+          5,
+          "O",
+          false,
+          true
+        ]
+      ],
+      "n_gatilhos": "1",
+      "referencias": [
+        21,
+        19,
+        3
+      ],
+      "dependentes_legado": "0",
+      "n": 15,
+      "fingerprint": "3a61fb71150bcdd1c311f9610a6652c05523fcb48dada40ab1837384c6616143",
+      "ns": {
+        "owner": "pg_database_owner",
+        "acl": [
+          "pg_database_owner=UC/pg_database_owner",
+          "=U/pg_database_owner",
+          "postgres=U/pg_database_owner",
+          "anon=U/pg_database_owner",
+          "authenticated=U/pg_database_owner",
+          "service_role=U/pg_database_owner"
+        ]
+      },
+      "creators": [
+        {
+          "rolname": "pg_database_owner"
+        },
+        {
+          "rolname": "postgres"
+        },
+        {
+          "rolname": "supabase_admin"
+        }
+      ],
+      "paths": [],
+      "deps": [
+        "policy Jogadores leem suas fichas on table public.fichas",
+        "policy combate_sinais_select_membros on table public.mesa_combate_sinais",
+        "policy entregas_leitura on table public.itens_entregues_pendentes",
+        "policy eventos_insert_own on table public.eventos_mesa",
+        "policy eventos_select_visiveis on table public.eventos_mesa",
+        "policy mapa_sinais_select_membros on table public.mesa_mapa_sinais",
+        "policy membros_delete_self_or_mestre on table public.membros_mesa",
+        "policy membros_insert_mestre_self on table public.membros_mesa",
+        "policy membros_select_own_or_mestre on table public.membros_mesa",
+        "policy mesa_6b_aberto_leitura on table public.mesa_6b_aberto",
+        "policy mesa_6b_instancia_leitura on table public.mesa_6b_instancia",
+        "policy mesa_maps_delete_mestre on table storage.objects",
+        "policy mesa_maps_insert_mestre on table storage.objects",
+        "policy mesa_maps_update_mestre on table storage.objects",
+        "policy mesa_maps_update_mestre on table storage.objects",
+        "policy mesa_tokens_delete_mestre_only on table public.mesa_tokens",
+        "policy mesa_tokens_insert_mestre_only on table public.mesa_tokens",
+        "policy mesa_tokens_select_members_or_mestre on table public.mesa_tokens",
+        "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens",
+        "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens",
+        "policy token_status_mestre_all on table public.mesa_token_status"
+      ],
+      "policies": "74bdb3d094010c8b6e5aad82f8c348cc70bbb3e36fbb990e441fff8877700a35",
+      "publicadas": [
+        "eventos_mesa",
+        "itens_entregues_pendentes",
+        "mesa_6b_aberto",
+        "mesa_6b_instancia",
+        "mesa_combate_sinais",
+        "mesa_mapa_sinais",
+        "mesa_token_status",
+        "mesa_tokens",
+        "mesas"
+      ]
+    },
+    "apos_RET01": {
+      "ro": "on",
+      "isolamento": "repeatable read",
+      "limite": "25s",
+      "pg": "17.12",
+      "captura": "2026-12-15T14:49:13.619Z",
+      "evento": [
+        [
+          "ensure_rls",
+          "O",
+          "ddl_command_end",
+          [
+            "CREATE TABLE",
+            "CREATE TABLE AS",
+            "SELECT INTO"
+          ],
+          "postgres"
+        ]
+      ],
+      "n_eventos": "1",
+      "cadastro": [
+        [
+          "on_auth_user_created",
+          5,
+          "O",
+          false,
+          true
+        ]
+      ],
+      "n_gatilhos": "1",
+      "referencias": [
+        21,
+        19,
+        3
+      ],
+      "dependentes_legado": "0",
+      "n": 15,
+      "fingerprint": "3a61fb71150bcdd1c311f9610a6652c05523fcb48dada40ab1837384c6616143",
+      "ns": {
+        "owner": "pg_database_owner",
+        "acl": [
+          "pg_database_owner=UC/pg_database_owner",
+          "=U/pg_database_owner",
+          "postgres=U/pg_database_owner",
+          "anon=U/pg_database_owner",
+          "authenticated=U/pg_database_owner",
+          "service_role=U/pg_database_owner"
+        ]
+      },
+      "creators": [
+        {
+          "rolname": "pg_database_owner"
+        },
+        {
+          "rolname": "postgres"
+        },
+        {
+          "rolname": "supabase_admin"
+        }
+      ],
+      "paths": [],
+      "deps": [
+        "policy Jogadores leem suas fichas on table public.fichas",
+        "policy combate_sinais_select_membros on table public.mesa_combate_sinais",
+        "policy entregas_leitura on table public.itens_entregues_pendentes",
+        "policy eventos_insert_own on table public.eventos_mesa",
+        "policy eventos_select_visiveis on table public.eventos_mesa",
+        "policy mapa_sinais_select_membros on table public.mesa_mapa_sinais",
+        "policy membros_delete_self_or_mestre on table public.membros_mesa",
+        "policy membros_insert_mestre_self on table public.membros_mesa",
+        "policy membros_select_own_or_mestre on table public.membros_mesa",
+        "policy mesa_6b_aberto_leitura on table public.mesa_6b_aberto",
+        "policy mesa_6b_instancia_leitura on table public.mesa_6b_instancia",
+        "policy mesa_maps_delete_mestre on table storage.objects",
+        "policy mesa_maps_insert_mestre on table storage.objects",
+        "policy mesa_maps_update_mestre on table storage.objects",
+        "policy mesa_maps_update_mestre on table storage.objects",
+        "policy mesa_tokens_delete_mestre_only on table public.mesa_tokens",
+        "policy mesa_tokens_insert_mestre_only on table public.mesa_tokens",
+        "policy mesa_tokens_select_members_or_mestre on table public.mesa_tokens",
+        "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens",
+        "policy mesa_tokens_update_mestre_or_owner on table public.mesa_tokens",
+        "policy token_status_mestre_all on table public.mesa_token_status"
+      ],
+      "policies": "74bdb3d094010c8b6e5aad82f8c348cc70bbb3e36fbb990e441fff8877700a35",
+      "publicadas": [
+        "eventos_mesa",
+        "itens_entregues_pendentes",
+        "mesa_6b_aberto",
+        "mesa_6b_instancia",
+        "mesa_combate_sinais",
+        "mesa_mapa_sinais",
+        "mesa_token_status",
+        "mesa_tokens",
+        "mesas"
+      ]
+    }
+  },
+  "publicacaoFinal": [
+    {"tablename":"eventos_mesa","attnames":"{id,usuario_id,mesa_id,tipo,conteudo,dados,visivel_para,created_at}","rowfilter":null},
+    {"tablename":"itens_entregues_pendentes","attnames":"{id,mesa_id,ficha_id,destinatario_user_id,item_data,quantidade,entregue,created_at}","rowfilter":null},
+    {"tablename":"mesa_6b_aberto","attnames":"{mesa_id,versao,dados,resultados,usados}","rowfilter":null},
+    {"tablename":"mesa_6b_instancia","attnames":"{mesa_id,instance_id,mapa_id,token_id,source_id,source_type,enabled,versao,dados,resultados_originais,resultados,consumidos,bloqueados,zerados_fadiga,usados,fadiga,esgotado,last_op_id,updated_at,fadiga_absorvida}","rowfilter":null},
+    {"tablename":"mesa_combate_sinais","attnames":"{mesa_id,revisao}","rowfilter":null},
+    {"tablename":"mesa_mapa_sinais","attnames":"{mesa_id,mapa_ativo_id,revisao,updated_at}","rowfilter":null},
+    {"tablename":"mesa_token_status","attnames":"{token_id,mesa_id,mapa_id,owner_type,owner_ref,six_b_total,danos_bloqueados,rem_current,rem_max,updated_at}","rowfilter":null},
+    {"tablename":"mesa_tokens","attnames":"{id,mesa_id,owner_type,owner_ref,owner_user_id,display_name,image_url,grid_x,grid_y,created_at,updated_at,visible_to_players,iniciativa,mapa_id}","rowfilter":null},
+    {"tablename":"mesas","attnames":"{id,nome,descricao,sistema,mestre_id,created_at,updated_at,codigo_convite,cena_ativa,combate_ativo,sessao_atual,mapa_url,npcs_mesa,grid_cols,mapas,mapa_ativo_jogadores_id,notas_mestre,notas_mestre_versao,versao_cena_6b}","rowfilter":null}
+  ],
+  "ordemDasContagens": [
+    "funções",
+    "gatilhos não internos",
+    "pg_class",
+    "índices",
+    "políticas",
+    "publicações por tabela"
+  ],
+  "candidatas": [
+    {"file":"database/plat02-stash/migracoes-candidatas/A-stash-coletivo.sql","bytes":48755,"sha":"25be27d9d779f91a3796b2c34857c91d73e1f2a6168ccc9efa1f49966886685c","ordinal":1,"pre":[[191,"ac6ff917493fd34ffc9b63074dfb09dd072a5c400fe122b87fd9b44e08f7958b"],[79,"4e6172e22cdf7192663dc746a30795ba3c877a672e3352c4cbd394590e9991bc"],[99,"c85a4eb543b594fc402a5d71c2a960763aee77daf29fc2aaca5944d62e42d740"],[65,"ad5fef45f7f70b0a5b6f934ca21e79c6f93e990062bfb586e0d187f3f774f3a6"],[32,"43b5aa6b075b5c16cd1d6c9207d743fdd73c3e41367e7ab64d49f727425e7254"],[9,"589560fd4ee2c814ccf2919260e3b7174a33540d4a1efa43f1740e30b7c50911"]],"after":[[210,"517cb19dcf3594ffd3b9e42fe29b9f9f47fdf0396424645ea8e4cf1633b4390e"],[84,"003a84558ee3275569281ba6260325279bb94ccedd680a3c09e0406810e3f88d"],[104,"97b786c266f4cd54a5c177fb0a90a4b52d216603327302700542f47d6ac181bc"],[69,"b3e9ed0e834e4969cfad23aa7ae4bc515d0ce645af4b874c1a34e872b11b0fc4"],[32,"43b5aa6b075b5c16cd1d6c9207d743fdd73c3e41367e7ab64d49f727425e7254"],[9,"589560fd4ee2c814ccf2919260e3b7174a33540d4a1efa43f1740e30b7c50911"]],"rollback":true,"commit":true,"adesoes":0},
+    {"file":"database/plat02-stash/migracoes-candidatas/A2-inventario-pessoal.sql","bytes":32407,"sha":"2635bd6a7c33811d8a311cb75047cb58533b6b94381ff3a4e0627591a472d4c8","ordinal":2,"pre":[[210,"517cb19dcf3594ffd3b9e42fe29b9f9f47fdf0396424645ea8e4cf1633b4390e"],[84,"003a84558ee3275569281ba6260325279bb94ccedd680a3c09e0406810e3f88d"],[104,"97b786c266f4cd54a5c177fb0a90a4b52d216603327302700542f47d6ac181bc"],[69,"b3e9ed0e834e4969cfad23aa7ae4bc515d0ce645af4b874c1a34e872b11b0fc4"],[32,"43b5aa6b075b5c16cd1d6c9207d743fdd73c3e41367e7ab64d49f727425e7254"],[9,"589560fd4ee2c814ccf2919260e3b7174a33540d4a1efa43f1740e30b7c50911"]],"after":[[216,"4f6ae13b126a6c5dbe3a25cf1099cbb8b785a7c8fdbc69abe64680f4a561eb87"],[87,"455f60f8d3188ce18c4d9817b3d027f69ac1ac920fc1952c8838f2746a42f8b6"],[105,"f6e9d0d969d5863d29c3ecb513a5e315d9dd9ec4145f1029bc451fd73bc5d54b"],[70,"f88cd0b7ff0e85ea259de09975f225ae1d3e0b1c0fe4dadc664ca148246eb662"],[32,"43b5aa6b075b5c16cd1d6c9207d743fdd73c3e41367e7ab64d49f727425e7254"],[9,"589560fd4ee2c814ccf2919260e3b7174a33540d4a1efa43f1740e30b7c50911"]],"rollback":true,"commit":true,"adesoes":0},
+    {"file":"database/plat02-stash/migracoes-candidatas/B-integracao.sql","bytes":14510,"sha":"63a8c8a25ccb9d52776cb7c4598f22e22d61704b5d30d2244cf12dde5da71eb1","ordinal":3,"pre":[[216,"4f6ae13b126a6c5dbe3a25cf1099cbb8b785a7c8fdbc69abe64680f4a561eb87"],[87,"455f60f8d3188ce18c4d9817b3d027f69ac1ac920fc1952c8838f2746a42f8b6"],[105,"f6e9d0d969d5863d29c3ecb513a5e315d9dd9ec4145f1029bc451fd73bc5d54b"],[70,"f88cd0b7ff0e85ea259de09975f225ae1d3e0b1c0fe4dadc664ca148246eb662"],[32,"43b5aa6b075b5c16cd1d6c9207d743fdd73c3e41367e7ab64d49f727425e7254"],[9,"589560fd4ee2c814ccf2919260e3b7174a33540d4a1efa43f1740e30b7c50911"]],"after":[[216,"d85f68fc11df0ad9f9587577aa2c8bb652f2c91c599416ad8905a5a82e24a53a"],[87,"455f60f8d3188ce18c4d9817b3d027f69ac1ac920fc1952c8838f2746a42f8b6"],[105,"f6e9d0d969d5863d29c3ecb513a5e315d9dd9ec4145f1029bc451fd73bc5d54b"],[70,"f88cd0b7ff0e85ea259de09975f225ae1d3e0b1c0fe4dadc664ca148246eb662"],[32,"43b5aa6b075b5c16cd1d6c9207d743fdd73c3e41367e7ab64d49f727425e7254"],[9,"589560fd4ee2c814ccf2919260e3b7174a33540d4a1efa43f1740e30b7c50911"]],"rollback":true,"commit":true,"adesoes":0},
+    {"file":"database/plat02-stash/migracoes-candidatas/B2-continuidade-funcional.sql","bytes":45672,"sha":"df6c0d28a664aab0a3ce1b404317a3ba2cd7157d46698897a51fb953be972fc8","ordinal":4,"pre":[[216,"d85f68fc11df0ad9f9587577aa2c8bb652f2c91c599416ad8905a5a82e24a53a"],[87,"455f60f8d3188ce18c4d9817b3d027f69ac1ac920fc1952c8838f2746a42f8b6"],[105,"f6e9d0d969d5863d29c3ecb513a5e315d9dd9ec4145f1029bc451fd73bc5d54b"],[70,"f88cd0b7ff0e85ea259de09975f225ae1d3e0b1c0fe4dadc664ca148246eb662"],[32,"43b5aa6b075b5c16cd1d6c9207d743fdd73c3e41367e7ab64d49f727425e7254"],[9,"589560fd4ee2c814ccf2919260e3b7174a33540d4a1efa43f1740e30b7c50911"]],"after":[[233,"39bfbdddcf5b2c0879c5da6bddf801fe171806d4b6b2c9c403bb952ed48ef5f4"],[90,"c1e8e1aadd83802119379db68f377b421d015ca996c3af8d5a864e8a8ebda1ac"],[106,"0e823aa4c4afd796720d3a1d248f1bebfa0276c4a27eb3b861414f08faed972c"],[71,"0a19c77fd1f2332d30f68286b56e2609750f69312f4bd30f519dfbd018d7f0a1"],[32,"43b5aa6b075b5c16cd1d6c9207d743fdd73c3e41367e7ab64d49f727425e7254"],[9,"589560fd4ee2c814ccf2919260e3b7174a33540d4a1efa43f1740e30b7c50911"]],"rollback":true,"commit":true,"adesoes":0},
+    {"file":"database/plat02-stash/migracoes-candidatas/C-correcoes-integradas.sql","bytes":5130,"sha":"1fa9121be12ae4ccb794bc60c21726e7693ad94a6c337c39df9e22db973af051","ordinal":5,"pre":[[233,"39bfbdddcf5b2c0879c5da6bddf801fe171806d4b6b2c9c403bb952ed48ef5f4"],[90,"c1e8e1aadd83802119379db68f377b421d015ca996c3af8d5a864e8a8ebda1ac"],[106,"0e823aa4c4afd796720d3a1d248f1bebfa0276c4a27eb3b861414f08faed972c"],[71,"0a19c77fd1f2332d30f68286b56e2609750f69312f4bd30f519dfbd018d7f0a1"],[32,"43b5aa6b075b5c16cd1d6c9207d743fdd73c3e41367e7ab64d49f727425e7254"],[9,"589560fd4ee2c814ccf2919260e3b7174a33540d4a1efa43f1740e30b7c50911"]],"after":[[235,"3eef6bf0806a0a310ba56ab536ab51feee8e35763097c5788821d0aa6e6d4ce5"],[90,"c1e8e1aadd83802119379db68f377b421d015ca996c3af8d5a864e8a8ebda1ac"],[106,"0e823aa4c4afd796720d3a1d248f1bebfa0276c4a27eb3b861414f08faed972c"],[71,"0a19c77fd1f2332d30f68286b56e2609750f69312f4bd30f519dfbd018d7f0a1"],[32,"43b5aa6b075b5c16cd1d6c9207d743fdd73c3e41367e7ab64d49f727425e7254"],[9,"589560fd4ee2c814ccf2919260e3b7174a33540d4a1efa43f1740e30b7c50911"]],"rollback":true,"commit":true,"adesoes":0},
+    {"file":"database/plat02-stash/migracoes-candidatas/RET01-pericias.sql","bytes":10699,"sha":"d71dd54ffa0c287fd1843f3528550c71c1dc56253130d3e60d76fc7682f27d34","ordinal":6,"pre":[[235,"3eef6bf0806a0a310ba56ab536ab51feee8e35763097c5788821d0aa6e6d4ce5"],[90,"c1e8e1aadd83802119379db68f377b421d015ca996c3af8d5a864e8a8ebda1ac"],[106,"0e823aa4c4afd796720d3a1d248f1bebfa0276c4a27eb3b861414f08faed972c"],[71,"0a19c77fd1f2332d30f68286b56e2609750f69312f4bd30f519dfbd018d7f0a1"],[32,"43b5aa6b075b5c16cd1d6c9207d743fdd73c3e41367e7ab64d49f727425e7254"],[9,"589560fd4ee2c814ccf2919260e3b7174a33540d4a1efa43f1740e30b7c50911"]],"after":[[238,"9c46a6c1e3d9cba5167f94d87a49ef1c6cf511678b23d6d8c591e3afdeccc6ac"],[92,"61dce1723cf5cfba23c9f98d21e9bf96c3e6916931c086447d970c4bc4c9f410"],[106,"0e823aa4c4afd796720d3a1d248f1bebfa0276c4a27eb3b861414f08faed972c"],[71,"0a19c77fd1f2332d30f68286b56e2609750f69312f4bd30f519dfbd018d7f0a1"],[32,"43b5aa6b075b5c16cd1d6c9207d743fdd73c3e41367e7ab64d49f727425e7254"],[9,"589560fd4ee2c814ccf2919260e3b7174a33540d4a1efa43f1740e30b7c50911"]],"rollback":true,"commit":true,"adesoes":0}
+  ],
+  "funcoes": [
+    {"ns":"com13_integridade","proname":"com22a_agrupar","id":"com13_integridade.com22a_agrupar()","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"com22a_identidade","id":"com13_integridade.com22a_identidade()","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"com22a_sinal","id":"com13_integridade.com22a_sinal()","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_autorizar","id":"com13_integridade.plat02_autorizar(uuid,boolean)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_combate","id":"com13_integridade.plat02_combate(jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_conferir","id":"com13_integridade.plat02_conferir(fichas)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_disponibilidade","id":"com13_integridade.plat02_disponibilidade(uuid,boolean,uuid,bigint,boolean,boolean)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_disponivel","id":"com13_integridade.plat02_disponivel(com13_integridade.equipamentos,jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_entrega","id":"com13_integridade.plat02_entrega()","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_ficha","id":"com13_integridade.plat02_ficha()","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_precondicoes","id":"com13_integridade.plat02_precondicoes()","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_proteger_equipamento","id":"com13_integridade.plat02_proteger_equipamento()","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_provisionar","id":"com13_integridade.plat02_provisionar(uuid,uuid,jsonb,boolean,boolean,boolean)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_quantidade","id":"com13_integridade.plat02_quantidade(jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_registrar","id":"com13_integridade.plat02_registrar(uuid,uuid,jsonb,jsonb,boolean)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_sinal","id":"com13_integridade.plat02_sinal(uuid)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02_transicao","id":"com13_integridade.plat02_transicao()","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_bonus","id":"com13_integridade.plat02b_bonus(jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_carga","id":"com13_integridade.plat02b_carga(jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_contexto","id":"com13_integridade.plat02b_contexto(mesas,fichas)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_decimal","id":"com13_integridade.plat02b_decimal(text)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_disparo","id":"com13_integridade.plat02b_disparo(mesas,fichas,com13_integridade.equipamentos,uuid,jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_divisivel","id":"com13_integridade.plat02b_divisivel(jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_emitido","id":"com13_integridade.plat02b_emitido(uuid,jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_ficha","id":"com13_integridade.plat02b_ficha()","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_oferta","id":"com13_integridade.plat02b_oferta()","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_para_uso","id":"com13_integridade.plat02b_para_uso(jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_profissao","id":"com13_integridade.plat02b_profissao(jsonb,jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_recarga","id":"com13_integridade.plat02b_recarga(mesas,uuid,uuid,text,timestamp with time zone,jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_reserva","id":"com13_integridade.plat02b_reserva()","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_sem_carga","id":"com13_integridade.plat02b_sem_carga(text,jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_semana","id":"com13_integridade.plat02b_semana(jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02b_uso","id":"com13_integridade.plat02b_uso(fichas,com13_integridade.equipamentos,jsonb,text)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02c_bonus","id":"com13_integridade.plat02c_bonus(jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02c_retreino","id":"com13_integridade.plat02c_retreino(jsonb,jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02x_economia","id":"com13_integridade.plat02x_economia(jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02x_guardar","id":"com13_integridade.plat02x_guardar()","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02x_ofertado","id":"com13_integridade.plat02x_ofertado(com13_integridade.equipamentos)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"plat02x_reserva","id":"com13_integridade.plat02x_reserva()","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"ret01_faces","id":"com13_integridade.ret01_faces(jsonb,text)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"ret01_guardar","id":"com13_integridade.ret01_guardar()","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"com13_integridade","proname":"ret01_validar","id":"com13_integridade.ret01_validar(jsonb,jsonb)","prosecdef":false,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":false,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"public","proname":"plat02_acesso","id":"plat02_acesso(uuid,uuid,text,bigint)","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":true,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"public","proname":"plat02_estado_autor","id":"plat02_estado_autor(uuid,uuid)","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":true,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"public","proname":"plat02_historico","id":"plat02_historico(uuid,integer,timestamp with time zone,uuid)","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":true,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"public","proname":"plat02_inventario","id":"plat02_inventario(uuid,uuid)","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":true,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"public","proname":"plat02_ler_stash","id":"plat02_ler_stash(uuid,uuid)","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":true,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"public","proname":"plat02_movimentar","id":"plat02_movimentar(uuid,uuid,text,uuid,text,integer,bigint,bigint,timestamp with time zone,text,bigint)","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":true,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"public","proname":"plat02_pessoal","id":"plat02_pessoal(uuid,uuid,uuid,text,timestamp with time zone,jsonb)","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":true,"anon":false,"servico":false,"ampla":false,"indireto":false},
+    {"ns":"public","proname":"plat02_recibo","id":"plat02_recibo(uuid,uuid,boolean)","prosecdef":true,"proconfig":["search_path=\"\""],"dono":"postgres","cliente":true,"anon":false,"servico":false,"ampla":false,"indireto":false}
+  ],
+  "relacoesPrivadas": [
+    {"relname":"armas_instancia","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"ataques_com20","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"ataques_confirmados","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"com22a_ultima_revisao","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"equipamentos","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"escrita_ordem","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"ferimentos_ataque","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"intencoes_reacao","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"intervencoes","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"mesas_6b_ativo","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"mesas_com18","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"mesas_com19","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"mesas_com20","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"movimentos_equipamento","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"operacoes_luneta","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"pedidos_painel_encerrados","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"recargas_em_combate","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"recibos_6b_ficha","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"recibos_cena_6b","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"recibos_orcamento","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"stash_controle","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false},
+    {"relname":"transicoes_automacao","relrowsecurity":true,"relacl":"{postgres=arwdDxtm/postgres}","uso":false,"leitura_escrita":false,"anon":false}
+  ],
+  "controles": {
+    "absent": [
+      [
+        "login e visita",
+        [
+          "live",
+          "live",
+          2
+        ]
+      ],
+      [
+        "sem comprovante",
+        {
+          "barreira": true,
+          "preservado": true,
+          "situacao": "desconhecido"
+        }
+      ],
+      [
+        "acesso restaurado",
+        {
+          "encerrado": true
+        }
+      ]
+    ],
+    "boundary12": [
+      [
+        "anon plat02_acesso",
+        "42501"
+      ],
+      [
+        "anon plat02_estado_autor",
+        "42501"
+      ],
+      [
+        "anon plat02_historico",
+        "42501"
+      ],
+      [
+        "anon plat02_inventario",
+        "42501"
+      ],
+      [
+        "anon plat02_ler_stash",
+        "42501"
+      ],
+      [
+        "anon plat02_movimentar",
+        "42501"
+      ],
+      [
+        "anon plat02_pessoal",
+        "42501"
+      ],
+      [
+        "anon plat02_recibo",
+        "42501"
+      ],
+      [
+        "retirado",
+        {
+          "propria": 1,
+          "alheia": 0
+        }
+      ],
+      [
+        "sinal",
+        {
+          "pos": {
+            "joined": true,
+            "extension": true,
+            "events": [
+              [
+                true,
+                11,
+                [
+                  "mesa_id",
+                  "revisao"
+                ]
+              ]
+            ],
+            "started": true
+          },
+          "negRt": {
+            "joined": true,
+            "extension": true,
+            "events": [],
+            "started": true
+          },
+          "delta": 1
+        }
+      ]
+    ],
+    "com2112": [
+      [
+        "sem18 custódia",
+        {
+          "total": 31,
+          "recibo": true,
+          "identidade": true,
+          "protegido": true
+        }
+      ],
+      [
+        "tradicional",
+        {
+          "recusa": "55000",
+          "compraUnica": true,
+          "saldo": "799.90"
+        }
+      ],
+      [
+        "com18 custódia",
+        {
+          "total": 31,
+          "recibo": true,
+          "identidade": true,
+          "protegido": true
+        }
+      ],
+      [
+        "COM-21",
+        {
+          "compraUnica": true,
+          "oferta": true,
+          "quantidade": 7,
+          "saldo": "799.90"
+        }
+      ]
+    ],
+    "objects12": [
+      [
+        "envio",
+        {
+          "http": 200
+        }
+      ],
+      [
+        "xerife",
+        {
+          "http": 200
+        }
+      ],
+      [
+        "titular",
+        {
+          "http": 200
+        }
+      ],
+      [
+        "externo",
+        {
+          "http": 400,
+          "error": "not_found"
+        }
+      ],
+      [
+        "anon",
+        {
+          "http": 400,
+          "error": "Error"
+        }
+      ],
+      [
+        "jogador sem escrita",
+        {
+          "http": 400,
+          "error": "Unauthorized"
+        }
+      ],
+      [
+        "removido",
+        {
+          "http": 400,
+          "error": "not_found"
+        }
+      ],
+      [
+        "controle membro",
+        {
+          "http": 200
+        }
+      ],
+      [
+        "exclusão",
+        {
+          "http": 200
+        }
+      ],
+      [
+        "sem resíduo",
+        true
+      ]
+    ],
+    "privacy12": [
+      [
+        "inventario b",
+        [
+          403,
+          "42501"
+        ]
+      ],
+      [
+        "inventario guest",
+        [
+          403,
+          "42501"
+        ]
+      ],
+      [
+        "inventario out",
+        [
+          403,
+          "42501"
+        ]
+      ],
+      [
+        "inventario anon",
+        [
+          401,
+          "42501"
+        ]
+      ],
+      [
+        "ficha anon",
+        [
+          401,
+          "42501"
+        ]
+      ],
+      [
+        "id de outra mesa",
+        [
+          403,
+          "42501"
+        ]
+      ],
+      [
+        "schema privado",
+        [
+          406,
+          "PGRST106"
+        ]
+      ],
+      [
+        "RLS",
+        {
+          "ler": [
+            "p",
+            "gm"
+          ],
+          "oculta": [
+            "b",
+            "out",
+            "guest"
+          ],
+          "semEscrita": [
+            "b",
+            "out",
+            "gm"
+          ],
+          "titularSalvou": true
+        }
+      ],
+      [
+        "Xerife sem custódia",
+        [
+          403,
+          "42501"
+        ]
+      ],
+      [
+        "recibo alheio",
+        "desconhecido, sem conteúdo"
+      ],
+      [
+        "encerrar alheio",
+        [
+          409,
+          "PT409"
+        ]
+      ],
+      [
+        "histórico sem autoridade",
+        [
+          403,
+          "42501"
+        ]
+      ],
+      [
+        "ex-Xerife inventário",
+        [
+          403,
+          "42501"
+        ]
+      ],
+      [
+        "ex-Xerife histórico",
+        [
+          403,
+          "42501"
+        ]
+      ],
+      [
+        "ex-Xerife sessão",
+        [
+          403,
+          "42501"
+        ]
+      ],
+      [
+        "remoção inventário",
+        [
+          403,
+          "42501"
+        ]
+      ],
+      [
+        "remoção depósito",
+        [
+          403,
+          "42501"
+        ]
+      ],
+      [
+        "remoção recibo",
+        [
+          403,
+          "42501"
+        ]
+      ],
+      [
+        "remoção movimento",
+        [
+          403,
+          "42501"
+        ]
+      ],
+      [
+        "remoção",
+        {
+          "consultaDoAutor": [
+            "op",
+            "situacao"
+          ],
+          "propriaFicha": 1,
+          "estoquePeloNovoXerife": 1
+        }
+      ]
+    ],
+    "ret": [
+      [
+        "login e visita",
+        [
+          "live",
+          "live",
+          2
+        ]
+      ],
+      [
+        "nível 9",
+        {
+          "weeks": 1,
+          "days": 0.5,
+          "stamp": false
+        }
+      ],
+      [
+        "nível 10",
+        {
+          "weeks": 2,
+          "days": 0.5,
+          "stamp": true
+        }
+      ],
+      [
+        "volta10",
+        {
+          "old": "PT409",
+          "level": 10
+        }
+      ],
+      [
+        "nível 9",
+        {
+          "weeks": 3,
+          "days": 0.5,
+          "stamp": true
+        }
+      ]
+    ],
+    "rev": [
+      [
+        "login e visita",
+        [
+          "live",
+          "live",
+          2
+        ]
+      ],
+      [
+        "troca",
+        {
+          "status": 200,
+          "semAcesso": true,
+          "barreira": true,
+          "obsoleta": true
+        }
+      ],
+      [
+        "autor",
+        {
+          "keys": [
+            "op",
+            "situacao"
+          ],
+          "situacao": "confirmado",
+          "liberado": true
+        }
+      ]
+    ],
+    "security12": [
+      [
+        "Auth",
+        {
+          "contas": 5,
+          "perfis": 5,
+          "renovou": true
+        }
+      ],
+      [
+        "legada anon",
+        {
+          "http": 401,
+          "sqlstate": "42501"
+        }
+      ],
+      [
+        "legada out",
+        {
+          "http": 403,
+          "sqlstate": "42501"
+        }
+      ],
+      [
+        "convite inválido",
+        {
+          "http": 400,
+          "sqlstate": "22023"
+        }
+      ],
+      [
+        "convite",
+        {
+          "negativasSemEfeito": true,
+          "normalizado": true,
+          "uuid": true,
+          "participacoes": 1
+        }
+      ],
+      [
+        "helper anon",
+        {
+          "http": 401,
+          "sqlstate": "42501"
+        }
+      ],
+      [
+        "sessão p",
+        {
+          "http": 403,
+          "sqlstate": "42501"
+        }
+      ],
+      [
+        "sessão anon",
+        {
+          "http": 401,
+          "sqlstate": "42501"
+        }
+      ],
+      [
+        "sessão",
+        {
+          "atualizadas": 3,
+          "eventos": 1
+        }
+      ],
+      [
+        "ensure_rls",
+        true
+      ],
+      [
+        "anon select public.entrar_mesa_por_codigo",
+        "42501"
+      ],
+      [
+        "anon select * from com13_integridade.equipamentos limit 1",
+        "42501"
+      ],
+      [
+        "anon select com13_integridade.plat02_precondicoes",
+        "42501"
+      ],
+      [
+        "authenticated select public.entrar_mesa_por_codigo",
+        "42501"
+      ],
+      [
+        "authenticated select * from com13_integridade.equipamentos limit 1",
+        "42501"
+      ],
+      [
+        "authenticated select com13_integridade.plat02_precondicoes",
+        "42501"
+      ],
+      [
+        "authenticated select public.is_mestre_da_mesa",
+        "permitido"
+      ],
+      [
+        "postgres select * from com13_integridade.equipamentos limit 1",
+        "permitido"
+      ],
+      [
+        "postgres select com13_integridade.plat02_precondicoes",
+        "permitido"
+      ]
+    ],
+    "real": [
+      {
+        "reconnected": false,
+        "pos": {
+          "joined": true,
+          "extension": true,
+          "events": [
+            [
+              true,
+              10,
+              [
+                "mesa_id",
+                "revisao"
+              ]
+            ]
+          ],
+          "started": true
+        },
+        "negResult": {
+          "joined": true,
+          "extension": true,
+          "events": [],
+          "started": true
+        },
+        "delta": 1
+      },
+      {
+        "reconnected": true,
+        "pos": {
+          "joined": true,
+          "extension": true,
+          "events": [
+            [
+              true,
+              11,
+              [
+                "mesa_id",
+                "revisao"
+              ]
+            ]
+          ],
+          "started": true
+        },
+        "negResult": {
+          "joined": true,
+          "extension": true,
+          "events": [],
+          "started": true
+        },
+        "delta": 1
+      }
+    ]
+  },
+  "limpeza": {
+    "state": [
+      {
+        "name": "plat02hist-1d99dbb4-peer",
+        "image": "supabase/storage-api:v1.98.7",
+        "digest": "sha256:4d72e2a446855a8c5e9c91b5772b39a28e9f492ef032bb30f2bb9e9749efca6f",
+        "start": "2026-12-15T14:39:59.613926556Z",
+        "oom": false,
+        "restarts": 0,
+        "mem": 79691776,
+        "exit": 0,
+        "stop": "2026-12-15T14:57:15.527132773Z"
+      },
+      {
+        "name": "plat02hist-1d99dbb4-rt",
+        "image": "supabase/realtime:v2.177.1",
+        "digest": "sha256:d7592d8b5dc9dff915ffe4494b32b55cd3e3453f8a60a36ca24e0a97d46b600d",
+        "start": "2026-12-15T14:46:24.490127524Z",
+        "oom": false,
+        "restarts": 0,
+        "mem": 377487360,
+        "exit": 0,
+        "stop": "2026-12-15T14:57:22.87833751Z"
+      },
+      {
+        "name": "plat02hist-1d99dbb4-storage",
+        "image": "supabase/storage-api:v1.98.7",
+        "digest": "sha256:4d72e2a446855a8c5e9c91b5772b39a28e9f492ef032bb30f2bb9e9749efca6f",
+        "start": "2026-12-15T14:40:45.45467446Z",
+        "oom": false,
+        "restarts": 0,
+        "mem": 251658240,
+        "exit": 0,
+        "stop": "2026-12-15T14:57:24.305333994Z"
+      },
+      {
+        "name": "plat02hist-1d99dbb4-rest",
+        "image": "postgrest/postgrest:v14.18",
+        "digest": "sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+        "start": "2026-12-15T14:40:40.358149698Z",
+        "oom": false,
+        "restarts": 0,
+        "mem": 125829120,
+        "exit": 255,
+        "stop": "2026-12-15T14:57:27.373267393Z"
+      },
+      {
+        "name": "plat02hist-1d99dbb4-auth",
+        "image": "supabase/gotrue:v2.199.0",
+        "digest": "sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f",
+        "start": "2026-12-15T14:40:29.355027474Z",
+        "oom": false,
+        "restarts": 0,
+        "mem": 125829120,
+        "exit": 0,
+        "stop": "2026-12-15T14:57:29.078268554Z"
+      },
+      {
+        "name": "plat02hist-1d99dbb4-db",
+        "image": "public.ecr.aws/supabase/postgres:17.12.0.000",
+        "digest": "sha256:8630950b489ecc70563300180287a98c192a4a48f5ae00b4febdaeea1abe85de",
+        "start": "2026-12-15T14:39:01.252190967Z",
+        "oom": false,
+        "restarts": 0,
+        "mem": 671088640,
+        "exit": 0,
+        "stop": "2026-12-15T14:57:35.624268524Z"
+      }
+    ],
+    "counts": {
+      "sessions": "0",
+      "files": "0"
+    },
+    "at": "2026-12-15T14:57:39.222Z",
+    "inventarioIdentico": {
+      "containers": 2,
+      "networks": 4,
+      "volumes": 45,
+      "images": 10,
+      "debug": 2
+    },
+    "pastaRemovida": "2026-12-15T11:58:06-03:00",
+    "portasLivres": [
+      56381,
+      56382,
+      56383,
+      56384,
+      56385,
+      56999
+    ],
+    "processosIdentificadosRestantes": 0
+  }
+}
