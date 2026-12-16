@@ -1,0 +1,3784 @@
+{
+  "base": "ec11e15e00d4ece4f172ffb0f7365145a20d1a38",
+  "build": {
+    "installation": "D83F50214FA0D76FB10D3541470690B5C3C7A0D0831825B1FC4C870AEA487A61",
+    "npm": "11.21.2",
+    "memory": {
+      "Caption": "Microsoft Windows 10 Pro",
+      "BuildNumber": "19045",
+      "FreePhysicalMemory": 1381192,
+      "FreeVirtualMemory": 8206236
+    },
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "drives": [
+      {
+        "Name": "C",
+        "Free": 23799894016
+      },
+      {
+        "Name": "F",
+        "Free": 57151741952
+      }
+    ],
+    "at": "2026-12-15T22:18:45.4570771Z",
+    "identifier": "org.oestelab.dep03f0c736",
+    "tauri": "tauri-cli 2.11.2",
+    "version": "1.4.9",
+    "node": "v24.12.0",
+    "product": "OesteDEP03f0c736",
+    "rust": "rustc 1.95.0 (59807616e 2026-04-14)"
+  },
+  "backend": {
+    "freeKiB": 890864,
+    "engine": "29.1.3 4048084992 4",
+    "portsFree": [
+      56381,
+      56382,
+      56383,
+      56384,
+      56385,
+      56999,
+      56386
+    ],
+    "virtualFreeKiB": 6700532,
+    "disk": [
+      {
+        "Name": "C",
+        "Free": 23797571584
+      },
+      {
+        "Name": "F",
+        "Free": 56641921024
+      }
+    ],
+    "at": "2026-12-15T22:28:42.1448003Z",
+    "sri": "sha512-qh0sXt6bbIBaNiFqqKZ4vEAGOCT25JzQlgkx3Ut0w/bomzPBotk8hArxFJr/ozIN8IsklO8pQQ1Xe1A8d+3lVA==",
+    "cliSha": "8A8C5C9F630881AC2DC943236E3AA905D7336BD0E4ED3A978BAD08D3DEF8C7AA"
+  },
+  "hashes": {
+    "candidate": {
+      "ref": "9a2b600a688b8b5c767605546a31b344ccc904b4",
+      "dist": "8951c9b285e6545872a37019480775ca6515942b",
+      "version": "91.3.11",
+      "config": {
+        "id": "org.oestelab.dep03f0c736",
+        "prod": "OesteDEP03f0c736",
+        "csp": "default-src 'self' data: blob: asset: http://asset.localhost; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:18494 ws://127.0.0.1:18494; object-src 'none'; frame-src 'none'"
+      },
+      "transport": {
+        "lab.key.pub": "284cd859b03a8ffa6a3e05157a0c805420c1affce7876f8f05a37974f236d9d9",
+        "local.crt": "8c09c12ba09d343bbdd78abaa35bc9d59f7668eb5d19373fcfe13405fa702bcd",
+        "labtools/updater/src/updater.rs": "bc5708676733e7183a24a89c14ea9205797bdef82f99b24f8978e184e207a806"
+      },
+      "bundleDiff": [
+        [
+          18171360,
+          85,
+          78
+        ],
+        [
+          18171361,
+          78,
+          83
+        ],
+        [
+          18171362,
+          75,
+          83
+        ]
+      ],
+      "nsis": "980eea7c6086122a51b6d83d74fc998a099f8bb0ab2e3a4d13ae46bc559bc278",
+      "n": 188,
+      "delta": {
+        "dist/js/supabaseConfig.js": {
+          "original": "3785bcb632bcc05a6875038c014677f361a4e9bfbb448170198ebca633dc240d",
+          "expected": "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d",
+          "actual": "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d"
+        },
+        "src-tauri/Cargo.lock": {
+          "original": "3614131427718c6f6416d55b47889632ec73fc65b7726e15ea9135db3c76e37b",
+          "expected": "7798a7a9662ead151cb37fbc0258e8c0cf2c674277a960a05a91d29f84284b7a",
+          "actual": "7798a7a9662ead151cb37fbc0258e8c0cf2c674277a960a05a91d29f84284b7a"
+        },
+        "src-tauri/Cargo.toml": {
+          "original": "110b5149f393d7b874c409f6a6a7d6fe961ace0553f31b0c81ffac8fc9d2b7d9",
+          "expected": "0182395428a13f26a75baefc9cc84a5afa94659e55ec2411aa60dac3fccb0024",
+          "actual": "0182395428a13f26a75baefc9cc84a5afa94659e55ec2411aa60dac3fccb0024"
+        },
+        "src-tauri/tauri.conf.json": {
+          "original": "cd0bf03a672b7156d0496c3b8f84a84839ab768303208079310f695fb1f9b5a2",
+          "expected": "2ce44e1410bf38c5e86ec60e56488c889320b58e935154734f73ea65181c39ef",
+          "actual": "2ce44e1410bf38c5e86ec60e56488c889320b58e935154734f73ea65181c39ef"
+        }
+      },
+      "artifacts": {
+        "bin": {
+          "bytes": 23281152,
+          "sha256": "621e3ce1ed873036e170bc5eaabd6fb05b8750b775d0789f55a1bbd159bac132",
+          "machine": "8664",
+          "timestamp": 1797375085,
+          "certificateSize": 0,
+          "flags": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "local": true
+        },
+        "exe": {
+          "bytes": 6609727,
+          "sha256": "0918f8686a45183a3f86b1f94aba2f44c9b0dc4f6523197651404eb4b02c7163",
+          "machine": "14c",
+          "timestamp": 1741475120,
+          "certificateSize": 0,
+          "signature": "bdb83f56dece409fe752f48ebb1c01a373fafcf7f732c6394af071e06039e30a",
+          "valid": true,
+          "changedValid": false
+        },
+        "msi": {
+          "bytes": 9113600,
+          "sha256": "24a5b685257b1635109460c63bc9565094ea058de1a0e1d09768fbffc8eba7f1",
+          "signature": "e38172c56b9a62713e8bbccea4fb5b5f4a2b0b8a612f6bd63cdfbbe22694a07d",
+          "valid": true,
+          "changedValid": false
+        }
+      }
+    },
+    "repeat": {
+      "ref": "9a2b600a688b8b5c767605546a31b344ccc904b4",
+      "dist": "8951c9b285e6545872a37019480775ca6515942b",
+      "version": "91.3.11",
+      "config": {
+        "id": "org.oestelab.dep03f0c736",
+        "prod": "OesteDEP03f0c736",
+        "csp": "default-src 'self' data: blob: asset: http://asset.localhost; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:18494 ws://127.0.0.1:18494; object-src 'none'; frame-src 'none'"
+      },
+      "transport": {
+        "lab.key.pub": "284cd859b03a8ffa6a3e05157a0c805420c1affce7876f8f05a37974f236d9d9",
+        "local.crt": "8c09c12ba09d343bbdd78abaa35bc9d59f7668eb5d19373fcfe13405fa702bcd",
+        "labtools/updater/src/updater.rs": "bc5708676733e7183a24a89c14ea9205797bdef82f99b24f8978e184e207a806"
+      },
+      "bundleDiff": [
+        [
+          18171360,
+          85,
+          78
+        ],
+        [
+          18171361,
+          78,
+          83
+        ],
+        [
+          18171362,
+          75,
+          83
+        ]
+      ],
+      "nsis": "847c1cc2ca1ca70f371fe845943be7a44b4e11f296e2c21bc9a998c670aab945",
+      "n": 188,
+      "delta": {
+        "dist/js/supabaseConfig.js": {
+          "original": "3785bcb632bcc05a6875038c014677f361a4e9bfbb448170198ebca633dc240d",
+          "expected": "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d",
+          "actual": "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d"
+        },
+        "src-tauri/Cargo.lock": {
+          "original": "3614131427718c6f6416d55b47889632ec73fc65b7726e15ea9135db3c76e37b",
+          "expected": "7798a7a9662ead151cb37fbc0258e8c0cf2c674277a960a05a91d29f84284b7a",
+          "actual": "7798a7a9662ead151cb37fbc0258e8c0cf2c674277a960a05a91d29f84284b7a"
+        },
+        "src-tauri/Cargo.toml": {
+          "original": "110b5149f393d7b874c409f6a6a7d6fe961ace0553f31b0c81ffac8fc9d2b7d9",
+          "expected": "0182395428a13f26a75baefc9cc84a5afa94659e55ec2411aa60dac3fccb0024",
+          "actual": "0182395428a13f26a75baefc9cc84a5afa94659e55ec2411aa60dac3fccb0024"
+        },
+        "src-tauri/tauri.conf.json": {
+          "original": "cd0bf03a672b7156d0496c3b8f84a84839ab768303208079310f695fb1f9b5a2",
+          "expected": "2ce44e1410bf38c5e86ec60e56488c889320b58e935154734f73ea65181c39ef",
+          "actual": "2ce44e1410bf38c5e86ec60e56488c889320b58e935154734f73ea65181c39ef"
+        }
+      },
+      "artifacts": {
+        "bin": {
+          "bytes": 23281152,
+          "sha256": "be8350b958414950b43522afb325bac5f9d1637b3e312d80ead17f4b7e861fca",
+          "machine": "8664",
+          "timestamp": 1797374460,
+          "certificateSize": 0,
+          "flags": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "local": true
+        },
+        "exe": {
+          "bytes": 6609964,
+          "sha256": "226f969bea776871a7247429b27ab5bc1693948441182d7ad0789b7ae1aaf80a",
+          "machine": "14c",
+          "timestamp": 1741475120,
+          "certificateSize": 0,
+          "signature": "6d6c721e0532040cdca359e6ea7a182534f6cff904fb05b7d85a629c40a7799c",
+          "valid": true,
+          "changedValid": false
+        },
+        "msi": {
+          "bytes": 9113600,
+          "sha256": "56b2d2f388f9b10c0655149d709c136789979265761ea1660787bb194c414c7d",
+          "signature": "a078f30cc40ec783ab65b717319bf4cf6afc3bc499477e0ebd31c0ffb0b0eb28",
+          "valid": true,
+          "changedValid": false
+        }
+      }
+    },
+    "a": {
+      "ref": "cc11a182e1e154d9a8141c094dae6c1abf3593b4",
+      "dist": "f9dd362e3bfa618355c2a1fed74908b38303c0ac",
+      "version": "91.3.8",
+      "config": {
+        "id": "org.oestelab.dep03f0c736",
+        "prod": "OesteDEP03f0c736",
+        "csp": "default-src 'self' data: blob: asset: http://asset.localhost; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:18494 ws://127.0.0.1:18494; object-src 'none'; frame-src 'none'"
+      },
+      "transport": {
+        "lab.key.pub": "284cd859b03a8ffa6a3e05157a0c805420c1affce7876f8f05a37974f236d9d9",
+        "local.crt": "8c09c12ba09d343bbdd78abaa35bc9d59f7668eb5d19373fcfe13405fa702bcd",
+        "labtools/updater/src/updater.rs": "bc5708676733e7183a24a89c14ea9205797bdef82f99b24f8978e184e207a806"
+      },
+      "bundleDiff": [
+        [
+          18056176,
+          85,
+          78
+        ],
+        [
+          18056177,
+          78,
+          83
+        ],
+        [
+          18056178,
+          75,
+          83
+        ]
+      ],
+      "nsis": "952f5a06e700109173f8737f0950d4aed3f307fcf2b534b44f89d73ff1e691b2",
+      "n": 172,
+      "delta": {
+        "dist/js/supabaseConfig.js": {
+          "original": "3785bcb632bcc05a6875038c014677f361a4e9bfbb448170198ebca633dc240d",
+          "expected": "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d",
+          "actual": "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d"
+        },
+        "src-tauri/Cargo.lock": {
+          "original": "8335d2d00e980a27f05dfc61384b5b6b95f700a702ca8614df388e643a8a2922",
+          "expected": "9050053d2e2493784ab657ee73e8a72f34e7ad6635c8f4289f535f27f1708111",
+          "actual": "9050053d2e2493784ab657ee73e8a72f34e7ad6635c8f4289f535f27f1708111"
+        },
+        "src-tauri/Cargo.toml": {
+          "original": "f4e9e2f65460a169ca25adc40088a7da26d909f1b55fde0c11f0c1a4c9a5c12a",
+          "expected": "04775cd5ff9e3a7fcf67385e100728143cd311a36bde783b9d615fbcfbf1dbf2",
+          "actual": "04775cd5ff9e3a7fcf67385e100728143cd311a36bde783b9d615fbcfbf1dbf2"
+        },
+        "src-tauri/tauri.conf.json": {
+          "original": "0fb24309c29b708d51d4fbfee4f4c3310178ee46ab5ef722ea5ffb19ca5ae28d",
+          "expected": "a0e204633f257e3e069a098862ef69acc041b43a26c69dcd0b8e5b5405e7de45",
+          "actual": "a0e204633f257e3e069a098862ef69acc041b43a26c69dcd0b8e5b5405e7de45"
+        }
+      },
+      "artifacts": {
+        "bin": {
+          "bytes": 23157248,
+          "sha256": "bbddcbabb81a1feae43085626373150df74a211dea906c13d4f7ad8be346213a",
+          "machine": "8664",
+          "timestamp": 1797375203,
+          "certificateSize": 0,
+          "flags": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "local": true
+        },
+        "exe": {
+          "bytes": 6516038,
+          "sha256": "eb669a354e4f5aadd8194535586efeed1aed61394a1922aa09e741ab5ecc52ea",
+          "machine": "14c",
+          "timestamp": 1741475120,
+          "certificateSize": 0,
+          "signature": "e0ceeba3136eb5b40486cc264544b165d38476efdc4edad1f1a2666c0e1850a4",
+          "valid": true,
+          "changedValid": false
+        }
+      }
+    },
+    "b": {
+      "ref": "08a41c59e8e204c970d435bc16b8a535fe9ef7d0",
+      "dist": "5e96baee37b119142d04288b8c400eef53ed54b4",
+      "version": "91.3.9",
+      "config": {
+        "id": "org.oestelab.dep03f0c736",
+        "prod": "OesteDEP03f0c736",
+        "csp": "default-src 'self' data: blob: asset: http://asset.localhost; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:18494 ws://127.0.0.1:18494; object-src 'none'; frame-src 'none'"
+      },
+      "transport": {
+        "lab.key.pub": "284cd859b03a8ffa6a3e05157a0c805420c1affce7876f8f05a37974f236d9d9",
+        "local.crt": "8c09c12ba09d343bbdd78abaa35bc9d59f7668eb5d19373fcfe13405fa702bcd",
+        "labtools/updater/src/updater.rs": "bc5708676733e7183a24a89c14ea9205797bdef82f99b24f8978e184e207a806"
+      },
+      "bundleDiff": [
+        [
+          18109424,
+          85,
+          78
+        ],
+        [
+          18109425,
+          78,
+          83
+        ],
+        [
+          18109426,
+          75,
+          83
+        ]
+      ],
+      "nsis": "900e60ab56883fcc9d5ae371ef3f55c6dd2cc65928b2530191bd606f849d423a",
+      "n": 181,
+      "delta": {
+        "dist/js/supabaseConfig.js": {
+          "original": "3785bcb632bcc05a6875038c014677f361a4e9bfbb448170198ebca633dc240d",
+          "expected": "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d",
+          "actual": "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d"
+        },
+        "src-tauri/Cargo.lock": {
+          "original": "1b18e62141b52230eca06157e435b2ce86c6c80817641901d0572545312cc79b",
+          "expected": "9bf41f46a4201718ec6a75fb62d6bc6f9ef4b0b2c9f4537356ed796a4ec2ac83",
+          "actual": "9bf41f46a4201718ec6a75fb62d6bc6f9ef4b0b2c9f4537356ed796a4ec2ac83"
+        },
+        "src-tauri/Cargo.toml": {
+          "original": "7229dbcd0ed1ef87ca88a1f05fb2b75f3ea48c32defccf924a39f50e5de4827d",
+          "expected": "1724cf49aafad31ee3f1acec12ff507c069dad331923a1b389198085571ca0ec",
+          "actual": "1724cf49aafad31ee3f1acec12ff507c069dad331923a1b389198085571ca0ec"
+        },
+        "src-tauri/tauri.conf.json": {
+          "original": "98a7882db2d892b9d84a8287350b62e68c2c91160f1401c13007d0556e4f339f",
+          "expected": "1db04f4f84320a0457cf86a72a140047c7fb062ffc3972126d9315ca82972e4f",
+          "actual": "1db04f4f84320a0457cf86a72a140047c7fb062ffc3972126d9315ca82972e4f"
+        }
+      },
+      "artifacts": {
+        "bin": {
+          "bytes": 23210496,
+          "sha256": "4a0c77064a69988d9b2c83bd343082cb5dc050f3a6d06fb21ec033a5ccf94ac4",
+          "machine": "8664",
+          "timestamp": 1797375303,
+          "certificateSize": 0,
+          "flags": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "local": true
+        },
+        "exe": {
+          "bytes": 6564584,
+          "sha256": "805e8219af69931bc7aae7f974301217416ecfb325f88da4983bd4b627e926ba",
+          "machine": "14c",
+          "timestamp": 1741475120,
+          "certificateSize": 0,
+          "signature": "c6e024961c740a20aa55196eb4785bcb8f72023025b4c1d8cd218cb4dfd83f6c",
+          "valid": true,
+          "changedValid": false
+        }
+      }
+    },
+    "c": {
+      "ref": "b2dbc5a477c01cb8d430b6358686b8b4e7700048",
+      "dist": "bd8b936b1e07abf0c3d80b4713038306dc621ab7",
+      "version": "91.3.10",
+      "config": {
+        "id": "org.oestelab.dep03f0c736",
+        "prod": "OesteDEP03f0c736",
+        "csp": "default-src 'self' data: blob: asset: http://asset.localhost; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:18494 ws://127.0.0.1:18494; object-src 'none'; frame-src 'none'"
+      },
+      "transport": {
+        "lab.key.pub": "284cd859b03a8ffa6a3e05157a0c805420c1affce7876f8f05a37974f236d9d9",
+        "local.crt": "8c09c12ba09d343bbdd78abaa35bc9d59f7668eb5d19373fcfe13405fa702bcd",
+        "labtools/updater/src/updater.rs": "bc5708676733e7183a24a89c14ea9205797bdef82f99b24f8978e184e207a806"
+      },
+      "bundleDiff": [
+        [
+          18150864,
+          85,
+          78
+        ],
+        [
+          18150865,
+          78,
+          83
+        ],
+        [
+          18150866,
+          75,
+          83
+        ]
+      ],
+      "nsis": "e0add22dd2c35481e21ddef7121ceef249713d30ebfc98b3bd4a9daa7cd76d63",
+      "n": 184,
+      "delta": {
+        "dist/js/supabaseConfig.js": {
+          "original": "3785bcb632bcc05a6875038c014677f361a4e9bfbb448170198ebca633dc240d",
+          "expected": "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d",
+          "actual": "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d"
+        },
+        "src-tauri/Cargo.lock": {
+          "original": "3614131427718c6f6416d55b47889632ec73fc65b7726e15ea9135db3c76e37b",
+          "expected": "d9b4e513384d74961c6d60c8b7a8feddfa49e59fc158a5ba566f819718ed3e25",
+          "actual": "d9b4e513384d74961c6d60c8b7a8feddfa49e59fc158a5ba566f819718ed3e25"
+        },
+        "src-tauri/Cargo.toml": {
+          "original": "110b5149f393d7b874c409f6a6a7d6fe961ace0553f31b0c81ffac8fc9d2b7d9",
+          "expected": "6ddb56b716c294c447dad425186f8c19c3275e580dd4b56e17013513b385db03",
+          "actual": "6ddb56b716c294c447dad425186f8c19c3275e580dd4b56e17013513b385db03"
+        },
+        "src-tauri/tauri.conf.json": {
+          "original": "cd0bf03a672b7156d0496c3b8f84a84839ab768303208079310f695fb1f9b5a2",
+          "expected": "35b1f458e00f429ea0bf89b04c7c901b834e60456b6710883079f0ded2dd4680",
+          "actual": "35b1f458e00f429ea0bf89b04c7c901b834e60456b6710883079f0ded2dd4680"
+        }
+      },
+      "artifacts": {
+        "bin": {
+          "bytes": 23260672,
+          "sha256": "951c786dd79e328f0d8a3bc9a9d37c280558b225e2eb6479f88bdf010819d454",
+          "machine": "8664",
+          "timestamp": 1797375102,
+          "certificateSize": 0,
+          "flags": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "local": true
+        },
+        "exe": {
+          "bytes": 6590174,
+          "sha256": "aa0ba3b350b89935a88f2de7cd09a57fb6799eee5929230e6bffa12e36b0fae8",
+          "machine": "14c",
+          "timestamp": 1741475120,
+          "certificateSize": 0,
+          "signature": "c47a4e9f8c043b331067a58852f2883417a7002f9670f908665d01111f0d27fe",
+          "valid": true,
+          "changedValid": false
+        }
+      }
+    },
+    "next": {
+      "ref": "9a2b600a688b8b5c767605546a31b344ccc904b4",
+      "dist": "8951c9b285e6545872a37019480775ca6515942b",
+      "version": "91.3.12",
+      "config": {
+        "id": "org.oestelab.dep03f0c736",
+        "prod": "OesteDEP03f0c736",
+        "csp": "default-src 'self' data: blob: asset: http://asset.localhost; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:18494 ws://127.0.0.1:18494; object-src 'none'; frame-src 'none'"
+      },
+      "transport": {
+        "lab.key.pub": "284cd859b03a8ffa6a3e05157a0c805420c1affce7876f8f05a37974f236d9d9",
+        "local.crt": "8c09c12ba09d343bbdd78abaa35bc9d59f7668eb5d19373fcfe13405fa702bcd",
+        "labtools/updater/src/updater.rs": "bc5708676733e7183a24a89c14ea9205797bdef82f99b24f8978e184e207a806"
+      },
+      "bundleDiff": [
+        [
+          18171376,
+          85,
+          78
+        ],
+        [
+          18171377,
+          78,
+          83
+        ],
+        [
+          18171378,
+          75,
+          83
+        ]
+      ],
+      "nsis": "13a7d232d4c7086737f19d33fd875bb9598ce75c10ff213f2fe3bffce15ac86f",
+      "n": 188,
+      "delta": {
+        "dist/js/supabaseConfig.js": {
+          "original": "3785bcb632bcc05a6875038c014677f361a4e9bfbb448170198ebca633dc240d",
+          "expected": "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d",
+          "actual": "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d"
+        },
+        "src-tauri/Cargo.lock": {
+          "original": "3614131427718c6f6416d55b47889632ec73fc65b7726e15ea9135db3c76e37b",
+          "expected": "4bfcd9aa0b8c4302025c15c1fc1ca55df06d66008b5570d2bd758d03374a5383",
+          "actual": "4bfcd9aa0b8c4302025c15c1fc1ca55df06d66008b5570d2bd758d03374a5383"
+        },
+        "src-tauri/Cargo.toml": {
+          "original": "110b5149f393d7b874c409f6a6a7d6fe961ace0553f31b0c81ffac8fc9d2b7d9",
+          "expected": "7df8938978c6e4e6df74c9c2a77059c9b96dcefe0d391c795f1ebabdf74a1512",
+          "actual": "7df8938978c6e4e6df74c9c2a77059c9b96dcefe0d391c795f1ebabdf74a1512"
+        },
+        "src-tauri/tauri.conf.json": {
+          "original": "cd0bf03a672b7156d0496c3b8f84a84839ab768303208079310f695fb1f9b5a2",
+          "expected": "24129d3d7d772847edd2e424a27929c32905f01aeb6024e4910963e04c644229",
+          "actual": "24129d3d7d772847edd2e424a27929c32905f01aeb6024e4910963e04c644229"
+        }
+      },
+      "artifacts": {
+        "bin": {
+          "bytes": 23281152,
+          "sha256": "a344f32e7e7e096965b992ed332eb7fd3d8ec7aa48db7743c5db6464d05a7275",
+          "machine": "8664",
+          "timestamp": 1797375402,
+          "certificateSize": 0,
+          "flags": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "local": true
+        },
+        "exe": {
+          "bytes": 6605990,
+          "sha256": "187bb9898f92799af703370a9d93f707c894e6e3c69f584e163b90fd9224cc91",
+          "machine": "14c",
+          "timestamp": 1741475120,
+          "certificateSize": 0,
+          "signature": "da069a4bb3699634095607527a2765c3f45888882c09cebd92412584ffc03540",
+          "valid": true,
+          "changedValid": false
+        }
+      }
+    }
+  },
+  "msi": {
+    "candidate-msi": {
+      "metadata": {
+        "UpgradeCode": "{7B5F3D77-9004-5B89-8663-299821BE4D77}",
+        "ProductName": "OesteDEP03f0c736",
+        "Manufacturer": "OesteLabF0c736",
+        "ProductCode": "{F06CC757-9A24-4594-A326-B4579128F14A}",
+        "ProductVersion": "91.3.11",
+        "ALLUSERS": "1"
+      },
+      "signatureStream": 0
+    },
+    "repeat-msi": {
+      "metadata": {
+        "UpgradeCode": "{7B5F3D77-9004-5B89-8663-299821BE4D77}",
+        "ProductName": "OesteDEP03f0c736",
+        "Manufacturer": "OesteLabF0c736",
+        "ProductCode": "{15E3201C-0FE0-4801-A1F6-1070E1424213}",
+        "ProductVersion": "91.3.11",
+        "ALLUSERS": "1"
+      },
+      "signatureStream": 0
+    }
+  },
+  "comparison": {
+    "input": true,
+    "equal": false,
+    "sizes": [
+      23281152,
+      23281152
+    ],
+    "sections": [
+      {
+        "name": "headers",
+        "start": 0,
+        "end": 752,
+        "changed": 2,
+        "first": 256,
+        "last": 257,
+        "sha": [
+          "41c295e31b814e5fc0c7e8d0d9b460699086ab4b525ac7b38a5217ec79c89964",
+          "8263e6d11b9e9f0b21e544073ca3a164c51f4093955c1eee54f62626e2ed7835"
+        ]
+      },
+      {
+        "name": ".text",
+        "start": 1024,
+        "end": 14622208,
+        "changed": 0,
+        "first": -1,
+        "last": -1,
+        "sha": [
+          "6c199c9c6da5b8b28c6bf5a4ea212ce26fd75acdf3cf3b3a9ab6f9ed6713a66a",
+          "6c199c9c6da5b8b28c6bf5a4ea212ce26fd75acdf3cf3b3a9ab6f9ed6713a66a"
+        ]
+      },
+      {
+        "name": ".rdata",
+        "start": 14622208,
+        "end": 21790208,
+        "changed": 22,
+        "first": 18661300,
+        "last": 18663239,
+        "sha": [
+          "439e78e4a521c3e36456b6f360228e282a8eca99a08c479be72921471fdd8b45",
+          "35c404bf6966883564d2efce9155ff473021369196e65fa1a33f967623cf0e13"
+        ]
+      },
+      {
+        "name": ".data",
+        "start": 21790208,
+        "end": 21794304,
+        "changed": 0,
+        "first": -1,
+        "last": -1,
+        "sha": [
+          "66b5eea1e903ffe3ca0b2e78f55353fe9870fd52a140adc89147b1c5f13418a2",
+          "66b5eea1e903ffe3ca0b2e78f55353fe9870fd52a140adc89147b1c5f13418a2"
+        ]
+      },
+      {
+        "name": ".pdata",
+        "start": 21794304,
+        "end": 23131136,
+        "changed": 0,
+        "first": -1,
+        "last": -1,
+        "sha": [
+          "9f80846eec2afd29cfb963174f7df437c0140f3316c5ecbb0d15a1e4bc2835b0",
+          "9f80846eec2afd29cfb963174f7df437c0140f3316c5ecbb0d15a1e4bc2835b0"
+        ]
+      },
+      {
+        "name": ".rsrc",
+        "start": 23131136,
+        "end": 23241216,
+        "changed": 0,
+        "first": -1,
+        "last": -1,
+        "sha": [
+          "433a39b536e6070c53073e63e6e40818d264e63db246fc5b832397fb1ea32bf0",
+          "433a39b536e6070c53073e63e6e40818d264e63db246fc5b832397fb1ea32bf0"
+        ]
+      },
+      {
+        "name": ".reloc",
+        "start": 23241216,
+        "end": 23281152,
+        "changed": 0,
+        "first": -1,
+        "last": -1,
+        "sha": [
+          "9caaed59ac2ed285e0d301799f4d53024cb257f160bde2858ec0f44dd9af16b4",
+          "9caaed59ac2ed285e0d301799f4d53024cb257f160bde2858ec0f44dd9af16b4"
+        ]
+      }
+    ],
+    "timestamps": [
+      "2026-12-15T22:51:25.000Z",
+      "2026-12-15T22:41:00.000Z"
+    ],
+    "rawTag": [
+      "UNK",
+      "UNK"
+    ],
+    "inputs": {
+      "candidate": {
+        "files": {
+          "dist/assets/cards/carta-azul.png": [
+            "dde352a070b20247bc629c39942d110dbee6cc185070a52cd4474d83589b9516",
+            "dde352a070b20247bc629c39942d110dbee6cc185070a52cd4474d83589b9516"
+          ],
+          "dist/assets/cards/carta-preta.png": [
+            "59aaa3c39574d088952138b556b1451be04595fd036182dbb1d7fac0f16ff28f",
+            "59aaa3c39574d088952138b556b1451be04595fd036182dbb1d7fac0f16ff28f"
+          ],
+          "dist/assets/cards/carta-verde.png": [
+            "1a1e7797d61776f45a4fefb6dfe5e65aca448bb974e35fa6fe8f5fccba5130b2",
+            "1a1e7797d61776f45a4fefb6dfe5e65aca448bb974e35fa6fe8f5fccba5130b2"
+          ],
+          "dist/assets/cards/carta-vermelha.png": [
+            "13b49d0336507c245720810c362acb75a14a8f6803734bac6c70e67aad0c5d42",
+            "13b49d0336507c245720810c362acb75a14a8f6803734bac6c70e67aad0c5d42"
+          ],
+          "dist/assets/img/oeste-sombrio-icon.png": [
+            "681cd910369f800f969b43ec87e92ef47276f89f1cbf4e8832fa44970ce05d27",
+            "681cd910369f800f969b43ec87e92ef47276f89f1cbf4e8832fa44970ce05d27"
+          ],
+          "dist/assets/img/source/oeste-sombrio-icon-original.jfif": [
+            "800005796ab91a64b3f19e7e8359cff8692be73c6890a34964a0f5a152ae0a6f",
+            "800005796ab91a64b3f19e7e8359cff8692be73c6890a34964a0f5a152ae0a6f"
+          ],
+          "dist/data/bestiario/bestiario-index.json": [
+            "32928e0686126175e69955f6cf16dc90b1c1bd412c4ad1ac0e93aa6bec7bc8aa",
+            "32928e0686126175e69955f6cf16dc90b1c1bd412c4ad1ac0e93aa6bec7bc8aa"
+          ],
+          "dist/data/bestiario/cao_das_sombras.json": [
+            "afd3015a10c3ce6a3b5e00ab6ae93fdcfb02a233d8095674c35bb223305d654e",
+            "afd3015a10c3ce6a3b5e00ab6ae93fdcfb02a233d8095674c35bb223305d654e"
+          ],
+          "dist/data/bestiario/gosma_eterna.json": [
+            "85968007e35a6027598ae8e1ed278176cfbf2bab1a06bb7aa02be8685de526b8",
+            "85968007e35a6027598ae8e1ed278176cfbf2bab1a06bb7aa02be8685de526b8"
+          ],
+          "dist/data/bestiario/inebriados.json": [
+            "90b480d2c1c9c8b1edd7d5cab5104821c01798cf7715720b4c3af4a010d9dce8",
+            "90b480d2c1c9c8b1edd7d5cab5104821c01798cf7715720b4c3af4a010d9dce8"
+          ],
+          "dist/data/bestiario/jebediah_jeb_cale.json": [
+            "1da1f5fb56dbdde0fe360527463ac74f4c2fd6dec4b6575ae3531107542bc2f0",
+            "1da1f5fb56dbdde0fe360527463ac74f4c2fd6dec4b6575ae3531107542bc2f0"
+          ],
+          "dist/data/bestiario/verme_do_carvao.json": [
+            "fa39d0cf5f5260e2a49375bc8636f2535c7994f30a668d9fe1e1865b09cf67af",
+            "fa39d0cf5f5260e2a49375bc8636f2535c7994f30a668d9fe1e1865b09cf67af"
+          ],
+          "dist/data/equip/animais e equipamentos/animais.json": [
+            "02af80f82a7e4855fc729068b8ae7532557790fef798092ac33e15848365bc33",
+            "02af80f82a7e4855fc729068b8ae7532557790fef798092ac33e15848365bc33"
+          ],
+          "dist/data/equip/animais e equipamentos/equipamentos_de_montaria.json": [
+            "d73dfecf365af2879e908c97651433b970077c0698ae31d764d25f4d8025a958",
+            "d73dfecf365af2879e908c97651433b970077c0698ae31d764d25f4d8025a958"
+          ],
+          "dist/data/equip/armas/arcos_e_bestas.json": [
+            "fe621da8b5207f7042d36d0669523dc0d7c0e53874f5c6221f98cf2ec3c1e47e",
+            "fe621da8b5207f7042d36d0669523dc0d7c0e53874f5c6221f98cf2ec3c1e47e"
+          ],
+          "dist/data/equip/armas/armas_corpo_a_corpo.json": [
+            "eaf0009006298c001b59a20c82b4d61a379a1be4859bbaaeb854044953b5af07",
+            "eaf0009006298c001b59a20c82b4d61a379a1be4859bbaaeb854044953b5af07"
+          ],
+          "dist/data/equip/armas/armas_estranhas.json": [
+            "c65d8d3cd16b758c65fab2b399967d9afeaa017931eba77546cc786aa87728af",
+            "c65d8d3cd16b758c65fab2b399967d9afeaa017931eba77546cc786aa87728af"
+          ],
+          "dist/data/equip/armas/escopetas.json": [
+            "02b4438c965cea6e314a9a6a1b3a6af26c17a847ac812faae6f3bc9605bba8d0",
+            "02b4438c965cea6e314a9a6a1b3a6af26c17a847ac812faae6f3bc9605bba8d0"
+          ],
+          "dist/data/equip/armas/espingardas_de_repeticao.json": [
+            "5911648e092621d450e1d2fa1ccc5d85cbca47cb7df242b6f612c60bb6beb37a",
+            "5911648e092621d450e1d2fa1ccc5d85cbca47cb7df242b6f612c60bb6beb37a"
+          ],
+          "dist/data/equip/armas/explosivos_e_armas_de_arremesso.json": [
+            "8429ea40af8c21bd11881d4677927d88b3f01edbdee8cdd00348fdd401ccbf16",
+            "8429ea40af8c21bd11881d4677927d88b3f01edbdee8cdd00348fdd401ccbf16"
+          ],
+          "dist/data/equip/armas/modificacoes.json": [
+            "2ff296bc859f74726e9cf14ed22d066608e87d4495c0cb44e8df52e219674871",
+            "2ff296bc859f74726e9cf14ed22d066608e87d4495c0cb44e8df52e219674871"
+          ],
+          "dist/data/equip/armas/municoes.json": [
+            "338400c6286882476cbfebcd12dd16dc2e635572183e58174dd36b9d6840403c",
+            "338400c6286882476cbfebcd12dd16dc2e635572183e58174dd36b9d6840403c"
+          ],
+          "dist/data/equip/armas/municoes_alquimicas.json": [
+            "3089cbed7282b085fcf80c3453f9cc7a5d953d0a0964cf35301a4550526f2bd3",
+            "3089cbed7282b085fcf80c3453f9cc7a5d953d0a0964cf35301a4550526f2bd3"
+          ],
+          "dist/data/equip/armas/pistolas.json": [
+            "71e0c7f8717c21514aba1a4eab9247d0f7ae2224f528e0f52d880a332fc181bc",
+            "71e0c7f8717c21514aba1a4eab9247d0f7ae2224f528e0f52d880a332fc181bc"
+          ],
+          "dist/data/equip/armas/revolveres.json": [
+            "0e3eb107b42ab3c8a2549ad1aaccf1155a1664a8d1b31a84e4f147db116cfba5",
+            "0e3eb107b42ab3c8a2549ad1aaccf1155a1664a8d1b31a84e4f147db116cfba5"
+          ],
+          "dist/data/equip/armas/rifles.json": [
+            "45173bd911c7e2965ed9c4746fafc015cbfee79a8f69b8ffad49f821c283ebd9",
+            "45173bd911c7e2965ed9c4746fafc015cbfee79a8f69b8ffad49f821c283ebd9"
+          ],
+          "dist/data/equip/catalog-index.json": [
+            "e555c84e45df38a7aa60fa69a0de95f9e728b4615fa13adb98aa13694150af8b",
+            "e555c84e45df38a7aa60fa69a0de95f9e728b4615fa13adb98aa13694150af8b"
+          ],
+          "dist/data/equip/equipamentos/equipamentos_avancados.json": [
+            "54a4a34d52c02eb24ea315ccb43c5ed105dc461b1de15f4c5536b90c254cc85e",
+            "54a4a34d52c02eb24ea315ccb43c5ed105dc461b1de15f4c5536b90c254cc85e"
+          ],
+          "dist/data/equip/equipamentos/equipamentos_comuns.json": [
+            "5320b911f6213d80c544d1e2ed1ac2883b9eb4813907c30c49067d53057ce7d8",
+            "5320b911f6213d80c544d1e2ed1ac2883b9eb4813907c30c49067d53057ce7d8"
+          ],
+          "dist/data/equip/equipamentos/kits.json": [
+            "1f21d828568334865331be7fb61e1f24c9d66562e5f56f254aa58a11ee946b2d",
+            "1f21d828568334865331be7fb61e1f24c9d66562e5f56f254aa58a11ee946b2d"
+          ],
+          "dist/data/equip/itens/componentes_quimicos.json": [
+            "4c8f3f52f73ee1dd1cf8c2cef8b1de2140f6821759c567abd32125d3fcc20458",
+            "4c8f3f52f73ee1dd1cf8c2cef8b1de2140f6821759c567abd32125d3fcc20458"
+          ],
+          "dist/data/equip/itens/drogas_e_venenos.json": [
+            "809b9bf416a9023d46b5fd770f02a22626bdbc546b15744ac564f108ad145633",
+            "809b9bf416a9023d46b5fd770f02a22626bdbc546b15744ac564f108ad145633"
+          ],
+          "dist/data/equip/itens/itens_alquimicos_basicos.json": [
+            "dd1d44099a6ca7f0f8162eb7f70afd25e6a94dbacbc923af273462cdda7c5fb5",
+            "dd1d44099a6ca7f0f8162eb7f70afd25e6a94dbacbc923af273462cdda7c5fb5"
+          ],
+          "dist/data/equip/itens/itens_alquimicos_raros.json": [
+            "4dc96e2c0a3be166fb146c5c53680d9e4a6ebeaf4afe7400537504ffe4e870a3",
+            "4dc96e2c0a3be166fb146c5c53680d9e4a6ebeaf4afe7400537504ffe4e870a3"
+          ],
+          "dist/data/equip/itens/tonicos.json": [
+            "ad769cd08275896b42cb40bb3ed471833f2dfe6f25218226b42ced3c18749dcf",
+            "ad769cd08275896b42cb40bb3ed471833f2dfe6f25218226b42ced3c18749dcf"
+          ],
+          "dist/data/equip/itens/tonicos_mutagenicos.json": [
+            "1c6a5c26d8203ccab2101e107c6631d75c5b11f45029d9beab45fa4fe8e2cdb2",
+            "1c6a5c26d8203ccab2101e107c6631d75c5b11f45029d9beab45fa4fe8e2cdb2"
+          ],
+          "dist/data/equip/itens_criados.json": [
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde",
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde"
+          ],
+          "dist/data/equip/serviços/pratos_bebidas_especiais.json": [
+            "2acbe4f2fe1f0061d37728b225e6c768a484b2af2f53deb5afc966b8c2b3dada",
+            "2acbe4f2fe1f0061d37728b225e6c768a484b2af2f53deb5afc966b8c2b3dada"
+          ],
+          "dist/data/equip/serviços/servico_aluguel.json": [
+            "1d79839097376365830740399df186012bdd0c4c00a5a66fce3999bfa8edcdb6",
+            "1d79839097376365830740399df186012bdd0c4c00a5a66fce3999bfa8edcdb6"
+          ],
+          "dist/data/equip/serviços/servicos_bar_taverna.json": [
+            "92fa4b2ef8a8d776d307a6f1553c157b1023eeaa036a644efa324e01e7742a38",
+            "92fa4b2ef8a8d776d307a6f1553c157b1023eeaa036a644efa324e01e7742a38"
+          ],
+          "dist/data/equip/serviços/servicos_gerais.json": [
+            "6926859f057b3bd953b186718e47082367790f841f764deac7cde83771c10b70",
+            "6926859f057b3bd953b186718e47082367790f841f764deac7cde83771c10b70"
+          ],
+          "dist/data/equip/vestuario/itens_de_protecao.json": [
+            "f7324d1ce111829068d8fb9e7b4337e8f950c8213b0bf110ad99649c55a837a9",
+            "f7324d1ce111829068d8fb9e7b4337e8f950c8213b0bf110ad99649c55a837a9"
+          ],
+          "dist/data/equip/vestuario/modificacoes.json": [
+            "527417c571b585d42b38f611bab2fca1319a73922c27bae166bcbdc5ceb0404c",
+            "527417c571b585d42b38f611bab2fca1319a73922c27bae166bcbdc5ceb0404c"
+          ],
+          "dist/data/equip/vestuario/vestuario.json": [
+            "eda3519e583d96a745733c101be00e7aeb7cfac37f5c0dab4ca3d636163d2101",
+            "eda3519e583d96a745733c101be00e7aeb7cfac37f5c0dab4ca3d636163d2101"
+          ],
+          "dist/data/game-data-index.json": [
+            "84555e9f12074f8c6b025f0cae78983338082635b579519183b6409c86f4c11d",
+            "84555e9f12074f8c6b025f0cae78983338082635b579519183b6409c86f4c11d"
+          ],
+          "dist/data/itens_criados.json": [
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde",
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde"
+          ],
+          "dist/data/magias/caminhos_magia.json": [
+            "653ecc289b0020fbe83c2a807b6570de5e6b33a4fbd69f67e75df7fc27354911",
+            "653ecc289b0020fbe83c2a807b6570de5e6b33a4fbd69f67e75df7fc27354911"
+          ],
+          "dist/data/magias/lista_magias.json": [
+            "127ab818944f90f28882e343ee1803478057d37a3270041b968c24aade8ecd1a",
+            "127ab818944f90f28882e343ee1803478057d37a3270041b968c24aade8ecd1a"
+          ],
+          "dist/data/magias/magias_buffs.json": [
+            "ff1b8a3369bc1eec87f0ba937e9fd4b73556bc19a9a93034e3dbce3c98840fab",
+            "ff1b8a3369bc1eec87f0ba937e9fd4b73556bc19a9a93034e3dbce3c98840fab"
+          ],
+          "dist/data/magias/magias_criadas.json": [
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d",
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d"
+          ],
+          "dist/data/magias/reservatorio_energia_mistica.json": [
+            "65f3a0efb515664ca67223a0890dd1b320fa6245528e6911e2bd574ff5f879ab",
+            "65f3a0efb515664ca67223a0890dd1b320fa6245528e6911e2bd574ff5f879ab"
+          ],
+          "dist/data/magias_criadas.json": [
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d",
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d"
+          ],
+          "dist/data/progressao/pontos_pericia.json": [
+            "7d563a8e3606e712c2dcd191827cdd2c730668406ee6a18f052c85d9abfb39a5",
+            "7d563a8e3606e712c2dcd191827cdd2c730668406ee6a18f052c85d9abfb39a5"
+          ],
+          "dist/data/progressao/progressao_6b.json": [
+            "67d8b07b486322e9aca5939cd411b74c2a841897a33b71430fe8e9a241018ce4",
+            "67d8b07b486322e9aca5939cd411b74c2a841897a33b71430fe8e9a241018ce4"
+          ],
+          "dist/data/regras/fichas_do_destino.json": [
+            "edf2f3381e9a1e7914d1bf29fcdc4dd02ddd328daa2089c3a4537fc14ce6d338",
+            "edf2f3381e9a1e7914d1bf29fcdc4dd02ddd328daa2089c3a4537fc14ce6d338"
+          ],
+          "dist/data/regras/itens_e_equipamentos.json": [
+            "5f55cc5f5267c202fe19169e9afd43f5c63c92c40689999c538aa100c91f8f8c",
+            "5f55cc5f5267c202fe19169e9afd43f5c63c92c40689999c538aa100c91f8f8c"
+          ],
+          "dist/data/regras/regras_combate.json": [
+            "30c573dd11ba538b6a7956a837dbde3a1ed4e8d5a0ab4dae709b16c6da7e2a49",
+            "30c573dd11ba538b6a7956a837dbde3a1ed4e8d5a0ab4dae709b16c6da7e2a49"
+          ],
+          "dist/data/regras/sistema_de_testes.json": [
+            "070d534ecb13f1fceda8cd33d06e45e45c0e6a1ca3bbfd7f88f277cf43b4c91e",
+            "070d534ecb13f1fceda8cd33d06e45e45c0e6a1ca3bbfd7f88f277cf43b4c91e"
+          ],
+          "dist/data/regras/tempo_livre.json": [
+            "f3b07ca20f3e9e36b0c95a5e127d45d93029b35a6538a329fa1621e4118f4598",
+            "f3b07ca20f3e9e36b0c95a5e127d45d93029b35a6538a329fa1621e4118f4598"
+          ],
+          "dist/data/regras/veteranos.json": [
+            "5190fa79b1b145265bde23a9136e7bdd35ce5bee4d44d889b6f3387d45727c08",
+            "5190fa79b1b145265bde23a9136e7bdd35ce5bee4d44d889b6f3387d45727c08"
+          ],
+          "dist/index.html": [
+            "d99b0a5f3f6c138c35bd70c2bb43e57b07ab6ae25997362a2857b16a12f53aae",
+            "d99b0a5f3f6c138c35bd70c2bb43e57b07ab6ae25997362a2857b16a12f53aae"
+          ],
+          "dist/js/app.js": [
+            "6f175ca539398493a983a2d74f49e2910b2dda206b4bc4729049739307e37d77",
+            "6f175ca539398493a983a2d74f49e2910b2dda206b4bc4729049739307e37d77"
+          ],
+          "dist/js/attackConsequence.js": [
+            "03fc15f8cf2dd9813f733fa0506e589a90082d70b611f4fd72f385feddf20e3f",
+            "03fc15f8cf2dd9813f733fa0506e589a90082d70b611f4fd72f385feddf20e3f"
+          ],
+          "dist/js/attackPreparation.js": [
+            "f7a1deb2499d77c1261387f928938da793572f2ae4dbadf9bcfdf5868ae21586",
+            "f7a1deb2499d77c1261387f928938da793572f2ae4dbadf9bcfdf5868ae21586"
+          ],
+          "dist/js/attackPreparationUI.js": [
+            "19da461dc9029f884c788212978e9e4ad518127807ce98ca7db6c5b01fca628e",
+            "19da461dc9029f884c788212978e9e4ad518127807ce98ca7db6c5b01fca628e"
+          ],
+          "dist/js/attackResolution.js": [
+            "bfbd2312e6dcda8a515b839267b2de64ea8100653a215cbada12f2eb561b18a7",
+            "bfbd2312e6dcda8a515b839267b2de64ea8100653a215cbada12f2eb561b18a7"
+          ],
+          "dist/js/attackReview.js": [
+            "d2d9fbaafdc90d9ae741078e5804c4d4d5dbc7a60bb5583ce61c458965630fe1",
+            "d2d9fbaafdc90d9ae741078e5804c4d4d5dbc7a60bb5583ce61c458965630fe1"
+          ],
+          "dist/js/authSession.js": [
+            "c90a883e0ad5ee4b7aa0d1c0b2099c008d91164f9c6e8900206a20323b92e5c4",
+            "c90a883e0ad5ee4b7aa0d1c0b2099c008d91164f9c6e8900206a20323b92e5c4"
+          ],
+          "dist/js/authUI.js": [
+            "b5bf1c62cb18c0c934bde5de38fbdcf4f29a7685163cda193a9cd68376e54497",
+            "b5bf1c62cb18c0c934bde5de38fbdcf4f29a7685163cda193a9cd68376e54497"
+          ],
+          "dist/js/catalogModal.js": [
+            "8860293c4bd85b30257a829f3244f8d45f19b76ddc2f8720b2c6367421f77325",
+            "8860293c4bd85b30257a829f3244f8d45f19b76ddc2f8720b2c6367421f77325"
+          ],
+          "dist/js/characterManager.js": [
+            "6e9f3d3d8f8eb0de51a37dac2de30b7afeca8f0115c2db91e7d12413be9c0b31",
+            "6e9f3d3d8f8eb0de51a37dac2de30b7afeca8f0115c2db91e7d12413be9c0b31"
+          ],
+          "dist/js/combat.js": [
+            "493ed6f7d5eee179cf61a1ea51c34cce9244c091cbd1d30a4eab0e8673d94683",
+            "493ed6f7d5eee179cf61a1ea51c34cce9244c091cbd1d30a4eab0e8673d94683"
+          ],
+          "dist/js/config.js": [
+            "38a6c4c0f57cd3065d64f174ba8dc14e899ba13005aef4e7f991cfa3acc5827e",
+            "38a6c4c0f57cd3065d64f174ba8dc14e899ba13005aef4e7f991cfa3acc5827e"
+          ],
+          "dist/js/cylinder.js": [
+            "08b217af04768844e4c903867093f19f49be71d11ce889f4d0ec6f469ff10338",
+            "08b217af04768844e4c903867093f19f49be71d11ce889f4d0ec6f469ff10338"
+          ],
+          "dist/js/dice.js": [
+            "4254692f2b0d1156a2703efc669f112fe396bccedaaa6e683222b905f763e277",
+            "4254692f2b0d1156a2703efc669f112fe396bccedaaa6e683222b905f763e277"
+          ],
+          "dist/js/equipCatalog.js": [
+            "15de74d4f323251010ea94fa47ea559a60be70d2eb18bba4c55127334d5605b5",
+            "15de74d4f323251010ea94fa47ea559a60be70d2eb18bba4c55127334d5605b5"
+          ],
+          "dist/js/equipment.js": [
+            "dee41f63161f5480db41413c020762cfd9913349a31428c643400efa8d3c63be",
+            "dee41f63161f5480db41413c020762cfd9913349a31428c643400efa8d3c63be"
+          ],
+          "dist/js/gameData.js": [
+            "00086e70836d1ae6d8ccd8e0fa7541cea4af59eec5d35377c7e91bddf697a012",
+            "00086e70836d1ae6d8ccd8e0fa7541cea4af59eec5d35377c7e91bddf697a012"
+          ],
+          "dist/js/homeScreen.js": [
+            "ddb2e064d757bbc6d75ab4e8cad1fd867ba7f5937cb702dc5b13d4be914c0f98",
+            "ddb2e064d757bbc6d75ab4e8cad1fd867ba7f5937cb702dc5b13d4be914c0f98"
+          ],
+          "dist/js/individual6B.js": [
+            "81001d1364970cebb093a8903d806fffa9b82c1e15340d305675e887ba4334de",
+            "81001d1364970cebb093a8903d806fffa9b82c1e15340d305675e887ba4334de"
+          ],
+          "dist/js/inventoryUI.js": [
+            "1110ddf091c1533e589c4ce9ef27a1039a0ad9d243c365edbe10b923c0937100",
+            "1110ddf091c1533e589c4ce9ef27a1039a0ad9d243c365edbe10b923c0937100"
+          ],
+          "dist/js/magiasUI.js": [
+            "803ce28de6e706c42e0e1fe42fe41dba0be34a1cd3157053a7d70e755c919216",
+            "803ce28de6e706c42e0e1fe42fe41dba0be34a1cd3157053a7d70e755c919216"
+          ],
+          "dist/js/main.js": [
+            "a3c7900df17fef21a352747a4b5b7e1d9b443b16097e3e2e919e2d0557b7c6b4",
+            "a3c7900df17fef21a352747a4b5b7e1d9b443b16097e3e2e919e2d0557b7c6b4"
+          ],
+          "dist/js/meleeEffort.js": [
+            "90dac0a4d227d0592764bd39f63c1351c30a2484a62dbfd9635a5738d888656d",
+            "90dac0a4d227d0592764bd39f63c1351c30a2484a62dbfd9635a5738d888656d"
+          ],
+          "dist/js/mesaDeliveries.js": [
+            "28fdae76693e2ecdeb7baa0e08e88f2559612d23fafded1a7fecb4de079fe7b1",
+            "28fdae76693e2ecdeb7baa0e08e88f2559612d23fafded1a7fecb4de079fe7b1"
+          ],
+          "dist/js/mesaMaps.js": [
+            "d05c49cdb068ccc762c7da0bc8841ad94caf6627099891bbeccd9c2f78c56bd8",
+            "d05c49cdb068ccc762c7da0bc8841ad94caf6627099891bbeccd9c2f78c56bd8"
+          ],
+          "dist/js/mesaNotes.js": [
+            "1be9bbcf291d20edd00c39e49d0fdeb89a499724ac965152cbc8df39a370b7f8",
+            "1be9bbcf291d20edd00c39e49d0fdeb89a499724ac965152cbc8df39a370b7f8"
+          ],
+          "dist/js/mesaScreen.js": [
+            "0242e15bb4a062419d215b80943a07c3210869a489ff9312cad5bc051ce4c73f",
+            "0242e15bb4a062419d215b80943a07c3210869a489ff9312cad5bc051ce4c73f"
+          ],
+          "dist/js/mesaTokenStatus.js": [
+            "4d963c130f88b4e445ca14451307b7e1aeceab385165e9a4835cda1a1ac867d5",
+            "4d963c130f88b4e445ca14451307b7e1aeceab385165e9a4835cda1a1ac867d5"
+          ],
+          "dist/js/mesaXerife6B.js": [
+            "8bbbb0e5477b44ceb77025c5fa280975be16eb7f881febedae20df3b9b7bad14",
+            "8bbbb0e5477b44ceb77025c5fa280975be16eb7f881febedae20df3b9b7bad14"
+          ],
+          "dist/js/modal.js": [
+            "18ea2c9b3b45531722ed8803023a50eb552ab61cc2e47ca90c93766238f317c8",
+            "18ea2c9b3b45531722ed8803023a50eb552ab61cc2e47ca90c93766238f317c8"
+          ],
+          "dist/js/rules/aimRules.js": [
+            "51bed4d6d5a4839cb48eef17420d4b2b9c6f29acf1fe38fd830876eb89862a9c",
+            "51bed4d6d5a4839cb48eef17420d4b2b9c6f29acf1fe38fd830876eb89862a9c"
+          ],
+          "dist/js/rules/combatRules.js": [
+            "30e46684b24343dd09f06bea0b4544f567bddbc6def0fb510cf23f28c9b3c6f1",
+            "30e46684b24343dd09f06bea0b4544f567bddbc6def0fb510cf23f28c9b3c6f1"
+          ],
+          "dist/js/rules/cylinderRules.js": [
+            "501fe4128e3b04da4a74ec6031e3c2006bf44aba7ce5f16dbbdbb1f49bc45f1a",
+            "501fe4128e3b04da4a74ec6031e3c2006bf44aba7ce5f16dbbdbb1f49bc45f1a"
+          ],
+          "dist/js/rules/defenseRules.js": [
+            "7641e51a6aad151260c70905e8b5b4ea911cb8c06da560732eea983754a767cb",
+            "7641e51a6aad151260c70905e8b5b4ea911cb8c06da560732eea983754a767cb"
+          ],
+          "dist/js/rules/diceRules.js": [
+            "b05207d70584a32a067fd82cd655910e070635ca5248e447340b2d1479520670",
+            "b05207d70584a32a067fd82cd655910e070635ca5248e447340b2d1479520670"
+          ],
+          "dist/js/rules/effortRules.js": [
+            "0dc3585706c44aa38342db6ce254e119bbacaabb5e889abf3b90a32d6813a562",
+            "0dc3585706c44aa38342db6ce254e119bbacaabb5e889abf3b90a32d6813a562"
+          ],
+          "dist/js/rules/fatigueRules.js": [
+            "ab68904d76819eeff411368c41a7233a78beba01f4e30a966260a5bd84852a0d",
+            "ab68904d76819eeff411368c41a7233a78beba01f4e30a966260a5bd84852a0d"
+          ],
+          "dist/js/rules/index.js": [
+            "9ad132f6e2f53011af363e813689eab654ce9f379a16e8d4ac8bb94a63802f6e",
+            "9ad132f6e2f53011af363e813689eab654ce9f379a16e8d4ac8bb94a63802f6e"
+          ],
+          "dist/js/rules/initiativeRules.js": [
+            "983a73e89a04bd92e63ec3fa5cf0de8dd761462dd1e9a9e77123f7c5c67c8213",
+            "983a73e89a04bd92e63ec3fa5cf0de8dd761462dd1e9a9e77123f7c5c67c8213"
+          ],
+          "dist/js/rules/own6BRules.js": [
+            "f9dcce33fabb926e941a8faa8ef9473070de9a0045bfe0c891d7ef164434cfa4",
+            "f9dcce33fabb926e941a8faa8ef9473070de9a0045bfe0c891d7ef164434cfa4"
+          ],
+          "dist/js/rules/reactionRules.js": [
+            "d19ae27567fdc900b655e98028502eef924697b4f9a5bef893295ff82b144c13",
+            "d19ae27567fdc900b655e98028502eef924697b4f9a5bef893295ff82b144c13"
+          ],
+          "dist/js/rules/restRules.js": [
+            "535aff20406e41b6c1fe6c7f96f98e95a1305f16c94be4d43f066f9c895807d4",
+            "535aff20406e41b6c1fe6c7f96f98e95a1305f16c94be4d43f066f9c895807d4"
+          ],
+          "dist/js/rules/skill-progression.js": [
+            "7a01d255924a95d02ecaf1dc3b9a3d4ac63759edc1c09e2e1aeb587ba30e5ee1",
+            "7a01d255924a95d02ecaf1dc3b9a3d4ac63759edc1c09e2e1aeb587ba30e5ee1"
+          ],
+          "dist/js/rules/vitalityRules.js": [
+            "5bd87a7786e14b0ea3f3c5c59d9dedb43f51582d78db43097a965de323ce0924",
+            "5bd87a7786e14b0ea3f3c5c59d9dedb43f51582d78db43097a965de323ce0924"
+          ],
+          "dist/js/rules/volumeRules.js": [
+            "12d3799648d2ad4b2266c0f0171f717d8a27c0cebe640c83bc58ef1f683ed08d",
+            "12d3799648d2ad4b2266c0f0171f717d8a27c0cebe640c83bc58ef1f683ed08d"
+          ],
+          "dist/js/rules/weaponRules.js": [
+            "c154081d903b457c29888e7f3f2fe1be4214931f435ea36167410938b775153e",
+            "c154081d903b457c29888e7f3f2fe1be4214931f435ea36167410938b775153e"
+          ],
+          "dist/js/skills.js": [
+            "f069ed3f28eb5d3ddf16e05f3c13c86c16fbdff1e32da0023a343a3b8d38ae01",
+            "f069ed3f28eb5d3ddf16e05f3c13c86c16fbdff1e32da0023a343a3b8d38ae01"
+          ],
+          "dist/js/stash.js": [
+            "aa4bbdeac115ad736145cfd806775f00d9e79bffdadf4bc2f92eda0658611cf5",
+            "aa4bbdeac115ad736145cfd806775f00d9e79bffdadf4bc2f92eda0658611cf5"
+          ],
+          "dist/js/stashPanel.js": [
+            "6cbb2ad71d96cc275d5a4c9af718288622dcb5a17e2dff6953662176b439eb76",
+            "6cbb2ad71d96cc275d5a4c9af718288622dcb5a17e2dff6953662176b439eb76"
+          ],
+          "dist/js/stashRpc.js": [
+            "d4d4f90652a0fde62351d407a25a298d7e78498c0ab851c6a77b4901a996d47e",
+            "d4d4f90652a0fde62351d407a25a298d7e78498c0ab851c6a77b4901a996d47e"
+          ],
+          "dist/js/state.js": [
+            "d47afb59546da4283a101c75fcd46f7da128139c1a58cbc063a45f040f0dd0b7",
+            "d47afb59546da4283a101c75fcd46f7da128139c1a58cbc063a45f040f0dd0b7"
+          ],
+          "dist/js/storage.js": [
+            "785abf682fde4443adc7f66db7b462ebd114b2f62a551d61da2bc6f9ddd6c193",
+            "785abf682fde4443adc7f66db7b462ebd114b2f62a551d61da2bc6f9ddd6c193"
+          ],
+          "dist/js/supabaseClient.js": [
+            "e25dedc3e38c27e7700c3d1ec683db0bc8179430b81ce4701d75a11392c3fac8",
+            "e25dedc3e38c27e7700c3d1ec683db0bc8179430b81ce4701d75a11392c3fac8"
+          ],
+          "dist/js/supabaseConfig.js": [
+            "3785bcb632bcc05a6875038c014677f361a4e9bfbb448170198ebca633dc240d",
+            "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d"
+          ],
+          "dist/js/turnTracker.js": [
+            "52bc32f019856f8dff8790d8cc613c05c27975d0e427b895b03a2f511f1a53ef",
+            "52bc32f019856f8dff8790d8cc613c05c27975d0e427b895b03a2f511f1a53ef"
+          ],
+          "dist/js/ui.js": [
+            "7ae51a792dca5b81dcc7744404a4252114ab8bdffe60d807ff461d92eb34cbe9",
+            "7ae51a792dca5b81dcc7744404a4252114ab8bdffe60d807ff461d92eb34cbe9"
+          ],
+          "dist/js/updateDialog.js": [
+            "522dd4cd7722f91e856da60af7e012438db11257dd4342c123785782252b1443",
+            "522dd4cd7722f91e856da60af7e012438db11257dd4342c123785782252b1443"
+          ],
+          "dist/js/updatePlugin.js": [
+            "b34350e41604b5a681eb6c70648f56c5f559700d259b6055d956003cba07fd18",
+            "b34350e41604b5a681eb6c70648f56c5f559700d259b6055d956003cba07fd18"
+          ],
+          "dist/js/updateSafety.js": [
+            "c3171667a4a0a8a4bec3b3e09cafec2518581e3c48d9eb069f5af62357e93c6c",
+            "c3171667a4a0a8a4bec3b3e09cafec2518581e3c48d9eb069f5af62357e93c6c"
+          ],
+          "dist/js/updater.js": [
+            "7262107a344f9cea5561a9715254f06d4593421eefec20297569bfa77bc0559a",
+            "7262107a344f9cea5561a9715254f06d4593421eefec20297569bfa77bc0559a"
+          ],
+          "dist/js/vendor/supabase.js": [
+            "ee3be8de192b97cb1d73d1e95d6b82bb1f6b658c0f97c4ef757fc331996ed3d3",
+            "ee3be8de192b97cb1d73d1e95d6b82bb1f6b658c0f97c4ef757fc331996ed3d3"
+          ],
+          "dist/script.js": [
+            "68157f436bbee7cc5f3870ad3c48381c163427e1c63ac1acbb5d89bff8584231",
+            "68157f436bbee7cc5f3870ad3c48381c163427e1c63ac1acbb5d89bff8584231"
+          ],
+          "dist/stash.css": [
+            "0e6f5e1b4d4c95f530661ad3882039eb348edc34658844dbee52a5d2b3f13974",
+            "0e6f5e1b4d4c95f530661ad3882039eb348edc34658844dbee52a5d2b3f13974"
+          ],
+          "dist/style.css": [
+            "4a29cf864dea729b1257ce23469c58baf7b1046d2211a891c7a6761975f75d14",
+            "4a29cf864dea729b1257ce23469c58baf7b1046d2211a891c7a6761975f75d14"
+          ],
+          "package-lock.json": [
+            "622987bc6953ae9b342bb36c526618068f6928c1b5a3f0241fb885afd6d20e2b",
+            "622987bc6953ae9b342bb36c526618068f6928c1b5a3f0241fb885afd6d20e2b"
+          ],
+          "package.json": [
+            "add2429686974b2b68a1d6e3a2addd4a61e224550a44c20309bceb8ebc318b1b",
+            "add2429686974b2b68a1d6e3a2addd4a61e224550a44c20309bceb8ebc318b1b"
+          ],
+          "src-tauri/.gitignore": [
+            "ca5609c40dbae3752f75339d6978ec8824202543c5893954dd14863936830b67",
+            "ca5609c40dbae3752f75339d6978ec8824202543c5893954dd14863936830b67"
+          ],
+          "src-tauri/Cargo.lock": [
+            "3614131427718c6f6416d55b47889632ec73fc65b7726e15ea9135db3c76e37b",
+            "7798a7a9662ead151cb37fbc0258e8c0cf2c674277a960a05a91d29f84284b7a"
+          ],
+          "src-tauri/Cargo.toml": [
+            "110b5149f393d7b874c409f6a6a7d6fe961ace0553f31b0c81ffac8fc9d2b7d9",
+            "0182395428a13f26a75baefc9cc84a5afa94659e55ec2411aa60dac3fccb0024"
+          ],
+          "src-tauri/build.rs": [
+            "b01bb80b64916f502a3033afdb4567227ef2abcc3b938889f02283aefa780fbe",
+            "b01bb80b64916f502a3033afdb4567227ef2abcc3b938889f02283aefa780fbe"
+          ],
+          "src-tauri/capabilities/default.json": [
+            "0db9829341ee9cc327f1f57feccbcbd58466993f7d8e9e32b269669e05190b97",
+            "0db9829341ee9cc327f1f57feccbcbd58466993f7d8e9e32b269669e05190b97"
+          ],
+          "src-tauri/characters/Major.json": [
+            "074dd6d8f29ab3fcaa82ba480b057fa43e3fe96affe4467ed18a121022d1db8d",
+            "074dd6d8f29ab3fcaa82ba480b057fa43e3fe96affe4467ed18a121022d1db8d"
+          ],
+          "src-tauri/icons/128x128.png": [
+            "4e1180e3ee401169c5026b2119b51bf618f6c1cd28d6cdbee18ec5c96dfbe699",
+            "4e1180e3ee401169c5026b2119b51bf618f6c1cd28d6cdbee18ec5c96dfbe699"
+          ],
+          "src-tauri/icons/128x128@2x.png": [
+            "0a85e62333b0a41383e0815d2ea24ce8f4ca48f9bab0d2cf86a901f993593e66",
+            "0a85e62333b0a41383e0815d2ea24ce8f4ca48f9bab0d2cf86a901f993593e66"
+          ],
+          "src-tauri/icons/32x32.png": [
+            "2b7844d1008416e959c6255ff7fa0d90b3ed90420bcdf3ccf5a5d2e0ef4a9210",
+            "2b7844d1008416e959c6255ff7fa0d90b3ed90420bcdf3ccf5a5d2e0ef4a9210"
+          ],
+          "src-tauri/icons/64x64.png": [
+            "9390cdd89cedfac98c8766bf75ac45cd0edc2a79c595588b652fdc944c86e459",
+            "9390cdd89cedfac98c8766bf75ac45cd0edc2a79c595588b652fdc944c86e459"
+          ],
+          "src-tauri/icons/Square107x107Logo.png": [
+            "3fffbd01b74c7ce2d665af1159603b095cd58f0aa8b42b7a29506dde3acf3f32",
+            "3fffbd01b74c7ce2d665af1159603b095cd58f0aa8b42b7a29506dde3acf3f32"
+          ],
+          "src-tauri/icons/Square142x142Logo.png": [
+            "b16f60eb7e556ac233d1e76e01241f11201e2b29a1ef466ea3a0c97c451fc74d",
+            "b16f60eb7e556ac233d1e76e01241f11201e2b29a1ef466ea3a0c97c451fc74d"
+          ],
+          "src-tauri/icons/Square150x150Logo.png": [
+            "7a04b6be94d07c436fbbfccfda895c2dbdf279c5300de7b6b6bb57677118e0ca",
+            "7a04b6be94d07c436fbbfccfda895c2dbdf279c5300de7b6b6bb57677118e0ca"
+          ],
+          "src-tauri/icons/Square284x284Logo.png": [
+            "f8b33cf16ca97ad88ef3e147d806cdb02e39ac2501e9d13a300d46883b3ab751",
+            "f8b33cf16ca97ad88ef3e147d806cdb02e39ac2501e9d13a300d46883b3ab751"
+          ],
+          "src-tauri/icons/Square30x30Logo.png": [
+            "fec37f744ed498c90e939a95063e8e6d3003c1c8b72fe77266facc0e4aafea21",
+            "fec37f744ed498c90e939a95063e8e6d3003c1c8b72fe77266facc0e4aafea21"
+          ],
+          "src-tauri/icons/Square310x310Logo.png": [
+            "839e69667e3ff0e04f757f519739395289a79fd788703605a68452299c6962a9",
+            "839e69667e3ff0e04f757f519739395289a79fd788703605a68452299c6962a9"
+          ],
+          "src-tauri/icons/Square44x44Logo.png": [
+            "c63a9b1f1fae96f57e952fb6061c115ea667445b654509f8a6f0a3bc9e33fa8f",
+            "c63a9b1f1fae96f57e952fb6061c115ea667445b654509f8a6f0a3bc9e33fa8f"
+          ],
+          "src-tauri/icons/Square71x71Logo.png": [
+            "7e0e4f8cf2636545e4737a8ff9b33422c8fdb94b2717e8711dcf34d17e77f2a9",
+            "7e0e4f8cf2636545e4737a8ff9b33422c8fdb94b2717e8711dcf34d17e77f2a9"
+          ],
+          "src-tauri/icons/Square89x89Logo.png": [
+            "0cb120b833f007a8443f569ea420982c0dbfd28e77b399257050ac35efb3c1df",
+            "0cb120b833f007a8443f569ea420982c0dbfd28e77b399257050ac35efb3c1df"
+          ],
+          "src-tauri/icons/StoreLogo.png": [
+            "74b490e8b94fad8d9eaff76a5db2f54d9a229f64b2540bcac285c7d07c17de00",
+            "74b490e8b94fad8d9eaff76a5db2f54d9a229f64b2540bcac285c7d07c17de00"
+          ],
+          "src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml": [
+            "760d4b8a06bf7163dd010c33ad2cac9e4a75fa0177afaba042f83e311eef0c3e",
+            "760d4b8a06bf7163dd010c33ad2cac9e4a75fa0177afaba042f83e311eef0c3e"
+          ],
+          "src-tauri/icons/android/mipmap-hdpi/ic_launcher.png": [
+            "2daac4491228ea9e6dea024c3d2508db36e6c62dfd5a640336bf3055644c32d2",
+            "2daac4491228ea9e6dea024c3d2508db36e6c62dfd5a640336bf3055644c32d2"
+          ],
+          "src-tauri/icons/android/mipmap-hdpi/ic_launcher_foreground.png": [
+            "ffabb378217187ef0b606d8aaf5b35010540eb9599d28c7b7b3e2aed52032d54",
+            "ffabb378217187ef0b606d8aaf5b35010540eb9599d28c7b7b3e2aed52032d54"
+          ],
+          "src-tauri/icons/android/mipmap-hdpi/ic_launcher_round.png": [
+            "8bc7ab32fa8b8e779b17bbe15d12d8b129676c98ffbc66ec1aa22f05d8993287",
+            "8bc7ab32fa8b8e779b17bbe15d12d8b129676c98ffbc66ec1aa22f05d8993287"
+          ],
+          "src-tauri/icons/android/mipmap-mdpi/ic_launcher.png": [
+            "b9deeea34d64acfb2353627cefdface697a710435d3d916785340c138e41c73a",
+            "b9deeea34d64acfb2353627cefdface697a710435d3d916785340c138e41c73a"
+          ],
+          "src-tauri/icons/android/mipmap-mdpi/ic_launcher_foreground.png": [
+            "73cba2af3ab32dd38b54c5639fb78d869369c662009cdc98c593a43890a9addb",
+            "73cba2af3ab32dd38b54c5639fb78d869369c662009cdc98c593a43890a9addb"
+          ],
+          "src-tauri/icons/android/mipmap-mdpi/ic_launcher_round.png": [
+            "0073b9a9f7f313b16f82e92688c6f1b6acf736070cca1fd14cc931db34223ca7",
+            "0073b9a9f7f313b16f82e92688c6f1b6acf736070cca1fd14cc931db34223ca7"
+          ],
+          "src-tauri/icons/android/mipmap-xhdpi/ic_launcher.png": [
+            "ea2e55be6946518487a4c0eb8ab097a41ce46b0fe2f7d3ebaf8eaff47b7b2a0a",
+            "ea2e55be6946518487a4c0eb8ab097a41ce46b0fe2f7d3ebaf8eaff47b7b2a0a"
+          ],
+          "src-tauri/icons/android/mipmap-xhdpi/ic_launcher_foreground.png": [
+            "221c9769ce6893b5c8606e6ceb0f9d9a790381b70b59d0ee6003fedf80f6c063",
+            "221c9769ce6893b5c8606e6ceb0f9d9a790381b70b59d0ee6003fedf80f6c063"
+          ],
+          "src-tauri/icons/android/mipmap-xhdpi/ic_launcher_round.png": [
+            "b7b917ce2af20a121f1b82c099d0d4b0b390357564b5c5d3899f5ec6e632d7de",
+            "b7b917ce2af20a121f1b82c099d0d4b0b390357564b5c5d3899f5ec6e632d7de"
+          ],
+          "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher.png": [
+            "7116c9d316b5e0389d492504b473d47a614a13cbe977d898d9aa71a690261bfa",
+            "7116c9d316b5e0389d492504b473d47a614a13cbe977d898d9aa71a690261bfa"
+          ],
+          "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_foreground.png": [
+            "c273a32b017ffaf2d0eb81d8134177e337946b9cf5697aa11dd2c4625bf308b4",
+            "c273a32b017ffaf2d0eb81d8134177e337946b9cf5697aa11dd2c4625bf308b4"
+          ],
+          "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_round.png": [
+            "77b4124248f4fe6f1043b912b53a02331b10343f14410f93a24ae47cd4651b18",
+            "77b4124248f4fe6f1043b912b53a02331b10343f14410f93a24ae47cd4651b18"
+          ],
+          "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher.png": [
+            "5004e7f50327372066cc5d2b765892a263ca1ae1dd0421b48c8ed4bb3ab0cffa",
+            "5004e7f50327372066cc5d2b765892a263ca1ae1dd0421b48c8ed4bb3ab0cffa"
+          ],
+          "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_foreground.png": [
+            "1cc0ac6bca2c226245c569ad68f51986dacc2fb8d48e162654267ba46a1af7be",
+            "1cc0ac6bca2c226245c569ad68f51986dacc2fb8d48e162654267ba46a1af7be"
+          ],
+          "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_round.png": [
+            "8d0074f2bce903b4c8731642577f491c180b45a33f1282a59161e49e5c20ba86",
+            "8d0074f2bce903b4c8731642577f491c180b45a33f1282a59161e49e5c20ba86"
+          ],
+          "src-tauri/icons/android/values/ic_launcher_background.xml": [
+            "0687336f0ccc6f7ee09c7c95110667c63b75931238df779a21af401fb864cd34",
+            "0687336f0ccc6f7ee09c7c95110667c63b75931238df779a21af401fb864cd34"
+          ],
+          "src-tauri/icons/icon.icns": [
+            "aeb5b71cbc4ba98741a1f02ff629b44946dfa6cbaa4786e36e70f439a76390a8",
+            "aeb5b71cbc4ba98741a1f02ff629b44946dfa6cbaa4786e36e70f439a76390a8"
+          ],
+          "src-tauri/icons/icon.ico": [
+            "3bd337084ac56c69df843218e1bb77dc3cbd9564cb5eed5ae699ed9177aa0c60",
+            "3bd337084ac56c69df843218e1bb77dc3cbd9564cb5eed5ae699ed9177aa0c60"
+          ],
+          "src-tauri/icons/icon.png": [
+            "30b087242395faaee48739c8d6f8c19bef339006fbfd6b47048645f67eb5ccd4",
+            "30b087242395faaee48739c8d6f8c19bef339006fbfd6b47048645f67eb5ccd4"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@1x.png": [
+            "b42652a452466d140673dbaa5cd7fe09a19de02126c62f0ff40abcfbb5b9a370",
+            "b42652a452466d140673dbaa5cd7fe09a19de02126c62f0ff40abcfbb5b9a370"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@2x-1.png": [
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f",
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@2x.png": [
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f",
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@3x.png": [
+            "075892b2f9ea854d101d7c220482695ba3e2a013dfd90276209a754bbf8476b6",
+            "075892b2f9ea854d101d7c220482695ba3e2a013dfd90276209a754bbf8476b6"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@1x.png": [
+            "504711a7ba3c27a16ad1a0b5c4bbe0b093e357a3512401718435cd3983a334fd",
+            "504711a7ba3c27a16ad1a0b5c4bbe0b093e357a3512401718435cd3983a334fd"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@2x-1.png": [
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331",
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@2x.png": [
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331",
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@3x.png": [
+            "d501235f445d394e669f67651a222dfcbc53f6b1099962e35afdab3f4d9d6703",
+            "d501235f445d394e669f67651a222dfcbc53f6b1099962e35afdab3f4d9d6703"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@1x.png": [
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f",
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@2x-1.png": [
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46",
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@2x.png": [
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46",
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@3x.png": [
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1",
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1"
+          ],
+          "src-tauri/icons/ios/AppIcon-512@2x.png": [
+            "d2363613d3e6b37acaddf2b08531a8c67a20999644226818e6fb914d11570ebb",
+            "d2363613d3e6b37acaddf2b08531a8c67a20999644226818e6fb914d11570ebb"
+          ],
+          "src-tauri/icons/ios/AppIcon-60x60@2x.png": [
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1",
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1"
+          ],
+          "src-tauri/icons/ios/AppIcon-60x60@3x.png": [
+            "e3fa75caec835fb712ee1fe508abbe6ee8953d0ceb3cc3c23f33dd3a52852396",
+            "e3fa75caec835fb712ee1fe508abbe6ee8953d0ceb3cc3c23f33dd3a52852396"
+          ],
+          "src-tauri/icons/ios/AppIcon-76x76@1x.png": [
+            "ea6c1635a3890c920b75b3cfa726113c37c36120168cf4be357fc609fad977bf",
+            "ea6c1635a3890c920b75b3cfa726113c37c36120168cf4be357fc609fad977bf"
+          ],
+          "src-tauri/icons/ios/AppIcon-76x76@2x.png": [
+            "439725967b2438e1b53f0940796dea0b5c0190f877c83e32e2087254075dabfc",
+            "439725967b2438e1b53f0940796dea0b5c0190f877c83e32e2087254075dabfc"
+          ],
+          "src-tauri/icons/ios/AppIcon-83.5x83.5@2x.png": [
+            "1e177ec30e8f84e7ebcc0c565e5472e5a0466bb2f2da6f27067780eea47f52ff",
+            "1e177ec30e8f84e7ebcc0c565e5472e5a0466bb2f2da6f27067780eea47f52ff"
+          ],
+          "src-tauri/src/lib.rs": [
+            "908cdbd9171c28fe2d00409c22b34948aaf91e462b3eed9eed9c64fe978e303c",
+            "908cdbd9171c28fe2d00409c22b34948aaf91e462b3eed9eed9c64fe978e303c"
+          ],
+          "src-tauri/src/main.rs": [
+            "0a49dbe44ba984f21a1698e66c9bc1de3b979f033ad7645633ff5f239928b959",
+            "0a49dbe44ba984f21a1698e66c9bc1de3b979f033ad7645633ff5f239928b959"
+          ],
+          "src-tauri/tauri.conf.json": [
+            "cd0bf03a672b7156d0496c3b8f84a84839ab768303208079310f695fb1f9b5a2",
+            "2ce44e1410bf38c5e86ec60e56488c889320b58e935154734f73ea65181c39ef"
+          ]
+        },
+        "permissions": [
+          "core:default",
+          "updater:allow-check",
+          "updater:allow-download",
+          "updater:allow-install"
+        ]
+      },
+      "a": {
+        "files": {
+          "dist/assets/cards/carta-azul.png": [
+            "dde352a070b20247bc629c39942d110dbee6cc185070a52cd4474d83589b9516",
+            "dde352a070b20247bc629c39942d110dbee6cc185070a52cd4474d83589b9516"
+          ],
+          "dist/assets/cards/carta-preta.png": [
+            "59aaa3c39574d088952138b556b1451be04595fd036182dbb1d7fac0f16ff28f",
+            "59aaa3c39574d088952138b556b1451be04595fd036182dbb1d7fac0f16ff28f"
+          ],
+          "dist/assets/cards/carta-verde.png": [
+            "1a1e7797d61776f45a4fefb6dfe5e65aca448bb974e35fa6fe8f5fccba5130b2",
+            "1a1e7797d61776f45a4fefb6dfe5e65aca448bb974e35fa6fe8f5fccba5130b2"
+          ],
+          "dist/assets/cards/carta-vermelha.png": [
+            "13b49d0336507c245720810c362acb75a14a8f6803734bac6c70e67aad0c5d42",
+            "13b49d0336507c245720810c362acb75a14a8f6803734bac6c70e67aad0c5d42"
+          ],
+          "dist/assets/img/oeste-sombrio-icon.png": [
+            "681cd910369f800f969b43ec87e92ef47276f89f1cbf4e8832fa44970ce05d27",
+            "681cd910369f800f969b43ec87e92ef47276f89f1cbf4e8832fa44970ce05d27"
+          ],
+          "dist/assets/img/source/oeste-sombrio-icon-original.jfif": [
+            "800005796ab91a64b3f19e7e8359cff8692be73c6890a34964a0f5a152ae0a6f",
+            "800005796ab91a64b3f19e7e8359cff8692be73c6890a34964a0f5a152ae0a6f"
+          ],
+          "dist/data/bestiario/bestiario-index.json": [
+            "32928e0686126175e69955f6cf16dc90b1c1bd412c4ad1ac0e93aa6bec7bc8aa",
+            "32928e0686126175e69955f6cf16dc90b1c1bd412c4ad1ac0e93aa6bec7bc8aa"
+          ],
+          "dist/data/bestiario/cao_das_sombras.json": [
+            "afd3015a10c3ce6a3b5e00ab6ae93fdcfb02a233d8095674c35bb223305d654e",
+            "afd3015a10c3ce6a3b5e00ab6ae93fdcfb02a233d8095674c35bb223305d654e"
+          ],
+          "dist/data/bestiario/gosma_eterna.json": [
+            "85968007e35a6027598ae8e1ed278176cfbf2bab1a06bb7aa02be8685de526b8",
+            "85968007e35a6027598ae8e1ed278176cfbf2bab1a06bb7aa02be8685de526b8"
+          ],
+          "dist/data/bestiario/inebriados.json": [
+            "90b480d2c1c9c8b1edd7d5cab5104821c01798cf7715720b4c3af4a010d9dce8",
+            "90b480d2c1c9c8b1edd7d5cab5104821c01798cf7715720b4c3af4a010d9dce8"
+          ],
+          "dist/data/bestiario/jebediah_jeb_cale.json": [
+            "1da1f5fb56dbdde0fe360527463ac74f4c2fd6dec4b6575ae3531107542bc2f0",
+            "1da1f5fb56dbdde0fe360527463ac74f4c2fd6dec4b6575ae3531107542bc2f0"
+          ],
+          "dist/data/bestiario/verme_do_carvao.json": [
+            "fa39d0cf5f5260e2a49375bc8636f2535c7994f30a668d9fe1e1865b09cf67af",
+            "fa39d0cf5f5260e2a49375bc8636f2535c7994f30a668d9fe1e1865b09cf67af"
+          ],
+          "dist/data/equip/animais e equipamentos/animais.json": [
+            "02af80f82a7e4855fc729068b8ae7532557790fef798092ac33e15848365bc33",
+            "02af80f82a7e4855fc729068b8ae7532557790fef798092ac33e15848365bc33"
+          ],
+          "dist/data/equip/animais e equipamentos/equipamentos_de_montaria.json": [
+            "d73dfecf365af2879e908c97651433b970077c0698ae31d764d25f4d8025a958",
+            "d73dfecf365af2879e908c97651433b970077c0698ae31d764d25f4d8025a958"
+          ],
+          "dist/data/equip/armas/arcos_e_bestas.json": [
+            "fe621da8b5207f7042d36d0669523dc0d7c0e53874f5c6221f98cf2ec3c1e47e",
+            "fe621da8b5207f7042d36d0669523dc0d7c0e53874f5c6221f98cf2ec3c1e47e"
+          ],
+          "dist/data/equip/armas/armas_corpo_a_corpo.json": [
+            "eaf0009006298c001b59a20c82b4d61a379a1be4859bbaaeb854044953b5af07",
+            "eaf0009006298c001b59a20c82b4d61a379a1be4859bbaaeb854044953b5af07"
+          ],
+          "dist/data/equip/armas/armas_estranhas.json": [
+            "c65d8d3cd16b758c65fab2b399967d9afeaa017931eba77546cc786aa87728af",
+            "c65d8d3cd16b758c65fab2b399967d9afeaa017931eba77546cc786aa87728af"
+          ],
+          "dist/data/equip/armas/escopetas.json": [
+            "02b4438c965cea6e314a9a6a1b3a6af26c17a847ac812faae6f3bc9605bba8d0",
+            "02b4438c965cea6e314a9a6a1b3a6af26c17a847ac812faae6f3bc9605bba8d0"
+          ],
+          "dist/data/equip/armas/espingardas_de_repeticao.json": [
+            "5911648e092621d450e1d2fa1ccc5d85cbca47cb7df242b6f612c60bb6beb37a",
+            "5911648e092621d450e1d2fa1ccc5d85cbca47cb7df242b6f612c60bb6beb37a"
+          ],
+          "dist/data/equip/armas/explosivos_e_armas_de_arremesso.json": [
+            "8429ea40af8c21bd11881d4677927d88b3f01edbdee8cdd00348fdd401ccbf16",
+            "8429ea40af8c21bd11881d4677927d88b3f01edbdee8cdd00348fdd401ccbf16"
+          ],
+          "dist/data/equip/armas/modificacoes.json": [
+            "2ff296bc859f74726e9cf14ed22d066608e87d4495c0cb44e8df52e219674871",
+            "2ff296bc859f74726e9cf14ed22d066608e87d4495c0cb44e8df52e219674871"
+          ],
+          "dist/data/equip/armas/municoes.json": [
+            "338400c6286882476cbfebcd12dd16dc2e635572183e58174dd36b9d6840403c",
+            "338400c6286882476cbfebcd12dd16dc2e635572183e58174dd36b9d6840403c"
+          ],
+          "dist/data/equip/armas/municoes_alquimicas.json": [
+            "3089cbed7282b085fcf80c3453f9cc7a5d953d0a0964cf35301a4550526f2bd3",
+            "3089cbed7282b085fcf80c3453f9cc7a5d953d0a0964cf35301a4550526f2bd3"
+          ],
+          "dist/data/equip/armas/pistolas.json": [
+            "71e0c7f8717c21514aba1a4eab9247d0f7ae2224f528e0f52d880a332fc181bc",
+            "71e0c7f8717c21514aba1a4eab9247d0f7ae2224f528e0f52d880a332fc181bc"
+          ],
+          "dist/data/equip/armas/revolveres.json": [
+            "0e3eb107b42ab3c8a2549ad1aaccf1155a1664a8d1b31a84e4f147db116cfba5",
+            "0e3eb107b42ab3c8a2549ad1aaccf1155a1664a8d1b31a84e4f147db116cfba5"
+          ],
+          "dist/data/equip/armas/rifles.json": [
+            "45173bd911c7e2965ed9c4746fafc015cbfee79a8f69b8ffad49f821c283ebd9",
+            "45173bd911c7e2965ed9c4746fafc015cbfee79a8f69b8ffad49f821c283ebd9"
+          ],
+          "dist/data/equip/catalog-index.json": [
+            "e555c84e45df38a7aa60fa69a0de95f9e728b4615fa13adb98aa13694150af8b",
+            "e555c84e45df38a7aa60fa69a0de95f9e728b4615fa13adb98aa13694150af8b"
+          ],
+          "dist/data/equip/equipamentos/equipamentos_avancados.json": [
+            "54a4a34d52c02eb24ea315ccb43c5ed105dc461b1de15f4c5536b90c254cc85e",
+            "54a4a34d52c02eb24ea315ccb43c5ed105dc461b1de15f4c5536b90c254cc85e"
+          ],
+          "dist/data/equip/equipamentos/equipamentos_comuns.json": [
+            "5320b911f6213d80c544d1e2ed1ac2883b9eb4813907c30c49067d53057ce7d8",
+            "5320b911f6213d80c544d1e2ed1ac2883b9eb4813907c30c49067d53057ce7d8"
+          ],
+          "dist/data/equip/equipamentos/kits.json": [
+            "1f21d828568334865331be7fb61e1f24c9d66562e5f56f254aa58a11ee946b2d",
+            "1f21d828568334865331be7fb61e1f24c9d66562e5f56f254aa58a11ee946b2d"
+          ],
+          "dist/data/equip/itens/componentes_quimicos.json": [
+            "4c8f3f52f73ee1dd1cf8c2cef8b1de2140f6821759c567abd32125d3fcc20458",
+            "4c8f3f52f73ee1dd1cf8c2cef8b1de2140f6821759c567abd32125d3fcc20458"
+          ],
+          "dist/data/equip/itens/drogas_e_venenos.json": [
+            "809b9bf416a9023d46b5fd770f02a22626bdbc546b15744ac564f108ad145633",
+            "809b9bf416a9023d46b5fd770f02a22626bdbc546b15744ac564f108ad145633"
+          ],
+          "dist/data/equip/itens/itens_alquimicos_basicos.json": [
+            "dd1d44099a6ca7f0f8162eb7f70afd25e6a94dbacbc923af273462cdda7c5fb5",
+            "dd1d44099a6ca7f0f8162eb7f70afd25e6a94dbacbc923af273462cdda7c5fb5"
+          ],
+          "dist/data/equip/itens/itens_alquimicos_raros.json": [
+            "4dc96e2c0a3be166fb146c5c53680d9e4a6ebeaf4afe7400537504ffe4e870a3",
+            "4dc96e2c0a3be166fb146c5c53680d9e4a6ebeaf4afe7400537504ffe4e870a3"
+          ],
+          "dist/data/equip/itens/tonicos.json": [
+            "ad769cd08275896b42cb40bb3ed471833f2dfe6f25218226b42ced3c18749dcf",
+            "ad769cd08275896b42cb40bb3ed471833f2dfe6f25218226b42ced3c18749dcf"
+          ],
+          "dist/data/equip/itens/tonicos_mutagenicos.json": [
+            "1c6a5c26d8203ccab2101e107c6631d75c5b11f45029d9beab45fa4fe8e2cdb2",
+            "1c6a5c26d8203ccab2101e107c6631d75c5b11f45029d9beab45fa4fe8e2cdb2"
+          ],
+          "dist/data/equip/itens_criados.json": [
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde",
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde"
+          ],
+          "dist/data/equip/serviços/pratos_bebidas_especiais.json": [
+            "2acbe4f2fe1f0061d37728b225e6c768a484b2af2f53deb5afc966b8c2b3dada",
+            "2acbe4f2fe1f0061d37728b225e6c768a484b2af2f53deb5afc966b8c2b3dada"
+          ],
+          "dist/data/equip/serviços/servico_aluguel.json": [
+            "1d79839097376365830740399df186012bdd0c4c00a5a66fce3999bfa8edcdb6",
+            "1d79839097376365830740399df186012bdd0c4c00a5a66fce3999bfa8edcdb6"
+          ],
+          "dist/data/equip/serviços/servicos_bar_taverna.json": [
+            "92fa4b2ef8a8d776d307a6f1553c157b1023eeaa036a644efa324e01e7742a38",
+            "92fa4b2ef8a8d776d307a6f1553c157b1023eeaa036a644efa324e01e7742a38"
+          ],
+          "dist/data/equip/serviços/servicos_gerais.json": [
+            "6926859f057b3bd953b186718e47082367790f841f764deac7cde83771c10b70",
+            "6926859f057b3bd953b186718e47082367790f841f764deac7cde83771c10b70"
+          ],
+          "dist/data/equip/vestuario/itens_de_protecao.json": [
+            "f7324d1ce111829068d8fb9e7b4337e8f950c8213b0bf110ad99649c55a837a9",
+            "f7324d1ce111829068d8fb9e7b4337e8f950c8213b0bf110ad99649c55a837a9"
+          ],
+          "dist/data/equip/vestuario/modificacoes.json": [
+            "527417c571b585d42b38f611bab2fca1319a73922c27bae166bcbdc5ceb0404c",
+            "527417c571b585d42b38f611bab2fca1319a73922c27bae166bcbdc5ceb0404c"
+          ],
+          "dist/data/equip/vestuario/vestuario.json": [
+            "eda3519e583d96a745733c101be00e7aeb7cfac37f5c0dab4ca3d636163d2101",
+            "eda3519e583d96a745733c101be00e7aeb7cfac37f5c0dab4ca3d636163d2101"
+          ],
+          "dist/data/game-data-index.json": [
+            "84555e9f12074f8c6b025f0cae78983338082635b579519183b6409c86f4c11d",
+            "84555e9f12074f8c6b025f0cae78983338082635b579519183b6409c86f4c11d"
+          ],
+          "dist/data/itens_criados.json": [
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde",
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde"
+          ],
+          "dist/data/magias/caminhos_magia.json": [
+            "653ecc289b0020fbe83c2a807b6570de5e6b33a4fbd69f67e75df7fc27354911",
+            "653ecc289b0020fbe83c2a807b6570de5e6b33a4fbd69f67e75df7fc27354911"
+          ],
+          "dist/data/magias/lista_magias.json": [
+            "127ab818944f90f28882e343ee1803478057d37a3270041b968c24aade8ecd1a",
+            "127ab818944f90f28882e343ee1803478057d37a3270041b968c24aade8ecd1a"
+          ],
+          "dist/data/magias/magias_buffs.json": [
+            "ff1b8a3369bc1eec87f0ba937e9fd4b73556bc19a9a93034e3dbce3c98840fab",
+            "ff1b8a3369bc1eec87f0ba937e9fd4b73556bc19a9a93034e3dbce3c98840fab"
+          ],
+          "dist/data/magias/magias_criadas.json": [
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d",
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d"
+          ],
+          "dist/data/magias/reservatorio_energia_mistica.json": [
+            "65f3a0efb515664ca67223a0890dd1b320fa6245528e6911e2bd574ff5f879ab",
+            "65f3a0efb515664ca67223a0890dd1b320fa6245528e6911e2bd574ff5f879ab"
+          ],
+          "dist/data/magias_criadas.json": [
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d",
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d"
+          ],
+          "dist/data/progressao/pontos_pericia.json": [
+            "7d563a8e3606e712c2dcd191827cdd2c730668406ee6a18f052c85d9abfb39a5",
+            "7d563a8e3606e712c2dcd191827cdd2c730668406ee6a18f052c85d9abfb39a5"
+          ],
+          "dist/data/progressao/progressao_6b.json": [
+            "67d8b07b486322e9aca5939cd411b74c2a841897a33b71430fe8e9a241018ce4",
+            "67d8b07b486322e9aca5939cd411b74c2a841897a33b71430fe8e9a241018ce4"
+          ],
+          "dist/data/regras/fichas_do_destino.json": [
+            "edf2f3381e9a1e7914d1bf29fcdc4dd02ddd328daa2089c3a4537fc14ce6d338",
+            "edf2f3381e9a1e7914d1bf29fcdc4dd02ddd328daa2089c3a4537fc14ce6d338"
+          ],
+          "dist/data/regras/itens_e_equipamentos.json": [
+            "5f55cc5f5267c202fe19169e9afd43f5c63c92c40689999c538aa100c91f8f8c",
+            "5f55cc5f5267c202fe19169e9afd43f5c63c92c40689999c538aa100c91f8f8c"
+          ],
+          "dist/data/regras/regras_combate.json": [
+            "7e6c59474c2ce57858aa1d7fb6501017af682f4802e3b9772c94fe55494c5ed2",
+            "7e6c59474c2ce57858aa1d7fb6501017af682f4802e3b9772c94fe55494c5ed2"
+          ],
+          "dist/data/regras/sistema_de_testes.json": [
+            "070d534ecb13f1fceda8cd33d06e45e45c0e6a1ca3bbfd7f88f277cf43b4c91e",
+            "070d534ecb13f1fceda8cd33d06e45e45c0e6a1ca3bbfd7f88f277cf43b4c91e"
+          ],
+          "dist/data/regras/tempo_livre.json": [
+            "f3b07ca20f3e9e36b0c95a5e127d45d93029b35a6538a329fa1621e4118f4598",
+            "f3b07ca20f3e9e36b0c95a5e127d45d93029b35a6538a329fa1621e4118f4598"
+          ],
+          "dist/data/regras/veteranos.json": [
+            "5190fa79b1b145265bde23a9136e7bdd35ce5bee4d44d889b6f3387d45727c08",
+            "5190fa79b1b145265bde23a9136e7bdd35ce5bee4d44d889b6f3387d45727c08"
+          ],
+          "dist/index.html": [
+            "404338033489cbc852e8aefb3f074df6cb6b2815f42f3ddf9ed67e3970f706fb",
+            "404338033489cbc852e8aefb3f074df6cb6b2815f42f3ddf9ed67e3970f706fb"
+          ],
+          "dist/js/app.js": [
+            "6f175ca539398493a983a2d74f49e2910b2dda206b4bc4729049739307e37d77",
+            "6f175ca539398493a983a2d74f49e2910b2dda206b4bc4729049739307e37d77"
+          ],
+          "dist/js/authSession.js": [
+            "fe7e36fe5f5a8fb0eb82ba1f1f76d4f4b6414c1a3d759d1af6dfeac9a90c7aab",
+            "fe7e36fe5f5a8fb0eb82ba1f1f76d4f4b6414c1a3d759d1af6dfeac9a90c7aab"
+          ],
+          "dist/js/authUI.js": [
+            "b5bf1c62cb18c0c934bde5de38fbdcf4f29a7685163cda193a9cd68376e54497",
+            "b5bf1c62cb18c0c934bde5de38fbdcf4f29a7685163cda193a9cd68376e54497"
+          ],
+          "dist/js/catalogModal.js": [
+            "c48170f3a0b4b955bd97d660498111dd9e8ad0771cdf794ed5224e8b2661b626",
+            "c48170f3a0b4b955bd97d660498111dd9e8ad0771cdf794ed5224e8b2661b626"
+          ],
+          "dist/js/characterManager.js": [
+            "6e2351dfcdb8b5ec212c0e6a27c89cca722e8f1d27041875e9dd23519a26f655",
+            "6e2351dfcdb8b5ec212c0e6a27c89cca722e8f1d27041875e9dd23519a26f655"
+          ],
+          "dist/js/combat.js": [
+            "493ed6f7d5eee179cf61a1ea51c34cce9244c091cbd1d30a4eab0e8673d94683",
+            "493ed6f7d5eee179cf61a1ea51c34cce9244c091cbd1d30a4eab0e8673d94683"
+          ],
+          "dist/js/config.js": [
+            "38a6c4c0f57cd3065d64f174ba8dc14e899ba13005aef4e7f991cfa3acc5827e",
+            "38a6c4c0f57cd3065d64f174ba8dc14e899ba13005aef4e7f991cfa3acc5827e"
+          ],
+          "dist/js/cylinder.js": [
+            "d77bca695c25bfad1a474d4bf563c639e261f974ed5d75a3b5dd253e993fe2c7",
+            "d77bca695c25bfad1a474d4bf563c639e261f974ed5d75a3b5dd253e993fe2c7"
+          ],
+          "dist/js/dice.js": [
+            "611465980cbf126fc6fea46c8ec939b54ec48f24772bec9a941db4215f1093bb",
+            "611465980cbf126fc6fea46c8ec939b54ec48f24772bec9a941db4215f1093bb"
+          ],
+          "dist/js/equipCatalog.js": [
+            "15de74d4f323251010ea94fa47ea559a60be70d2eb18bba4c55127334d5605b5",
+            "15de74d4f323251010ea94fa47ea559a60be70d2eb18bba4c55127334d5605b5"
+          ],
+          "dist/js/equipment.js": [
+            "dee41f63161f5480db41413c020762cfd9913349a31428c643400efa8d3c63be",
+            "dee41f63161f5480db41413c020762cfd9913349a31428c643400efa8d3c63be"
+          ],
+          "dist/js/gameData.js": [
+            "00086e70836d1ae6d8ccd8e0fa7541cea4af59eec5d35377c7e91bddf697a012",
+            "00086e70836d1ae6d8ccd8e0fa7541cea4af59eec5d35377c7e91bddf697a012"
+          ],
+          "dist/js/homeScreen.js": [
+            "d1e481244e5264277bfed8f668201ca517725b4be8be7301d9a12e822f846aca",
+            "d1e481244e5264277bfed8f668201ca517725b4be8be7301d9a12e822f846aca"
+          ],
+          "dist/js/inventoryUI.js": [
+            "688dc3c986229b605176e393f86f9831fa520dcbc6a2c10ebe8159f8b8292d97",
+            "688dc3c986229b605176e393f86f9831fa520dcbc6a2c10ebe8159f8b8292d97"
+          ],
+          "dist/js/magiasUI.js": [
+            "803ce28de6e706c42e0e1fe42fe41dba0be34a1cd3157053a7d70e755c919216",
+            "803ce28de6e706c42e0e1fe42fe41dba0be34a1cd3157053a7d70e755c919216"
+          ],
+          "dist/js/main.js": [
+            "d946999f128360a2cd36fc410870afeb0f63b5886a69e44f970da0ddeb94ad71",
+            "d946999f128360a2cd36fc410870afeb0f63b5886a69e44f970da0ddeb94ad71"
+          ],
+          "dist/js/mesaDeliveries.js": [
+            "c093a8d83f328fd9019b81a46ded2cde07952ec934d7cff85a15e15b7cf32235",
+            "c093a8d83f328fd9019b81a46ded2cde07952ec934d7cff85a15e15b7cf32235"
+          ],
+          "dist/js/mesaMaps.js": [
+            "c700644c6e63dce606c0e5deef94b0a84bddfe58d0a27c30a61081ac3500762a",
+            "c700644c6e63dce606c0e5deef94b0a84bddfe58d0a27c30a61081ac3500762a"
+          ],
+          "dist/js/mesaNotes.js": [
+            "50c255f6b1770bf7ea00a34b2d5c59a3ae4e0fbc6abda3c6fdac4ea7212eb75e",
+            "50c255f6b1770bf7ea00a34b2d5c59a3ae4e0fbc6abda3c6fdac4ea7212eb75e"
+          ],
+          "dist/js/mesaScreen.js": [
+            "7892f5fccf1e3ce279fa619443e502789eabb56becdcd573d7f2a3be31404d8f",
+            "7892f5fccf1e3ce279fa619443e502789eabb56becdcd573d7f2a3be31404d8f"
+          ],
+          "dist/js/mesaTokenStatus.js": [
+            "b665ace167a4acdabe26ba670e48b1ecdc97305eed9d747d1d9fdfccd3e4ef0a",
+            "b665ace167a4acdabe26ba670e48b1ecdc97305eed9d747d1d9fdfccd3e4ef0a"
+          ],
+          "dist/js/mesaXerife6B.js": [
+            "4ee020977bd9117f897567df8450f6606a3519161d4c8ef3482f9754f9101e9b",
+            "4ee020977bd9117f897567df8450f6606a3519161d4c8ef3482f9754f9101e9b"
+          ],
+          "dist/js/modal.js": [
+            "e4fa0a69bfa1cb16d2eb0c2437461b52629885465f7416ebe0d221cee9b512b5",
+            "e4fa0a69bfa1cb16d2eb0c2437461b52629885465f7416ebe0d221cee9b512b5"
+          ],
+          "dist/js/rules/aimRules.js": [
+            "51bed4d6d5a4839cb48eef17420d4b2b9c6f29acf1fe38fd830876eb89862a9c",
+            "51bed4d6d5a4839cb48eef17420d4b2b9c6f29acf1fe38fd830876eb89862a9c"
+          ],
+          "dist/js/rules/combatRules.js": [
+            "30e46684b24343dd09f06bea0b4544f567bddbc6def0fb510cf23f28c9b3c6f1",
+            "30e46684b24343dd09f06bea0b4544f567bddbc6def0fb510cf23f28c9b3c6f1"
+          ],
+          "dist/js/rules/cylinderRules.js": [
+            "501fe4128e3b04da4a74ec6031e3c2006bf44aba7ce5f16dbbdbb1f49bc45f1a",
+            "501fe4128e3b04da4a74ec6031e3c2006bf44aba7ce5f16dbbdbb1f49bc45f1a"
+          ],
+          "dist/js/rules/defenseRules.js": [
+            "7641e51a6aad151260c70905e8b5b4ea911cb8c06da560732eea983754a767cb",
+            "7641e51a6aad151260c70905e8b5b4ea911cb8c06da560732eea983754a767cb"
+          ],
+          "dist/js/rules/diceRules.js": [
+            "b05207d70584a32a067fd82cd655910e070635ca5248e447340b2d1479520670",
+            "b05207d70584a32a067fd82cd655910e070635ca5248e447340b2d1479520670"
+          ],
+          "dist/js/rules/fatigueRules.js": [
+            "74c8b59b2c4d962f16e5b892b46b0b059bd21da7f6ac5f4ee83ddc702cc26f2a",
+            "74c8b59b2c4d962f16e5b892b46b0b059bd21da7f6ac5f4ee83ddc702cc26f2a"
+          ],
+          "dist/js/rules/index.js": [
+            "7215f046cbd18df0a8302f209b677c5a968322dd6056dbdbff0a3bb2d8c401f0",
+            "7215f046cbd18df0a8302f209b677c5a968322dd6056dbdbff0a3bb2d8c401f0"
+          ],
+          "dist/js/rules/initiativeRules.js": [
+            "5507e01078e16b97202a1851198ad02c684c5b324ef825d674f1e26047e6a1f5",
+            "5507e01078e16b97202a1851198ad02c684c5b324ef825d674f1e26047e6a1f5"
+          ],
+          "dist/js/rules/own6BRules.js": [
+            "0e536cd6628105478bbea06fb8e4bbbfc95dc64f3c1b482b47c4d2e8a31ae8fd",
+            "0e536cd6628105478bbea06fb8e4bbbfc95dc64f3c1b482b47c4d2e8a31ae8fd"
+          ],
+          "dist/js/rules/reactionRules.js": [
+            "8f03f9b781e177f0de96120ced3c90599ffac37637f8ce500e7499caa1c55a64",
+            "8f03f9b781e177f0de96120ced3c90599ffac37637f8ce500e7499caa1c55a64"
+          ],
+          "dist/js/rules/restRules.js": [
+            "f1be4a11a5de267336dc0383672f07944257a9ac2e1a23c8c4810eb157190ba1",
+            "f1be4a11a5de267336dc0383672f07944257a9ac2e1a23c8c4810eb157190ba1"
+          ],
+          "dist/js/rules/skill-progression.js": [
+            "e388837be51085e0910b7329d325563ce6110fbefe175635a9f63e64d9741ce2",
+            "e388837be51085e0910b7329d325563ce6110fbefe175635a9f63e64d9741ce2"
+          ],
+          "dist/js/rules/volumeRules.js": [
+            "269870761ee706285d24c27125f682cd26452a386498b0b06d26a112fdebdfdb",
+            "269870761ee706285d24c27125f682cd26452a386498b0b06d26a112fdebdfdb"
+          ],
+          "dist/js/rules/weaponRules.js": [
+            "c154081d903b457c29888e7f3f2fe1be4214931f435ea36167410938b775153e",
+            "c154081d903b457c29888e7f3f2fe1be4214931f435ea36167410938b775153e"
+          ],
+          "dist/js/skills.js": [
+            "b432fa5f7c0dc000d50175fb43a87007bfe6305c106ca7049d00098be6112851",
+            "b432fa5f7c0dc000d50175fb43a87007bfe6305c106ca7049d00098be6112851"
+          ],
+          "dist/js/state.js": [
+            "d47afb59546da4283a101c75fcd46f7da128139c1a58cbc063a45f040f0dd0b7",
+            "d47afb59546da4283a101c75fcd46f7da128139c1a58cbc063a45f040f0dd0b7"
+          ],
+          "dist/js/storage.js": [
+            "792019881d2443fdce8525d69abe973343647ffc97ab90c971bc215f5e6f834b",
+            "792019881d2443fdce8525d69abe973343647ffc97ab90c971bc215f5e6f834b"
+          ],
+          "dist/js/supabaseClient.js": [
+            "b9112d348edb62370dc30c5a4e8951f4590f5e9b8fcc84352d120b3eae3c2c72",
+            "b9112d348edb62370dc30c5a4e8951f4590f5e9b8fcc84352d120b3eae3c2c72"
+          ],
+          "dist/js/supabaseConfig.js": [
+            "3785bcb632bcc05a6875038c014677f361a4e9bfbb448170198ebca633dc240d",
+            "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d"
+          ],
+          "dist/js/turnTracker.js": [
+            "dcd8cc7c584ce7ee8900a209306d1ec823baa86339e037712f3d3be5aab3bbf2",
+            "dcd8cc7c584ce7ee8900a209306d1ec823baa86339e037712f3d3be5aab3bbf2"
+          ],
+          "dist/js/ui.js": [
+            "7ae51a792dca5b81dcc7744404a4252114ab8bdffe60d807ff461d92eb34cbe9",
+            "7ae51a792dca5b81dcc7744404a4252114ab8bdffe60d807ff461d92eb34cbe9"
+          ],
+          "dist/js/updater.js": [
+            "d694f04aa6513b0f32fab923c90665eb0e731724839f62a515c9b3d05c48988a",
+            "d694f04aa6513b0f32fab923c90665eb0e731724839f62a515c9b3d05c48988a"
+          ],
+          "dist/js/vendor/supabase.js": [
+            "ee3be8de192b97cb1d73d1e95d6b82bb1f6b658c0f97c4ef757fc331996ed3d3",
+            "ee3be8de192b97cb1d73d1e95d6b82bb1f6b658c0f97c4ef757fc331996ed3d3"
+          ],
+          "dist/script.js": [
+            "68157f436bbee7cc5f3870ad3c48381c163427e1c63ac1acbb5d89bff8584231",
+            "68157f436bbee7cc5f3870ad3c48381c163427e1c63ac1acbb5d89bff8584231"
+          ],
+          "dist/style.css": [
+            "9f1876bf256df14bae6fd507e7f90e5df5d83e0a13e08d2d0a22e2747caeacf1",
+            "9f1876bf256df14bae6fd507e7f90e5df5d83e0a13e08d2d0a22e2747caeacf1"
+          ],
+          "package-lock.json": [
+            "430eaf88df428186b9ce5b8a7af242c4ed4adc0e257a2a2ad22b588a7ffefdc6",
+            "430eaf88df428186b9ce5b8a7af242c4ed4adc0e257a2a2ad22b588a7ffefdc6"
+          ],
+          "package.json": [
+            "08bbc40c6a499d8313dd25f5c434b3a30c9ce7daeecece1aa30921016ced040f",
+            "08bbc40c6a499d8313dd25f5c434b3a30c9ce7daeecece1aa30921016ced040f"
+          ],
+          "src-tauri/.gitignore": [
+            "ca5609c40dbae3752f75339d6978ec8824202543c5893954dd14863936830b67",
+            "ca5609c40dbae3752f75339d6978ec8824202543c5893954dd14863936830b67"
+          ],
+          "src-tauri/Cargo.lock": [
+            "8335d2d00e980a27f05dfc61384b5b6b95f700a702ca8614df388e643a8a2922",
+            "9050053d2e2493784ab657ee73e8a72f34e7ad6635c8f4289f535f27f1708111"
+          ],
+          "src-tauri/Cargo.toml": [
+            "f4e9e2f65460a169ca25adc40088a7da26d909f1b55fde0c11f0c1a4c9a5c12a",
+            "04775cd5ff9e3a7fcf67385e100728143cd311a36bde783b9d615fbcfbf1dbf2"
+          ],
+          "src-tauri/build.rs": [
+            "b01bb80b64916f502a3033afdb4567227ef2abcc3b938889f02283aefa780fbe",
+            "b01bb80b64916f502a3033afdb4567227ef2abcc3b938889f02283aefa780fbe"
+          ],
+          "src-tauri/capabilities/default.json": [
+            "2e4f0c261838ee8fa120ee92c5f3b68dd8e77a4aa8912d4fa5c1fb5605aee56a",
+            "2e4f0c261838ee8fa120ee92c5f3b68dd8e77a4aa8912d4fa5c1fb5605aee56a"
+          ],
+          "src-tauri/characters/Major.json": [
+            "074dd6d8f29ab3fcaa82ba480b057fa43e3fe96affe4467ed18a121022d1db8d",
+            "074dd6d8f29ab3fcaa82ba480b057fa43e3fe96affe4467ed18a121022d1db8d"
+          ],
+          "src-tauri/icons/128x128.png": [
+            "4e1180e3ee401169c5026b2119b51bf618f6c1cd28d6cdbee18ec5c96dfbe699",
+            "4e1180e3ee401169c5026b2119b51bf618f6c1cd28d6cdbee18ec5c96dfbe699"
+          ],
+          "src-tauri/icons/128x128@2x.png": [
+            "0a85e62333b0a41383e0815d2ea24ce8f4ca48f9bab0d2cf86a901f993593e66",
+            "0a85e62333b0a41383e0815d2ea24ce8f4ca48f9bab0d2cf86a901f993593e66"
+          ],
+          "src-tauri/icons/32x32.png": [
+            "2b7844d1008416e959c6255ff7fa0d90b3ed90420bcdf3ccf5a5d2e0ef4a9210",
+            "2b7844d1008416e959c6255ff7fa0d90b3ed90420bcdf3ccf5a5d2e0ef4a9210"
+          ],
+          "src-tauri/icons/64x64.png": [
+            "9390cdd89cedfac98c8766bf75ac45cd0edc2a79c595588b652fdc944c86e459",
+            "9390cdd89cedfac98c8766bf75ac45cd0edc2a79c595588b652fdc944c86e459"
+          ],
+          "src-tauri/icons/Square107x107Logo.png": [
+            "3fffbd01b74c7ce2d665af1159603b095cd58f0aa8b42b7a29506dde3acf3f32",
+            "3fffbd01b74c7ce2d665af1159603b095cd58f0aa8b42b7a29506dde3acf3f32"
+          ],
+          "src-tauri/icons/Square142x142Logo.png": [
+            "b16f60eb7e556ac233d1e76e01241f11201e2b29a1ef466ea3a0c97c451fc74d",
+            "b16f60eb7e556ac233d1e76e01241f11201e2b29a1ef466ea3a0c97c451fc74d"
+          ],
+          "src-tauri/icons/Square150x150Logo.png": [
+            "7a04b6be94d07c436fbbfccfda895c2dbdf279c5300de7b6b6bb57677118e0ca",
+            "7a04b6be94d07c436fbbfccfda895c2dbdf279c5300de7b6b6bb57677118e0ca"
+          ],
+          "src-tauri/icons/Square284x284Logo.png": [
+            "f8b33cf16ca97ad88ef3e147d806cdb02e39ac2501e9d13a300d46883b3ab751",
+            "f8b33cf16ca97ad88ef3e147d806cdb02e39ac2501e9d13a300d46883b3ab751"
+          ],
+          "src-tauri/icons/Square30x30Logo.png": [
+            "fec37f744ed498c90e939a95063e8e6d3003c1c8b72fe77266facc0e4aafea21",
+            "fec37f744ed498c90e939a95063e8e6d3003c1c8b72fe77266facc0e4aafea21"
+          ],
+          "src-tauri/icons/Square310x310Logo.png": [
+            "839e69667e3ff0e04f757f519739395289a79fd788703605a68452299c6962a9",
+            "839e69667e3ff0e04f757f519739395289a79fd788703605a68452299c6962a9"
+          ],
+          "src-tauri/icons/Square44x44Logo.png": [
+            "c63a9b1f1fae96f57e952fb6061c115ea667445b654509f8a6f0a3bc9e33fa8f",
+            "c63a9b1f1fae96f57e952fb6061c115ea667445b654509f8a6f0a3bc9e33fa8f"
+          ],
+          "src-tauri/icons/Square71x71Logo.png": [
+            "7e0e4f8cf2636545e4737a8ff9b33422c8fdb94b2717e8711dcf34d17e77f2a9",
+            "7e0e4f8cf2636545e4737a8ff9b33422c8fdb94b2717e8711dcf34d17e77f2a9"
+          ],
+          "src-tauri/icons/Square89x89Logo.png": [
+            "0cb120b833f007a8443f569ea420982c0dbfd28e77b399257050ac35efb3c1df",
+            "0cb120b833f007a8443f569ea420982c0dbfd28e77b399257050ac35efb3c1df"
+          ],
+          "src-tauri/icons/StoreLogo.png": [
+            "74b490e8b94fad8d9eaff76a5db2f54d9a229f64b2540bcac285c7d07c17de00",
+            "74b490e8b94fad8d9eaff76a5db2f54d9a229f64b2540bcac285c7d07c17de00"
+          ],
+          "src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml": [
+            "760d4b8a06bf7163dd010c33ad2cac9e4a75fa0177afaba042f83e311eef0c3e",
+            "760d4b8a06bf7163dd010c33ad2cac9e4a75fa0177afaba042f83e311eef0c3e"
+          ],
+          "src-tauri/icons/android/mipmap-hdpi/ic_launcher.png": [
+            "2daac4491228ea9e6dea024c3d2508db36e6c62dfd5a640336bf3055644c32d2",
+            "2daac4491228ea9e6dea024c3d2508db36e6c62dfd5a640336bf3055644c32d2"
+          ],
+          "src-tauri/icons/android/mipmap-hdpi/ic_launcher_foreground.png": [
+            "ffabb378217187ef0b606d8aaf5b35010540eb9599d28c7b7b3e2aed52032d54",
+            "ffabb378217187ef0b606d8aaf5b35010540eb9599d28c7b7b3e2aed52032d54"
+          ],
+          "src-tauri/icons/android/mipmap-hdpi/ic_launcher_round.png": [
+            "8bc7ab32fa8b8e779b17bbe15d12d8b129676c98ffbc66ec1aa22f05d8993287",
+            "8bc7ab32fa8b8e779b17bbe15d12d8b129676c98ffbc66ec1aa22f05d8993287"
+          ],
+          "src-tauri/icons/android/mipmap-mdpi/ic_launcher.png": [
+            "b9deeea34d64acfb2353627cefdface697a710435d3d916785340c138e41c73a",
+            "b9deeea34d64acfb2353627cefdface697a710435d3d916785340c138e41c73a"
+          ],
+          "src-tauri/icons/android/mipmap-mdpi/ic_launcher_foreground.png": [
+            "73cba2af3ab32dd38b54c5639fb78d869369c662009cdc98c593a43890a9addb",
+            "73cba2af3ab32dd38b54c5639fb78d869369c662009cdc98c593a43890a9addb"
+          ],
+          "src-tauri/icons/android/mipmap-mdpi/ic_launcher_round.png": [
+            "0073b9a9f7f313b16f82e92688c6f1b6acf736070cca1fd14cc931db34223ca7",
+            "0073b9a9f7f313b16f82e92688c6f1b6acf736070cca1fd14cc931db34223ca7"
+          ],
+          "src-tauri/icons/android/mipmap-xhdpi/ic_launcher.png": [
+            "ea2e55be6946518487a4c0eb8ab097a41ce46b0fe2f7d3ebaf8eaff47b7b2a0a",
+            "ea2e55be6946518487a4c0eb8ab097a41ce46b0fe2f7d3ebaf8eaff47b7b2a0a"
+          ],
+          "src-tauri/icons/android/mipmap-xhdpi/ic_launcher_foreground.png": [
+            "221c9769ce6893b5c8606e6ceb0f9d9a790381b70b59d0ee6003fedf80f6c063",
+            "221c9769ce6893b5c8606e6ceb0f9d9a790381b70b59d0ee6003fedf80f6c063"
+          ],
+          "src-tauri/icons/android/mipmap-xhdpi/ic_launcher_round.png": [
+            "b7b917ce2af20a121f1b82c099d0d4b0b390357564b5c5d3899f5ec6e632d7de",
+            "b7b917ce2af20a121f1b82c099d0d4b0b390357564b5c5d3899f5ec6e632d7de"
+          ],
+          "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher.png": [
+            "7116c9d316b5e0389d492504b473d47a614a13cbe977d898d9aa71a690261bfa",
+            "7116c9d316b5e0389d492504b473d47a614a13cbe977d898d9aa71a690261bfa"
+          ],
+          "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_foreground.png": [
+            "c273a32b017ffaf2d0eb81d8134177e337946b9cf5697aa11dd2c4625bf308b4",
+            "c273a32b017ffaf2d0eb81d8134177e337946b9cf5697aa11dd2c4625bf308b4"
+          ],
+          "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_round.png": [
+            "77b4124248f4fe6f1043b912b53a02331b10343f14410f93a24ae47cd4651b18",
+            "77b4124248f4fe6f1043b912b53a02331b10343f14410f93a24ae47cd4651b18"
+          ],
+          "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher.png": [
+            "5004e7f50327372066cc5d2b765892a263ca1ae1dd0421b48c8ed4bb3ab0cffa",
+            "5004e7f50327372066cc5d2b765892a263ca1ae1dd0421b48c8ed4bb3ab0cffa"
+          ],
+          "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_foreground.png": [
+            "1cc0ac6bca2c226245c569ad68f51986dacc2fb8d48e162654267ba46a1af7be",
+            "1cc0ac6bca2c226245c569ad68f51986dacc2fb8d48e162654267ba46a1af7be"
+          ],
+          "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_round.png": [
+            "8d0074f2bce903b4c8731642577f491c180b45a33f1282a59161e49e5c20ba86",
+            "8d0074f2bce903b4c8731642577f491c180b45a33f1282a59161e49e5c20ba86"
+          ],
+          "src-tauri/icons/android/values/ic_launcher_background.xml": [
+            "0687336f0ccc6f7ee09c7c95110667c63b75931238df779a21af401fb864cd34",
+            "0687336f0ccc6f7ee09c7c95110667c63b75931238df779a21af401fb864cd34"
+          ],
+          "src-tauri/icons/icon.icns": [
+            "aeb5b71cbc4ba98741a1f02ff629b44946dfa6cbaa4786e36e70f439a76390a8",
+            "aeb5b71cbc4ba98741a1f02ff629b44946dfa6cbaa4786e36e70f439a76390a8"
+          ],
+          "src-tauri/icons/icon.ico": [
+            "3bd337084ac56c69df843218e1bb77dc3cbd9564cb5eed5ae699ed9177aa0c60",
+            "3bd337084ac56c69df843218e1bb77dc3cbd9564cb5eed5ae699ed9177aa0c60"
+          ],
+          "src-tauri/icons/icon.png": [
+            "30b087242395faaee48739c8d6f8c19bef339006fbfd6b47048645f67eb5ccd4",
+            "30b087242395faaee48739c8d6f8c19bef339006fbfd6b47048645f67eb5ccd4"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@1x.png": [
+            "b42652a452466d140673dbaa5cd7fe09a19de02126c62f0ff40abcfbb5b9a370",
+            "b42652a452466d140673dbaa5cd7fe09a19de02126c62f0ff40abcfbb5b9a370"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@2x-1.png": [
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f",
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@2x.png": [
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f",
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@3x.png": [
+            "075892b2f9ea854d101d7c220482695ba3e2a013dfd90276209a754bbf8476b6",
+            "075892b2f9ea854d101d7c220482695ba3e2a013dfd90276209a754bbf8476b6"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@1x.png": [
+            "504711a7ba3c27a16ad1a0b5c4bbe0b093e357a3512401718435cd3983a334fd",
+            "504711a7ba3c27a16ad1a0b5c4bbe0b093e357a3512401718435cd3983a334fd"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@2x-1.png": [
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331",
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@2x.png": [
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331",
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@3x.png": [
+            "d501235f445d394e669f67651a222dfcbc53f6b1099962e35afdab3f4d9d6703",
+            "d501235f445d394e669f67651a222dfcbc53f6b1099962e35afdab3f4d9d6703"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@1x.png": [
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f",
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@2x-1.png": [
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46",
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@2x.png": [
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46",
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@3x.png": [
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1",
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1"
+          ],
+          "src-tauri/icons/ios/AppIcon-512@2x.png": [
+            "d2363613d3e6b37acaddf2b08531a8c67a20999644226818e6fb914d11570ebb",
+            "d2363613d3e6b37acaddf2b08531a8c67a20999644226818e6fb914d11570ebb"
+          ],
+          "src-tauri/icons/ios/AppIcon-60x60@2x.png": [
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1",
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1"
+          ],
+          "src-tauri/icons/ios/AppIcon-60x60@3x.png": [
+            "e3fa75caec835fb712ee1fe508abbe6ee8953d0ceb3cc3c23f33dd3a52852396",
+            "e3fa75caec835fb712ee1fe508abbe6ee8953d0ceb3cc3c23f33dd3a52852396"
+          ],
+          "src-tauri/icons/ios/AppIcon-76x76@1x.png": [
+            "ea6c1635a3890c920b75b3cfa726113c37c36120168cf4be357fc609fad977bf",
+            "ea6c1635a3890c920b75b3cfa726113c37c36120168cf4be357fc609fad977bf"
+          ],
+          "src-tauri/icons/ios/AppIcon-76x76@2x.png": [
+            "439725967b2438e1b53f0940796dea0b5c0190f877c83e32e2087254075dabfc",
+            "439725967b2438e1b53f0940796dea0b5c0190f877c83e32e2087254075dabfc"
+          ],
+          "src-tauri/icons/ios/AppIcon-83.5x83.5@2x.png": [
+            "1e177ec30e8f84e7ebcc0c565e5472e5a0466bb2f2da6f27067780eea47f52ff",
+            "1e177ec30e8f84e7ebcc0c565e5472e5a0466bb2f2da6f27067780eea47f52ff"
+          ],
+          "src-tauri/src/lib.rs": [
+            "5c37107bef1be70aecd842cc07733738fca52fa9a00206c278c538bf0ac1529c",
+            "5c37107bef1be70aecd842cc07733738fca52fa9a00206c278c538bf0ac1529c"
+          ],
+          "src-tauri/src/main.rs": [
+            "0a49dbe44ba984f21a1698e66c9bc1de3b979f033ad7645633ff5f239928b959",
+            "0a49dbe44ba984f21a1698e66c9bc1de3b979f033ad7645633ff5f239928b959"
+          ],
+          "src-tauri/tauri.conf.json": [
+            "0fb24309c29b708d51d4fbfee4f4c3310178ee46ab5ef722ea5ffb19ca5ae28d",
+            "a0e204633f257e3e069a098862ef69acc041b43a26c69dcd0b8e5b5405e7de45"
+          ]
+        },
+        "permissions": [
+          "core:default",
+          "updater:default"
+        ]
+      },
+      "b": {
+        "files": {
+          "dist/assets/cards/carta-azul.png": [
+            "dde352a070b20247bc629c39942d110dbee6cc185070a52cd4474d83589b9516",
+            "dde352a070b20247bc629c39942d110dbee6cc185070a52cd4474d83589b9516"
+          ],
+          "dist/assets/cards/carta-preta.png": [
+            "59aaa3c39574d088952138b556b1451be04595fd036182dbb1d7fac0f16ff28f",
+            "59aaa3c39574d088952138b556b1451be04595fd036182dbb1d7fac0f16ff28f"
+          ],
+          "dist/assets/cards/carta-verde.png": [
+            "1a1e7797d61776f45a4fefb6dfe5e65aca448bb974e35fa6fe8f5fccba5130b2",
+            "1a1e7797d61776f45a4fefb6dfe5e65aca448bb974e35fa6fe8f5fccba5130b2"
+          ],
+          "dist/assets/cards/carta-vermelha.png": [
+            "13b49d0336507c245720810c362acb75a14a8f6803734bac6c70e67aad0c5d42",
+            "13b49d0336507c245720810c362acb75a14a8f6803734bac6c70e67aad0c5d42"
+          ],
+          "dist/assets/img/oeste-sombrio-icon.png": [
+            "681cd910369f800f969b43ec87e92ef47276f89f1cbf4e8832fa44970ce05d27",
+            "681cd910369f800f969b43ec87e92ef47276f89f1cbf4e8832fa44970ce05d27"
+          ],
+          "dist/assets/img/source/oeste-sombrio-icon-original.jfif": [
+            "800005796ab91a64b3f19e7e8359cff8692be73c6890a34964a0f5a152ae0a6f",
+            "800005796ab91a64b3f19e7e8359cff8692be73c6890a34964a0f5a152ae0a6f"
+          ],
+          "dist/data/bestiario/bestiario-index.json": [
+            "32928e0686126175e69955f6cf16dc90b1c1bd412c4ad1ac0e93aa6bec7bc8aa",
+            "32928e0686126175e69955f6cf16dc90b1c1bd412c4ad1ac0e93aa6bec7bc8aa"
+          ],
+          "dist/data/bestiario/cao_das_sombras.json": [
+            "afd3015a10c3ce6a3b5e00ab6ae93fdcfb02a233d8095674c35bb223305d654e",
+            "afd3015a10c3ce6a3b5e00ab6ae93fdcfb02a233d8095674c35bb223305d654e"
+          ],
+          "dist/data/bestiario/gosma_eterna.json": [
+            "85968007e35a6027598ae8e1ed278176cfbf2bab1a06bb7aa02be8685de526b8",
+            "85968007e35a6027598ae8e1ed278176cfbf2bab1a06bb7aa02be8685de526b8"
+          ],
+          "dist/data/bestiario/inebriados.json": [
+            "90b480d2c1c9c8b1edd7d5cab5104821c01798cf7715720b4c3af4a010d9dce8",
+            "90b480d2c1c9c8b1edd7d5cab5104821c01798cf7715720b4c3af4a010d9dce8"
+          ],
+          "dist/data/bestiario/jebediah_jeb_cale.json": [
+            "1da1f5fb56dbdde0fe360527463ac74f4c2fd6dec4b6575ae3531107542bc2f0",
+            "1da1f5fb56dbdde0fe360527463ac74f4c2fd6dec4b6575ae3531107542bc2f0"
+          ],
+          "dist/data/bestiario/verme_do_carvao.json": [
+            "fa39d0cf5f5260e2a49375bc8636f2535c7994f30a668d9fe1e1865b09cf67af",
+            "fa39d0cf5f5260e2a49375bc8636f2535c7994f30a668d9fe1e1865b09cf67af"
+          ],
+          "dist/data/equip/animais e equipamentos/animais.json": [
+            "02af80f82a7e4855fc729068b8ae7532557790fef798092ac33e15848365bc33",
+            "02af80f82a7e4855fc729068b8ae7532557790fef798092ac33e15848365bc33"
+          ],
+          "dist/data/equip/animais e equipamentos/equipamentos_de_montaria.json": [
+            "d73dfecf365af2879e908c97651433b970077c0698ae31d764d25f4d8025a958",
+            "d73dfecf365af2879e908c97651433b970077c0698ae31d764d25f4d8025a958"
+          ],
+          "dist/data/equip/armas/arcos_e_bestas.json": [
+            "fe621da8b5207f7042d36d0669523dc0d7c0e53874f5c6221f98cf2ec3c1e47e",
+            "fe621da8b5207f7042d36d0669523dc0d7c0e53874f5c6221f98cf2ec3c1e47e"
+          ],
+          "dist/data/equip/armas/armas_corpo_a_corpo.json": [
+            "eaf0009006298c001b59a20c82b4d61a379a1be4859bbaaeb854044953b5af07",
+            "eaf0009006298c001b59a20c82b4d61a379a1be4859bbaaeb854044953b5af07"
+          ],
+          "dist/data/equip/armas/armas_estranhas.json": [
+            "c65d8d3cd16b758c65fab2b399967d9afeaa017931eba77546cc786aa87728af",
+            "c65d8d3cd16b758c65fab2b399967d9afeaa017931eba77546cc786aa87728af"
+          ],
+          "dist/data/equip/armas/escopetas.json": [
+            "02b4438c965cea6e314a9a6a1b3a6af26c17a847ac812faae6f3bc9605bba8d0",
+            "02b4438c965cea6e314a9a6a1b3a6af26c17a847ac812faae6f3bc9605bba8d0"
+          ],
+          "dist/data/equip/armas/espingardas_de_repeticao.json": [
+            "5911648e092621d450e1d2fa1ccc5d85cbca47cb7df242b6f612c60bb6beb37a",
+            "5911648e092621d450e1d2fa1ccc5d85cbca47cb7df242b6f612c60bb6beb37a"
+          ],
+          "dist/data/equip/armas/explosivos_e_armas_de_arremesso.json": [
+            "8429ea40af8c21bd11881d4677927d88b3f01edbdee8cdd00348fdd401ccbf16",
+            "8429ea40af8c21bd11881d4677927d88b3f01edbdee8cdd00348fdd401ccbf16"
+          ],
+          "dist/data/equip/armas/modificacoes.json": [
+            "2ff296bc859f74726e9cf14ed22d066608e87d4495c0cb44e8df52e219674871",
+            "2ff296bc859f74726e9cf14ed22d066608e87d4495c0cb44e8df52e219674871"
+          ],
+          "dist/data/equip/armas/municoes.json": [
+            "338400c6286882476cbfebcd12dd16dc2e635572183e58174dd36b9d6840403c",
+            "338400c6286882476cbfebcd12dd16dc2e635572183e58174dd36b9d6840403c"
+          ],
+          "dist/data/equip/armas/municoes_alquimicas.json": [
+            "3089cbed7282b085fcf80c3453f9cc7a5d953d0a0964cf35301a4550526f2bd3",
+            "3089cbed7282b085fcf80c3453f9cc7a5d953d0a0964cf35301a4550526f2bd3"
+          ],
+          "dist/data/equip/armas/pistolas.json": [
+            "71e0c7f8717c21514aba1a4eab9247d0f7ae2224f528e0f52d880a332fc181bc",
+            "71e0c7f8717c21514aba1a4eab9247d0f7ae2224f528e0f52d880a332fc181bc"
+          ],
+          "dist/data/equip/armas/revolveres.json": [
+            "0e3eb107b42ab3c8a2549ad1aaccf1155a1664a8d1b31a84e4f147db116cfba5",
+            "0e3eb107b42ab3c8a2549ad1aaccf1155a1664a8d1b31a84e4f147db116cfba5"
+          ],
+          "dist/data/equip/armas/rifles.json": [
+            "45173bd911c7e2965ed9c4746fafc015cbfee79a8f69b8ffad49f821c283ebd9",
+            "45173bd911c7e2965ed9c4746fafc015cbfee79a8f69b8ffad49f821c283ebd9"
+          ],
+          "dist/data/equip/catalog-index.json": [
+            "e555c84e45df38a7aa60fa69a0de95f9e728b4615fa13adb98aa13694150af8b",
+            "e555c84e45df38a7aa60fa69a0de95f9e728b4615fa13adb98aa13694150af8b"
+          ],
+          "dist/data/equip/equipamentos/equipamentos_avancados.json": [
+            "54a4a34d52c02eb24ea315ccb43c5ed105dc461b1de15f4c5536b90c254cc85e",
+            "54a4a34d52c02eb24ea315ccb43c5ed105dc461b1de15f4c5536b90c254cc85e"
+          ],
+          "dist/data/equip/equipamentos/equipamentos_comuns.json": [
+            "5320b911f6213d80c544d1e2ed1ac2883b9eb4813907c30c49067d53057ce7d8",
+            "5320b911f6213d80c544d1e2ed1ac2883b9eb4813907c30c49067d53057ce7d8"
+          ],
+          "dist/data/equip/equipamentos/kits.json": [
+            "1f21d828568334865331be7fb61e1f24c9d66562e5f56f254aa58a11ee946b2d",
+            "1f21d828568334865331be7fb61e1f24c9d66562e5f56f254aa58a11ee946b2d"
+          ],
+          "dist/data/equip/itens/componentes_quimicos.json": [
+            "4c8f3f52f73ee1dd1cf8c2cef8b1de2140f6821759c567abd32125d3fcc20458",
+            "4c8f3f52f73ee1dd1cf8c2cef8b1de2140f6821759c567abd32125d3fcc20458"
+          ],
+          "dist/data/equip/itens/drogas_e_venenos.json": [
+            "809b9bf416a9023d46b5fd770f02a22626bdbc546b15744ac564f108ad145633",
+            "809b9bf416a9023d46b5fd770f02a22626bdbc546b15744ac564f108ad145633"
+          ],
+          "dist/data/equip/itens/itens_alquimicos_basicos.json": [
+            "dd1d44099a6ca7f0f8162eb7f70afd25e6a94dbacbc923af273462cdda7c5fb5",
+            "dd1d44099a6ca7f0f8162eb7f70afd25e6a94dbacbc923af273462cdda7c5fb5"
+          ],
+          "dist/data/equip/itens/itens_alquimicos_raros.json": [
+            "4dc96e2c0a3be166fb146c5c53680d9e4a6ebeaf4afe7400537504ffe4e870a3",
+            "4dc96e2c0a3be166fb146c5c53680d9e4a6ebeaf4afe7400537504ffe4e870a3"
+          ],
+          "dist/data/equip/itens/tonicos.json": [
+            "ad769cd08275896b42cb40bb3ed471833f2dfe6f25218226b42ced3c18749dcf",
+            "ad769cd08275896b42cb40bb3ed471833f2dfe6f25218226b42ced3c18749dcf"
+          ],
+          "dist/data/equip/itens/tonicos_mutagenicos.json": [
+            "1c6a5c26d8203ccab2101e107c6631d75c5b11f45029d9beab45fa4fe8e2cdb2",
+            "1c6a5c26d8203ccab2101e107c6631d75c5b11f45029d9beab45fa4fe8e2cdb2"
+          ],
+          "dist/data/equip/itens_criados.json": [
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde",
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde"
+          ],
+          "dist/data/equip/serviços/pratos_bebidas_especiais.json": [
+            "2acbe4f2fe1f0061d37728b225e6c768a484b2af2f53deb5afc966b8c2b3dada",
+            "2acbe4f2fe1f0061d37728b225e6c768a484b2af2f53deb5afc966b8c2b3dada"
+          ],
+          "dist/data/equip/serviços/servico_aluguel.json": [
+            "1d79839097376365830740399df186012bdd0c4c00a5a66fce3999bfa8edcdb6",
+            "1d79839097376365830740399df186012bdd0c4c00a5a66fce3999bfa8edcdb6"
+          ],
+          "dist/data/equip/serviços/servicos_bar_taverna.json": [
+            "92fa4b2ef8a8d776d307a6f1553c157b1023eeaa036a644efa324e01e7742a38",
+            "92fa4b2ef8a8d776d307a6f1553c157b1023eeaa036a644efa324e01e7742a38"
+          ],
+          "dist/data/equip/serviços/servicos_gerais.json": [
+            "6926859f057b3bd953b186718e47082367790f841f764deac7cde83771c10b70",
+            "6926859f057b3bd953b186718e47082367790f841f764deac7cde83771c10b70"
+          ],
+          "dist/data/equip/vestuario/itens_de_protecao.json": [
+            "f7324d1ce111829068d8fb9e7b4337e8f950c8213b0bf110ad99649c55a837a9",
+            "f7324d1ce111829068d8fb9e7b4337e8f950c8213b0bf110ad99649c55a837a9"
+          ],
+          "dist/data/equip/vestuario/modificacoes.json": [
+            "527417c571b585d42b38f611bab2fca1319a73922c27bae166bcbdc5ceb0404c",
+            "527417c571b585d42b38f611bab2fca1319a73922c27bae166bcbdc5ceb0404c"
+          ],
+          "dist/data/equip/vestuario/vestuario.json": [
+            "eda3519e583d96a745733c101be00e7aeb7cfac37f5c0dab4ca3d636163d2101",
+            "eda3519e583d96a745733c101be00e7aeb7cfac37f5c0dab4ca3d636163d2101"
+          ],
+          "dist/data/game-data-index.json": [
+            "84555e9f12074f8c6b025f0cae78983338082635b579519183b6409c86f4c11d",
+            "84555e9f12074f8c6b025f0cae78983338082635b579519183b6409c86f4c11d"
+          ],
+          "dist/data/itens_criados.json": [
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde",
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde"
+          ],
+          "dist/data/magias/caminhos_magia.json": [
+            "653ecc289b0020fbe83c2a807b6570de5e6b33a4fbd69f67e75df7fc27354911",
+            "653ecc289b0020fbe83c2a807b6570de5e6b33a4fbd69f67e75df7fc27354911"
+          ],
+          "dist/data/magias/lista_magias.json": [
+            "127ab818944f90f28882e343ee1803478057d37a3270041b968c24aade8ecd1a",
+            "127ab818944f90f28882e343ee1803478057d37a3270041b968c24aade8ecd1a"
+          ],
+          "dist/data/magias/magias_buffs.json": [
+            "ff1b8a3369bc1eec87f0ba937e9fd4b73556bc19a9a93034e3dbce3c98840fab",
+            "ff1b8a3369bc1eec87f0ba937e9fd4b73556bc19a9a93034e3dbce3c98840fab"
+          ],
+          "dist/data/magias/magias_criadas.json": [
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d",
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d"
+          ],
+          "dist/data/magias/reservatorio_energia_mistica.json": [
+            "65f3a0efb515664ca67223a0890dd1b320fa6245528e6911e2bd574ff5f879ab",
+            "65f3a0efb515664ca67223a0890dd1b320fa6245528e6911e2bd574ff5f879ab"
+          ],
+          "dist/data/magias_criadas.json": [
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d",
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d"
+          ],
+          "dist/data/progressao/pontos_pericia.json": [
+            "7d563a8e3606e712c2dcd191827cdd2c730668406ee6a18f052c85d9abfb39a5",
+            "7d563a8e3606e712c2dcd191827cdd2c730668406ee6a18f052c85d9abfb39a5"
+          ],
+          "dist/data/progressao/progressao_6b.json": [
+            "67d8b07b486322e9aca5939cd411b74c2a841897a33b71430fe8e9a241018ce4",
+            "67d8b07b486322e9aca5939cd411b74c2a841897a33b71430fe8e9a241018ce4"
+          ],
+          "dist/data/regras/fichas_do_destino.json": [
+            "edf2f3381e9a1e7914d1bf29fcdc4dd02ddd328daa2089c3a4537fc14ce6d338",
+            "edf2f3381e9a1e7914d1bf29fcdc4dd02ddd328daa2089c3a4537fc14ce6d338"
+          ],
+          "dist/data/regras/itens_e_equipamentos.json": [
+            "5f55cc5f5267c202fe19169e9afd43f5c63c92c40689999c538aa100c91f8f8c",
+            "5f55cc5f5267c202fe19169e9afd43f5c63c92c40689999c538aa100c91f8f8c"
+          ],
+          "dist/data/regras/regras_combate.json": [
+            "30c573dd11ba538b6a7956a837dbde3a1ed4e8d5a0ab4dae709b16c6da7e2a49",
+            "30c573dd11ba538b6a7956a837dbde3a1ed4e8d5a0ab4dae709b16c6da7e2a49"
+          ],
+          "dist/data/regras/sistema_de_testes.json": [
+            "070d534ecb13f1fceda8cd33d06e45e45c0e6a1ca3bbfd7f88f277cf43b4c91e",
+            "070d534ecb13f1fceda8cd33d06e45e45c0e6a1ca3bbfd7f88f277cf43b4c91e"
+          ],
+          "dist/data/regras/tempo_livre.json": [
+            "f3b07ca20f3e9e36b0c95a5e127d45d93029b35a6538a329fa1621e4118f4598",
+            "f3b07ca20f3e9e36b0c95a5e127d45d93029b35a6538a329fa1621e4118f4598"
+          ],
+          "dist/data/regras/veteranos.json": [
+            "5190fa79b1b145265bde23a9136e7bdd35ce5bee4d44d889b6f3387d45727c08",
+            "5190fa79b1b145265bde23a9136e7bdd35ce5bee4d44d889b6f3387d45727c08"
+          ],
+          "dist/index.html": [
+            "3dfe607d468e336cb582daf5eef230fd9d7414a23555d0988401cbe52f333c42",
+            "3dfe607d468e336cb582daf5eef230fd9d7414a23555d0988401cbe52f333c42"
+          ],
+          "dist/js/app.js": [
+            "6f175ca539398493a983a2d74f49e2910b2dda206b4bc4729049739307e37d77",
+            "6f175ca539398493a983a2d74f49e2910b2dda206b4bc4729049739307e37d77"
+          ],
+          "dist/js/attackConsequence.js": [
+            "03fc15f8cf2dd9813f733fa0506e589a90082d70b611f4fd72f385feddf20e3f",
+            "03fc15f8cf2dd9813f733fa0506e589a90082d70b611f4fd72f385feddf20e3f"
+          ],
+          "dist/js/attackPreparation.js": [
+            "f2f624c52c306121205aad14189264e9983bf0a2ddecd9343ef40411398c699c",
+            "f2f624c52c306121205aad14189264e9983bf0a2ddecd9343ef40411398c699c"
+          ],
+          "dist/js/attackPreparationUI.js": [
+            "19da461dc9029f884c788212978e9e4ad518127807ce98ca7db6c5b01fca628e",
+            "19da461dc9029f884c788212978e9e4ad518127807ce98ca7db6c5b01fca628e"
+          ],
+          "dist/js/attackResolution.js": [
+            "bfbd2312e6dcda8a515b839267b2de64ea8100653a215cbada12f2eb561b18a7",
+            "bfbd2312e6dcda8a515b839267b2de64ea8100653a215cbada12f2eb561b18a7"
+          ],
+          "dist/js/attackReview.js": [
+            "8a09e98fc1a2f63c069a3e3d0188714b3f34c5d2e758b8877d5e79d985bf989b",
+            "8a09e98fc1a2f63c069a3e3d0188714b3f34c5d2e758b8877d5e79d985bf989b"
+          ],
+          "dist/js/authSession.js": [
+            "c4444f82ab7e6b1304f492c5a879728cc23c1a1a6f2b4df0578ba085d185bc9d",
+            "c4444f82ab7e6b1304f492c5a879728cc23c1a1a6f2b4df0578ba085d185bc9d"
+          ],
+          "dist/js/authUI.js": [
+            "b5bf1c62cb18c0c934bde5de38fbdcf4f29a7685163cda193a9cd68376e54497",
+            "b5bf1c62cb18c0c934bde5de38fbdcf4f29a7685163cda193a9cd68376e54497"
+          ],
+          "dist/js/catalogModal.js": [
+            "802a5739c869f8059077b13cf9a980c5a1297c6849e1dbaeaf521739b024890f",
+            "802a5739c869f8059077b13cf9a980c5a1297c6849e1dbaeaf521739b024890f"
+          ],
+          "dist/js/characterManager.js": [
+            "6e2351dfcdb8b5ec212c0e6a27c89cca722e8f1d27041875e9dd23519a26f655",
+            "6e2351dfcdb8b5ec212c0e6a27c89cca722e8f1d27041875e9dd23519a26f655"
+          ],
+          "dist/js/combat.js": [
+            "493ed6f7d5eee179cf61a1ea51c34cce9244c091cbd1d30a4eab0e8673d94683",
+            "493ed6f7d5eee179cf61a1ea51c34cce9244c091cbd1d30a4eab0e8673d94683"
+          ],
+          "dist/js/config.js": [
+            "38a6c4c0f57cd3065d64f174ba8dc14e899ba13005aef4e7f991cfa3acc5827e",
+            "38a6c4c0f57cd3065d64f174ba8dc14e899ba13005aef4e7f991cfa3acc5827e"
+          ],
+          "dist/js/cylinder.js": [
+            "e420986a03fa17abe42d7b48a6f03c07a5ba42db926e807fc640837b4f0d3e83",
+            "e420986a03fa17abe42d7b48a6f03c07a5ba42db926e807fc640837b4f0d3e83"
+          ],
+          "dist/js/dice.js": [
+            "4254692f2b0d1156a2703efc669f112fe396bccedaaa6e683222b905f763e277",
+            "4254692f2b0d1156a2703efc669f112fe396bccedaaa6e683222b905f763e277"
+          ],
+          "dist/js/equipCatalog.js": [
+            "15de74d4f323251010ea94fa47ea559a60be70d2eb18bba4c55127334d5605b5",
+            "15de74d4f323251010ea94fa47ea559a60be70d2eb18bba4c55127334d5605b5"
+          ],
+          "dist/js/equipment.js": [
+            "dee41f63161f5480db41413c020762cfd9913349a31428c643400efa8d3c63be",
+            "dee41f63161f5480db41413c020762cfd9913349a31428c643400efa8d3c63be"
+          ],
+          "dist/js/gameData.js": [
+            "00086e70836d1ae6d8ccd8e0fa7541cea4af59eec5d35377c7e91bddf697a012",
+            "00086e70836d1ae6d8ccd8e0fa7541cea4af59eec5d35377c7e91bddf697a012"
+          ],
+          "dist/js/homeScreen.js": [
+            "d1e481244e5264277bfed8f668201ca517725b4be8be7301d9a12e822f846aca",
+            "d1e481244e5264277bfed8f668201ca517725b4be8be7301d9a12e822f846aca"
+          ],
+          "dist/js/individual6B.js": [
+            "15c378d9ba54fa54610d801f76eed31eea4dcb802e99fdbc3912c27d3372e121",
+            "15c378d9ba54fa54610d801f76eed31eea4dcb802e99fdbc3912c27d3372e121"
+          ],
+          "dist/js/inventoryUI.js": [
+            "c8652bd9eeb5bd90414adad589561e767cfb40484e667a76130cd515c148ea0f",
+            "c8652bd9eeb5bd90414adad589561e767cfb40484e667a76130cd515c148ea0f"
+          ],
+          "dist/js/magiasUI.js": [
+            "803ce28de6e706c42e0e1fe42fe41dba0be34a1cd3157053a7d70e755c919216",
+            "803ce28de6e706c42e0e1fe42fe41dba0be34a1cd3157053a7d70e755c919216"
+          ],
+          "dist/js/main.js": [
+            "63916180f1268970a3bff3433ee6e6a827fc796a5921cd3a2e6ba67703692e4e",
+            "63916180f1268970a3bff3433ee6e6a827fc796a5921cd3a2e6ba67703692e4e"
+          ],
+          "dist/js/meleeEffort.js": [
+            "90dac0a4d227d0592764bd39f63c1351c30a2484a62dbfd9635a5738d888656d",
+            "90dac0a4d227d0592764bd39f63c1351c30a2484a62dbfd9635a5738d888656d"
+          ],
+          "dist/js/mesaDeliveries.js": [
+            "c093a8d83f328fd9019b81a46ded2cde07952ec934d7cff85a15e15b7cf32235",
+            "c093a8d83f328fd9019b81a46ded2cde07952ec934d7cff85a15e15b7cf32235"
+          ],
+          "dist/js/mesaMaps.js": [
+            "d05c49cdb068ccc762c7da0bc8841ad94caf6627099891bbeccd9c2f78c56bd8",
+            "d05c49cdb068ccc762c7da0bc8841ad94caf6627099891bbeccd9c2f78c56bd8"
+          ],
+          "dist/js/mesaNotes.js": [
+            "50c255f6b1770bf7ea00a34b2d5c59a3ae4e0fbc6abda3c6fdac4ea7212eb75e",
+            "50c255f6b1770bf7ea00a34b2d5c59a3ae4e0fbc6abda3c6fdac4ea7212eb75e"
+          ],
+          "dist/js/mesaScreen.js": [
+            "cdf3ddfb9343dec7b2ad5b9c40d566349c14893dc8b5ab4284075a25355feec9",
+            "cdf3ddfb9343dec7b2ad5b9c40d566349c14893dc8b5ab4284075a25355feec9"
+          ],
+          "dist/js/mesaTokenStatus.js": [
+            "4d963c130f88b4e445ca14451307b7e1aeceab385165e9a4835cda1a1ac867d5",
+            "4d963c130f88b4e445ca14451307b7e1aeceab385165e9a4835cda1a1ac867d5"
+          ],
+          "dist/js/mesaXerife6B.js": [
+            "8bbbb0e5477b44ceb77025c5fa280975be16eb7f881febedae20df3b9b7bad14",
+            "8bbbb0e5477b44ceb77025c5fa280975be16eb7f881febedae20df3b9b7bad14"
+          ],
+          "dist/js/modal.js": [
+            "a2f3f8c4a4e703b6592262df6d0d31fe283b1e2411006ba51b1168fdcb64c7cd",
+            "a2f3f8c4a4e703b6592262df6d0d31fe283b1e2411006ba51b1168fdcb64c7cd"
+          ],
+          "dist/js/rules/aimRules.js": [
+            "51bed4d6d5a4839cb48eef17420d4b2b9c6f29acf1fe38fd830876eb89862a9c",
+            "51bed4d6d5a4839cb48eef17420d4b2b9c6f29acf1fe38fd830876eb89862a9c"
+          ],
+          "dist/js/rules/combatRules.js": [
+            "30e46684b24343dd09f06bea0b4544f567bddbc6def0fb510cf23f28c9b3c6f1",
+            "30e46684b24343dd09f06bea0b4544f567bddbc6def0fb510cf23f28c9b3c6f1"
+          ],
+          "dist/js/rules/cylinderRules.js": [
+            "501fe4128e3b04da4a74ec6031e3c2006bf44aba7ce5f16dbbdbb1f49bc45f1a",
+            "501fe4128e3b04da4a74ec6031e3c2006bf44aba7ce5f16dbbdbb1f49bc45f1a"
+          ],
+          "dist/js/rules/defenseRules.js": [
+            "7641e51a6aad151260c70905e8b5b4ea911cb8c06da560732eea983754a767cb",
+            "7641e51a6aad151260c70905e8b5b4ea911cb8c06da560732eea983754a767cb"
+          ],
+          "dist/js/rules/diceRules.js": [
+            "b05207d70584a32a067fd82cd655910e070635ca5248e447340b2d1479520670",
+            "b05207d70584a32a067fd82cd655910e070635ca5248e447340b2d1479520670"
+          ],
+          "dist/js/rules/effortRules.js": [
+            "0dc3585706c44aa38342db6ce254e119bbacaabb5e889abf3b90a32d6813a562",
+            "0dc3585706c44aa38342db6ce254e119bbacaabb5e889abf3b90a32d6813a562"
+          ],
+          "dist/js/rules/fatigueRules.js": [
+            "ab68904d76819eeff411368c41a7233a78beba01f4e30a966260a5bd84852a0d",
+            "ab68904d76819eeff411368c41a7233a78beba01f4e30a966260a5bd84852a0d"
+          ],
+          "dist/js/rules/index.js": [
+            "9ad132f6e2f53011af363e813689eab654ce9f379a16e8d4ac8bb94a63802f6e",
+            "9ad132f6e2f53011af363e813689eab654ce9f379a16e8d4ac8bb94a63802f6e"
+          ],
+          "dist/js/rules/initiativeRules.js": [
+            "983a73e89a04bd92e63ec3fa5cf0de8dd761462dd1e9a9e77123f7c5c67c8213",
+            "983a73e89a04bd92e63ec3fa5cf0de8dd761462dd1e9a9e77123f7c5c67c8213"
+          ],
+          "dist/js/rules/own6BRules.js": [
+            "f9dcce33fabb926e941a8faa8ef9473070de9a0045bfe0c891d7ef164434cfa4",
+            "f9dcce33fabb926e941a8faa8ef9473070de9a0045bfe0c891d7ef164434cfa4"
+          ],
+          "dist/js/rules/reactionRules.js": [
+            "eae8873e91af74a5f97451552e76162bc68bc84180893b105a4cece693830fc5",
+            "eae8873e91af74a5f97451552e76162bc68bc84180893b105a4cece693830fc5"
+          ],
+          "dist/js/rules/restRules.js": [
+            "f1be4a11a5de267336dc0383672f07944257a9ac2e1a23c8c4810eb157190ba1",
+            "f1be4a11a5de267336dc0383672f07944257a9ac2e1a23c8c4810eb157190ba1"
+          ],
+          "dist/js/rules/skill-progression.js": [
+            "e388837be51085e0910b7329d325563ce6110fbefe175635a9f63e64d9741ce2",
+            "e388837be51085e0910b7329d325563ce6110fbefe175635a9f63e64d9741ce2"
+          ],
+          "dist/js/rules/vitalityRules.js": [
+            "5bd87a7786e14b0ea3f3c5c59d9dedb43f51582d78db43097a965de323ce0924",
+            "5bd87a7786e14b0ea3f3c5c59d9dedb43f51582d78db43097a965de323ce0924"
+          ],
+          "dist/js/rules/volumeRules.js": [
+            "12d3799648d2ad4b2266c0f0171f717d8a27c0cebe640c83bc58ef1f683ed08d",
+            "12d3799648d2ad4b2266c0f0171f717d8a27c0cebe640c83bc58ef1f683ed08d"
+          ],
+          "dist/js/rules/weaponRules.js": [
+            "c154081d903b457c29888e7f3f2fe1be4214931f435ea36167410938b775153e",
+            "c154081d903b457c29888e7f3f2fe1be4214931f435ea36167410938b775153e"
+          ],
+          "dist/js/skills.js": [
+            "b432fa5f7c0dc000d50175fb43a87007bfe6305c106ca7049d00098be6112851",
+            "b432fa5f7c0dc000d50175fb43a87007bfe6305c106ca7049d00098be6112851"
+          ],
+          "dist/js/state.js": [
+            "d47afb59546da4283a101c75fcd46f7da128139c1a58cbc063a45f040f0dd0b7",
+            "d47afb59546da4283a101c75fcd46f7da128139c1a58cbc063a45f040f0dd0b7"
+          ],
+          "dist/js/storage.js": [
+            "16a60cf09f795b588d5bf9ea59c8f7d542c7db361d3cde6a11c445cbc38c7e21",
+            "16a60cf09f795b588d5bf9ea59c8f7d542c7db361d3cde6a11c445cbc38c7e21"
+          ],
+          "dist/js/supabaseClient.js": [
+            "b9112d348edb62370dc30c5a4e8951f4590f5e9b8fcc84352d120b3eae3c2c72",
+            "b9112d348edb62370dc30c5a4e8951f4590f5e9b8fcc84352d120b3eae3c2c72"
+          ],
+          "dist/js/supabaseConfig.js": [
+            "3785bcb632bcc05a6875038c014677f361a4e9bfbb448170198ebca633dc240d",
+            "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d"
+          ],
+          "dist/js/turnTracker.js": [
+            "52bc32f019856f8dff8790d8cc613c05c27975d0e427b895b03a2f511f1a53ef",
+            "52bc32f019856f8dff8790d8cc613c05c27975d0e427b895b03a2f511f1a53ef"
+          ],
+          "dist/js/ui.js": [
+            "7ae51a792dca5b81dcc7744404a4252114ab8bdffe60d807ff461d92eb34cbe9",
+            "7ae51a792dca5b81dcc7744404a4252114ab8bdffe60d807ff461d92eb34cbe9"
+          ],
+          "dist/js/updater.js": [
+            "d694f04aa6513b0f32fab923c90665eb0e731724839f62a515c9b3d05c48988a",
+            "d694f04aa6513b0f32fab923c90665eb0e731724839f62a515c9b3d05c48988a"
+          ],
+          "dist/js/vendor/supabase.js": [
+            "ee3be8de192b97cb1d73d1e95d6b82bb1f6b658c0f97c4ef757fc331996ed3d3",
+            "ee3be8de192b97cb1d73d1e95d6b82bb1f6b658c0f97c4ef757fc331996ed3d3"
+          ],
+          "dist/script.js": [
+            "68157f436bbee7cc5f3870ad3c48381c163427e1c63ac1acbb5d89bff8584231",
+            "68157f436bbee7cc5f3870ad3c48381c163427e1c63ac1acbb5d89bff8584231"
+          ],
+          "dist/style.css": [
+            "9f1876bf256df14bae6fd507e7f90e5df5d83e0a13e08d2d0a22e2747caeacf1",
+            "9f1876bf256df14bae6fd507e7f90e5df5d83e0a13e08d2d0a22e2747caeacf1"
+          ],
+          "package-lock.json": [
+            "0a12193c60b54d873daf47a69166207d762ec9bd365ceca62556b15eae517a87",
+            "0a12193c60b54d873daf47a69166207d762ec9bd365ceca62556b15eae517a87"
+          ],
+          "package.json": [
+            "7d42bab40af912aea6849d3e30d5e1905134d7eaae0e8d1de268a4f55893e7b0",
+            "7d42bab40af912aea6849d3e30d5e1905134d7eaae0e8d1de268a4f55893e7b0"
+          ],
+          "src-tauri/.gitignore": [
+            "ca5609c40dbae3752f75339d6978ec8824202543c5893954dd14863936830b67",
+            "ca5609c40dbae3752f75339d6978ec8824202543c5893954dd14863936830b67"
+          ],
+          "src-tauri/Cargo.lock": [
+            "1b18e62141b52230eca06157e435b2ce86c6c80817641901d0572545312cc79b",
+            "9bf41f46a4201718ec6a75fb62d6bc6f9ef4b0b2c9f4537356ed796a4ec2ac83"
+          ],
+          "src-tauri/Cargo.toml": [
+            "7229dbcd0ed1ef87ca88a1f05fb2b75f3ea48c32defccf924a39f50e5de4827d",
+            "1724cf49aafad31ee3f1acec12ff507c069dad331923a1b389198085571ca0ec"
+          ],
+          "src-tauri/build.rs": [
+            "b01bb80b64916f502a3033afdb4567227ef2abcc3b938889f02283aefa780fbe",
+            "b01bb80b64916f502a3033afdb4567227ef2abcc3b938889f02283aefa780fbe"
+          ],
+          "src-tauri/capabilities/default.json": [
+            "2e4f0c261838ee8fa120ee92c5f3b68dd8e77a4aa8912d4fa5c1fb5605aee56a",
+            "2e4f0c261838ee8fa120ee92c5f3b68dd8e77a4aa8912d4fa5c1fb5605aee56a"
+          ],
+          "src-tauri/characters/Major.json": [
+            "074dd6d8f29ab3fcaa82ba480b057fa43e3fe96affe4467ed18a121022d1db8d",
+            "074dd6d8f29ab3fcaa82ba480b057fa43e3fe96affe4467ed18a121022d1db8d"
+          ],
+          "src-tauri/icons/128x128.png": [
+            "4e1180e3ee401169c5026b2119b51bf618f6c1cd28d6cdbee18ec5c96dfbe699",
+            "4e1180e3ee401169c5026b2119b51bf618f6c1cd28d6cdbee18ec5c96dfbe699"
+          ],
+          "src-tauri/icons/128x128@2x.png": [
+            "0a85e62333b0a41383e0815d2ea24ce8f4ca48f9bab0d2cf86a901f993593e66",
+            "0a85e62333b0a41383e0815d2ea24ce8f4ca48f9bab0d2cf86a901f993593e66"
+          ],
+          "src-tauri/icons/32x32.png": [
+            "2b7844d1008416e959c6255ff7fa0d90b3ed90420bcdf3ccf5a5d2e0ef4a9210",
+            "2b7844d1008416e959c6255ff7fa0d90b3ed90420bcdf3ccf5a5d2e0ef4a9210"
+          ],
+          "src-tauri/icons/64x64.png": [
+            "9390cdd89cedfac98c8766bf75ac45cd0edc2a79c595588b652fdc944c86e459",
+            "9390cdd89cedfac98c8766bf75ac45cd0edc2a79c595588b652fdc944c86e459"
+          ],
+          "src-tauri/icons/Square107x107Logo.png": [
+            "3fffbd01b74c7ce2d665af1159603b095cd58f0aa8b42b7a29506dde3acf3f32",
+            "3fffbd01b74c7ce2d665af1159603b095cd58f0aa8b42b7a29506dde3acf3f32"
+          ],
+          "src-tauri/icons/Square142x142Logo.png": [
+            "b16f60eb7e556ac233d1e76e01241f11201e2b29a1ef466ea3a0c97c451fc74d",
+            "b16f60eb7e556ac233d1e76e01241f11201e2b29a1ef466ea3a0c97c451fc74d"
+          ],
+          "src-tauri/icons/Square150x150Logo.png": [
+            "7a04b6be94d07c436fbbfccfda895c2dbdf279c5300de7b6b6bb57677118e0ca",
+            "7a04b6be94d07c436fbbfccfda895c2dbdf279c5300de7b6b6bb57677118e0ca"
+          ],
+          "src-tauri/icons/Square284x284Logo.png": [
+            "f8b33cf16ca97ad88ef3e147d806cdb02e39ac2501e9d13a300d46883b3ab751",
+            "f8b33cf16ca97ad88ef3e147d806cdb02e39ac2501e9d13a300d46883b3ab751"
+          ],
+          "src-tauri/icons/Square30x30Logo.png": [
+            "fec37f744ed498c90e939a95063e8e6d3003c1c8b72fe77266facc0e4aafea21",
+            "fec37f744ed498c90e939a95063e8e6d3003c1c8b72fe77266facc0e4aafea21"
+          ],
+          "src-tauri/icons/Square310x310Logo.png": [
+            "839e69667e3ff0e04f757f519739395289a79fd788703605a68452299c6962a9",
+            "839e69667e3ff0e04f757f519739395289a79fd788703605a68452299c6962a9"
+          ],
+          "src-tauri/icons/Square44x44Logo.png": [
+            "c63a9b1f1fae96f57e952fb6061c115ea667445b654509f8a6f0a3bc9e33fa8f",
+            "c63a9b1f1fae96f57e952fb6061c115ea667445b654509f8a6f0a3bc9e33fa8f"
+          ],
+          "src-tauri/icons/Square71x71Logo.png": [
+            "7e0e4f8cf2636545e4737a8ff9b33422c8fdb94b2717e8711dcf34d17e77f2a9",
+            "7e0e4f8cf2636545e4737a8ff9b33422c8fdb94b2717e8711dcf34d17e77f2a9"
+          ],
+          "src-tauri/icons/Square89x89Logo.png": [
+            "0cb120b833f007a8443f569ea420982c0dbfd28e77b399257050ac35efb3c1df",
+            "0cb120b833f007a8443f569ea420982c0dbfd28e77b399257050ac35efb3c1df"
+          ],
+          "src-tauri/icons/StoreLogo.png": [
+            "74b490e8b94fad8d9eaff76a5db2f54d9a229f64b2540bcac285c7d07c17de00",
+            "74b490e8b94fad8d9eaff76a5db2f54d9a229f64b2540bcac285c7d07c17de00"
+          ],
+          "src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml": [
+            "760d4b8a06bf7163dd010c33ad2cac9e4a75fa0177afaba042f83e311eef0c3e",
+            "760d4b8a06bf7163dd010c33ad2cac9e4a75fa0177afaba042f83e311eef0c3e"
+          ],
+          "src-tauri/icons/android/mipmap-hdpi/ic_launcher.png": [
+            "2daac4491228ea9e6dea024c3d2508db36e6c62dfd5a640336bf3055644c32d2",
+            "2daac4491228ea9e6dea024c3d2508db36e6c62dfd5a640336bf3055644c32d2"
+          ],
+          "src-tauri/icons/android/mipmap-hdpi/ic_launcher_foreground.png": [
+            "ffabb378217187ef0b606d8aaf5b35010540eb9599d28c7b7b3e2aed52032d54",
+            "ffabb378217187ef0b606d8aaf5b35010540eb9599d28c7b7b3e2aed52032d54"
+          ],
+          "src-tauri/icons/android/mipmap-hdpi/ic_launcher_round.png": [
+            "8bc7ab32fa8b8e779b17bbe15d12d8b129676c98ffbc66ec1aa22f05d8993287",
+            "8bc7ab32fa8b8e779b17bbe15d12d8b129676c98ffbc66ec1aa22f05d8993287"
+          ],
+          "src-tauri/icons/android/mipmap-mdpi/ic_launcher.png": [
+            "b9deeea34d64acfb2353627cefdface697a710435d3d916785340c138e41c73a",
+            "b9deeea34d64acfb2353627cefdface697a710435d3d916785340c138e41c73a"
+          ],
+          "src-tauri/icons/android/mipmap-mdpi/ic_launcher_foreground.png": [
+            "73cba2af3ab32dd38b54c5639fb78d869369c662009cdc98c593a43890a9addb",
+            "73cba2af3ab32dd38b54c5639fb78d869369c662009cdc98c593a43890a9addb"
+          ],
+          "src-tauri/icons/android/mipmap-mdpi/ic_launcher_round.png": [
+            "0073b9a9f7f313b16f82e92688c6f1b6acf736070cca1fd14cc931db34223ca7",
+            "0073b9a9f7f313b16f82e92688c6f1b6acf736070cca1fd14cc931db34223ca7"
+          ],
+          "src-tauri/icons/android/mipmap-xhdpi/ic_launcher.png": [
+            "ea2e55be6946518487a4c0eb8ab097a41ce46b0fe2f7d3ebaf8eaff47b7b2a0a",
+            "ea2e55be6946518487a4c0eb8ab097a41ce46b0fe2f7d3ebaf8eaff47b7b2a0a"
+          ],
+          "src-tauri/icons/android/mipmap-xhdpi/ic_launcher_foreground.png": [
+            "221c9769ce6893b5c8606e6ceb0f9d9a790381b70b59d0ee6003fedf80f6c063",
+            "221c9769ce6893b5c8606e6ceb0f9d9a790381b70b59d0ee6003fedf80f6c063"
+          ],
+          "src-tauri/icons/android/mipmap-xhdpi/ic_launcher_round.png": [
+            "b7b917ce2af20a121f1b82c099d0d4b0b390357564b5c5d3899f5ec6e632d7de",
+            "b7b917ce2af20a121f1b82c099d0d4b0b390357564b5c5d3899f5ec6e632d7de"
+          ],
+          "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher.png": [
+            "7116c9d316b5e0389d492504b473d47a614a13cbe977d898d9aa71a690261bfa",
+            "7116c9d316b5e0389d492504b473d47a614a13cbe977d898d9aa71a690261bfa"
+          ],
+          "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_foreground.png": [
+            "c273a32b017ffaf2d0eb81d8134177e337946b9cf5697aa11dd2c4625bf308b4",
+            "c273a32b017ffaf2d0eb81d8134177e337946b9cf5697aa11dd2c4625bf308b4"
+          ],
+          "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_round.png": [
+            "77b4124248f4fe6f1043b912b53a02331b10343f14410f93a24ae47cd4651b18",
+            "77b4124248f4fe6f1043b912b53a02331b10343f14410f93a24ae47cd4651b18"
+          ],
+          "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher.png": [
+            "5004e7f50327372066cc5d2b765892a263ca1ae1dd0421b48c8ed4bb3ab0cffa",
+            "5004e7f50327372066cc5d2b765892a263ca1ae1dd0421b48c8ed4bb3ab0cffa"
+          ],
+          "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_foreground.png": [
+            "1cc0ac6bca2c226245c569ad68f51986dacc2fb8d48e162654267ba46a1af7be",
+            "1cc0ac6bca2c226245c569ad68f51986dacc2fb8d48e162654267ba46a1af7be"
+          ],
+          "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_round.png": [
+            "8d0074f2bce903b4c8731642577f491c180b45a33f1282a59161e49e5c20ba86",
+            "8d0074f2bce903b4c8731642577f491c180b45a33f1282a59161e49e5c20ba86"
+          ],
+          "src-tauri/icons/android/values/ic_launcher_background.xml": [
+            "0687336f0ccc6f7ee09c7c95110667c63b75931238df779a21af401fb864cd34",
+            "0687336f0ccc6f7ee09c7c95110667c63b75931238df779a21af401fb864cd34"
+          ],
+          "src-tauri/icons/icon.icns": [
+            "aeb5b71cbc4ba98741a1f02ff629b44946dfa6cbaa4786e36e70f439a76390a8",
+            "aeb5b71cbc4ba98741a1f02ff629b44946dfa6cbaa4786e36e70f439a76390a8"
+          ],
+          "src-tauri/icons/icon.ico": [
+            "3bd337084ac56c69df843218e1bb77dc3cbd9564cb5eed5ae699ed9177aa0c60",
+            "3bd337084ac56c69df843218e1bb77dc3cbd9564cb5eed5ae699ed9177aa0c60"
+          ],
+          "src-tauri/icons/icon.png": [
+            "30b087242395faaee48739c8d6f8c19bef339006fbfd6b47048645f67eb5ccd4",
+            "30b087242395faaee48739c8d6f8c19bef339006fbfd6b47048645f67eb5ccd4"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@1x.png": [
+            "b42652a452466d140673dbaa5cd7fe09a19de02126c62f0ff40abcfbb5b9a370",
+            "b42652a452466d140673dbaa5cd7fe09a19de02126c62f0ff40abcfbb5b9a370"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@2x-1.png": [
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f",
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@2x.png": [
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f",
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@3x.png": [
+            "075892b2f9ea854d101d7c220482695ba3e2a013dfd90276209a754bbf8476b6",
+            "075892b2f9ea854d101d7c220482695ba3e2a013dfd90276209a754bbf8476b6"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@1x.png": [
+            "504711a7ba3c27a16ad1a0b5c4bbe0b093e357a3512401718435cd3983a334fd",
+            "504711a7ba3c27a16ad1a0b5c4bbe0b093e357a3512401718435cd3983a334fd"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@2x-1.png": [
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331",
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@2x.png": [
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331",
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@3x.png": [
+            "d501235f445d394e669f67651a222dfcbc53f6b1099962e35afdab3f4d9d6703",
+            "d501235f445d394e669f67651a222dfcbc53f6b1099962e35afdab3f4d9d6703"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@1x.png": [
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f",
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@2x-1.png": [
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46",
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@2x.png": [
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46",
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@3x.png": [
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1",
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1"
+          ],
+          "src-tauri/icons/ios/AppIcon-512@2x.png": [
+            "d2363613d3e6b37acaddf2b08531a8c67a20999644226818e6fb914d11570ebb",
+            "d2363613d3e6b37acaddf2b08531a8c67a20999644226818e6fb914d11570ebb"
+          ],
+          "src-tauri/icons/ios/AppIcon-60x60@2x.png": [
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1",
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1"
+          ],
+          "src-tauri/icons/ios/AppIcon-60x60@3x.png": [
+            "e3fa75caec835fb712ee1fe508abbe6ee8953d0ceb3cc3c23f33dd3a52852396",
+            "e3fa75caec835fb712ee1fe508abbe6ee8953d0ceb3cc3c23f33dd3a52852396"
+          ],
+          "src-tauri/icons/ios/AppIcon-76x76@1x.png": [
+            "ea6c1635a3890c920b75b3cfa726113c37c36120168cf4be357fc609fad977bf",
+            "ea6c1635a3890c920b75b3cfa726113c37c36120168cf4be357fc609fad977bf"
+          ],
+          "src-tauri/icons/ios/AppIcon-76x76@2x.png": [
+            "439725967b2438e1b53f0940796dea0b5c0190f877c83e32e2087254075dabfc",
+            "439725967b2438e1b53f0940796dea0b5c0190f877c83e32e2087254075dabfc"
+          ],
+          "src-tauri/icons/ios/AppIcon-83.5x83.5@2x.png": [
+            "1e177ec30e8f84e7ebcc0c565e5472e5a0466bb2f2da6f27067780eea47f52ff",
+            "1e177ec30e8f84e7ebcc0c565e5472e5a0466bb2f2da6f27067780eea47f52ff"
+          ],
+          "src-tauri/src/lib.rs": [
+            "5c37107bef1be70aecd842cc07733738fca52fa9a00206c278c538bf0ac1529c",
+            "5c37107bef1be70aecd842cc07733738fca52fa9a00206c278c538bf0ac1529c"
+          ],
+          "src-tauri/src/main.rs": [
+            "0a49dbe44ba984f21a1698e66c9bc1de3b979f033ad7645633ff5f239928b959",
+            "0a49dbe44ba984f21a1698e66c9bc1de3b979f033ad7645633ff5f239928b959"
+          ],
+          "src-tauri/tauri.conf.json": [
+            "98a7882db2d892b9d84a8287350b62e68c2c91160f1401c13007d0556e4f339f",
+            "1db04f4f84320a0457cf86a72a140047c7fb062ffc3972126d9315ca82972e4f"
+          ]
+        },
+        "permissions": [
+          "core:default",
+          "updater:default"
+        ]
+      },
+      "c": {
+        "files": {
+          "dist/assets/cards/carta-azul.png": [
+            "dde352a070b20247bc629c39942d110dbee6cc185070a52cd4474d83589b9516",
+            "dde352a070b20247bc629c39942d110dbee6cc185070a52cd4474d83589b9516"
+          ],
+          "dist/assets/cards/carta-preta.png": [
+            "59aaa3c39574d088952138b556b1451be04595fd036182dbb1d7fac0f16ff28f",
+            "59aaa3c39574d088952138b556b1451be04595fd036182dbb1d7fac0f16ff28f"
+          ],
+          "dist/assets/cards/carta-verde.png": [
+            "1a1e7797d61776f45a4fefb6dfe5e65aca448bb974e35fa6fe8f5fccba5130b2",
+            "1a1e7797d61776f45a4fefb6dfe5e65aca448bb974e35fa6fe8f5fccba5130b2"
+          ],
+          "dist/assets/cards/carta-vermelha.png": [
+            "13b49d0336507c245720810c362acb75a14a8f6803734bac6c70e67aad0c5d42",
+            "13b49d0336507c245720810c362acb75a14a8f6803734bac6c70e67aad0c5d42"
+          ],
+          "dist/assets/img/oeste-sombrio-icon.png": [
+            "681cd910369f800f969b43ec87e92ef47276f89f1cbf4e8832fa44970ce05d27",
+            "681cd910369f800f969b43ec87e92ef47276f89f1cbf4e8832fa44970ce05d27"
+          ],
+          "dist/assets/img/source/oeste-sombrio-icon-original.jfif": [
+            "800005796ab91a64b3f19e7e8359cff8692be73c6890a34964a0f5a152ae0a6f",
+            "800005796ab91a64b3f19e7e8359cff8692be73c6890a34964a0f5a152ae0a6f"
+          ],
+          "dist/data/bestiario/bestiario-index.json": [
+            "32928e0686126175e69955f6cf16dc90b1c1bd412c4ad1ac0e93aa6bec7bc8aa",
+            "32928e0686126175e69955f6cf16dc90b1c1bd412c4ad1ac0e93aa6bec7bc8aa"
+          ],
+          "dist/data/bestiario/cao_das_sombras.json": [
+            "afd3015a10c3ce6a3b5e00ab6ae93fdcfb02a233d8095674c35bb223305d654e",
+            "afd3015a10c3ce6a3b5e00ab6ae93fdcfb02a233d8095674c35bb223305d654e"
+          ],
+          "dist/data/bestiario/gosma_eterna.json": [
+            "85968007e35a6027598ae8e1ed278176cfbf2bab1a06bb7aa02be8685de526b8",
+            "85968007e35a6027598ae8e1ed278176cfbf2bab1a06bb7aa02be8685de526b8"
+          ],
+          "dist/data/bestiario/inebriados.json": [
+            "90b480d2c1c9c8b1edd7d5cab5104821c01798cf7715720b4c3af4a010d9dce8",
+            "90b480d2c1c9c8b1edd7d5cab5104821c01798cf7715720b4c3af4a010d9dce8"
+          ],
+          "dist/data/bestiario/jebediah_jeb_cale.json": [
+            "1da1f5fb56dbdde0fe360527463ac74f4c2fd6dec4b6575ae3531107542bc2f0",
+            "1da1f5fb56dbdde0fe360527463ac74f4c2fd6dec4b6575ae3531107542bc2f0"
+          ],
+          "dist/data/bestiario/verme_do_carvao.json": [
+            "fa39d0cf5f5260e2a49375bc8636f2535c7994f30a668d9fe1e1865b09cf67af",
+            "fa39d0cf5f5260e2a49375bc8636f2535c7994f30a668d9fe1e1865b09cf67af"
+          ],
+          "dist/data/equip/animais e equipamentos/animais.json": [
+            "02af80f82a7e4855fc729068b8ae7532557790fef798092ac33e15848365bc33",
+            "02af80f82a7e4855fc729068b8ae7532557790fef798092ac33e15848365bc33"
+          ],
+          "dist/data/equip/animais e equipamentos/equipamentos_de_montaria.json": [
+            "d73dfecf365af2879e908c97651433b970077c0698ae31d764d25f4d8025a958",
+            "d73dfecf365af2879e908c97651433b970077c0698ae31d764d25f4d8025a958"
+          ],
+          "dist/data/equip/armas/arcos_e_bestas.json": [
+            "fe621da8b5207f7042d36d0669523dc0d7c0e53874f5c6221f98cf2ec3c1e47e",
+            "fe621da8b5207f7042d36d0669523dc0d7c0e53874f5c6221f98cf2ec3c1e47e"
+          ],
+          "dist/data/equip/armas/armas_corpo_a_corpo.json": [
+            "eaf0009006298c001b59a20c82b4d61a379a1be4859bbaaeb854044953b5af07",
+            "eaf0009006298c001b59a20c82b4d61a379a1be4859bbaaeb854044953b5af07"
+          ],
+          "dist/data/equip/armas/armas_estranhas.json": [
+            "c65d8d3cd16b758c65fab2b399967d9afeaa017931eba77546cc786aa87728af",
+            "c65d8d3cd16b758c65fab2b399967d9afeaa017931eba77546cc786aa87728af"
+          ],
+          "dist/data/equip/armas/escopetas.json": [
+            "02b4438c965cea6e314a9a6a1b3a6af26c17a847ac812faae6f3bc9605bba8d0",
+            "02b4438c965cea6e314a9a6a1b3a6af26c17a847ac812faae6f3bc9605bba8d0"
+          ],
+          "dist/data/equip/armas/espingardas_de_repeticao.json": [
+            "5911648e092621d450e1d2fa1ccc5d85cbca47cb7df242b6f612c60bb6beb37a",
+            "5911648e092621d450e1d2fa1ccc5d85cbca47cb7df242b6f612c60bb6beb37a"
+          ],
+          "dist/data/equip/armas/explosivos_e_armas_de_arremesso.json": [
+            "8429ea40af8c21bd11881d4677927d88b3f01edbdee8cdd00348fdd401ccbf16",
+            "8429ea40af8c21bd11881d4677927d88b3f01edbdee8cdd00348fdd401ccbf16"
+          ],
+          "dist/data/equip/armas/modificacoes.json": [
+            "2ff296bc859f74726e9cf14ed22d066608e87d4495c0cb44e8df52e219674871",
+            "2ff296bc859f74726e9cf14ed22d066608e87d4495c0cb44e8df52e219674871"
+          ],
+          "dist/data/equip/armas/municoes.json": [
+            "338400c6286882476cbfebcd12dd16dc2e635572183e58174dd36b9d6840403c",
+            "338400c6286882476cbfebcd12dd16dc2e635572183e58174dd36b9d6840403c"
+          ],
+          "dist/data/equip/armas/municoes_alquimicas.json": [
+            "3089cbed7282b085fcf80c3453f9cc7a5d953d0a0964cf35301a4550526f2bd3",
+            "3089cbed7282b085fcf80c3453f9cc7a5d953d0a0964cf35301a4550526f2bd3"
+          ],
+          "dist/data/equip/armas/pistolas.json": [
+            "71e0c7f8717c21514aba1a4eab9247d0f7ae2224f528e0f52d880a332fc181bc",
+            "71e0c7f8717c21514aba1a4eab9247d0f7ae2224f528e0f52d880a332fc181bc"
+          ],
+          "dist/data/equip/armas/revolveres.json": [
+            "0e3eb107b42ab3c8a2549ad1aaccf1155a1664a8d1b31a84e4f147db116cfba5",
+            "0e3eb107b42ab3c8a2549ad1aaccf1155a1664a8d1b31a84e4f147db116cfba5"
+          ],
+          "dist/data/equip/armas/rifles.json": [
+            "45173bd911c7e2965ed9c4746fafc015cbfee79a8f69b8ffad49f821c283ebd9",
+            "45173bd911c7e2965ed9c4746fafc015cbfee79a8f69b8ffad49f821c283ebd9"
+          ],
+          "dist/data/equip/catalog-index.json": [
+            "e555c84e45df38a7aa60fa69a0de95f9e728b4615fa13adb98aa13694150af8b",
+            "e555c84e45df38a7aa60fa69a0de95f9e728b4615fa13adb98aa13694150af8b"
+          ],
+          "dist/data/equip/equipamentos/equipamentos_avancados.json": [
+            "54a4a34d52c02eb24ea315ccb43c5ed105dc461b1de15f4c5536b90c254cc85e",
+            "54a4a34d52c02eb24ea315ccb43c5ed105dc461b1de15f4c5536b90c254cc85e"
+          ],
+          "dist/data/equip/equipamentos/equipamentos_comuns.json": [
+            "5320b911f6213d80c544d1e2ed1ac2883b9eb4813907c30c49067d53057ce7d8",
+            "5320b911f6213d80c544d1e2ed1ac2883b9eb4813907c30c49067d53057ce7d8"
+          ],
+          "dist/data/equip/equipamentos/kits.json": [
+            "1f21d828568334865331be7fb61e1f24c9d66562e5f56f254aa58a11ee946b2d",
+            "1f21d828568334865331be7fb61e1f24c9d66562e5f56f254aa58a11ee946b2d"
+          ],
+          "dist/data/equip/itens/componentes_quimicos.json": [
+            "4c8f3f52f73ee1dd1cf8c2cef8b1de2140f6821759c567abd32125d3fcc20458",
+            "4c8f3f52f73ee1dd1cf8c2cef8b1de2140f6821759c567abd32125d3fcc20458"
+          ],
+          "dist/data/equip/itens/drogas_e_venenos.json": [
+            "809b9bf416a9023d46b5fd770f02a22626bdbc546b15744ac564f108ad145633",
+            "809b9bf416a9023d46b5fd770f02a22626bdbc546b15744ac564f108ad145633"
+          ],
+          "dist/data/equip/itens/itens_alquimicos_basicos.json": [
+            "dd1d44099a6ca7f0f8162eb7f70afd25e6a94dbacbc923af273462cdda7c5fb5",
+            "dd1d44099a6ca7f0f8162eb7f70afd25e6a94dbacbc923af273462cdda7c5fb5"
+          ],
+          "dist/data/equip/itens/itens_alquimicos_raros.json": [
+            "4dc96e2c0a3be166fb146c5c53680d9e4a6ebeaf4afe7400537504ffe4e870a3",
+            "4dc96e2c0a3be166fb146c5c53680d9e4a6ebeaf4afe7400537504ffe4e870a3"
+          ],
+          "dist/data/equip/itens/tonicos.json": [
+            "ad769cd08275896b42cb40bb3ed471833f2dfe6f25218226b42ced3c18749dcf",
+            "ad769cd08275896b42cb40bb3ed471833f2dfe6f25218226b42ced3c18749dcf"
+          ],
+          "dist/data/equip/itens/tonicos_mutagenicos.json": [
+            "1c6a5c26d8203ccab2101e107c6631d75c5b11f45029d9beab45fa4fe8e2cdb2",
+            "1c6a5c26d8203ccab2101e107c6631d75c5b11f45029d9beab45fa4fe8e2cdb2"
+          ],
+          "dist/data/equip/itens_criados.json": [
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde",
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde"
+          ],
+          "dist/data/equip/serviços/pratos_bebidas_especiais.json": [
+            "2acbe4f2fe1f0061d37728b225e6c768a484b2af2f53deb5afc966b8c2b3dada",
+            "2acbe4f2fe1f0061d37728b225e6c768a484b2af2f53deb5afc966b8c2b3dada"
+          ],
+          "dist/data/equip/serviços/servico_aluguel.json": [
+            "1d79839097376365830740399df186012bdd0c4c00a5a66fce3999bfa8edcdb6",
+            "1d79839097376365830740399df186012bdd0c4c00a5a66fce3999bfa8edcdb6"
+          ],
+          "dist/data/equip/serviços/servicos_bar_taverna.json": [
+            "92fa4b2ef8a8d776d307a6f1553c157b1023eeaa036a644efa324e01e7742a38",
+            "92fa4b2ef8a8d776d307a6f1553c157b1023eeaa036a644efa324e01e7742a38"
+          ],
+          "dist/data/equip/serviços/servicos_gerais.json": [
+            "6926859f057b3bd953b186718e47082367790f841f764deac7cde83771c10b70",
+            "6926859f057b3bd953b186718e47082367790f841f764deac7cde83771c10b70"
+          ],
+          "dist/data/equip/vestuario/itens_de_protecao.json": [
+            "f7324d1ce111829068d8fb9e7b4337e8f950c8213b0bf110ad99649c55a837a9",
+            "f7324d1ce111829068d8fb9e7b4337e8f950c8213b0bf110ad99649c55a837a9"
+          ],
+          "dist/data/equip/vestuario/modificacoes.json": [
+            "527417c571b585d42b38f611bab2fca1319a73922c27bae166bcbdc5ceb0404c",
+            "527417c571b585d42b38f611bab2fca1319a73922c27bae166bcbdc5ceb0404c"
+          ],
+          "dist/data/equip/vestuario/vestuario.json": [
+            "eda3519e583d96a745733c101be00e7aeb7cfac37f5c0dab4ca3d636163d2101",
+            "eda3519e583d96a745733c101be00e7aeb7cfac37f5c0dab4ca3d636163d2101"
+          ],
+          "dist/data/game-data-index.json": [
+            "84555e9f12074f8c6b025f0cae78983338082635b579519183b6409c86f4c11d",
+            "84555e9f12074f8c6b025f0cae78983338082635b579519183b6409c86f4c11d"
+          ],
+          "dist/data/itens_criados.json": [
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde",
+            "12a553ab67a3be956a28a7716f24bc238947022a1f661c4e94639403b9412cde"
+          ],
+          "dist/data/magias/caminhos_magia.json": [
+            "653ecc289b0020fbe83c2a807b6570de5e6b33a4fbd69f67e75df7fc27354911",
+            "653ecc289b0020fbe83c2a807b6570de5e6b33a4fbd69f67e75df7fc27354911"
+          ],
+          "dist/data/magias/lista_magias.json": [
+            "127ab818944f90f28882e343ee1803478057d37a3270041b968c24aade8ecd1a",
+            "127ab818944f90f28882e343ee1803478057d37a3270041b968c24aade8ecd1a"
+          ],
+          "dist/data/magias/magias_buffs.json": [
+            "ff1b8a3369bc1eec87f0ba937e9fd4b73556bc19a9a93034e3dbce3c98840fab",
+            "ff1b8a3369bc1eec87f0ba937e9fd4b73556bc19a9a93034e3dbce3c98840fab"
+          ],
+          "dist/data/magias/magias_criadas.json": [
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d",
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d"
+          ],
+          "dist/data/magias/reservatorio_energia_mistica.json": [
+            "65f3a0efb515664ca67223a0890dd1b320fa6245528e6911e2bd574ff5f879ab",
+            "65f3a0efb515664ca67223a0890dd1b320fa6245528e6911e2bd574ff5f879ab"
+          ],
+          "dist/data/magias_criadas.json": [
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d",
+            "b37cb7b8ddd6c1c39847e82f4c93bde1299fe9634e7c47d62e81e7690356498d"
+          ],
+          "dist/data/progressao/pontos_pericia.json": [
+            "7d563a8e3606e712c2dcd191827cdd2c730668406ee6a18f052c85d9abfb39a5",
+            "7d563a8e3606e712c2dcd191827cdd2c730668406ee6a18f052c85d9abfb39a5"
+          ],
+          "dist/data/progressao/progressao_6b.json": [
+            "67d8b07b486322e9aca5939cd411b74c2a841897a33b71430fe8e9a241018ce4",
+            "67d8b07b486322e9aca5939cd411b74c2a841897a33b71430fe8e9a241018ce4"
+          ],
+          "dist/data/regras/fichas_do_destino.json": [
+            "edf2f3381e9a1e7914d1bf29fcdc4dd02ddd328daa2089c3a4537fc14ce6d338",
+            "edf2f3381e9a1e7914d1bf29fcdc4dd02ddd328daa2089c3a4537fc14ce6d338"
+          ],
+          "dist/data/regras/itens_e_equipamentos.json": [
+            "5f55cc5f5267c202fe19169e9afd43f5c63c92c40689999c538aa100c91f8f8c",
+            "5f55cc5f5267c202fe19169e9afd43f5c63c92c40689999c538aa100c91f8f8c"
+          ],
+          "dist/data/regras/regras_combate.json": [
+            "30c573dd11ba538b6a7956a837dbde3a1ed4e8d5a0ab4dae709b16c6da7e2a49",
+            "30c573dd11ba538b6a7956a837dbde3a1ed4e8d5a0ab4dae709b16c6da7e2a49"
+          ],
+          "dist/data/regras/sistema_de_testes.json": [
+            "070d534ecb13f1fceda8cd33d06e45e45c0e6a1ca3bbfd7f88f277cf43b4c91e",
+            "070d534ecb13f1fceda8cd33d06e45e45c0e6a1ca3bbfd7f88f277cf43b4c91e"
+          ],
+          "dist/data/regras/tempo_livre.json": [
+            "f3b07ca20f3e9e36b0c95a5e127d45d93029b35a6538a329fa1621e4118f4598",
+            "f3b07ca20f3e9e36b0c95a5e127d45d93029b35a6538a329fa1621e4118f4598"
+          ],
+          "dist/data/regras/veteranos.json": [
+            "5190fa79b1b145265bde23a9136e7bdd35ce5bee4d44d889b6f3387d45727c08",
+            "5190fa79b1b145265bde23a9136e7bdd35ce5bee4d44d889b6f3387d45727c08"
+          ],
+          "dist/index.html": [
+            "3dfe607d468e336cb582daf5eef230fd9d7414a23555d0988401cbe52f333c42",
+            "3dfe607d468e336cb582daf5eef230fd9d7414a23555d0988401cbe52f333c42"
+          ],
+          "dist/js/app.js": [
+            "6f175ca539398493a983a2d74f49e2910b2dda206b4bc4729049739307e37d77",
+            "6f175ca539398493a983a2d74f49e2910b2dda206b4bc4729049739307e37d77"
+          ],
+          "dist/js/attackConsequence.js": [
+            "03fc15f8cf2dd9813f733fa0506e589a90082d70b611f4fd72f385feddf20e3f",
+            "03fc15f8cf2dd9813f733fa0506e589a90082d70b611f4fd72f385feddf20e3f"
+          ],
+          "dist/js/attackPreparation.js": [
+            "f2f624c52c306121205aad14189264e9983bf0a2ddecd9343ef40411398c699c",
+            "f2f624c52c306121205aad14189264e9983bf0a2ddecd9343ef40411398c699c"
+          ],
+          "dist/js/attackPreparationUI.js": [
+            "19da461dc9029f884c788212978e9e4ad518127807ce98ca7db6c5b01fca628e",
+            "19da461dc9029f884c788212978e9e4ad518127807ce98ca7db6c5b01fca628e"
+          ],
+          "dist/js/attackResolution.js": [
+            "bfbd2312e6dcda8a515b839267b2de64ea8100653a215cbada12f2eb561b18a7",
+            "bfbd2312e6dcda8a515b839267b2de64ea8100653a215cbada12f2eb561b18a7"
+          ],
+          "dist/js/attackReview.js": [
+            "8a09e98fc1a2f63c069a3e3d0188714b3f34c5d2e758b8877d5e79d985bf989b",
+            "8a09e98fc1a2f63c069a3e3d0188714b3f34c5d2e758b8877d5e79d985bf989b"
+          ],
+          "dist/js/authSession.js": [
+            "086850d69ff899e562501945464c7b214541d0eab169ab5130c7fc23bece0df8",
+            "086850d69ff899e562501945464c7b214541d0eab169ab5130c7fc23bece0df8"
+          ],
+          "dist/js/authUI.js": [
+            "b5bf1c62cb18c0c934bde5de38fbdcf4f29a7685163cda193a9cd68376e54497",
+            "b5bf1c62cb18c0c934bde5de38fbdcf4f29a7685163cda193a9cd68376e54497"
+          ],
+          "dist/js/catalogModal.js": [
+            "802a5739c869f8059077b13cf9a980c5a1297c6849e1dbaeaf521739b024890f",
+            "802a5739c869f8059077b13cf9a980c5a1297c6849e1dbaeaf521739b024890f"
+          ],
+          "dist/js/characterManager.js": [
+            "5e5faa7660e78f662b5eac8d6037c2425fc5074f1c94a5c921149f94b66b005f",
+            "5e5faa7660e78f662b5eac8d6037c2425fc5074f1c94a5c921149f94b66b005f"
+          ],
+          "dist/js/combat.js": [
+            "493ed6f7d5eee179cf61a1ea51c34cce9244c091cbd1d30a4eab0e8673d94683",
+            "493ed6f7d5eee179cf61a1ea51c34cce9244c091cbd1d30a4eab0e8673d94683"
+          ],
+          "dist/js/config.js": [
+            "38a6c4c0f57cd3065d64f174ba8dc14e899ba13005aef4e7f991cfa3acc5827e",
+            "38a6c4c0f57cd3065d64f174ba8dc14e899ba13005aef4e7f991cfa3acc5827e"
+          ],
+          "dist/js/cylinder.js": [
+            "e420986a03fa17abe42d7b48a6f03c07a5ba42db926e807fc640837b4f0d3e83",
+            "e420986a03fa17abe42d7b48a6f03c07a5ba42db926e807fc640837b4f0d3e83"
+          ],
+          "dist/js/dice.js": [
+            "4254692f2b0d1156a2703efc669f112fe396bccedaaa6e683222b905f763e277",
+            "4254692f2b0d1156a2703efc669f112fe396bccedaaa6e683222b905f763e277"
+          ],
+          "dist/js/equipCatalog.js": [
+            "15de74d4f323251010ea94fa47ea559a60be70d2eb18bba4c55127334d5605b5",
+            "15de74d4f323251010ea94fa47ea559a60be70d2eb18bba4c55127334d5605b5"
+          ],
+          "dist/js/equipment.js": [
+            "dee41f63161f5480db41413c020762cfd9913349a31428c643400efa8d3c63be",
+            "dee41f63161f5480db41413c020762cfd9913349a31428c643400efa8d3c63be"
+          ],
+          "dist/js/gameData.js": [
+            "00086e70836d1ae6d8ccd8e0fa7541cea4af59eec5d35377c7e91bddf697a012",
+            "00086e70836d1ae6d8ccd8e0fa7541cea4af59eec5d35377c7e91bddf697a012"
+          ],
+          "dist/js/homeScreen.js": [
+            "ddb2e064d757bbc6d75ab4e8cad1fd867ba7f5937cb702dc5b13d4be914c0f98",
+            "ddb2e064d757bbc6d75ab4e8cad1fd867ba7f5937cb702dc5b13d4be914c0f98"
+          ],
+          "dist/js/individual6B.js": [
+            "90e4a8634fb9f440909b9674924f842a14e7014db9987945f3deb492d56caa97",
+            "90e4a8634fb9f440909b9674924f842a14e7014db9987945f3deb492d56caa97"
+          ],
+          "dist/js/inventoryUI.js": [
+            "4b6b1e7a5f899834d28c2db36a91e577a4cd415ca60b343ee9ca7107195f5611",
+            "4b6b1e7a5f899834d28c2db36a91e577a4cd415ca60b343ee9ca7107195f5611"
+          ],
+          "dist/js/magiasUI.js": [
+            "803ce28de6e706c42e0e1fe42fe41dba0be34a1cd3157053a7d70e755c919216",
+            "803ce28de6e706c42e0e1fe42fe41dba0be34a1cd3157053a7d70e755c919216"
+          ],
+          "dist/js/main.js": [
+            "b339a89d0c1e1f649cacaf9097cc3d514b43a642a8c2494226dbec18f86164ca",
+            "b339a89d0c1e1f649cacaf9097cc3d514b43a642a8c2494226dbec18f86164ca"
+          ],
+          "dist/js/meleeEffort.js": [
+            "90dac0a4d227d0592764bd39f63c1351c30a2484a62dbfd9635a5738d888656d",
+            "90dac0a4d227d0592764bd39f63c1351c30a2484a62dbfd9635a5738d888656d"
+          ],
+          "dist/js/mesaDeliveries.js": [
+            "8fcc467ff58eda8e7cbc84688b66d1267fe9f8d8267e09738790fb7c5ffa2c3a",
+            "8fcc467ff58eda8e7cbc84688b66d1267fe9f8d8267e09738790fb7c5ffa2c3a"
+          ],
+          "dist/js/mesaMaps.js": [
+            "d05c49cdb068ccc762c7da0bc8841ad94caf6627099891bbeccd9c2f78c56bd8",
+            "d05c49cdb068ccc762c7da0bc8841ad94caf6627099891bbeccd9c2f78c56bd8"
+          ],
+          "dist/js/mesaNotes.js": [
+            "1be9bbcf291d20edd00c39e49d0fdeb89a499724ac965152cbc8df39a370b7f8",
+            "1be9bbcf291d20edd00c39e49d0fdeb89a499724ac965152cbc8df39a370b7f8"
+          ],
+          "dist/js/mesaScreen.js": [
+            "a9c5900b57ea97449a2c75098440088937efc216614e46b94a0130770096c8eb",
+            "a9c5900b57ea97449a2c75098440088937efc216614e46b94a0130770096c8eb"
+          ],
+          "dist/js/mesaTokenStatus.js": [
+            "4d963c130f88b4e445ca14451307b7e1aeceab385165e9a4835cda1a1ac867d5",
+            "4d963c130f88b4e445ca14451307b7e1aeceab385165e9a4835cda1a1ac867d5"
+          ],
+          "dist/js/mesaXerife6B.js": [
+            "8bbbb0e5477b44ceb77025c5fa280975be16eb7f881febedae20df3b9b7bad14",
+            "8bbbb0e5477b44ceb77025c5fa280975be16eb7f881febedae20df3b9b7bad14"
+          ],
+          "dist/js/modal.js": [
+            "a2f3f8c4a4e703b6592262df6d0d31fe283b1e2411006ba51b1168fdcb64c7cd",
+            "a2f3f8c4a4e703b6592262df6d0d31fe283b1e2411006ba51b1168fdcb64c7cd"
+          ],
+          "dist/js/rules/aimRules.js": [
+            "51bed4d6d5a4839cb48eef17420d4b2b9c6f29acf1fe38fd830876eb89862a9c",
+            "51bed4d6d5a4839cb48eef17420d4b2b9c6f29acf1fe38fd830876eb89862a9c"
+          ],
+          "dist/js/rules/combatRules.js": [
+            "30e46684b24343dd09f06bea0b4544f567bddbc6def0fb510cf23f28c9b3c6f1",
+            "30e46684b24343dd09f06bea0b4544f567bddbc6def0fb510cf23f28c9b3c6f1"
+          ],
+          "dist/js/rules/cylinderRules.js": [
+            "501fe4128e3b04da4a74ec6031e3c2006bf44aba7ce5f16dbbdbb1f49bc45f1a",
+            "501fe4128e3b04da4a74ec6031e3c2006bf44aba7ce5f16dbbdbb1f49bc45f1a"
+          ],
+          "dist/js/rules/defenseRules.js": [
+            "7641e51a6aad151260c70905e8b5b4ea911cb8c06da560732eea983754a767cb",
+            "7641e51a6aad151260c70905e8b5b4ea911cb8c06da560732eea983754a767cb"
+          ],
+          "dist/js/rules/diceRules.js": [
+            "b05207d70584a32a067fd82cd655910e070635ca5248e447340b2d1479520670",
+            "b05207d70584a32a067fd82cd655910e070635ca5248e447340b2d1479520670"
+          ],
+          "dist/js/rules/effortRules.js": [
+            "0dc3585706c44aa38342db6ce254e119bbacaabb5e889abf3b90a32d6813a562",
+            "0dc3585706c44aa38342db6ce254e119bbacaabb5e889abf3b90a32d6813a562"
+          ],
+          "dist/js/rules/fatigueRules.js": [
+            "ab68904d76819eeff411368c41a7233a78beba01f4e30a966260a5bd84852a0d",
+            "ab68904d76819eeff411368c41a7233a78beba01f4e30a966260a5bd84852a0d"
+          ],
+          "dist/js/rules/index.js": [
+            "9ad132f6e2f53011af363e813689eab654ce9f379a16e8d4ac8bb94a63802f6e",
+            "9ad132f6e2f53011af363e813689eab654ce9f379a16e8d4ac8bb94a63802f6e"
+          ],
+          "dist/js/rules/initiativeRules.js": [
+            "983a73e89a04bd92e63ec3fa5cf0de8dd761462dd1e9a9e77123f7c5c67c8213",
+            "983a73e89a04bd92e63ec3fa5cf0de8dd761462dd1e9a9e77123f7c5c67c8213"
+          ],
+          "dist/js/rules/own6BRules.js": [
+            "f9dcce33fabb926e941a8faa8ef9473070de9a0045bfe0c891d7ef164434cfa4",
+            "f9dcce33fabb926e941a8faa8ef9473070de9a0045bfe0c891d7ef164434cfa4"
+          ],
+          "dist/js/rules/reactionRules.js": [
+            "eae8873e91af74a5f97451552e76162bc68bc84180893b105a4cece693830fc5",
+            "eae8873e91af74a5f97451552e76162bc68bc84180893b105a4cece693830fc5"
+          ],
+          "dist/js/rules/restRules.js": [
+            "f1be4a11a5de267336dc0383672f07944257a9ac2e1a23c8c4810eb157190ba1",
+            "f1be4a11a5de267336dc0383672f07944257a9ac2e1a23c8c4810eb157190ba1"
+          ],
+          "dist/js/rules/skill-progression.js": [
+            "e388837be51085e0910b7329d325563ce6110fbefe175635a9f63e64d9741ce2",
+            "e388837be51085e0910b7329d325563ce6110fbefe175635a9f63e64d9741ce2"
+          ],
+          "dist/js/rules/vitalityRules.js": [
+            "5bd87a7786e14b0ea3f3c5c59d9dedb43f51582d78db43097a965de323ce0924",
+            "5bd87a7786e14b0ea3f3c5c59d9dedb43f51582d78db43097a965de323ce0924"
+          ],
+          "dist/js/rules/volumeRules.js": [
+            "12d3799648d2ad4b2266c0f0171f717d8a27c0cebe640c83bc58ef1f683ed08d",
+            "12d3799648d2ad4b2266c0f0171f717d8a27c0cebe640c83bc58ef1f683ed08d"
+          ],
+          "dist/js/rules/weaponRules.js": [
+            "c154081d903b457c29888e7f3f2fe1be4214931f435ea36167410938b775153e",
+            "c154081d903b457c29888e7f3f2fe1be4214931f435ea36167410938b775153e"
+          ],
+          "dist/js/skills.js": [
+            "b432fa5f7c0dc000d50175fb43a87007bfe6305c106ca7049d00098be6112851",
+            "b432fa5f7c0dc000d50175fb43a87007bfe6305c106ca7049d00098be6112851"
+          ],
+          "dist/js/state.js": [
+            "d47afb59546da4283a101c75fcd46f7da128139c1a58cbc063a45f040f0dd0b7",
+            "d47afb59546da4283a101c75fcd46f7da128139c1a58cbc063a45f040f0dd0b7"
+          ],
+          "dist/js/storage.js": [
+            "92750fb8ce400c53b94e486873cd0d177a4db23c725f67539297c78a0aa41c1e",
+            "92750fb8ce400c53b94e486873cd0d177a4db23c725f67539297c78a0aa41c1e"
+          ],
+          "dist/js/supabaseClient.js": [
+            "671def98c4e4a5b89226cfa0a47e6a803ace81f9dbe9d8889f8eb140c14d3993",
+            "671def98c4e4a5b89226cfa0a47e6a803ace81f9dbe9d8889f8eb140c14d3993"
+          ],
+          "dist/js/supabaseConfig.js": [
+            "3785bcb632bcc05a6875038c014677f361a4e9bfbb448170198ebca633dc240d",
+            "4af3ef58fc6c0139f12f805a3635643b5a001730eab20fefb608ffed1671857d"
+          ],
+          "dist/js/turnTracker.js": [
+            "52bc32f019856f8dff8790d8cc613c05c27975d0e427b895b03a2f511f1a53ef",
+            "52bc32f019856f8dff8790d8cc613c05c27975d0e427b895b03a2f511f1a53ef"
+          ],
+          "dist/js/ui.js": [
+            "7ae51a792dca5b81dcc7744404a4252114ab8bdffe60d807ff461d92eb34cbe9",
+            "7ae51a792dca5b81dcc7744404a4252114ab8bdffe60d807ff461d92eb34cbe9"
+          ],
+          "dist/js/updateDialog.js": [
+            "522dd4cd7722f91e856da60af7e012438db11257dd4342c123785782252b1443",
+            "522dd4cd7722f91e856da60af7e012438db11257dd4342c123785782252b1443"
+          ],
+          "dist/js/updatePlugin.js": [
+            "b34350e41604b5a681eb6c70648f56c5f559700d259b6055d956003cba07fd18",
+            "b34350e41604b5a681eb6c70648f56c5f559700d259b6055d956003cba07fd18"
+          ],
+          "dist/js/updateSafety.js": [
+            "b3232b3c96e98239c23777d9ff168639e8a7b58ff54812a6c702326099a118f1",
+            "b3232b3c96e98239c23777d9ff168639e8a7b58ff54812a6c702326099a118f1"
+          ],
+          "dist/js/updater.js": [
+            "7262107a344f9cea5561a9715254f06d4593421eefec20297569bfa77bc0559a",
+            "7262107a344f9cea5561a9715254f06d4593421eefec20297569bfa77bc0559a"
+          ],
+          "dist/js/vendor/supabase.js": [
+            "ee3be8de192b97cb1d73d1e95d6b82bb1f6b658c0f97c4ef757fc331996ed3d3",
+            "ee3be8de192b97cb1d73d1e95d6b82bb1f6b658c0f97c4ef757fc331996ed3d3"
+          ],
+          "dist/script.js": [
+            "68157f436bbee7cc5f3870ad3c48381c163427e1c63ac1acbb5d89bff8584231",
+            "68157f436bbee7cc5f3870ad3c48381c163427e1c63ac1acbb5d89bff8584231"
+          ],
+          "dist/style.css": [
+            "0fc6e3240323c38a1dcc6b3a580d2a242c58388d64bb3aba8674719b5c5f8c78",
+            "0fc6e3240323c38a1dcc6b3a580d2a242c58388d64bb3aba8674719b5c5f8c78"
+          ],
+          "package-lock.json": [
+            "622987bc6953ae9b342bb36c526618068f6928c1b5a3f0241fb885afd6d20e2b",
+            "622987bc6953ae9b342bb36c526618068f6928c1b5a3f0241fb885afd6d20e2b"
+          ],
+          "package.json": [
+            "add2429686974b2b68a1d6e3a2addd4a61e224550a44c20309bceb8ebc318b1b",
+            "add2429686974b2b68a1d6e3a2addd4a61e224550a44c20309bceb8ebc318b1b"
+          ],
+          "src-tauri/.gitignore": [
+            "ca5609c40dbae3752f75339d6978ec8824202543c5893954dd14863936830b67",
+            "ca5609c40dbae3752f75339d6978ec8824202543c5893954dd14863936830b67"
+          ],
+          "src-tauri/Cargo.lock": [
+            "3614131427718c6f6416d55b47889632ec73fc65b7726e15ea9135db3c76e37b",
+            "d9b4e513384d74961c6d60c8b7a8feddfa49e59fc158a5ba566f819718ed3e25"
+          ],
+          "src-tauri/Cargo.toml": [
+            "110b5149f393d7b874c409f6a6a7d6fe961ace0553f31b0c81ffac8fc9d2b7d9",
+            "6ddb56b716c294c447dad425186f8c19c3275e580dd4b56e17013513b385db03"
+          ],
+          "src-tauri/build.rs": [
+            "b01bb80b64916f502a3033afdb4567227ef2abcc3b938889f02283aefa780fbe",
+            "b01bb80b64916f502a3033afdb4567227ef2abcc3b938889f02283aefa780fbe"
+          ],
+          "src-tauri/capabilities/default.json": [
+            "0db9829341ee9cc327f1f57feccbcbd58466993f7d8e9e32b269669e05190b97",
+            "0db9829341ee9cc327f1f57feccbcbd58466993f7d8e9e32b269669e05190b97"
+          ],
+          "src-tauri/characters/Major.json": [
+            "074dd6d8f29ab3fcaa82ba480b057fa43e3fe96affe4467ed18a121022d1db8d",
+            "074dd6d8f29ab3fcaa82ba480b057fa43e3fe96affe4467ed18a121022d1db8d"
+          ],
+          "src-tauri/icons/128x128.png": [
+            "4e1180e3ee401169c5026b2119b51bf618f6c1cd28d6cdbee18ec5c96dfbe699",
+            "4e1180e3ee401169c5026b2119b51bf618f6c1cd28d6cdbee18ec5c96dfbe699"
+          ],
+          "src-tauri/icons/128x128@2x.png": [
+            "0a85e62333b0a41383e0815d2ea24ce8f4ca48f9bab0d2cf86a901f993593e66",
+            "0a85e62333b0a41383e0815d2ea24ce8f4ca48f9bab0d2cf86a901f993593e66"
+          ],
+          "src-tauri/icons/32x32.png": [
+            "2b7844d1008416e959c6255ff7fa0d90b3ed90420bcdf3ccf5a5d2e0ef4a9210",
+            "2b7844d1008416e959c6255ff7fa0d90b3ed90420bcdf3ccf5a5d2e0ef4a9210"
+          ],
+          "src-tauri/icons/64x64.png": [
+            "9390cdd89cedfac98c8766bf75ac45cd0edc2a79c595588b652fdc944c86e459",
+            "9390cdd89cedfac98c8766bf75ac45cd0edc2a79c595588b652fdc944c86e459"
+          ],
+          "src-tauri/icons/Square107x107Logo.png": [
+            "3fffbd01b74c7ce2d665af1159603b095cd58f0aa8b42b7a29506dde3acf3f32",
+            "3fffbd01b74c7ce2d665af1159603b095cd58f0aa8b42b7a29506dde3acf3f32"
+          ],
+          "src-tauri/icons/Square142x142Logo.png": [
+            "b16f60eb7e556ac233d1e76e01241f11201e2b29a1ef466ea3a0c97c451fc74d",
+            "b16f60eb7e556ac233d1e76e01241f11201e2b29a1ef466ea3a0c97c451fc74d"
+          ],
+          "src-tauri/icons/Square150x150Logo.png": [
+            "7a04b6be94d07c436fbbfccfda895c2dbdf279c5300de7b6b6bb57677118e0ca",
+            "7a04b6be94d07c436fbbfccfda895c2dbdf279c5300de7b6b6bb57677118e0ca"
+          ],
+          "src-tauri/icons/Square284x284Logo.png": [
+            "f8b33cf16ca97ad88ef3e147d806cdb02e39ac2501e9d13a300d46883b3ab751",
+            "f8b33cf16ca97ad88ef3e147d806cdb02e39ac2501e9d13a300d46883b3ab751"
+          ],
+          "src-tauri/icons/Square30x30Logo.png": [
+            "fec37f744ed498c90e939a95063e8e6d3003c1c8b72fe77266facc0e4aafea21",
+            "fec37f744ed498c90e939a95063e8e6d3003c1c8b72fe77266facc0e4aafea21"
+          ],
+          "src-tauri/icons/Square310x310Logo.png": [
+            "839e69667e3ff0e04f757f519739395289a79fd788703605a68452299c6962a9",
+            "839e69667e3ff0e04f757f519739395289a79fd788703605a68452299c6962a9"
+          ],
+          "src-tauri/icons/Square44x44Logo.png": [
+            "c63a9b1f1fae96f57e952fb6061c115ea667445b654509f8a6f0a3bc9e33fa8f",
+            "c63a9b1f1fae96f57e952fb6061c115ea667445b654509f8a6f0a3bc9e33fa8f"
+          ],
+          "src-tauri/icons/Square71x71Logo.png": [
+            "7e0e4f8cf2636545e4737a8ff9b33422c8fdb94b2717e8711dcf34d17e77f2a9",
+            "7e0e4f8cf2636545e4737a8ff9b33422c8fdb94b2717e8711dcf34d17e77f2a9"
+          ],
+          "src-tauri/icons/Square89x89Logo.png": [
+            "0cb120b833f007a8443f569ea420982c0dbfd28e77b399257050ac35efb3c1df",
+            "0cb120b833f007a8443f569ea420982c0dbfd28e77b399257050ac35efb3c1df"
+          ],
+          "src-tauri/icons/StoreLogo.png": [
+            "74b490e8b94fad8d9eaff76a5db2f54d9a229f64b2540bcac285c7d07c17de00",
+            "74b490e8b94fad8d9eaff76a5db2f54d9a229f64b2540bcac285c7d07c17de00"
+          ],
+          "src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml": [
+            "760d4b8a06bf7163dd010c33ad2cac9e4a75fa0177afaba042f83e311eef0c3e",
+            "760d4b8a06bf7163dd010c33ad2cac9e4a75fa0177afaba042f83e311eef0c3e"
+          ],
+          "src-tauri/icons/android/mipmap-hdpi/ic_launcher.png": [
+            "2daac4491228ea9e6dea024c3d2508db36e6c62dfd5a640336bf3055644c32d2",
+            "2daac4491228ea9e6dea024c3d2508db36e6c62dfd5a640336bf3055644c32d2"
+          ],
+          "src-tauri/icons/android/mipmap-hdpi/ic_launcher_foreground.png": [
+            "ffabb378217187ef0b606d8aaf5b35010540eb9599d28c7b7b3e2aed52032d54",
+            "ffabb378217187ef0b606d8aaf5b35010540eb9599d28c7b7b3e2aed52032d54"
+          ],
+          "src-tauri/icons/android/mipmap-hdpi/ic_launcher_round.png": [
+            "8bc7ab32fa8b8e779b17bbe15d12d8b129676c98ffbc66ec1aa22f05d8993287",
+            "8bc7ab32fa8b8e779b17bbe15d12d8b129676c98ffbc66ec1aa22f05d8993287"
+          ],
+          "src-tauri/icons/android/mipmap-mdpi/ic_launcher.png": [
+            "b9deeea34d64acfb2353627cefdface697a710435d3d916785340c138e41c73a",
+            "b9deeea34d64acfb2353627cefdface697a710435d3d916785340c138e41c73a"
+          ],
+          "src-tauri/icons/android/mipmap-mdpi/ic_launcher_foreground.png": [
+            "73cba2af3ab32dd38b54c5639fb78d869369c662009cdc98c593a43890a9addb",
+            "73cba2af3ab32dd38b54c5639fb78d869369c662009cdc98c593a43890a9addb"
+          ],
+          "src-tauri/icons/android/mipmap-mdpi/ic_launcher_round.png": [
+            "0073b9a9f7f313b16f82e92688c6f1b6acf736070cca1fd14cc931db34223ca7",
+            "0073b9a9f7f313b16f82e92688c6f1b6acf736070cca1fd14cc931db34223ca7"
+          ],
+          "src-tauri/icons/android/mipmap-xhdpi/ic_launcher.png": [
+            "ea2e55be6946518487a4c0eb8ab097a41ce46b0fe2f7d3ebaf8eaff47b7b2a0a",
+            "ea2e55be6946518487a4c0eb8ab097a41ce46b0fe2f7d3ebaf8eaff47b7b2a0a"
+          ],
+          "src-tauri/icons/android/mipmap-xhdpi/ic_launcher_foreground.png": [
+            "221c9769ce6893b5c8606e6ceb0f9d9a790381b70b59d0ee6003fedf80f6c063",
+            "221c9769ce6893b5c8606e6ceb0f9d9a790381b70b59d0ee6003fedf80f6c063"
+          ],
+          "src-tauri/icons/android/mipmap-xhdpi/ic_launcher_round.png": [
+            "b7b917ce2af20a121f1b82c099d0d4b0b390357564b5c5d3899f5ec6e632d7de",
+            "b7b917ce2af20a121f1b82c099d0d4b0b390357564b5c5d3899f5ec6e632d7de"
+          ],
+          "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher.png": [
+            "7116c9d316b5e0389d492504b473d47a614a13cbe977d898d9aa71a690261bfa",
+            "7116c9d316b5e0389d492504b473d47a614a13cbe977d898d9aa71a690261bfa"
+          ],
+          "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_foreground.png": [
+            "c273a32b017ffaf2d0eb81d8134177e337946b9cf5697aa11dd2c4625bf308b4",
+            "c273a32b017ffaf2d0eb81d8134177e337946b9cf5697aa11dd2c4625bf308b4"
+          ],
+          "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_round.png": [
+            "77b4124248f4fe6f1043b912b53a02331b10343f14410f93a24ae47cd4651b18",
+            "77b4124248f4fe6f1043b912b53a02331b10343f14410f93a24ae47cd4651b18"
+          ],
+          "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher.png": [
+            "5004e7f50327372066cc5d2b765892a263ca1ae1dd0421b48c8ed4bb3ab0cffa",
+            "5004e7f50327372066cc5d2b765892a263ca1ae1dd0421b48c8ed4bb3ab0cffa"
+          ],
+          "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_foreground.png": [
+            "1cc0ac6bca2c226245c569ad68f51986dacc2fb8d48e162654267ba46a1af7be",
+            "1cc0ac6bca2c226245c569ad68f51986dacc2fb8d48e162654267ba46a1af7be"
+          ],
+          "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_round.png": [
+            "8d0074f2bce903b4c8731642577f491c180b45a33f1282a59161e49e5c20ba86",
+            "8d0074f2bce903b4c8731642577f491c180b45a33f1282a59161e49e5c20ba86"
+          ],
+          "src-tauri/icons/android/values/ic_launcher_background.xml": [
+            "0687336f0ccc6f7ee09c7c95110667c63b75931238df779a21af401fb864cd34",
+            "0687336f0ccc6f7ee09c7c95110667c63b75931238df779a21af401fb864cd34"
+          ],
+          "src-tauri/icons/icon.icns": [
+            "aeb5b71cbc4ba98741a1f02ff629b44946dfa6cbaa4786e36e70f439a76390a8",
+            "aeb5b71cbc4ba98741a1f02ff629b44946dfa6cbaa4786e36e70f439a76390a8"
+          ],
+          "src-tauri/icons/icon.ico": [
+            "3bd337084ac56c69df843218e1bb77dc3cbd9564cb5eed5ae699ed9177aa0c60",
+            "3bd337084ac56c69df843218e1bb77dc3cbd9564cb5eed5ae699ed9177aa0c60"
+          ],
+          "src-tauri/icons/icon.png": [
+            "30b087242395faaee48739c8d6f8c19bef339006fbfd6b47048645f67eb5ccd4",
+            "30b087242395faaee48739c8d6f8c19bef339006fbfd6b47048645f67eb5ccd4"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@1x.png": [
+            "b42652a452466d140673dbaa5cd7fe09a19de02126c62f0ff40abcfbb5b9a370",
+            "b42652a452466d140673dbaa5cd7fe09a19de02126c62f0ff40abcfbb5b9a370"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@2x-1.png": [
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f",
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@2x.png": [
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f",
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f"
+          ],
+          "src-tauri/icons/ios/AppIcon-20x20@3x.png": [
+            "075892b2f9ea854d101d7c220482695ba3e2a013dfd90276209a754bbf8476b6",
+            "075892b2f9ea854d101d7c220482695ba3e2a013dfd90276209a754bbf8476b6"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@1x.png": [
+            "504711a7ba3c27a16ad1a0b5c4bbe0b093e357a3512401718435cd3983a334fd",
+            "504711a7ba3c27a16ad1a0b5c4bbe0b093e357a3512401718435cd3983a334fd"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@2x-1.png": [
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331",
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@2x.png": [
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331",
+            "02d91e2e69c0c975da89e2a50e8048d99b753eda4526b3bcf51f7478ba254331"
+          ],
+          "src-tauri/icons/ios/AppIcon-29x29@3x.png": [
+            "d501235f445d394e669f67651a222dfcbc53f6b1099962e35afdab3f4d9d6703",
+            "d501235f445d394e669f67651a222dfcbc53f6b1099962e35afdab3f4d9d6703"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@1x.png": [
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f",
+            "4e0d919a0b10f426ce10a75da3b4e4ebbd59d63b55a67f6e64abeabb02088f6f"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@2x-1.png": [
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46",
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@2x.png": [
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46",
+            "ccc6fa180c8f93a3331713bd577c59df897883d05abc7a7f65742a5146f72c46"
+          ],
+          "src-tauri/icons/ios/AppIcon-40x40@3x.png": [
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1",
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1"
+          ],
+          "src-tauri/icons/ios/AppIcon-512@2x.png": [
+            "d2363613d3e6b37acaddf2b08531a8c67a20999644226818e6fb914d11570ebb",
+            "d2363613d3e6b37acaddf2b08531a8c67a20999644226818e6fb914d11570ebb"
+          ],
+          "src-tauri/icons/ios/AppIcon-60x60@2x.png": [
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1",
+            "883475d2472574c2d6a673c033a0ee828a543d83c82e0e41fb5b7e07f4f34fc1"
+          ],
+          "src-tauri/icons/ios/AppIcon-60x60@3x.png": [
+            "e3fa75caec835fb712ee1fe508abbe6ee8953d0ceb3cc3c23f33dd3a52852396",
+            "e3fa75caec835fb712ee1fe508abbe6ee8953d0ceb3cc3c23f33dd3a52852396"
+          ],
+          "src-tauri/icons/ios/AppIcon-76x76@1x.png": [
+            "ea6c1635a3890c920b75b3cfa726113c37c36120168cf4be357fc609fad977bf",
+            "ea6c1635a3890c920b75b3cfa726113c37c36120168cf4be357fc609fad977bf"
+          ],
+          "src-tauri/icons/ios/AppIcon-76x76@2x.png": [
+            "439725967b2438e1b53f0940796dea0b5c0190f877c83e32e2087254075dabfc",
+            "439725967b2438e1b53f0940796dea0b5c0190f877c83e32e2087254075dabfc"
+          ],
+          "src-tauri/icons/ios/AppIcon-83.5x83.5@2x.png": [
+            "1e177ec30e8f84e7ebcc0c565e5472e5a0466bb2f2da6f27067780eea47f52ff",
+            "1e177ec30e8f84e7ebcc0c565e5472e5a0466bb2f2da6f27067780eea47f52ff"
+          ],
+          "src-tauri/src/lib.rs": [
+            "908cdbd9171c28fe2d00409c22b34948aaf91e462b3eed9eed9c64fe978e303c",
+            "908cdbd9171c28fe2d00409c22b34948aaf91e462b3eed9eed9c64fe978e303c"
+          ],
+          "src-tauri/src/main.rs": [
+            "0a49dbe44ba984f21a1698e66c9bc1de3b979f033ad7645633ff5f239928b959",
+            "0a49dbe44ba984f21a1698e66c9bc1de3b979f033ad7645633ff5f239928b959"
+          ],
+          "src-tauri/tauri.conf.json": [
+            "cd0bf03a672b7156d0496c3b8f84a84839ab768303208079310f695fb1f9b5a2",
+            "35b1f458e00f429ea0bf89b04c7c901b834e60456b6710883079f0ded2dd4680"
+          ]
+        },
+        "permissions": [
+          "core:default",
+          "updater:allow-check",
+          "updater:allow-download",
+          "updater:allow-install"
+        ]
+      }
+    }
+  },
+  "builds": {
+    "a-build": {
+      "end": "2026-12-15T22:53:39.2944632Z",
+      "files": [
+        {
+          "name": "a.bin",
+          "sha256": "BBDDCBABB81A1FEAE43085626373150DF74A211DEA906C13D4F7AD8BE346213A",
+          "bytes": 23157248
+        },
+        {
+          "name": "a.exe",
+          "sha256": "EB669A354E4F5AADD8194535586EFEED1AED61394A1922AA09E741AB5ECC52EA",
+          "bytes": 6516038
+        },
+        {
+          "name": "a.exe.sig",
+          "sha256": "E0CEEBA3136EB5B40486CC264544B165D38476EFDC4EDAD1F1A2666C0E1850A4",
+          "bytes": 432
+        }
+      ],
+      "start": "2026-12-15T22:51:59.3228364Z"
+    },
+    "b-build": {
+      "end": "2026-12-15T22:55:18.3940435Z",
+      "files": [
+        {
+          "name": "b.bin",
+          "sha256": "4A0C77064A69988D9B2C83BD343082CB5DC050F3A6D06FB21EC033A5CCF94AC4",
+          "bytes": 23210496
+        },
+        {
+          "name": "b.exe",
+          "sha256": "805E8219AF69931BC7AAE7F974301217416ECFB325F88DA4983BD4B627E926BA",
+          "bytes": 6564584
+        },
+        {
+          "name": "b.exe.sig",
+          "sha256": "C6E024961C740A20AA55196EB4785BCB8F72023025B4C1D8CD218CB4DFD83F6C",
+          "bytes": 432
+        }
+      ],
+      "start": "2026-12-15T22:53:39.5773201Z"
+    },
+    "c-build": {
+      "end": "2026-12-15T22:51:59.040835Z",
+      "files": [
+        {
+          "name": "c.bin",
+          "sha256": "951C786DD79E328F0D8A3BC9A9D37C280558B225E2EB6479F88BDF010819D454",
+          "bytes": 23260672
+        },
+        {
+          "name": "c.exe",
+          "sha256": "AA0BA3B350B89935A88F2DE7CD09A57FB6799EEE5929230E6BFFA12E36B0FAE8",
+          "bytes": 6590174
+        },
+        {
+          "name": "c.exe.sig",
+          "sha256": "C47A4E9F8C043B331067A58852F2883417A7002F9670F908665D01111F0D27FE",
+          "bytes": 432
+        }
+      ],
+      "start": "2026-12-15T22:49:25.1178043Z"
+    },
+    "candidate-build": {
+      "files": [
+        {
+          "sha256": "621E3CE1ED873036E170BC5EAABD6FB05B8750B775D0789F55A1BBD159BAC132",
+          "bytes": 23281152,
+          "name": "candidate.bin"
+        },
+        {
+          "sha256": "0918F8686A45183A3F86B1F94ABA2F44C9B0DC4F6523197651404EB4B02C7163",
+          "bytes": 6609727,
+          "name": "candidate.exe"
+        },
+        {
+          "sha256": "BDB83F56DECE409FE752F48EBB1C01A373FAFCF7F732C6394AF071E06039E30A",
+          "bytes": 432,
+          "name": "candidate.exe.sig"
+        },
+        {
+          "sha256": "24A5B685257B1635109460C63BC9565094EA058DE1A0E1D09768FBFFC8EBA7F1",
+          "bytes": 9113600,
+          "name": "candidate.msi"
+        },
+        {
+          "sha256": "E38172C56B9A62713E8BBCCEA4FB5B5F4A2B0B8A612F6BD63CDFBBE22694A07D",
+          "bytes": 432,
+          "name": "candidate.msi.sig"
+        }
+      ],
+      "start": "2026-12-15T22:37:02.7366111Z",
+      "end": "2026-12-15T22:52:39.5811975Z"
+    },
+    "next-build": {
+      "end": "2026-12-15T22:56:59.3026223Z",
+      "files": [
+        {
+          "name": "next.bin",
+          "sha256": "A344F32E7E7E096965B992ED332EB7FD3D8EC7AA48DB7743C5DB6464D05A7275",
+          "bytes": 23281152
+        },
+        {
+          "name": "next.exe",
+          "sha256": "187BB9898F92799AF703370A9D93F707C894E6E3C69F584E163B90FD9224CC91",
+          "bytes": 6605990
+        },
+        {
+          "name": "next.exe.sig",
+          "sha256": "DA069A4BB3699634095607527A2765C3F45888882C09CEBD92412584FFC03540",
+          "bytes": 432
+        }
+      ],
+      "start": "2026-12-15T22:55:18.6447597Z"
+    },
+    "repeat-build": {
+      "start": "2026-12-15T22:29:18.9271063Z",
+      "files": [
+        {
+          "sha256": "BE8350B958414950B43522AFB325BAC5F9D1637B3E312D80EAD17F4B7E861FCA",
+          "name": "repeat.bin",
+          "bytes": 23281152
+        },
+        {
+          "sha256": "226F969BEA776871A7247429B27AB5BC1693948441182D7AD0789B7AE1AAF80A",
+          "name": "repeat.exe",
+          "bytes": 6609964
+        },
+        {
+          "sha256": "6D6C721E0532040CDCA359E6EA7A182534F6CFF904FB05B7D85A629C40A7799C",
+          "name": "repeat.exe.sig",
+          "bytes": 432
+        },
+        {
+          "sha256": "56B2D2F388F9B10C0655149D709C136789979265761EA1660787BB194C414C7D",
+          "name": "repeat.msi",
+          "bytes": 9113600
+        },
+        {
+          "sha256": "A078F30CC40EC783AB65B717319BF4CF6AFC3BC499477E0EBD31C0FFB0B0EB28",
+          "name": "repeat.msi.sig",
+          "bytes": 432
+        }
+      ],
+      "end": "2026-12-15T22:45:33.2368367Z"
+    }
+  }
+}

@@ -1,0 +1,73 @@
+
+const client=process.argv[3];ok(['a','b','c','candidate'].includes(client))
+ok(['39','45'].includes(run))
+const previous='.previous'+client,results={client,run,when:new Date(),cases:[]},commit=()=>save('matrix-'+run+client+'.json',results)
+const key='pericia-profissao',d2=key+'-d12-2',seal=key+'-ret01'
+const take=async fn=>{try{await fn();return 'OK'}catch(e){return e.code||e.status||safe(e.message)}}
+if(run==='45'){
+ const old=JSON.parse(fs.readFileSync(previous))
+ room=old.room;acc.p=old.session
+ if(fs.existsSync('matrix-45'+client+'.json')){
+ const prior=JSON.parse(fs.readFileSync('matrix-45'+client+'.json'))
+ results.oldRead=prior.oldRead;results.oldRenew=prior.oldRenew
+ }else{
+ results.oldRead=await take(async()=>ok.equal((await sheet()).id,room.p))
+ results.oldRenew=await take(async()=>{acc.p=await http('auth','/token?grant_type=refresh_token',null,{refresh_token:old.session.refresh_token});ok.equal((await sheet()).id,room.p)})
+ commit()
+ }
+ await users()
+ commit()
+}
+/*web*/
+p=await openPage('p')
+gm=await openPage('gm')
+results.login=true;commit()
+for(const kind of ['simple','marked','com18',...(run==='45'?['protected','individual','pause']:[])]){
+ const prot=['protected','individual','pause'].includes(kind)
+ await prepare(kind==='com18',prot)
+ if(kind==='individual')await q("insert into com13_integridade.mesas_6b_ativo(mesa_id) values($1)",[room.m])
+ if(kind==='pause')await q("select com13_integridade.plat02_disponibilidade($1,false,$2,$3,false,true)",[room.m,U(),(await read()).versaoAcesso])
+ const r={kind};results.cases.push(r)
+ if(kind==='marked'||prot)r.mark=await take(async()=>patch({...(await sheet()).dados,[key+'-d8']:false,[d2]:true,[seal]:U()}))
+ const before=(await sheet()).dados
+ r.flow=await take(async()=>{
+ for(const t of [p,gm]){await t.evaluate(m=>app.openMesa(m),room.m);await live(t)}
+ r.gm=await gm.evaluate(()=>!!app.activeMesaState.isMestre)
+ r.loaded=await p.evaluate(id=>app.activeMesaState.playerFichaId===id,room.p)
+ r.state=await p.evaluate(async d2=>{
+ const d=app.collectState(),s=app.activeMesaState
+ let guard='ausente'
+ try{const u=await import('/js/updateSafety.js');try{u.assertSafe();guard='livre'}catch{guard='bloqueio'}}catch{}
+ return {second:!!d[d2],mode:app.stash?.mode()||'sem stash',six:s.confirmed6BRoom===s.mesaId,guard,items:d.inventoryItems?.length}
+ },d2)
+ const name='lab'+run+client+kind
+ await wait(1500)
+ r.blocked=await p.evaluate(()=>app.playerSaveBlocked?.()??null)
+ r.saved=await p.evaluate(async name=>{app.$('nome').value=name;app.saveToStorage();return (await app._lastSheetSavePromise)??'sem retorno'},name)
+ await wait(1400)
+ const end=(await sheet()).dados
+ r.name=end.nome===name;r.second=!!end[d2];r.seal=end[seal]===before[seal];r.inventory=[before,end].map(d=>hash(JSON.stringify(d.inventoryItems)))
+ r.units=end.inventoryItems?.length
+ r.delta=before.inventoryItems.flatMap(a=>{
+ const b=end.inventoryItems.find(o=>o.id===a.id)||{}
+ return Object.keys({...a,...b}).filter(f=>JSON.stringify(a[f])!==JSON.stringify(b[f])).map(f=>[a.id,f,a[f]??null,b[f]??null])
+ })
+ r.reduced=!!before[d2]&&!end[d2]
+ r.other=await take(async()=>{const v=await http('rest','/fichas?id=eq.'+room.p,'out');ok.equal(v.length,0)})
+ if(kind==='marked'||prot){
+ const copy={...end,nome:'legado'};delete copy[d2];delete copy[seal]
+ r.legacy=await take(()=>patch(copy))
+ }
+ r.inventoryWrite=await take(()=>patch({...end,inventoryItems:[]}))
+ })
+ commit()
+ for(const t of [gm,p])await t.evaluate(async()=>{await app.leaveMesaScreen()}).catch(()=>{})
+ console.log(kind,r.flow,r.name,r.state?.mode,r.legacy,r.inventoryWrite)
+}
+results.errors=g.errors;results.upgrades=g.upgrades
+if(run==='39'){
+ await finish();x=null;browser=null;g=null;active=[]
+ const session=await http('auth','/token?grant_type=password',null,creds.p)
+ save(previous,{session,room});acc={}
+}
+commit()

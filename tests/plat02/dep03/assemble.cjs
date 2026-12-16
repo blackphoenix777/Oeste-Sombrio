@@ -1,0 +1,12 @@
+const {file,verify,tag}=require('./env.cjs'),fs=require('fs'),ok=require('assert/strict')
+ok.equal(tag,'dep03db-f0c736')
+verify('db')
+const read=f=>file('tests/plat02/e2e/'+f)
+const web=read('old.txt').split(" g=await")[1].split(" g.legacy")[0]
+const base="process.env.TMP=process.env.TEMP=require('path').join(process.env.LOCALAPPDATA,'Temp','oeste-dep03-f0c736','tmp')\n"+read('base.txt').replaceAll('8500','60000').replace('timeout:20000','timeout:85000').replace('timeout:22000','timeout:60000').replace('timeout(7000)','timeout(45000)')
+const gap=read('gateway.cjs')
+fs.writeFileSync('matrixGateway.cjs',gap.replace("path.join(root,'dist')","path.resolve('F:/oeste-dep03-f0c736',process.argv[3],'dist')"))
+fs.writeFileSync('matrix.cjs',base.replace('await users()', 'if(run==="39")await users()').replaceAll("'.actors'","'.actors'+process.argv[3]")+'\n'+fs.readFileSync('matrix.txt','utf8').replace('/*web*/','g=await'+web.replace('gateway.cjs','matrixGateway.cjs'))+read('fim.txt'))
+const native=gap.replace('port=56999','port=18494').replace("origin='http://'+host+':'+port","origin='http://tauri.localhost'").replace('const route=p.split',["res.setHeader('Access-Control-Allow-Origin',origin)","res.setHeader('Access-Control-Allow-Headers',req.headers['access-control-request-headers']||'*')","res.setHeader('Access-Control-Allow-Methods','GET,POST,PATCH,PUT,DELETE,OPTIONS')","if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}","if(req.headers.authorization==='Bearer dep03-synthetic-anonymous')req.headers.authorization='Bearer '+key","const route=p.split"].join('\n')).replace('res.writeHead(b.statusCode,b.headers)',"delete b.headers['access-control-allow-origin'];res.writeHead(b.statusCode,b.headers)").replace("if(req.method!=='GET')","if(true)").replace("req.url.replace('/realtime","req.url.replace('dep03-synthetic-anonymous',key).replace('/realtime")
+fs.writeFileSync('nativeGateway.cjs',native)
+if(fs.existsSync('native.txt'))fs.writeFileSync('native.cjs',base.replaceAll("'.actors'","'.native'").replace('await users()', 'if(run==="provision")await users()')+'\n'+fs.readFileSync('native.txt','utf8')+read('fim.txt'))

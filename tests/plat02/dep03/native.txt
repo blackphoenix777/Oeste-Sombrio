@@ -1,0 +1,64 @@
+const {connect}=require('F:/oeste-dep03-f0c736/client.cjs')
+if(run==='provision'){
+ await prepare(false);await access()
+ const liveSheet=(await sheet()).dados
+ await patch({...liveSheet,'pericia-profissao-d8':false,'pericia-profissao-d12-2':true,'pericia-profissao-ret01':U()})
+ save('.room',room)
+ record('created',{items:inv(await sheet()).length})
+ return
+}
+room=JSON.parse(fs.readFileSync('.room'))
+Object.assign(creds,JSON.parse(fs.readFileSync('.native')))
+const user=async a=>{acc[a]=await http('auth','/token?grant_type=password',null,creds[a])}
+await user('p')
+g=await require('./nativeGateway.cjs')()
+const link=await connect();browser=link.b;p=link.p
+record('app',link.v)
+p.on('dialog',d=>d.accept().catch(()=>{}))
+p.on('pageerror',e=>console.log(safe(e.message)))
+const uid=await p.evaluate(()=>app.authSession?.userId)
+if(!uid){
+ await p.evaluate(()=>{document.querySelector('#login-remember-me').checked=false})
+ await login(p,'p')
+}else ok.equal(uid,acc.p.user.id)
+record('login',true)
+const H=d=>hash(JSON.stringify(d))
+const ref=async()=>p.evaluate(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith("oeste.plat02.pendente."))))?.op)
+const barrier=()=>p.evaluate(async()=>{try{await (await import('/js/updateSafety.js')).confirmSaves();return 'free'}catch{return 'blocked'}})
+if(['lost','pre','save','reload'].includes(run)){
+ await enter(p);await live(p)
+ const prev=(await sheet()).dados
+ record('sheet',{loaded:await p.evaluate(id=>app.activeMesaState.playerFichaId===id,room.p),level:await p.evaluate(()=>app.getSkillLevelByKey('profissao')),qty:await qty(p),hash:H(prev)})
+ if(['save','reload'].includes(run)){
+ const saved=await p.evaluate(async()=>{app.$('nome').value='dep03native';app.saveToStorage();return await app._lastSheetSavePromise})
+ const after=(await sheet()).dados
+ record('saved',{saved,name:after.nome,seal:prev['pericia-profissao-ret01']===after['pericia-profissao-ret01'],items:H(after.inventoryItems)===H(prev.inventoryItems),hash:H(after)})
+ await p.evaluate(()=>app.leaveMesaScreen())
+ }else{
+ await open(p);await click(p,'Minha ficha')
+ const fault=g.fault={route:'plat02_movimentar',mode:run==='lost'?'after':'before'}
+ await moveOne(p,'med','Depositar')
+ g.fault=null
+ const op=await ref()
+ ok(op);save('.nativeop',{op})
+ const r=await receipt(op)
+ record('fault',{uuid:H(op),receipt:H(r),status:r.situacao,calls:fault.calls,unique:fault.ids.size,qty:inv(await sheet()).find(i=>i.id==='med').qty})
+ await close(p);await p.evaluate(()=>app.leaveMesaScreen());await wait(1000)
+ record('home',{marker:await marker(p),safety:await barrier()})
+ }
+}else if(['recover','absentNative'].includes(run)){
+ const {op}=JSON.parse(fs.readFileSync('.nativeop'))
+ const r=await receipt(op)
+ record('reopened',{same:op===await ref(),uuid:H(op),receipt:H(r),status:r.situacao,barrier:await barrier()})
+ if(run==='recover'){
+ await p.click('#btn-stash-reconcile');await wait(1400)
+ }else{
+ await enter(p);await live(p);await p.click('#btn-stash');await button(p,'Consultar').waitFor();await wait(1100);await click(p,'Consultar')
+ ok.equal(op,await ref());await click(p,'Encerrar se ausente');await close(p);await p.evaluate(()=>app.leaveMesaScreen())
+ }
+ await wait(900)
+ record('reconciled',{marker:await marker(p),receipt:H(await receipt(op)),status:(await receipt(op)).situacao,barrier:await barrier(),qty:inv(await sheet()).find(i=>i.id==='med').qty})
+}
+if(!['lost','pre'].includes(run))await p.evaluate(()=>app.logoutLocalSession())
+else acc={}
+record('gateway',{requests:g.requests,upgrades:g.upgrades,errors:g.errors})
