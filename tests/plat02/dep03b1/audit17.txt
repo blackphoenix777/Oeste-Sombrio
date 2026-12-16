@@ -1,0 +1,100 @@
+const f17=JSON.parse(fs.readFileSync('.case17')), {grant,pending,dep,seal,units0}=f17
+room=f17.room
+const s=await db('supabase_admin'),aux=[]
+const cx=async who=>{const c=await db(who);aux.push(c);return c}
+const admin=async (sql,p=[],conn=s)=>(await conn.query(sql,p)).rows
+const state=async()=> (await admin('select * from db1.ler()'))[0]
+const epoch=async()=>+(await state()).ep
+const advance=async (from,to,conn=s)=>+(await admin("select db1.transitar($1,$2,'ensaio') ep",[from,to],conn))[0].ep
+const sid=user=>JSON.parse(Buffer.from(user.access_token.split('.')[1],'base64url')).session_id
+const enable=actor=>admin('select db1.habilitar($1)',[sid(acc[actor])])
+const claims=actor=>JSON.stringify(JSON.parse(Buffer.from(acc[actor].access_token.split('.')[1],'base64url')))
+const begin=async(c,iso='',a='p')=>{
+ await c.query('begin '+iso+';set local role authenticated')
+ await c.query("select set_config('request.jwt.claims',$1,true)",[claims(a)])
+}
+const persist=async()=> (await require('./stage.cjs').snap(x)).summary.data
+const cmd=(op,epoca)=>({mesa:room.m,op,ficha:room.p,item:'med',quantidade:1,versao:dep.p_versao_item,acesso:dep.p_versao_acesso,foto:dep.p_ficha_atualizada,epoca,protocolo:1})
+const send=(c,a='p')=>http('rest','/rpc/depositar',a,c,'POST',{'User-Agent':'legado','X-Version':'999.0.0'})
+const direct=(c,p)=>c.query('select db1api.depositar($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) r',Object.values(p))
+const ask=(op,a='p',ficha)=>rpc('consultar',a,{mesa:room.m,op,ficha})
+const min=(op,a='p')=>rpc('minimo',a,{mesa:room.m,op})
+const closeOp=(op,epoca,a='p',confirmar=true,ficha)=>rpc('encerrar',a,{mesa:room.m,op,epoca,confirmar,ficha})
+const denied=async(name,fn,pattern)=>{
+ let err
+ try{await fn()}catch(e){err=e}
+ ok(err,name+' não recusada')
+ if(!pattern.test(String(err.code||err.status)))throw err
+ record(name,{status:err.status,code:err.code})
+}
+const same=async before=>ok.equal(await persist(),before)
+const old=JSON.parse(fs.readFileSync('.renew'))
+acc.older=old
+const noLeak=async()=>{
+ const r=await one("select dados from fichas where id=$1",[room.p])
+ ok.equal(r.dados['pericia-medicina-ret01'],seal);ok.equal(r.dados['pericia-medicina-d12-2'],true)
+ ok.equal(await units(),units0)
+ ok.equal((await admin('select count(*) n from db1.passagem'))[0].n,'0')
+ return r.dados.inventoryItems.find(i=>i.id==='med').qty
+}
+try{
+const initial=await persist()
+const rev=await one("select r.mesa,r.op from com13_integridade.movimentos_equipamento r join mesas m on m.id=r.mesa where r.ator=$1 and r.resposta->>'xerife'='true' and r.resposta->>'situacao'='confirmado' and m.mestre_id<>r.ator",[acc.gm.user.id])
+ok(rev)
+await denied('ex-Xerife completo',()=>rpc('consultar','gm',rev),/42501/)
+ok.deepEqual(await rpc('minimo','gm',rev),{op:rev.op,situacao:'confirmado'})
+ok.deepEqual(await rpc('minimo','out',rev),{op:rev.op,situacao:'desconhecido'})
+record('ex-Xerife',{legitimo:true,minimo:true,terceiro:false})
+const api=Object.keys((await http('rest','/','p')).paths)
+ok.deepEqual(api.sort(),['/','/rpc/consultar','/rpc/depositar','/rpc/encerrar','/rpc/minimo'].sort())
+record('perfil',api)
+const surface=require('./rawfinal.json')
+const results={}
+const refused=async(label,url,body,method='POST',headers={})=>{
+ let e
+ try{await http('rest',url,'p',body,method,headers)}catch(err){e=err}
+ ok(e&&[404,406,401,403].includes(e.status),label+' '+e?.status)
+ results[label]=e.code||e.status
+}
+for(const r of surface.fn.filter(r=>r.id.startsWith('public.')&&r.efetivo.includes('authenticated'))){
+ await refused(r.id,'/rpc/'+r.n,{})
+}
+for(const r of surface.rel.filter(r=>r.id.startsWith('public.'))){
+ const url='/'+r.id.split('.')[1]
+ await refused('insert '+r.id,url,{})
+ await refused('upsert/lote '+r.id,url,[{},{}],'POST',{Prefer:'resolution=merge-duplicates'})
+ await refused('delete '+r.id,url,null,'DELETE')
+ await refused('patch '+r.id,url,{},'PATCH')
+}
+save('routes17.json',results)
+record('superfícies REST',{negativas:Object.keys(results).length,codigos:[...new Set(Object.values(results))]})
+const op=dep.p_op
+const confirmed=await ask(op)
+ok.equal(confirmed.op,op)
+ok.deepEqual(await min(op,'b'),{op,situacao:'desconhecido'})
+await denied('conta trocada',()=>ask(pending.op,'b',room.p),/PT409|42501/)
+const ad=await cx('authenticator')
+await begin(ad)
+const sql="select db1api.consultar($1,$2) r"
+ok.equal((await ad.query(sql,[room.m,op])).rows[0].r.situacao,'confirmado')
+await denied('remoção durante consulta',()=>admin('select 1 from membros_mesa where mesa_id=$1 and usuario_id=$2 for update nowait',[room.m,acc.p.user.id]),/55P03/)
+await ad.query('commit')
+await same(initial)
+const cut=await admin("delete from membros_mesa where mesa_id=$1 and usuario_id=$2 returning 1",[room.m,acc.p.user.id])
+ok.equal(cut.length,1)
+const after=await persist()
+await denied('ex-membro completo',()=>ask(op),/42501/)
+ok.deepEqual(await min(op),{op,situacao:'confirmado'})
+ok.deepEqual(await min(pending.op),{op:pending.op,situacao:'pendente'})
+const unknown=U();ok.deepEqual(await min(unknown),{op:unknown,situacao:'desconhecido'})
+const ep=await advance(await epoch(),'conciliar')
+await denied('sem vínculo não encerra',()=>closeOp(U(),ep),/42501/)
+await advance(ep,'fechado')
+await same(after)
+ok.equal(await noLeak(),5)
+const count=await one("select count(*) n from com13_integridade.movimentos_equipamento where mesa=$1 and op=$2",[room.m,op])
+ok.equal(+count.n,1)
+const journal=await admin('select ep,fase,instante,operador,motivo from db1.marcos order by ep')
+save('journal.json',journal)
+record('depois da revogação',{autorizado:hash(op),minimo:['op','situacao'],exMembro:true,unidades:await units(),hash:after,ep:await epoch()})
+}finally{delete acc.older;for(const c of [s,...aux])if(!c._ending)await c.end().catch(()=>{})}

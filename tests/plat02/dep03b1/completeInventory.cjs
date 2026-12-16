@@ -1,0 +1,18 @@
+const fs=require('fs'),ok=require('node:assert/strict'),E=require('./env.cjs')
+ok.equal(E.tag,'plat02db1-74d9a1')
+const base=fs.readFileSync('catalog.cjs','utf8')
+const augmented=base.replace(/const ns=.*/, "const ns=`(select nspname from pg_namespace where nspname not like 'pg_%' and nspname<>'information_schema')`")
+.replace(/const actors=.*/, "const actors='(select rolname from pg_roles)'")
+.replace("fs.writeFileSync('raw'+phase",`
+d.view=await q("select schemaname||'.'||viewname id,definition body from pg_views where schemaname in "+ns)
+d.sched=await q("select to_regclass('cron.job') cron,to_regclass('net.http_request_queue') queue,(select count(*) from pg_prepared_xacts) prepared,(select count(*) from pg_subscription) subs,(select count(*) from pg_foreign_server) foreigns")
+d.db=await q("select rolname,rolinherit,has_database_privilege(oid,current_database(),'CONNECT') conn from pg_roles order by 1")
+d.permissions=await q("select t.oid::regclass::text rel,a.attname col,r.rolname papel,k priv from pg_class t join pg_attribute a on a.attrelid=t.oid cross join pg_roles r cross join unnest(array['INSERT','UPDATE']) k where t.relnamespace::regnamespace::text in "+ns+" and t.relkind in ('r','p','v') and a.attnum>0 and not a.attisdropped and has_column_privilege(r.oid,t.oid,a.attnum,k) and not has_table_privilege(r.oid,t.oid,k)")
+d.chain=await q("select ep,fase,instante,operador,motivo from db1.marcos order by ep")
+d.ver=await q("select * from db1.versoes")
+d.closed=await q("select fase,ep from db1.estado")
+ok.equal(d.closed[0].fase,'fechado')
+fs.writeFileSync('all'+phase`)
+fs.writeFileSync('complete.cjs',augmented)
+process.argv[2]='final'
+require('./complete.cjs')

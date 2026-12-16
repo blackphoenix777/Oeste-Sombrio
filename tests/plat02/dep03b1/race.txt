@@ -1,0 +1,154 @@
+const f17=JSON.parse(fs.readFileSync('.case17')), {grant,pending,dep,seal,units0}=f17
+room=f17.room
+const s=await db('supabase_admin'),aux=[]
+const cx=async who=>{const c=await db(who);aux.push(c);return c}
+const admin=async (sql,p=[],conn=s)=>(await conn.query(sql,p)).rows
+const state=async()=> (await admin('select * from db1.ler()'))[0]
+const epoch=async()=>+(await state()).ep
+const advance=async (from,to,conn=s)=>+(await admin("select db1.transitar($1,$2,'ensaio') ep",[from,to],conn))[0].ep
+const sid=user=>JSON.parse(Buffer.from(user.access_token.split('.')[1],'base64url')).session_id
+const enable=actor=>admin('select db1.habilitar($1)',[sid(acc[actor])])
+const claims=actor=>JSON.stringify(JSON.parse(Buffer.from(acc[actor].access_token.split('.')[1],'base64url')))
+const begin=async(c,iso='',a='p')=>{
+ await c.query('begin '+iso+';set local role authenticated')
+ await c.query("select set_config('request.jwt.claims',$1,true)",[claims(a)])
+}
+const persist=async()=> (await require('./stage.cjs').snap(x)).summary.data
+const cmd=(op,epoca)=>({mesa:room.m,op,ficha:room.p,item:'med',quantidade:1,versao:dep.p_versao_item,acesso:dep.p_versao_acesso,foto:dep.p_ficha_atualizada,epoca,protocolo:1})
+const send=(c,a='p')=>http('rest','/rpc/depositar',a,c,'POST',{'User-Agent':'legado','X-Version':'999.0.0'})
+const direct=(c,p)=>c.query('select db1api.depositar($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) r',Object.values(p))
+const ask=(op,a='p',ficha)=>rpc('consultar',a,{mesa:room.m,op,ficha})
+const min=(op,a='p')=>rpc('minimo',a,{mesa:room.m,op})
+const closeOp=(op,epoca,a='p',confirmar=true,ficha)=>rpc('encerrar',a,{mesa:room.m,op,epoca,confirmar,ficha})
+const denied=async(name,fn,pattern)=>{
+ let err
+ try{await fn()}catch(e){err=e}
+ ok(err,name+' não recusada')
+ if(!pattern.test(String(err.code||err.status)))throw err
+ record(name,{status:err.status,code:err.code})
+}
+const same=async before=>ok.equal(await persist(),before)
+const old=JSON.parse(fs.readFileSync('.renew'))
+acc.older=old
+const noLeak=async()=>{
+ const r=await one("select dados from fichas where id=$1",[room.p])
+ ok.equal(r.dados['pericia-medicina-ret01'],seal);ok.equal(r.dados['pericia-medicina-d12-2'],true)
+ ok.equal(await units(),units0)
+ ok.equal((await admin('select count(*) n from db1.passagem'))[0].n,'0')
+ return r.dados.inventoryItems.find(i=>i.id==='med').qty
+}
+try{
+const entry=await state()
+ok.equal(entry.fase,'fechado')
+const ep0=+entry.ep
+const other=await cx('supabase_admin'),a=await cx('authenticator'),b=await cx('authenticator')
+await denied('pular fase',()=>advance(ep0,'mediado'),/55000/)
+await denied('época obsoleta',()=>advance(ep0-1,'conciliar'),/55000/)
+for(const [label,fault] of [['ausente','delete from db1.estado'],['contradição',"update db1.estado set fase='mediado'"],['retrocesso',"update db1.estado set desde=desde-interval '1 second'"]]){
+ await s.query('begin;'+fault)
+ await denied(label,state,/55000/)
+ await s.query('rollback')
+}
+await s.query('begin;select * from db1.estado for update')
+await denied('conciliação indisponível',()=>ask(dep.p_op),/55P03/)
+await s.query('rollback')
+const unknown=U(),epochC=await advance(ep0,'conciliar')
+ok.equal((await ask(unknown)).situacao,'desconhecido')
+await denied('sem confirmação',()=>closeOp(unknown,epochC,'p',false),/22023/)
+await denied('sem autoridade',()=>closeOp(unknown,epochC,'out'),/42501/)
+await denied('nova operação em conciliação',()=>send(cmd(unknown,epochC)),/55000/)
+await begin(b)
+const first=await b.query('select db1api.encerrar($1,$2,$3,true) r',[room.m,unknown,epochC])
+ok.equal(first.rows[0].r.situacao,'encerrado')
+await denied('chegada concorrente ao terminal',()=>send(cmd(unknown,epochC)),/55000/)
+await b.query('commit')
+ok.deepEqual(await closeOp(unknown,epochC),first.rows[0].r)
+ok.equal((await ask(unknown)).situacao,'encerrado')
+const terminalPersonal=U()
+ok.equal((await closeOp(terminalPersonal,epochC,'p',true,room.p)).situacao,'encerrado')
+ok.equal((await ask(terminalPersonal,'p',room.p)).situacao,'encerrado')
+record('terminais',{confirmado:true,unidades:await noLeak()})
+const ep=await advance(epochC,'mediado')
+await denied('linhagem 39 renovada',()=>enable('older'),/42501/)
+await denied('login anterior',()=>enable('p'),/42501/)
+await denied('autor sem licença',()=>send(cmd(dep.p_op,ep)),/42501/)
+await denied('terminal em mediado',()=>closeOp(U(),ep),/55000/)
+await denied('sessão pré-corte com época atual',()=>send(cmd(dep.p_op,ep),'older'),/42501/)
+const newLogin=async k=>{acc[k]=await http('auth','/token?grant_type=password',null,creds[k]);await enable(k)}
+await newLogin('p')
+await admin('update db1.sessoes set revogada=clock_timestamp() where sid=$1',[sid(acc.p)])
+await denied('revogada',()=>send(cmd(dep.p_op,ep)),/42501/)
+await newLogin('p')
+await denied('chegada tardia',()=>send(cmd(unknown,ep)),/PT409/)
+await denied('conta diferente',()=>send(cmd(dep.p_op,ep),'b'),/42501/)
+await denied('declaração falsa com licença',()=>send({...cmd(dep.p_op,ep),protocolo:42}),/22023/)
+await denied('cliente antigo com época atual',()=>move(dep),/PGRST202/)
+const before=await persist()
+const prior=await cx('authenticator')
+await begin(prior)
+const drop=U()
+ok.equal((await direct(prior,cmd(drop,ep))).rows[0].r.op,drop)
+prior.on('error',()=>{})
+ok((await admin('select pg_terminate_backend($1,3000) done',[prior.processID]))[0].done)
+ok.equal((await ask(drop)).situacao,'desconhecido')
+await same(before)
+record('queda antes do commit',{efeitos:0,quantidade:await noLeak()})
+// Suprime uma resposta HTTP verdadeira após o servidor confirmar o depósito.
+const lostCmd=cmd(dep.p_op,ep)
+let forwarded=0,response
+const mock=require('http').createServer(async(req,res)=>{
+ for await(const _ of req){}
+ try{forwarded++;response=await send(lostCmd)}catch(e){response=e}
+ res.destroy()
+})
+await new Promise((resolve,reject)=>mock.once('error',reject).listen(56386,'127.0.0.1',resolve))
+try{await ok.rejects(fetch('http://127.0.0.1:56386/',{method:'POST'}))}finally{mock.close()}
+if(response instanceof Error)throw response
+ok.equal(forwarded,1);ok.equal(response.op,lostCmd.op)
+ok.equal(await noLeak(),6)
+const stamp=await persist()
+ok.deepEqual(await ask(dep.p_op),response)
+ok.deepEqual(await send(lostCmd),response)
+await denied('termos divergentes',()=>send({...lostCmd,quantidade:2}),/PT409/)
+await same(stamp)
+record('queda depois do commit',{op:hash(dep.p_op),resposta:hash(JSON.stringify(response)),forwarded,quantidade:6,replay:true,totais:await units()})
+const row=(await one("select updated_at::text foto from fichas where id=$1",[room.p]))
+const item=(await one("select versao from com13_integridade.equipamentos where mesa=$1 and arma='med'",[room.m]))
+const second={...cmd(U(),ep),foto:row.foto,versao:item.versao}
+await begin(b,'isolation level repeatable read')
+await b.query('select count(*) from fichas')
+await begin(a)
+const receipt2=(await direct(a,second)).rows[0].r
+ok.equal(receipt2.op,second.op)
+const start=Date.now()
+const draining=advance(ep,'fechado',other)
+draining.catch(()=>{})
+await poll(async()=> (await admin("select 1 from pg_locks where pid=$1 and locktype='advisory' and not granted and $2=any(pg_blocking_pids(pid))",[other.processID,a.processID])).length,'drenagem')
+await denied('durante drenagem',()=>send({...second,op:U()}),/55P03/)
+await denied('operador concorrente',()=>advance(ep,'fechado'),/55P03/)
+await denied('terminal concorrente à chegada',()=>closeOp(second.op,ep),/55P03/)
+await a.query('commit')
+const closed=await draining
+record('drenagem',{esperaMs:Date.now()-start,ep,closed,confirmado:new Date()})
+await denied('snapshot antigo',()=>direct(b,second),/40001/)
+await b.query('rollback')
+await denied('novo fechamento',()=>send(second),/55000/)
+await denied('terminal fora da fase',()=>closeOp(second.op,closed),/55000/)
+ok.equal(await noLeak(),5)
+const next=await advance(closed,'conciliar')
+const basis=await persist()
+ok.deepEqual(await closeOp(second.op,next),receipt2)
+ok.equal((await ask(unknown)).situacao,'encerrado')
+ok.equal((await ask(second.op,'b')).situacao,'desconhecido')
+await denied('encerramento alheio',()=>closeOp(second.op,next,'b'),/PT409/)
+await same(basis)
+ok.equal((await closeOp(drop,next)).situacao,'encerrado')
+record('chegada primeiro',{op:hash(second.op),confirmada:true,quantidade:await noLeak(),total:await units()})
+const safeSnap=await persist()
+await s.query('begin;update db1.estado set ep=1')
+await denied('regressão época',state,/55000/)
+await s.query('rollback')
+await same(safeSnap)
+await advance(next,'fechado')
+save('effects17.json',{closed:await epoch(),total:await units(),qty:await noLeak(),op:hash(second.op),pending:hash(pending.op),access:hash(grant.op)})
+}finally{delete acc.older;for(const c of [s,...aux])if(!c._ending)await c.end().catch(()=>{})}

@@ -1,0 +1,5 @@
+const a=await db('supabase_admin')
+try{
+for(const u of Object.values(acc))await a.query('insert into db1test.fixtures values($1)',[u.user.id])
+record('regressão segregada',Object.keys(acc).length)
+}finally{await a.end()}

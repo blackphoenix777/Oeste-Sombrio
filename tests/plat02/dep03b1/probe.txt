@@ -1,0 +1,76 @@
+const f17=JSON.parse(fs.readFileSync('.case17')), {grant,pending,dep,seal,units0}=f17
+room=f17.room
+const s=await db('supabase_admin'),aux=[]
+const cx=async who=>{const c=await db(who);aux.push(c);return c}
+const admin=async (sql,p=[],conn=s)=>(await conn.query(sql,p)).rows
+const state=async()=> (await admin('select * from db1.ler()'))[0]
+const epoch=async()=>+(await state()).ep
+const advance=async (from,to,conn=s)=>+(await admin("select db1.transitar($1,$2,'ensaio') ep",[from,to],conn))[0].ep
+const sid=user=>JSON.parse(Buffer.from(user.access_token.split('.')[1],'base64url')).session_id
+const enable=actor=>admin('select db1.habilitar($1)',[sid(acc[actor])])
+const claims=actor=>JSON.stringify(JSON.parse(Buffer.from(acc[actor].access_token.split('.')[1],'base64url')))
+const begin=async(c,iso='',a='p')=>{
+ await c.query('begin '+iso+';set local role authenticated')
+ await c.query("select set_config('request.jwt.claims',$1,true)",[claims(a)])
+}
+const persist=async()=> (await require('./stage.cjs').snap(x)).summary.data
+const cmd=(op,epoca)=>({mesa:room.m,op,ficha:room.p,item:'med',quantidade:1,versao:dep.p_versao_item,acesso:dep.p_versao_acesso,foto:dep.p_ficha_atualizada,epoca,protocolo:1})
+const send=(c,a='p')=>http('rest','/rpc/depositar',a,c,'POST',{'User-Agent':'legado','X-Version':'999.0.0'})
+const direct=(c,p)=>c.query('select db1api.depositar($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) r',Object.values(p))
+const ask=(op,a='p',ficha)=>rpc('consultar',a,{mesa:room.m,op,ficha})
+const min=(op,a='p')=>rpc('minimo',a,{mesa:room.m,op})
+const closeOp=(op,epoca,a='p',confirmar=true,ficha)=>rpc('encerrar',a,{mesa:room.m,op,epoca,confirmar,ficha})
+const denied=async(name,fn,pattern)=>{
+ let err
+ try{await fn()}catch(e){err=e}
+ ok(err,name+' não recusada')
+ if(!pattern.test(String(err.code||err.status)))throw err
+ record(name,{status:err.status,code:err.code})
+}
+const same=async before=>ok.equal(await persist(),before)
+const old=JSON.parse(fs.readFileSync('.renew'))
+acc.older=old
+const noLeak=async()=>{
+ const r=await one("select dados from fichas where id=$1",[room.p])
+ ok.equal(r.dados['pericia-medicina-ret01'],seal);ok.equal(r.dados['pericia-medicina-d12-2'],true)
+ ok.equal(await units(),units0)
+ ok.equal((await admin('select count(*) n from db1.passagem'))[0].n,'0')
+ return r.dados.inventoryItems.find(i=>i.id==='med').qty
+}
+try{
+const initial=await persist(), ep=await epoch()
+ok.equal((await state()).fase,'fechado')
+ok.deepEqual(await ask(dep.p_op),{op:dep.p_op,situacao:'desconhecido'})
+const known=await ask(pending.op,'p',room.p)
+ok.equal(known.situacao,'pendente')
+ok.equal((await ask(grant.op,'gm')).situacao,'confirmado')
+record('pura',{pendente:known.situacao,autorizado:true,ausente:true})
+await denied('congelamento',()=>closeOp(dep.p_op,ep),/55000/)
+await denied('deposito fechado',()=>send(cmd(dep.p_op,ep)),/55000/)
+await denied('PATCH legado',()=>patch({inventoryItems:[]}),/PGRST205|404|42501/)
+await denied('RPC antiga',()=>move(dep),/PGRST202|404|42501/)
+await denied('perfil public',()=>http('rest','/fichas','p',null,'GET',{'Accept-Profile':'public'}),/PGRST106/)
+await denied('versão forjada',()=>send({...cmd(dep.p_op,ep),protocolo:2}),/22023/)
+await denied('renovada antiga',()=>send(cmd(dep.p_op,ep),'older'),/55000/)
+const pool=await cx('authenticator')
+await begin(pool)
+await denied('SQL titular',()=>pool.query("update public.fichas set nome_personagem='velho' where id=$1",[room.p]),/42501/)
+await pool.query('rollback')
+await begin(pool)
+await denied('SQL indireto',()=>pool.query("select public.plat02_acesso($1,$2,'bloquear',2)",[room.m,U()]),/42501/)
+await pool.query('rollback')
+await begin(pool,'','gm')
+await denied('RPC autorizada antiga via pool',()=>pool.query("select public.plat02_acesso($1,$2,'bloquear',2)",[room.m,U()]),/42501/)
+await pool.query('rollback;begin;set local role service_role')
+await denied('service_role',()=>pool.query("update public.fichas set nome_personagem='serviço' where id=$1",[room.p]),/42501/)
+await pool.query('rollback')
+await denied('administrador sem exceção',()=>q("update fichas set nome_personagem='admin' where id=$1",[room.p]),/42501/)
+const before=(await admin('select count(*) n from auth.users'))[0]
+await denied('signup',()=>http('auth','/signup',null,{email:'lab'+U()+'@example.org',password:'Qa4!'+U()}),/500|unexpected_failure|42501/)
+ok.deepEqual((await admin('select count(*) n from auth.users'))[0],before)
+const st=await fetch('http://127.0.0.1:56385/object/mesa-maps/'+room.m+'/slot_1.png',{method:'POST',headers:{Authorization:'Bearer '+acc.gm.access_token,'Content-Type':'image/png'},body:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",'base64')})
+ok(!st.ok);ok.equal(+(await one('select count(*) n from storage.objects')).n,0)
+record('Storage fechado',{http:st.status,objetos:0})
+await same(initial)
+record('antes/depois',{hash:initial,quantidade:await noLeak(),ep})
+}finally{delete acc.older;for(const c of [s,...aux])if(!c._ending)await c.end().catch(()=>{})}

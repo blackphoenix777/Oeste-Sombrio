@@ -1,0 +1,99 @@
+const f17=JSON.parse(fs.readFileSync('.case17')), {grant,pending,dep,seal,units0}=f17
+room=f17.room
+const s=await db('supabase_admin'),aux=[]
+const cx=async who=>{const c=await db(who);aux.push(c);return c}
+const admin=async (sql,p=[],conn=s)=>(await conn.query(sql,p)).rows
+const state=async()=> (await admin('select * from db1.ler()'))[0]
+const epoch=async()=>+(await state()).ep
+const advance=async (from,to,conn=s)=>+(await admin("select db1.transitar($1,$2,'ensaio') ep",[from,to],conn))[0].ep
+const sid=user=>JSON.parse(Buffer.from(user.access_token.split('.')[1],'base64url')).session_id
+const enable=actor=>admin('select db1.habilitar($1)',[sid(acc[actor])])
+const claims=actor=>JSON.stringify(JSON.parse(Buffer.from(acc[actor].access_token.split('.')[1],'base64url')))
+const begin=async(c,iso='',a='p')=>{
+ await c.query('begin '+iso+';set local role authenticated')
+ await c.query("select set_config('request.jwt.claims',$1,true)",[claims(a)])
+}
+const persist=async()=> (await require('./stage.cjs').snap(x)).summary.data
+const cmd=(op,epoca)=>({mesa:room.m,op,ficha:room.p,item:'med',quantidade:1,versao:dep.p_versao_item,acesso:dep.p_versao_acesso,foto:dep.p_ficha_atualizada,epoca,protocolo:1})
+const send=(c,a='p')=>http('rest','/rpc/depositar',a,c,'POST',{'User-Agent':'legado','X-Version':'999.0.0'})
+const direct=(c,p)=>c.query('select db1api.depositar($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) r',Object.values(p))
+const ask=(op,a='p',ficha)=>rpc('consultar',a,{mesa:room.m,op,ficha})
+const min=(op,a='p')=>rpc('minimo',a,{mesa:room.m,op})
+const closeOp=(op,epoca,a='p',confirmar=true,ficha)=>rpc('encerrar',a,{mesa:room.m,op,epoca,confirmar,ficha})
+const denied=async(name,fn,pattern)=>{
+ let err
+ try{await fn()}catch(e){err=e}
+ ok(err,name+' não recusada')
+ if(!pattern.test(String(err.code||err.status)))throw err
+ record(name,{status:err.status,code:err.code})
+}
+const same=async before=>ok.equal(await persist(),before)
+const old=JSON.parse(fs.readFileSync('.renew'))
+acc.older=old
+const noLeak=async()=>{
+ const r=await one("select dados from fichas where id=$1",[room.p])
+ ok.equal(r.dados['pericia-medicina-ret01'],seal);ok.equal(r.dados['pericia-medicina-d12-2'],true)
+ ok.equal(await units(),units0)
+ ok.equal((await admin('select count(*) n from db1.passagem'))[0].n,'0')
+ return r.dados.inventoryItems.find(i=>i.id==='med').qty
+}
+try{
+const snapshot=await persist()
+const start=await epoch()
+const link=await cx('supabase_admin')
+link.on('error',()=>{})
+await link.query('begin')
+await advance(start,'conciliar',link)
+await admin('select pg_terminate_backend($1,3000)',[link.processID])
+ok.equal(await epoch(),start)
+record('transição perdida antes',{ep:start,fase:(await state()).fase})
+// Suprimir confirmação de COMMIT na conexão descartável, não no servidor.
+const net=require('net')
+let done=false
+const cut=net.createServer(client=>{
+ const back=net.connect(56381,'127.0.0.1'),abort=()=>{back.destroy();client.destroy()}
+ for(const sock of [client,back]){sock.on('error',abort);sock.on('close',abort)}
+ client.pipe(back)
+ let buf=Buffer.alloc(0),commit=false
+ back.on('data',chunk=>{
+  buf=Buffer.concat([buf,chunk])
+  while(buf.length>=5&&buf.length>=buf.readUInt32BE(1)+1){
+   const size=buf.readUInt32BE(1)+1,frame=buf.subarray(0,size);buf=buf.subarray(size)
+   if(frame[0]===67&&frame.subarray(5).toString().startsWith('COMMIT'))commit=true
+   if(commit&&frame[0]===90&&frame[5]===73){done=true;return abort()}
+   if(!commit)client.write(frame)
+  }
+ })
+})
+await new Promise((r,j)=>cut.once('error',j).listen(56386,'127.0.0.1',r))
+const loss=new (require('pg').Client)({host:'127.0.0.1',database:'postgres',port:56386,ssl:false,password:require('./env.cjs').pwd,user:'supabase_admin',application_name:require('./env.cjs').tag,connectionTimeoutMillis:6000})
+loss.on('error',()=>{})
+try{
+ await loss.connect();await loss.query('begin');await advance(start,'conciliar',loss)
+ await ok.rejects(loss.query('commit'));ok(done)
+}finally{await loss.end().catch(()=>{});cut.close()}
+ok.equal(await epoch(),start+1)
+record('transição perdida depois',{ep:await epoch(),fase:(await state()).fase,ready:done})
+const fresh=await advance(start+1,'mediado')
+acc.b=await http('auth','/token?grant_type=password',null,creds.b)
+await enable('b')
+await denied('licença válida sem autoridade na ficha',()=>send(cmd(U(),fresh),'b'),/42501/)
+const leg=file('tests/plat02/e2e/old.txt')
+g=await require('./gateway.cjs')()
+browser=await require('playwright-core').chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-background-networking','--disable-sync','--disable-extensions','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--renderer-process-limit=3','--disable-gpu']})
+g.legacy=true
+p=await openPage('b')
+const r=await p.evaluate(async ({mesa,id})=>{
+ const client=app.getSupabaseClient()
+ const update=await client.from('fichas').update({dados:{nome:'teste'}}).eq('id',id).select('id')
+ const lookup=await client.rpc('listar_mesas_acessiveis',{p_mesa_id:mesa})
+ return {update:update.status,erro:update.error?.code,lista:lookup.error?.code,user:!!app.authSession}
+},{mesa:room.m,id:room.b})
+ok(r.user&&((r.erro==='PGRST205'&&r.lista==='PGRST202')||(r.erro==='PGRST106'&&r.lista==='PGRST106'&&r.update===406)))
+record('web 1.4.10 em mediado',r)
+await advance(fresh,'fechado')
+await same(snapshot)
+const journal=await admin('select ep,fase,instante,operador,motivo from db1.marcos order by ep')
+save('journal.json',journal)
+record('refechamento',{ep:await epoch(),qt:await noLeak(),hash:snapshot})
+}finally{delete acc.older;for(const c of [s,...aux])if(!c._ending)await c.end().catch(()=>{})}
