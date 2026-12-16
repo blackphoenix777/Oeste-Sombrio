@@ -1,0 +1,106 @@
+for(const k of ['gm','p','b','out','guest'])await login(k,false)
+ const ids=Object.fromEntries(Object.entries(acc).map(([k,a])=>[k,a.user.id]))
+ const file=E.file
+ let items,mode,room,x=admin
+ // KIT
+ step='preparação em quarentena'
+ const kit=async enabled=>{
+  await prepare(enabled,false)
+  await admin.query('begin;set local role postgres')
+  try{await provision(enabled,await pack(),admin);await admin.query('commit')}catch(e){await admin.query('rollback');throw e}
+  return {...room}
+ }
+ const co=await kit(true),pausa=await kit(false)
+ await admin.query('begin;set local role postgres')
+ try{await q("select com13_integridade.plat02_disponibilidade($1,false,$2,1,false,true)",[pausa.m,U()]);await admin.query('commit')}catch(e){await admin.query('rollback');throw e}
+ let battle
+ {
+ // CENARIO
+ script.push("insert into com13_integridade.mesas_6b_ativo(mesa_id) values("+qRoom+");",
+ "insert into com13_integridade.mesas_com18(mesa) values("+qRoom+");","commit;")
+ await x.query(script.join('\n'))
+ battle={room,map,actor,target,instance,sheet}
+ }
+ }
+ put('preparação de 3 mesas sob manutenção',true)
+ await phase('conciliar');await phase('mediado')
+ for(const k of ['gm','p','b','out','guest'])await login(k)
+ const as=(s,k)=>ctx(k,s.m,s[k])
+ const paused=await as(pausa,'p')
+ ok(paused.provisao&&paused.coletivo==='pausa'&&!paused.com18)
+ const blocked=await as(co,'p')
+ ok(blocked.provisao&&blocked.com18&&blocked.individual6b&&blocked.coletivo==='bloqueado')
+ for(const reg of [pausa,co]){
+  await act('progressao','p',await as(reg,'p'),{pericia:'pericia-medicina',nivel:10})
+  const seal=(await sheet(reg.p)).dados['pericia-medicina-ret01']
+  await act('editar_ficha','p',await as(reg,'p'),{alterar:{nome:'Nome'},remover:[]})
+  ok.equal((await sheet(reg.p)).dados['pericia-medicina-ret01'],seal)
+  ok.equal((await sheet(reg.p)).dados['pericia-medicina-d12-2'],true)
+ }
+ put('RET, pausa e COM-18',true)
+ step='presença 6B'
+ const presence={p_mesa:co.m,p_conexao:U(),p_ficha:co.p,p_sair:false}
+ const has=async()=>+(await one("select count(*) n from xerife_6b.presencas where conexao=$1",[presence.p_conexao])).n
+ await denied('presença alheia',async()=>cmd('presenca_6b_xerife','b',await as(co,'b'),presence),/42501/)
+ await cmd('presenca_6b_xerife','p',await as(co,'p'),presence)
+ ok.equal(await has(),1)
+ await cmd('presenca_6b_xerife','p',await as(co,'p'),{...presence,p_sair:true})
+ ok.equal(await has(),0)
+ put('presença entrada e saída',true)
+ step='Realtime'
+ const m=co.m
+ const control=async()=>{const h=await ctx('gm',m);return cmd('plat02_acesso','gm',h,{p_mesa:m,p_op:U(),p_acao:'liberar',p_versao:h.acesso})}
+ const prior=+(await one('select revisao from mesa_combate_sinais where mesa_id=$1',[m])).revisao
+ let pos
+ const neg=await require('./rtNeg.cjs')(acc.out.access_token,m,async()=>{
+ pos=await require('./rt.cjs')(acc.b.access_token,m,control,prior)
+ },prior)
+ ok.equal(neg.events.length,0);ok.equal(pos.events.length,1)
+ ok.deepEqual(pos.events[0][2].sort(),['mesa_id','revisao'])
+ put('Realtime, autoria e externo',{pos,neg})
+ step='COM21'
+ const acq={p_mesa:m,p_ficha:co.p,p_op:U(),p_grupo:'equipamentos_comuns',p_modelo:'Velas comuns',p_quantidade:1,p_destino:'solto',p_modo:'compra',p_saldo:'800.00',p_desconto:false,p_revisao:'0'}
+ const hc=await as(co,'p')
+ await denied('compra de terceiro',async()=>cmd('adquirir_arma_catalogo','b',await as(co,'b'),acq),/42501/)
+ const bought=await cmd('adquirir_arma_catalogo','p',hc,acq)
+ ok.deepEqual(await cmd('adquirir_arma_catalogo','p',hc,acq),bought)
+ ok.equal((await sheet(co.p)).dados.dinheiro,'799.90')
+ put('compra COM21',true)
+ const eq=(k,acao,d,op=U())=>({p_mesa:m,p_op:op,p_acao:acao,p_ficha:co.p,p_arma:'med',p_versao:'1',p_detalhes:d})
+ const sale=eq('p','oferecer',{destino:co.b})
+ await cmd('operar_equipamento','p',await as(co,'p'),sale)
+ const cc=await as(co,'p')
+ const attempt={p_mesa:m,p_ficha:co.p,p_op:U(),p_direcao:'depositar',p_item:'med',p_quantidade:1,p_versao_item:'1',p_versao_acesso:cc.acesso,p_ficha_atualizada:cc.atualizada,p_fundir:null,p_versao_destino:null}
+ await denied('reserva',()=>cmd('plat02_movimentar','p',cc,attempt),/PT409|55000/)
+ const accept=eq('b','aceitar',{solicitacao:sale.p_op})
+ await denied('aceite do remetente',async()=>cmd('operar_equipamento','p',await as(co,'p'),accept),/42501|PT409|22023/)
+ await cmd('operar_equipamento','b',await as(co,'b'),accept)
+ ok.equal((await sheet(co.b)).dados.inventoryItems.find(t=>t.id==='med').qty,7)
+ ok(!(await sheet(co.p)).dados.inventoryItems.some(t=>t.id==='med'))
+ put('oferta, reserva e aceite',7)
+ step='orçamento 6B'
+ await cmd('presenca_6b_xerife','p',await as(co,'p'),presence)
+ const roll={p_mesa:m,p_tipo:'aberto',p_versao:0,p_op:U()}
+ await denied('rolagem de jogador',async()=>cmd('rolar_6b_xerife','b',await as(co,'b'),roll),/42501/)
+ const rolled=await cmd('rolar_6b_xerife','gm',await ctx('gm',m),roll)
+ ok.deepEqual(await cmd('rolar_6b_xerife','gm',await ctx('gm',m),roll),rolled)
+ put('6B aberto',Object.keys(rolled.resultado))
+ await cmd('presenca_6b_xerife','p',await as(co,'p'),{...presence,p_sair:true})
+ step='COM18'
+ const {room:s,map,actor,target,instance,sheet:f}=battle
+ const start={p_mesa_id:s,p_acao:'iniciar',p_versao:null,p_participantes:[{token_id:actor,modo:'ficha',prioridade:1},{token_id:target,modo:'ficha',prioridade:2}],p_token_id:null,p_combate_id:null}
+ await denied('combate de participante',async()=>cmd('gerenciar_combate_cliente','b',await ctx('b',s),start),/42501/)
+ await cmd('gerenciar_combate_cliente','gm',await ctx('gm',s),start)
+ const c=(await one('select combate_ativo from mesas where id=$1',[s])).combate_ativo
+ const photo=await ctx('p',s,f);ok(photo.combate&&photo.com18&&photo.individual6b&&!photo.provisao)
+ const attack={p_mesa:s,p_op:U(),p_pedido:{mapa:map,rodada:1,atacante:actor,alvo:target,ficha:f,instancia:instance,arma:'__unarmed__',modalidade:'corpo_a_corpo',indices:[0,1],versao6B:0,posicoes:[2,2,3,2],linhaDeVisao:false,combate:c.id,versaoCombate:c.versao,versaoAcao:c.ordem[0].action_state.version}}
+ await denied('COM18 alheio',async()=>cmd('resolver_ataque','b',await ctx('b',s),attack),/42501|PT409|55000|22023/)
+ const result=await cmd('resolver_ataque','p',photo,attack)
+ const before=await snap()
+ ok.deepEqual(await cmd('resolver_ataque','p',photo,attack),result)
+ ok.equal(await snap(),before)
+ const resp=await request('rest','rpc/ler_resolucao_ataque','p',{p_mesa:s,p_op:attack.p_op},'POST',{'Content-Profile':'public'})
+ const r=resp.resultado.pericia
+ ok.equal(r.candidatos.length,2);ok.equal(r.total,Math.max(...r.candidatos.map(t=>t.total)))
+ put('resolução COM18 sem reexecução',{candidatos:r.candidatos.length})
+ await phase('fechado')

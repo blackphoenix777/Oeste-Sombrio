@@ -1,0 +1,28 @@
+const E=require('./env.cjs'),fs=require('fs'),ok=require('assert/strict')
+ok.equal(E.tag,'plat02db1-74d9a1')
+;(async()=>{
+ const a=await E.db('supabase_admin')
+ try{
+ const q=async s=>(await a.query(s)).rows
+ const [final]=await q("select (db1.ler()).*, (select count(*) from db1.passagem) as tickets,(select count(*) from db2.execucao) as passage,(select count(*) from storage.objects) as objects,(select count(*) from supabase_migrations.schema_migrations) as history")
+ ok.equal(final.fase,'fechado');ok.equal(final.tickets,'0');ok.equal(final.passage,'0');ok.equal(final.history,'45')
+ await q("begin isolation level repeatable read read only; set local search_path=pg_catalog")
+ const pubs=await q('select pubname,schemaname,tablename from pg_publication_tables order by 1,2,3')
+ ok.equal(pubs.filter(r=>r.pubname==='supabase_realtime').length,9);ok(!pubs.some(r=>r.tablename==='fichas'))
+ const audit=await q('select comando,alvo::text,evento,count(*) n from db2.auditoria group by 1,2,3 order by 1,2,3')
+ const count=await q("select comando,count(*) n from db2.recibos group by 1 order by 1")
+ const grants=await q("select p.oid::regprocedure::text id,rolname,p.prosecdef,has_function_privilege(r.oid,p.oid,'EXECUTE') and has_schema_privilege(r.oid,p.pronamespace,'USAGE') as client from pg_proc p cross join pg_roles r where r.rolname in ('anon','authenticated','service_role','authenticator','db1_exec') and p.pronamespace::regnamespace::text in ('public','db1','db1api','db2','db2api','xerife_6b','com13_integridade','com14') order by 1,2")
+ const legacy=E.file('database/plat02-stash/17-inventario-escritores.tsv').trim().split('\n').slice(1).map(l=>l.split('\t')).filter(a=>a[1]==='função'&&a[2].startsWith('public.')&&a[6].split(' SET')[0].includes('authenticated'))
+ ok.equal(legacy.length,80)
+ const report=legacy.map(r=>[r[2],r[3],...['anon','authenticated','service_role','authenticator','db1_exec'].map(role=>grants.find(v=>v.id===r[2]&&v.rolname===role)?.client)])
+ const tables=await q("select c.oid::regclass::text id,rolname,k from pg_class c cross join pg_roles r cross join unnest(array['INSERT','UPDATE','DELETE','TRUNCATE']) k where relnamespace='public'::regnamespace and relkind in ('r','p','v') and r.rolname in ('anon','authenticated','service_role','authenticator') and (has_table_privilege(r.oid,c.oid,k) or case when k in ('INSERT','UPDATE') then has_any_column_privilege(r.oid,c.oid,k) else false end)")
+ const edges=await q('select comando,alvo::text,eventos from db2.bordas order by 1,2')
+ const journal=await q('select ep,fase,instante,operador,motivo from db1.marcos order by ep')
+ const leaks=grants.filter(r=>r.client&&r.rolname!=='db1_exec'&&/^(db2|db1|db1api)\./.test(r.id))
+ const api=grants.filter(r=>r.client&&r.rolname==='authenticated'&&r.id.startsWith('db2api.')).map(r=>r.id)
+ fs.writeFileSync('post18.json',JSON.stringify({final,pubs,audit,count,report,tables,edges,journal,leaks,api}))
+ console.log(final,api.length,leaks.length,tables.length,report.filter(r=>r[1]!=='leitura pura'&&r.slice(2,6).some(Boolean)))
+ ok.equal(leaks.length,0);ok.equal(tables.length,0)
+ ok(report.every(r=>r[1]==='leitura pura'?r[3]:!r.slice(2,6).some(Boolean)))
+ }finally{await a.end()}
+})().catch(e=>{console.error(e.code,e.message.slice(0,100));process.exitCode=1})
