@@ -12,6 +12,7 @@ $baseline=[IO.File]::ReadAllText("$src/run.ps1").Replace([string][char]13,'')
 $baseline=$baseline.Substring($baseline.IndexOf('function Invoke-Db1Node'))
 $baseline=$baseline.Substring(0,$baseline.IndexOf('Invoke-Db1Node finish17.cjs clean'))
 $baseline=$baseline.Replace('Invoke-Db1Node "$src/validate.cjs"','')
+$baseline=$baseline.Replace('& "$src/start.ps1"','& "$novo/inicio.ps1"')
 $baseline=$baseline.Replace('Invoke-Db1Node regress.cjs prepare','$reg=(Resolve-Path regress.cjs).Path;[IO.File]::WriteAllText($reg,[IO.File]::ReadAllText($reg).Replace("i<70&&!ready","i<240&&!ready"));Invoke-Db1Node regress.cjs prepare')
 . ([scriptblock]::Create($baseline))
 Invoke-Db1Node finish17.cjs
