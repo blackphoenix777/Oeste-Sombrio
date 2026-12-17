@@ -1,0 +1,57 @@
+const ids=Object.values(acc).map(a=>a.user.id)
+ok.equal(new Set(ids).size,5)
+ok.equal((await q('select id from usuarios where id=any($1) and username is not null and email is not null',[ids])).length,5)
+await wait(1250)
+const authBefore=acc.p
+acc.p=await http('auth','/token?grant_type=refresh_token',null,{refresh_token:authBefore.refresh_token})
+ok(acc.p.access_token!==authBefore.access_token&&authBefore.user.id===acc.p.user.id)
+record('Auth',{contas:5,perfis:5,renovou:true})
+await prepare(false,false)
+const code='A'+U().slice(0,7).toUpperCase()
+await q('update mesas set codigo_convite=$1 where id=$2',[code,room.m])
+const counter=async()=>Number((await one("select count(*) n from membros_mesa where mesa_id=$1 and usuario_id=$2",[room.m,acc.out.user.id])).n)
+const revision=async()=>(await one("select revisao::text as v from mesa_combate_sinais where mesa_id=$1",[room.m])).v
+const deny=async(label,fn,expected=/42501/)=>{
+ const err=await neg('hist',label,fn,expected)
+ record(label,{http:err.status,sqlstate:err.code})
+}
+const invite=a=>rpc('entrar_na_mesa_por_codigo',a,{p_codigo:' '+code.toLowerCase()+' '})
+const old=await revision()
+for(const a of [null,'out'])await deny('legada '+(a||'anon'),()=>rpc('entrar_mesa_por_codigo',a,{p_codigo:code}))
+ok.equal(await counter(),0);ok.equal(await revision(),old)
+await deny('convite inválido',()=>rpc('entrar_na_mesa_por_codigo','out',{p_codigo:U()}),/22023/)
+ok.equal(await invite('out'),room.m);ok.equal(await invite('out'),room.m);ok.equal(await counter(),1)
+record('convite',{negativasSemEfeito:true,normalizado:true,uuid:true,participacoes:1})
+const helper=a=>rpc('is_mestre_da_mesa',a,{p_mesa_id:room.m})
+ok.equal(await helper('gm'),true);ok.equal(await helper('p'),false)
+await deny('helper anon',()=>helper(null))
+const start=a=>rpc('iniciar_nova_sessao_mesa',a,{p_mesa_id:room.m})
+const events=async()=>+(await one("select count(*) n from eventos_mesa where mesa_id=$1 and conteudo->>'subtipo'='nova_sessao'",[room.m])).n
+for(const a of ['p',null])await deny('sessão '+(a||'anon'),()=>start(a))
+ok.equal(await events(),0)
+const r=await start('gm');ok(r.ok&&r.mesa_id===room.m);ok.equal(await events(),1)
+record('sessão',{atualizadas:r.fichas_atualizadas,eventos:1})
+await q('begin')
+try{
+ await q('create table public.hist02_rls_lab(id integer)')
+ ok((await one("select relrowsecurity r from pg_class where oid='public.hist02_rls_lab'::regclass")).r)
+ record('ensure_rls')
+}finally{await q('rollback')}
+const viaSql=async(role,sql,expect)=>{
+ await q('begin');let denied=false
+ try{
+  await q("select set_config('request.jwt.claim.sub',$1,true)",[acc.p.user.id])
+  await q('set local role '+role)
+  await q(sql)
+ }catch(e){ok.equal(e.code,'42501');denied=true}
+ finally{await q('rollback')}
+ ok.equal(denied,expect);record(role+' '+sql.split('(')[0],denied?'42501':'permitido')
+}
+for(const role of ['anon','authenticated']){
+ await viaSql(role,"select public.entrar_mesa_por_codigo('"+code+"')",true)
+ await viaSql(role,"select * from com13_integridade.equipamentos limit 1",true)
+ await viaSql(role,"select com13_integridade.plat02_precondicoes()",true)
+}
+await viaSql('authenticated',"select public.is_mestre_da_mesa('"+room.m+"')",false)
+await viaSql('postgres',"select * from com13_integridade.equipamentos limit 1",false)
+await viaSql('postgres',"select com13_integridade.plat02_precondicoes()",false)
