@@ -1,0 +1,41 @@
+step='RET em regimes'
+ const pericias=[...E.file('database/plat02-stash/experimentais-dep03b2/04-fichas.sql').matchAll(/'(pericia-[a-z-]+|combate-[a-z-]+)'/g)].map(m=>m[1])
+ ok.equal(pericias.length,21)
+ const b=JSON.parse(fs.readFileSync('.case17')).room
+ const modes=[['p',m,f],['b',b.m,b.b]]
+ for(const [k,room,id] of modes){
+ const current=()=>ctx(k,room,id)
+ const before=await current()
+ ok.equal(before.provisao,k==='b')
+ const st=await sheet(id)
+ await current();ok.deepEqual(await sheet(id),st)
+ for(const pericia of pericias){
+ const change=async nivel=>act('progressao',k,await current(),{pericia,nivel})
+ await change(9);await change(10)
+ const marked=(await sheet(id)).dados
+ ok(marked[pericia+'-d12-2']);ok(marked[pericia+'-ret01'])
+ const t=await current()
+ const alter=()=>act('editar_ficha',k,t,{alterar:{anotacoes:'Texto'},remover:[]})
+ const cas=await Promise.allSettled([alter(),alter()])
+ ok.equal(cas.filter(r=>r.status==='fulfilled').length,1)
+ ok(['PT409','55P03'].includes(cas.find(r=>r.status==='rejected').reason.code))
+ ok.deepEqual((await sheet(id)).dados,{...marked,anotacoes:'Texto'})
+ ok.deepEqual((await change(9)).resultado.faces,[10,12])
+ ok.equal((await sheet(id)).dados[pericia+'-ret01'],marked[pericia+'-ret01'])
+ }
+ const after=await current()
+ ok.equal(before.provisao,after.provisao);ok.equal(before.coletivo,after.coletivo)
+ ok.deepEqual((await sheet(id)).dados.inventoryItems,st.dados.inventoryItems)
+ put('perícias '+before.custodia,pericias.length)
+ }
+ step='visibilidade'
+ const token=U()
+ const fields={acao:'incluir',id_token:token,mapa,referencia:f,especie:'player',x:1,y:1,revisao:null}
+ await act('token','gm',await master(),fields)
+ const flag={p_token_id:token,p_visible:false}
+ await denied('alterar visibilidade como jogador',async()=>cmd('definir_visibilidade_token','p',await foto(),flag),/42501/)
+ await cmd('definir_visibilidade_token','gm',await master(),flag)
+ ok.equal((await one("select visible_to_players from mesa_tokens where id=$1",[token])).visible_to_players,false)
+ put('A11',true)
+ await phase('fechado')
+ put('regimes fechados',true)

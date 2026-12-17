@@ -1,0 +1,26 @@
+step='diagnóstico'
+ const perfil=await q("select column_name from information_schema.columns where table_schema='public' and table_name='usuarios' order by 1")
+ put('estrutura de perfil',perfil.map(v=>v.column_name))
+ await denied('modelo sem edição de nível',async()=>act('editar_ficha','p',await model(),{alterar:{nivel:2},remover:[]}),/22023/)
+ const patch=(rel,k,data)=>request('rest',rel,k,data,'PATCH',{'Content-Profile':'public'})
+ await denied('mesa sem edição direta',()=>patch('mesas?id=eq.'+m,'gm',{nome:'Novo nome'}),/42501/)
+ await denied('perfil sem edição direta',()=>patch('usuarios?id=eq.'+user('p'),'p',{username:'Teste'+U().slice(0,6)}),/42501/)
+ const names=(await q("select proname from pg_proc where pronamespace='db2api'::regnamespace")).map(v=>v.proname)
+ ok.equal(names.length,57)
+ ok(!names.some(n=>n.startsWith('r1_')))
+ put('entradas',names.length)
+ for(const k of ['p','gm']){
+ step=k+' arquivo'
+ const resource=k==='p'?foto:master
+ const reserva=async metodo=>act('objeto',k,await resource(),{mapa:k==='p'?null:mapa,extensao:'png',metodo})
+ const key=keyFor(await reserva('enviar'))
+ ok.equal((await storage(key,k,'POST',png)).status,200)
+ const z=await assertPhysical(key,k,png)
+ await denied('chave ocupada '+k,()=>reserva('enviar'),/PT409/)
+ ok.deepEqual(await assertPhysical(key,k,png),z)
+ await reserva('excluir')
+ ok.equal((await storage(key,k,'DELETE')).status,200)
+ ok(!await info(key));put('objeto preservado até exclusão '+k,hash(png))
+ }
+ await phase('fechado')
+ put('base conferida',(await state()).fase)

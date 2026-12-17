@@ -1,0 +1,18 @@
+const fs=require('fs'),ok=require('assert/strict'),E=require('./env.cjs')
+ok.equal(E.tag,'plat02db1-74d9a1')
+const read=k=>JSON.parse(fs.readFileSync(k+'.json'))
+const sum=read('resumo18')
+const out={versao:sum.versao,infra:sum.fundacao.infra,linha:sum.linha,fundacao:sum.fundacao.results,anterior:{sha:sum.delta18.sha,checks:sum.checks18.length,extra:sum.extra18.length,refresh:sum.refresh18},encerramento:sum.clean,matched:sum.matched,sessoes:sum.sessions}
+for(const k of ['particoes19','antes19','dominio19','regimes19','objetos19','installed19','privilegios-instalado','privilegios-fim','checks18-regressao','extra18-regressao'])out[k]=read(k)
+ok.deepEqual(out['checks18-regressao'].map(r=>r[0]),sum.checks18.map(r=>r[0]))
+ok.deepEqual(out['extra18-regressao'].map(r=>r[0]),sum.extra18.map(r=>r[0]))
+for(const k of ['added','specific','editor','direct','pubs','report','edges'])ok.deepEqual(out['privilegios-instalado'][k],out['privilegios-fim'][k])
+ok.equal(out.dominio19.at(-1)[0],'domínio fechado')
+ok.equal(out.regimes19.at(-1)[0],'regimes fechados')
+ok.equal(out.objetos19.at(-1)[0],'arquivos e metadados finais')
+ok.equal(out.sessoes.final,0);ok.equal(out.matched.same,true)
+for(const [n,h] of Object.entries(out.installed19.hashes))ok.equal(h,E.hash(E.file('database/plat02-stash/experimentais-dep03b2-r1/'+n)))
+const txt=JSON.stringify(out,null,2)+'\n'
+ok(!/Bearer |eyJ[a-zA-Z0-9_-]{16}|postgres:\/\/|@example[.]org|password|access_token|refresh_token|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i.test(txt),'rever dados')
+fs.writeFileSync('resumo19.json',txt)
+console.log('R1',E.hash(txt))
