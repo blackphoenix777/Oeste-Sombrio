@@ -1,0 +1,12 @@
+# Registro da revisão estática
+
+## Conferências
+
+- Antes das alterações, branch, HEAD, índice, worktree, referências protegidas, manifestos 19 e 20 e os quatro hashes de installed19. As fontes e decisões da série 20 foram lidas com o mapa de 14, a fronteira de 16–19, as definições anteriores de Storage, de mapa e os leitores locais. Nenhuma consulta a serviços, documentação remota ou estado operacional.
+- Os 18 arquivos CJS do diretório novo passaram por node --check. As duas composições de domínio e regimes e a composição de security12 com renovacao.txt passaram pelo parser de CommonJS via entrada padrão e concatenação direta dos fragmentos. Nenhum gerador foi executado. Os dois PS1 foram lidos por System.Management.Automation.Language.Parser.ParseFile, sem carregar suas definições. Foram rastreados imports locais, inclusive env, rt, rtNeg, observador, adversarios, a montagem da série 17 e os três módulos chamados dinamicamente por bateria.
+- SQL 16–19 com leitura estática dos contratos, nomes e assinaturas substituídas, resolução pretendida de privilégios, transições e corpos. Conferência lexical de pares de parênteses e delimitadores de função, respectivamente 28, 18, 10 e 18 delimitadores duplos de dólar. Sem DML da aplicação, novo trigger ou mudança estrutural sobre as relações de Storage nos quatro SQL. Foram alteradas políticas e concessões para o laboratório. Nenhum parser PostgreSQL local adequado identificado. Não houve validação de gramática SQL, compilação PL/pgSQL, semântica de tipos, RLS, grants efetivos ou observação da ordem de triggers instalada.
+- Distinguir o código preservado das séries históricas das novas verificações. O dossiê não contém JSON de resultados, recibos simulados, prova de integridade de imagens nem ensaio de execução. A auditoria de catálogo é código para uso futuro. Não há base para um GO.
+
+## Pontos de retenção
+
+R1-INFRA precisa de nova autorização, disponibilidade real do Desktop, limites mensurados, identificação e isolamento dos recursos e garantia de uma execução exclusiva. R1-HOM exige autorização distinta e replay integral em clone limpo. Incerteza sobre a prova física, matriz incompleta, sessão residual, livro independente ausente ou capacidade parcial impedem avanço. Não foi iniciado nenhum desses ciclos nem R2, R3, B07–B12, DEP-03C ou DEP-04–06. Produção, publicação, distribuição, implantação, ativação e reabertura continuam NO-GO.

@@ -1,0 +1,126 @@
+origem_19	controle	subcaso	entrada_18	resultado_18	ciclo	prova_futura	alcance_COR	dinamica_COR	prova_COR2	resultado_COR2
+DB2.1.1	DB2.1	DB2.1.1	preparar.ps1	APROVADO	R1	origem CLI39 mapa45	exigir prova atual	NÃO EXECUTADO	base.cjs	NÃO EXECUTADO
+DB2.1.2	DB2.1	DB2.1.2	preparar.ps1	APROVADO	R1	origem CLI39 mapa45	exigir prova atual	NÃO EXECUTADO	base.cjs	NÃO EXECUTADO
+DB2.1.3	DB2.1	DB2.1.3	preparar.ps1	APROVADO	R1	origem CLI39 mapa45	exigir prova atual	NÃO EXECUTADO	base.cjs	NÃO EXECUTADO
+DB2.2.1	DB2.2	DB2.2.1	criar_ficha, editar_ficha, progressao, vinculo, excluir_ficha	APROVADO	R1	dominio regimes RET21	exigir prova atual	NÃO EXECUTADO	dominio-21 / regimes-21	NÃO EXECUTADO
+DB2.2.2	DB2.2	DB2.2.2	criar_ficha, editar_ficha, progressao, vinculo, excluir_ficha	APROVADO	R1	dominio regimes RET21	exigir prova atual	NÃO EXECUTADO	dominio-21 / regimes-21	NÃO EXECUTADO
+DB2.2.3	DB2.2	DB2.2.3	criar_ficha, editar_ficha, progressao, vinculo, excluir_ficha	APROVADO	R1	dominio regimes RET21	exigir prova atual	NÃO EXECUTADO	dominio-21 / regimes-21	NÃO EXECUTADO
+DB2.2.4	DB2.2	DB2.2.4	criar_ficha, editar_ficha, progressao, vinculo, excluir_ficha	APROVADO	R1	dominio regimes RET21	exigir prova atual	NÃO EXECUTADO	dominio-21 / regimes-21	NÃO EXECUTADO
+DB2.2.5	DB2.2	DB2.2.5	criar_ficha, editar_ficha, progressao, vinculo, excluir_ficha	APROVADO	R1	dominio regimes RET21	exigir prova atual	NÃO EXECUTADO	dominio-21 / regimes-21	NÃO EXECUTADO
+DB2.2.6	DB2.2	DB2.2.6	criar_ficha, editar_ficha, progressao, vinculo, excluir_ficha	INCONCLUSIVO	R1	dominio regimes RET21	exigir prova atual	NÃO EXECUTADO	dominio-21 / regimes-21	NÃO EXECUTADO
+DB2.2.7	DB2.2	DB2.2.7	criar_ficha, editar_ficha, progressao, vinculo, excluir_ficha	NÃO EXECUTADO	R1	dominio regimes RET21	exigir prova atual	NÃO EXECUTADO	dominio-21 / regimes-21	NÃO EXECUTADO
+DB2.3.1	DB2.3	DB2.3.1	entidade, token, retirar_membro, criar_mesa	APROVADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+DB2.3.2	DB2.3	DB2.3.2	entidade, token, retirar_membro, criar_mesa	APROVADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+DB2.3.3	DB2.3	DB2.3.3	entidade, token, retirar_membro, criar_mesa	APROVADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+DB2.3.4	DB2.3	DB2.3.4	entidade, token, retirar_membro, criar_mesa	APROVADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+DB2.3.5	DB2.3	DB2.3.5	entidade, token, retirar_membro, criar_mesa	REPROVADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+DB2.3.6	DB2.3	DB2.3.6	entidade, token, retirar_membro, criar_mesa	NÃO EXECUTADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+DB2.4.1	DB2.4	DB2.4.1	objeto, cadastro	APROVADO	R1	dominio S01-S15	exigir prova atual	NÃO EXECUTADO	discovery / storageCase	NÃO EXECUTADO
+DB2.4.2	DB2.4	DB2.4.2	objeto, cadastro	APROVADO	R1	dominio S01-S15	exigir prova atual	NÃO EXECUTADO	discovery / storageCase	NÃO EXECUTADO
+DB2.4.3	DB2.4	DB2.4.3	objeto, cadastro	APROVADO	R1	dominio S01-S15	exigir prova atual	NÃO EXECUTADO	discovery / storageCase	NÃO EXECUTADO
+DB2.4.4	DB2.4	DB2.4.4	objeto, cadastro	APROVADO	R1	dominio S01-S15	exigir prova atual	NÃO EXECUTADO	discovery / storageCase	NÃO EXECUTADO
+DB2.4.5	DB2.4	DB2.4.5	objeto, cadastro	REPROVADO	R1	dominio S01-S15	exigir prova atual	NÃO EXECUTADO	discovery / storageCase	NÃO EXECUTADO
+DB2.4.6	DB2.4	DB2.4.6	objeto, cadastro	NÃO EXECUTADO	R1	dominio S01-S15	exigir prova atual	NÃO EXECUTADO	discovery / storageCase	NÃO EXECUTADO
+DB2.5.1	DB2.5	DB2.5.1	cmd_plat02_pessoal, cmd_plat02_movimentar	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.5.2	DB2.5	DB2.5.2	cmd_plat02_pessoal, cmd_plat02_movimentar	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.5.3	DB2.5	DB2.5.3	cmd_plat02_pessoal, cmd_plat02_movimentar	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.5.4	DB2.5	DB2.5.4	cmd_plat02_pessoal, cmd_plat02_movimentar	REPROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.5.5	DB2.5	DB2.5.5	cmd_plat02_pessoal, cmd_plat02_movimentar	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.6.1	DB2.6	DB2.6.1	cmd_operar_equipamento, cmd_operar_oficio_mesa	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.6.2	DB2.6	DB2.6.2	cmd_operar_equipamento, cmd_operar_oficio_mesa	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.6.3	DB2.6	DB2.6.3	cmd_operar_equipamento, cmd_operar_oficio_mesa	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.6.4	DB2.6	DB2.6.4	cmd_operar_equipamento, cmd_operar_oficio_mesa	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.7.1	DB2.7	DB2.7.1	cmd_resolver_ataque, cmd_operar_6b_individual	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.7.2	DB2.7	DB2.7.2	cmd_resolver_ataque, cmd_operar_6b_individual	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.7.3	DB2.7	DB2.7.3	cmd_resolver_ataque, cmd_operar_6b_individual	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.7.4	DB2.7	DB2.7.4	cmd_resolver_ataque, cmd_operar_6b_individual	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.7.5	DB2.7	DB2.7.5	cmd_resolver_ataque, cmd_operar_6b_individual	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.7.6	DB2.7	DB2.7.6	cmd_resolver_ataque, cmd_operar_6b_individual	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.8.1	DB2.8	DB2.8.1	comprovante, consultar, terminal	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.8.2	DB2.8	DB2.8.2	comprovante, consultar, terminal	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.8.3	DB2.8	DB2.8.3	comprovante, consultar, terminal	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.8.4	DB2.8	DB2.8.4	comprovante, consultar, terminal	INCONCLUSIVO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.8.5	DB2.8	DB2.8.5	comprovante, consultar, terminal	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+DB2.9.1	DB2.9	DB2.9.1	editar_ficha	APROVADO	R1	CAS 55P03	exigir prova atual	NÃO EXECUTADO	afterLock / S05	NÃO EXECUTADO
+DB2.9.2	DB2.9	DB2.9.2	editar_ficha	APROVADO	R1	CAS 55P03	exigir prova atual	NÃO EXECUTADO	afterLock / S05	NÃO EXECUTADO
+DB2.9.3	DB2.9	DB2.9.3	editar_ficha	APROVADO	R1	CAS 55P03	exigir prova atual	NÃO EXECUTADO	afterLock / S05	NÃO EXECUTADO
+DB2.9.4	DB2.9	DB2.9.4	editar_ficha	APROVADO	R1	CAS 55P03	exigir prova atual	NÃO EXECUTADO	afterLock / S05	NÃO EXECUTADO
+DB2.9.5	DB2.9	DB2.9.5	editar_ficha	NÃO EXECUTADO	R1	CAS 55P03	exigir prova atual	NÃO EXECUTADO	afterLock / S05	NÃO EXECUTADO
+DB2.10.1	DB2.10	DB2.10.1	fotografia	APROVADO	R3	D.* descoberta	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+DB2.10.2	DB2.10	DB2.10.2	fotografia	APROVADO	R3	D.* descoberta	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+DB2.10.3	DB2.10	DB2.10.3	fotografia	REPROVADO	R3	D.* descoberta	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+DB2.10.4	DB2.10	DB2.10.4	fotografia	NÃO EXECUTADO	R3	D.* descoberta	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+DB2.11.1	DB2.11	DB2.11.1	post.cjs	APROVADO	R3	catalogoFinal	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+DB2.11.2	DB2.11	DB2.11.2	post.cjs	APROVADO	R3	catalogoFinal	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+DB2.11.3	DB2.11	DB2.11.3	post.cjs	INCONCLUSIVO	R3	catalogoFinal	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+DB2.11.4	DB2.11	DB2.11.4	post.cjs	NÃO EXECUTADO	R3	catalogoFinal	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+DB2.11.5	DB2.11	DB2.11.5	post.cjs	NÃO EXECUTADO	R3	catalogoFinal	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+DB2.12.1	DB2.12	DB2.12.1	mesa_combate_sinais	APROVADO	R1	COM22A privacidade	exigir prova atual	NÃO EXECUTADO	dominio-21 / rtNeg	NÃO EXECUTADO
+DB2.12.2	DB2.12	DB2.12.2	mesa_combate_sinais	APROVADO	R1	COM22A privacidade	exigir prova atual	NÃO EXECUTADO	dominio-21 / rtNeg	NÃO EXECUTADO
+DB2.12.3	DB2.12	DB2.12.3	mesa_combate_sinais	APROVADO	R1	COM22A privacidade	exigir prova atual	NÃO EXECUTADO	dominio-21 / rtNeg	NÃO EXECUTADO
+DB2.12.4	DB2.12	DB2.12.4	mesa_combate_sinais	NÃO EXECUTADO	R3	COM22A privacidade	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+DB2.13.1	DB2.13	DB2.13.1	check18, plus	APROVADO	R1	DB1 DB2 check18 plus18	exigir prova atual	NÃO EXECUTADO	base.cjs / regressoes	NÃO EXECUTADO
+DB2.13.2	DB2.13	DB2.13.2	check18, plus	APROVADO	R1	DB1 DB2 check18 plus18	exigir prova atual	NÃO EXECUTADO	base.cjs / regressoes	NÃO EXECUTADO
+DB2.13.3	DB2.13	DB2.13.3	check18, plus	INCONCLUSIVO	R3	DB1 DB2 check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+DB2.13.4	DB2.13	DB2.13.4	check18, plus	NÃO EXECUTADO	R3	DB1 DB2 check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+DB2.14.1	DB2.14	DB2.14.1	run de 18	APROVADO	R1	integral-limpo limpeza	exigir prova atual	NÃO EXECUTADO	clean21 / fechamento	NÃO EXECUTADO
+DB2.14.2	DB2.14	DB2.14.2	run de 18	APROVADO	R1	integral-limpo limpeza	exigir prova atual	NÃO EXECUTADO	clean21 / fechamento	NÃO EXECUTADO
+DB2.14.3	DB2.14	DB2.14.3	run de 18	APROVADO	R1	integral-limpo limpeza	exigir prova atual	NÃO EXECUTADO	clean21 / fechamento	NÃO EXECUTADO
+DB2.14.4	DB2.14	DB2.14.4	run de 18	INCONCLUSIVO	R3	integral-limpo limpeza	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+A01	DB2.7	DB2.7.5	cmd_abandonar_recarga	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A02	DB2.6	DB2.6.1	cmd_adquirir_arma_catalogo	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A03	DB2.7	DB2.7.5	cmd_ajustar_fadiga_6b_instancia	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A04	DB2.7	DB2.7.5	cmd_alterar_automacao	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A05	DB2.7	DB2.7.5	cmd_aplicar_dano_6b_instancia	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A06	DB2.7	DB2.7.5	cmd_aprovar_reacao_ataque	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A07	DB2.7	DB2.7.5	cmd_confirmar_consequencia_ataque	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A08	DB2.7	DB2.7.5	cmd_consumir_6b_instancia	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A09	DB2.7	DB2.7.5	cmd_consumir_6b_xerife	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A10	DB2.7	DB2.7.5	cmd_curar_dano_6b_instancia	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A11	DB2.3	DB2.3.3	cmd_definir_visibilidade_token	NÃO EXECUTADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+A12	DB2.3	DB2.3.1	cmd_entrar_na_mesa_por_codigo	APROVADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+A13	DB2.6	DB2.6.1	cmd_entregar_reliquia_ficha	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A14	DB2.6	DB2.6.1	cmd_enviar_item_para_jogador	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A15	DB2.7	DB2.7.5	cmd_gerenciar_acao_combate	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A16	DB2.6	DB2.6.1	cmd_gerenciar_acoplamento_luneta_ficha	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A17	DB2.7	DB2.7.5	cmd_gerenciar_combate_cliente	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A18	DB2.3	DB2.3.4	cmd_gerenciar_mapas	APROVADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+A19	DB2.7	DB2.7.5	cmd_gerenciar_mira_combate	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A20	DB2.7	DB2.7.5	cmd_gerenciar_reacao_combate	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A21	DB2.7	DB2.7.5	cmd_inicializar_6b_instancia	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A22	DB2.3	DB2.3.4	cmd_iniciar_nova_sessao_mesa	APROVADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+A23	DB2.7	DB2.7.5	cmd_interromper_mira_xerife	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A24	DB2.7	DB2.7.5	cmd_intervir_ataque	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A25	DB2.7	DB2.7.5	cmd_operar_6b_individual	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A26	DB2.6	DB2.6.1	cmd_operar_equipamento	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A27	DB2.7	DB2.7.5	cmd_operar_habilidade_criatura	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A28	DB2.6	DB2.6.1	cmd_operar_oficio_mesa	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A29	DB2.7	DB2.7.5	cmd_operar_recarga_instancia	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A30	DB2.6	DB2.6.1	cmd_operar_reliquia	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A31	DB2.5	DB2.5.2	cmd_plat02_acesso	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A32	DB2.5	DB2.5.2	cmd_plat02_movimentar	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A33	DB2.5	DB2.5.2	cmd_plat02_pessoal	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A34	DB2.7	DB2.7.5	cmd_presenca_6b_xerife	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A35	DB2.7	DB2.7.5	cmd_recarregar_arma_ficha	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A36	DB2.7	DB2.7.5	cmd_remover_6b_instancia	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A37	DB2.7	DB2.7.5	cmd_renovar_6b_instancia	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A38	DB2.7	DB2.7.5	cmd_renovar_6b_xerife	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A39	DB2.7	DB2.7.5	cmd_resolver_ataque	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A40	DB2.7	DB2.7.5	cmd_rolar_6b_instancia	NÃO EXECUTADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A41	DB2.7	DB2.7.5	cmd_rolar_6b_xerife	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A42	DB2.8	DB2.8.1	comprovante	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A43	DB2.8	DB2.8.2	consultar	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A44	DB2.2	DB2.2.1	criar_ficha	APROVADO	R1	dominio regimes RET21	exigir prova atual	NÃO EXECUTADO	dominio-21 / regimes-21	NÃO EXECUTADO
+A45	DB2.3	DB2.3.1	criar_mesa	APROVADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+A46	DB2.2	DB2.2.2	editar_ficha	APROVADO	R1	dominio regimes RET21	exigir prova atual	NÃO EXECUTADO	dominio-21 / regimes-21	NÃO EXECUTADO
+A47	DB2.3	DB2.3.2	entidade	APROVADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+A48	DB2.2	DB2.2.5	excluir_ficha	APROVADO	R1	dominio regimes RET21	exigir prova atual	NÃO EXECUTADO	dominio-21 / regimes-21	NÃO EXECUTADO
+A49	DB2.10	DB2.10.1	fotografia	APROVADO	R3	D.* descoberta	só regressão aplicável	NÃO EXECUTADO	dependência R3 / regressão apenas	NÃO EXECUTADO
+A50	DB2.4	DB2.4.5	objeto	APROVADO	R1	dominio S01-S15	exigir prova atual	NÃO EXECUTADO	regressoes A50 / storageCase	NÃO EXECUTADO
+A51	DB2.2	DB2.2.3	progressao	APROVADO	R1	dominio regimes RET21	exigir prova atual	NÃO EXECUTADO	dominio-21 / regimes-21	NÃO EXECUTADO
+A52	DB2.8	DB2.8.4	prova_historica	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A53	DB2.3	DB2.3.4	registrar_evento	APROVADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+A54	DB2.3	DB2.3.1	retirar_membro	APROVADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+A55	DB2.8	DB2.8.5	terminal	APROVADO	R2	check18 plus18	só regressão aplicável	NÃO EXECUTADO	dependência R2 / regressão apenas	NÃO EXECUTADO
+A56	DB2.3	DB2.3.3	token	APROVADO	R1	dominio A11 relacoes	exigir prova atual	NÃO EXECUTADO	dominio-21 / regressoes	NÃO EXECUTADO
+A57	DB2.2	DB2.2.5	vinculo	APROVADO	R1	dominio regimes RET21	exigir prova atual	NÃO EXECUTADO	dominio-21 / regimes-21	NÃO EXECUTADO
