@@ -1,0 +1,10 @@
+}finally{
+ try{
+  if(cx)await cx.end()
+  if(admin&&(await state()).fase!=='fechado')await phase('fechado')
+ }finally{
+  if(admin)await admin.end()
+  await lab.closeSessions(sessions,clock)
+ }
+ }
+}

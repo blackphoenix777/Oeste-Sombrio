@@ -1,0 +1,61 @@
+const fs=require('fs'),E=require('./env.cjs'),{randomUUID:U}=require('crypto'),ok=require('node:assert/strict')
+ok.equal(E.tag,'plat02db1-74d9a1')
+module.exports=async function regression(lab,clock){
+const put=(k,v)=>lab.put(k,v)
+const {root,tag,lost:loseReply}=require('./transporte.cjs')
+ok.equal(E.tag,tag);ok.equal(process.cwd(),root)
+
+const wait=n=>new Promise(r=>setTimeout(r,n))
+const auths=JSON.parse(fs.readFileSync('.actors')),acc={},sessions=[]
+const request=async(service,name,actor,body,verb='POST',extra={})=>{
+ const op=clock.operation(body?.operacao)
+ const read=verb==='GET'||['rpc/comprovante','rpc/fotografia','rpc/r1_descobrir'].includes(name)
+ const response=await op.bounded(service==='auth'?'auth':'rpc',30000,signal=>fetch('http://127.0.0.1:'+E.ports[service]+'/'+name,{method:verb,headers:{Connection:'close','Content-Type':'application/json',...(actor?{Authorization:'Bearer '+acc[actor].access_token}:{}),...extra},body:body?JSON.stringify(body):undefined,signal}),{read})
+ const text=await op.bounded('corpo',8000,()=>response.text(),{read}),v=text?JSON.parse(text):null
+ if(!response.ok)throw Object.assign(Error(v?.message||'HTTP '+response.status),{code:v?.code||response.status,status:response.status})
+ return v
+}
+const rpc=(k,a,p)=>request('rest','rpc/'+k,a,p)
+const get=(k,a)=>request('rest',k,a,null,'GET',{'Accept-Profile':'public'})
+const sid=k=>JSON.parse(Buffer.from(acc[k].access_token.split('.')[1],'base64url')).session_id
+const ctx=(a,mesa=null,ficha=null)=>rpc('fotografia',a,{mesa,ficha,visita:U(),protocolo:2})
+const act=(name,a,c,p,op=U())=>rpc(name,a,{ctx:c,operacao:op,...p})
+const cmd=(name,a,c,p,op=p.p_op||U())=>act('cmd_'+name,a,c,p,op)
+let admin,step='boot',cx
+const q=async(s,p=[],c=admin)=>(await c.query(s,p)).rows
+const one=async(...args)=>(await q(...args))[0]
+const state=async()=>one('select * from db1.ler()')
+const phase=async target=>{
+ const ep=(await one("select db1.transitar($1,$2,'DB2') ep",[(await state()).ep,target])).ep
+ if(target==='mediado')await lab.qualifySql(ep,clock)
+ return ep
+}
+const login=async(k,enable=true)=>{
+ acc[k]=await request('auth','token?grant_type=password',null,auths[k])
+ sessions.push(acc[k])
+ if(enable)await q('select db1.habilitar($1)',[sid(k)])
+}
+let queryHash
+const snap=async()=>{
+ if(!queryHash){
+ const rel=await q("select format('%I.%I',n.nspname,c.relname) k from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','com13_integridade','xerife_6b','com14','db2','storage','r1') and c.relkind='r' order by 1")
+ queryHash="select encode(sha256(convert_to(jsonb_agg(d order by k)::text,'UTF8')),'hex') h from ("+
+ rel.map(({k},j)=>"select "+j+" k,coalesce(jsonb_agg(v order by v),'[]') d from (select to_jsonb(t) v from "+k+" t) v").join(' union all ')+") z"
+ }
+ return (await one(queryHash)).h
+}
+const denied=async(label,fn,pattern,check=true)=>{
+ const h=check?await snap():null
+ let err;try{await fn()}catch(e){err=e}
+ ok(err,'aceito '+label)
+ if(!pattern.test(String(err.code)))throw err
+ if(check)ok.equal(await snap(),h,'delta '+label)
+ put(label,{status:err.status,code:err.code,hash:h})
+}
+const sheet=id=>one("select *,updated_at::text foto from public.fichas where id=$1",[id])
+const authClaim=k=>JSON.stringify(JSON.parse(Buffer.from(acc[k].access_token.split('.')[1],'base64url')))
+const begin=async(c,k)=>{await c.query('begin;set local role authenticated');await c.query("select set_config('request.jwt.claims',$1,true)",[authClaim(k)])}
+try{
+ await lab.verifyOwned(['auth','rest'],clock)
+ admin=await E.db('supabase_admin')
+ ok.equal((await state()).fase,'fechado')
