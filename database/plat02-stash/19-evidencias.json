@@ -1,0 +1,3540 @@
+{
+  "parecer": "NO-GO",
+  "replay": null,
+  "base": "33daddce5a57fae61a5eace170d271a3bbdda0f3",
+  "laboratorio": "plat02db1-74d9a1",
+  "incidentes": [
+    "Desktop inicialmente parado. Inicialização normal excedeu 160 s. Duas verificações de estabilidade e inventário antes do laboratório.",
+    "Consulta inicial com opção -a inválida para redes, refeita com sintaxe própria do recurso. Ajustes locais de aspas PowerShell e de pg_partition_root na inspeção.",
+    "Timeout de cadastro após 39. Conferidos um usuário sintético, zero sessões e ausência de DB1. Corte repetido com espera de 45 s em vez de 7 s, sem alterar a asserção. Cadastro em 14684 ms.",
+    "Comparação nominal de 933 linhas falhou com a saída da partição de 15/12 e a entrada de 20/12. Recomparação com calendário, raiz e intervalo diário, sem alterar o catálogo.",
+    "A consulta de auditoria com trava não era admitida na transação somente leitura. Refeita em REPEATABLE READ.",
+    "Ensaio SQL abortado por delimitador de rev_perfil, 42601. Corrigido antes da aplicação atômica.",
+    "Comparação inicial acusou os três EXECUTE internos de r1_editor. Refeito o confronto exigindo precisamente os três e preservação dos demais.",
+    "Ensaio de objetos perdeu transporte antes da primeira reserva. Zero objetos e reservas no banco fechado. Nova tentativa com Connection close encontrou 504 em Auth. Após respostas 200 nos três serviços a tentativa seguinte caiu no login com UND_ERR_SOCKET.",
+    "Timeout de inspect do banco. Nova consulta confirmou fase fechada, cinco sessões da base, zero objetos e reservas. Três séries de verificações de Auth, REST e Storage falharam em todos os nove acessos com limite de 8 s. Interrompido o avanço.",
+    "A contagem física do Storage demorou. Leitura de inventário por tar em memória também confirmou zero arquivos. A primeira chamada de docker top não tinha a coluna exigida pelo Engine e foi refeita com PID.",
+    "O executor de sessões encontrou cinco sessões sintéticas. Após logout restou uma, removida pelo executor histórico restrito às contas sintéticas. Zero sessões antes de remover recursos.",
+    "Após remoção do par de rede falhou o primeiro stop do Realtime. Retomada por ID, rótulo de suite, imagem, horário, rede, ausência de mounts e confronto com prior. Códigos 137 de Realtime, Storage e REST. Nenhuma intervenção forçada em processo do Windows ou WSL.",
+    "O Docker reportou ausência do evento de saída do PostgreSQL no stop. A inspeção seguinte confirmou exited 137. Remoção por ID, inventário idêntico e encerramento dos dez controles da fundação."
+  ],
+  "verificacao": {
+    "tempoLimiteMs": 8000,
+    "inspecaoDbMs": [
+      1809,
+      8697,
+      13396
+    ],
+    "livreKiB": [
+      417788,
+      627360,
+      516348
+    ],
+    "authRestStorageSemResposta": [
+      3,
+      3,
+      3
+    ],
+    "inventarioFisicoIndependente": 0,
+    "antesDoFechamento": {
+      "sessoes": 5,
+      "objetos": 0,
+      "reservas": 0,
+      "fase": "fechado"
+    }
+  },
+  "componente": {
+    "versao": [
+      "17.12",
+      "v24.12.0",
+      "8.16.3",
+      "3.4.0"
+    ],
+    "infra": {
+      "portsFree": [
+        56381,
+        56382,
+        56383,
+        56384,
+        56385,
+        56999,
+        56386
+      ],
+      "sri": "sha512-qh0sXt6bbIBaNiFqqKZ4vEAGOCT25JzQlgkx3Ut0w/bomzPBotk8hArxFJr/ozIN8IsklO8pQQ1Xe1A8d+3lVA==",
+      "cliSha": "8A8C5C9F630881AC2DC943236E3AA905D7336BD0E4ED3A978BAD08D3DEF8C7AA",
+      "at": "2026-12-17T02:45:43.0312466Z",
+      "engine": "29.1.3 4048080896 4",
+      "virtualFreeKiB": 5304648,
+      "disk": [
+        {
+          "Name": "C",
+          "Free": 21128605696
+        },
+        {
+          "Name": "F",
+          "Free": 58754461696
+        }
+      ],
+      "freeKiB": 810328
+    },
+    "linha": [
+      [
+        1,
+        "20261106000343_create_character_portraits_bucket_and_policies.sql",
+        "2026-12-17T02:50:11.223Z",
+        8261,
+        0,
+        "9f311a638453727588bde709d077a45c3fa26a04e29271c04f02f5ea9b46b275",
+        "5af8abd8133766b3503a6ee16a661832378cb7e3ff4416704bee239598fbd6a5",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        2,
+        "20261108013940_create_mesa_maps_bucket_and_mesas_columns.sql",
+        "2026-12-17T02:50:23.038Z",
+        5819,
+        0,
+        "6c49357354ff830f046c92099e9949701990a91b30690bc8de2f66825c1e35a7",
+        "d7cfb6e111a3b899338782de777b6aad7b6c44280b16c05a6874720af0f4fe77",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        3,
+        "20261108022143_create_mesa_tokens_table_and_policies.sql",
+        "2026-12-17T02:50:29.971Z",
+        3031,
+        0,
+        "810a39a86e216aaba32319bb9ee2981fc13b847ac3915e526542c8567c481149",
+        "e7ba93a9b57f8330d3e6c5772ba94caa59d207f344fe370ade18139b089fd8c7",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        4,
+        "20261108025202_add_mesa_tables_to_supabase_realtime.sql",
+        "2026-12-17T02:50:33.780Z",
+        2667,
+        0,
+        "a4823a807b2b52f5258d39cb85b11f2b1b6bccdb3a6cc5f0168b139ebb65c235",
+        "6f3fd742ad5fb7b9b46dc752c2d225185462aa00f544145af55dab9c360a35a0",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        5,
+        "20261109160047_require_auth_for_event_reads.sql",
+        "2026-12-17T02:50:37.427Z",
+        2801,
+        0,
+        "fa1999ccd652f21c6ac2052fb9fe8133f4d4a55f36241f2a10049f3840a76db2",
+        "fbb856c2fcb511e5fcc39a14b2ecaccdca26f82af1fe3ab7dd3dc6af67f06e5a",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        6,
+        "20261109171323_restrict_membership_events_and_sheet_reads.sql",
+        "2026-12-17T02:50:40.881Z",
+        3783,
+        0,
+        "428a1f62bd1d04fbd2eae9e70edd9c4fd5f1c0429915f75d09b6337308c2baab",
+        "b2c2ca88638336bbf525cd0b361465db403af863e35492cf83253ac15ec8274c",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        7,
+        "20261109223117_public_scene_visibility_and_event_membership.sql",
+        "2026-12-17T02:50:45.375Z",
+        4576,
+        0,
+        "33153529fb89dd051280b2b74f35222de216b529030ee6232e71e3af5414e0e3",
+        "9ed217ce8625a1314a95e41ae0061c1e14d1ee6f7a388fae97fc1696785f89fd",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        8,
+        "20261110010238_token_instance_initiative.sql",
+        "2026-12-17T02:50:51.021Z",
+        5826,
+        0,
+        "524f36284d665c105bc319e1808ca606f6ef921862902a1567f141b5d6d1e97a",
+        "51656d2c74b14d4eddf837d25ddea23c7577b741dbb4a746c77a83316ca7fb9d",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        9,
+        "20261110105257_shared_turn_tracker.sql",
+        "2026-12-17T02:50:58.326Z",
+        3647,
+        0,
+        "c486391a08219a8b08376c5b1048391ef4b1f1e2bd4c758a2b103183c80215c1",
+        "85a0f1fd75087f46ddb57a391e117259e3b0ab362a039190573e5d1b7c6973f4",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        10,
+        "20261110110417_turn_tracker_late_fixed_order.sql",
+        "2026-12-17T02:51:03.436Z",
+        4569,
+        0,
+        "fed94b3ddeb1e237d4cfe0bf668568c036c2126cfc1572981e2266dbeb42c0a9",
+        "8f416ecf3d56d8e30bacb593e994bfb1f5ad83dc45f0ba16b82d79f9c991ac76",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        11,
+        "20261110184126_multiple_maps_private_storage.sql",
+        "2026-12-17T02:51:08.905Z",
+        3150,
+        0,
+        "ae061f963eeee7769f72560e630aae018ed0a84c1c1d3959f1a65faadbb41015",
+        "47f34a01fc8a564b6d33062cc53a3736497c6af5d394a0301dd6e3f06486cfa5",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        12,
+        "20261111103530_multiple_maps_combat_guard.sql",
+        "2026-12-17T02:51:12.657Z",
+        3950,
+        0,
+        "cdc048004a079606f1e7c01b1fcc34ec6b7dcdd90dc1acf410f2611cc3f310f1",
+        "67b01129a3cfe0016db23823e9f003dc872d4d5af6ac5b855b1c22ec8aaa481a",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        13,
+        "20261111151557_gm_tools_inbox_notes_token_status.sql",
+        "2026-12-17T02:51:18.867Z",
+        2164,
+        0,
+        "0e5aa108f7cfbae98965decd8cc33e86938de57c43038e9b7a9861a92b40fa9b",
+        "bb114359613cd8f3c6d5fd36858f648c44c75ba9599318d8f7154b4f5a918ef7",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        14,
+        "20261111163758_gm_tools_status_metadata_sync.sql",
+        "2026-12-17T02:51:23.477Z",
+        2885,
+        0,
+        "2bde3cdb213dc49d1463475cc4a0a8e554f704a3cf313f075b7d88eed0b21495",
+        "a88a8c1406c3acd856e593ea785856bc8fc863c525c43863dd41544dda038b0a",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        15,
+        "20261111164149_gm_tools_preserve_legacy_inventory.sql",
+        "2026-12-17T02:51:27.314Z",
+        3533,
+        0,
+        "f079af0d9ba72fa895db9b21f9a65a447fd1e144c9a162c35c4bdde898de1c1c",
+        "0951cd23bcb223b80a7b99ab83f2b6e684f6d9269499a92608b032a666b31dff",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        16,
+        "20261116210603_com05_com08_combat_state_and_actions.sql",
+        "2026-12-17T02:51:32.004Z",
+        3362,
+        0,
+        "9535f86642736dc847a98d34b0d657895fed92cebb816b1e64ed9b3f3172bd3b",
+        "a1ccf523150b3d912e2c4e3cd4a7a5bf5140f564c69277b40280c0eee0cda335",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        17,
+        "20261117151310_xerife_6b_foundation.sql",
+        "2026-12-17T02:51:36.052Z",
+        5147,
+        0,
+        "2b8a8daf01d13c9e5d33529ac2838e8b10095cde4e4348c27f5613f6c3303bab",
+        "507f0e8501b1f93f40cbebc71d5e6873136008dfb5023c9d70551906292fd630",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        18,
+        "20261118101800_xerife_6b_instance_combat.sql",
+        "2026-12-17T02:51:43.108Z",
+        6024,
+        0,
+        "ea03874c20e57906ce2bfb1cb946ccca7991456b1bc332f653dead80345185af",
+        "e01bb15389a5fe5a10a00b66f99e73a4fd633de4ae095c1314cae771385201cf",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        19,
+        "20261118153000_xerife_6b_instance_conflict_pt409.sql",
+        "2026-12-17T02:51:50.350Z",
+        3983,
+        0,
+        "49dc0d5354621510ff20cdea2e1a36767a536f6df3332d620584e415bba18b15",
+        "8f92cf3ab1b8675194d169e4a7b44c8e5b5aa6f7b5869cb9db6179112a7fd1e7",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        20,
+        "20261119145851_com09_com12_reactions_and_opportunities.sql",
+        "2026-12-17T02:51:55.874Z",
+        5318,
+        0,
+        "11b0efd1053101a314e223d578fa8477606a67b3360a6992021438a3b527ed8a",
+        "0043328bbca41b1e7bba5855e5531948e233940011af79046164c9ddae145eeb",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        21,
+        "20261204235812_com13_progressive_aim.sql",
+        "2026-12-17T02:52:02.080Z",
+        4029,
+        0,
+        "51b3411a8dff38a363cb80f12f9ced8210ecc4a326ee3694b6b91f91d03f9d09",
+        "5a6f0659a6851cbc29fdc94bcafb3536a6a43de5e56409360db21ea4d707a314",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        22,
+        "20261204235823_com13_aim_integrity_hardening.sql",
+        "2026-12-17T02:52:07.273Z",
+        4243,
+        0,
+        "f23ed94d8ad2feee0b665d19b2bc83091acf3c1898a16cb372350718e1b51934",
+        "25bff2c2b6236b3bae41824a9ab22655f366f233490d55705aab01e89a2c092e",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        23,
+        "20261204235828_com13_aim_weapon_catalog_classification.sql",
+        "2026-12-17T02:52:13.444Z",
+        4934,
+        0,
+        "c8cb27be8e69e82121dab85bd6dbe09d3320d847b86705986ee735c3b3901374",
+        "88556e9f124691a765f93d2a53605f315f1f80b9421b3c90174cc2ecc5103c85",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        24,
+        "20261204235832_com13_aim_scope_weapon_binding.sql",
+        "2026-12-17T02:52:19.530Z",
+        6137,
+        0,
+        "39845b845190e9e9dafe682bafe19078fbdb60e640f82b15857c7ae0e7ee5347",
+        "5c86b1164389e1ab090b2b71bcb52eb3abaadb8bd69590b6f5e9c4f48cc5ed48",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        25,
+        "20261204235838_com13_aim_legacy_save_integrity.sql",
+        "2026-12-17T02:52:28.091Z",
+        6961,
+        0,
+        "ec3009b205f8b30aa729d59903ba1eef2a6b93cf18193b8439eb14787fd63673",
+        "155cb4524653a08b29dffb828f2f6776a9bca2ac089cb82e6c4bdacdc65b7e4a",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        26,
+        "20261205000052_com13_active_combat_sheet_integrity.sql",
+        "2026-12-17T02:52:36.231Z",
+        4771,
+        0,
+        "75ae39398b81ef7f32b3388b05506bcba5762cc5a88269af67a7e4b12538948b",
+        "79239b2eae20706bc6c38070e3b6d4569b8aa0e176fb15ec4806e0e5b125935a",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        27,
+        "20261205000057_com14_persistencia_interrupcao_mira.sql",
+        "2026-12-17T02:52:43.818Z",
+        4925,
+        0,
+        "9ef00cd1fe536a8266196a9afb97179f9995c5bbb1f788b1b7666c1c7c677c0a",
+        "c73fb7f9677af0d6022d564a4c65070621bc98b81a519e47093a53acc95056f4",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        28,
+        "20261205000102_com14_conflito_versao_cliente.sql",
+        "2026-12-17T02:52:49.926Z",
+        4152,
+        0,
+        "aeeb7e38e04068f1c54071784530116cef53c1b68bb1ebdf9c3aad5c4b242ae7",
+        "e976226056fd746477061fc4b9ac9ce79cc4f35c078a7d6cc735170d409f824f",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        29,
+        "20261212013738_com16_6b_individual.sql",
+        "2026-12-17T02:52:55.351Z",
+        4715,
+        0,
+        "05332d24491552c5527328f5d515728a13c91adec0249eadbf97b76a27b81c0b",
+        "74ba013802c312547a465a5ace40a94af340239806742faef53c6bdf84ec4921",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        30,
+        "20261212013743_com17_fadiga_instancia.sql",
+        "2026-12-17T02:53:04.386Z",
+        4186,
+        0,
+        "3a40edaebe860496d34beb9d40c79482232978d7dce4055d6963c73cb804cbfb",
+        "de6ecfc8816783450c619ab088e708cf98e90d4d4b4bd3689c4e36c9854d3860",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        31,
+        "20261212013749_com18_resolucao_ataque.sql",
+        "2026-12-17T02:53:11.232Z",
+        4536,
+        0,
+        "fe35cdb1642c1c721c472ed5cc49ec880cea57cfecc1309bdb75cf0be6b9f6aa",
+        "e8f1886e932cb0378d1f7ad326ee9dec60f2f613f247e4bbb140e95e61e34d81",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        32,
+        "20261212013757_com19_confirmacao.sql",
+        "2026-12-17T02:53:17.225Z",
+        4041,
+        0,
+        "f5ccfedea182356b5a9d435f28ee09c2a9913881dc2fce6c9cb672b893aa63ae",
+        "75734257dab5784224fd8a7b2d9467bf0f0b96fed241c5f4f78fc38eeccf1e44",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        33,
+        "20261212013806_com20_intervencoes.sql",
+        "2026-12-17T02:53:23.064Z",
+        5185,
+        0,
+        "563502d3f505920cf3c2d9c55d471869e10e89cd4dddd8f5f96b641107919c8c",
+        "f06809a9ee9c0b487e1122cde66f05e5cfaa65550abae4b0abd7e6c54f639ddd",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        34,
+        "20261212013814_com20_reacao_paga.sql",
+        "2026-12-17T02:53:29.646Z",
+        5728,
+        0,
+        "91623bb89f72c399f5e44d52ab9ec5afd5ef88d9e1f3c7a9c4373f6eeb57854b",
+        "f0631fe186f3d18a8e1dc808c80e940e7bc7ae9c1634fefe1c82ffa90331f6bd",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        35,
+        "20261212013825_com21_consolidacao.sql",
+        "2026-12-17T02:53:38.253Z",
+        12181,
+        0,
+        "2bdafa4f208df9792eaa01e150dec346dbed61b5262e8b33ad062d8ee0c62a75",
+        "6a4968fff7ed285d835f29a47000901972bbc4343fc3a941f3eb51e8b8dc8018",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        36,
+        "20261213155349_com22a_a.sql",
+        "2026-12-17T02:53:52.505Z",
+        6526,
+        0,
+        "ff3bf9090996f3e81c4fcbb92d2d013195c880f89f3362fafaa4b9f0acd613a2",
+        "c5ba67c329b00c5b33d562d4675e5de312c51d8ef5a6547601d658029e1abf4e",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        37,
+        "20261214025821_com22a_f1.sql",
+        "2026-12-17T02:54:15.651Z",
+        4462,
+        0,
+        "81d6e540358bdb7d33a46224b1996c8e4533d82dc047bc5ffec60b303c1ae226",
+        "7dc603b330d51e1302e4cda7ca0865c26d6fdb33f411edeef49912c58d3a2eb9",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        38,
+        "20261214025824_com22a_f2.sql",
+        "2026-12-17T02:54:32.096Z",
+        4990,
+        0,
+        "e8e570a30a06e14496e490931a5db2a3b6ee9a8cef6675c2cdc78f7d74701069",
+        "e379264e0c070be357b658b2df6dc4d17d727c7a4af665231e2e34de2ce00acd",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        39,
+        "20261214112618_com22a_b.sql",
+        "2026-12-17T02:54:50.282Z",
+        4495,
+        0,
+        "27e030069cd0fcf94434279f2ad66f4beb00a84b48a5a534dee11320eb8f77f7",
+        "4ad7b6184fe8cf499c29a482ddc5be9c964ad5c649565fabb32b04b2fa4735d7",
+        "6/6 running, 0 restart, 0 OOM"
+      ],
+      [
+        40,
+        "20261215194051_dep02_a_stash.sql",
+        "2026-12-17T02:57:43.548Z",
+        7821,
+        0,
+        "39e0cc191eaa6d7f329c94525d653e360ad31983fae75999c50a9d0147790015",
+        "28cbb8498797afdc5081ba5cea4e34bba4eeb2ee984c8cc85a9f484fe2cb92d6",
+        "quarentena 4/4 parados + 2/2 ativos"
+      ],
+      [
+        41,
+        "20261215194053_dep02_a2_inventario.sql",
+        "2026-12-17T02:57:58.181Z",
+        5888,
+        0,
+        "86c628e2e26699fc832b6b42abe72e6e554bfc99fab552328db0e4f331a1e20d",
+        "67a136e5eb8285d68563b295e9ce377d354153abfa82e1e58799205356c630d3",
+        "quarentena 4/4 parados + 2/2 ativos"
+      ],
+      [
+        42,
+        "20261215194054_dep02_b_integracao.sql",
+        "2026-12-17T02:58:12.512Z",
+        4587,
+        0,
+        "b6716de28a2c5cd4ddc330cc7b9ceff8005389328b30fbd7f93ee71ea39b8481",
+        "8f439a96fef5b3087665bdbeaef6767fcaee3dbc2eed2ac31cb1ed9b28750a06",
+        "quarentena 4/4 parados + 2/2 ativos"
+      ],
+      [
+        43,
+        "20261215194056_dep02_b2_continuidade.sql",
+        "2026-12-17T02:58:24.706Z",
+        5278,
+        0,
+        "8fc48e94c7ce55b8ef478cda3fcaa353199b5f78d884221f6205fe2a5b6c3d91",
+        "c6a4e3c290082e572f1d5c06f7172a6d934a1d1f648d0bfacc6d1ce6c5b799c7",
+        "quarentena 4/4 parados + 2/2 ativos"
+      ],
+      [
+        44,
+        "20261215194059_dep02_c_correcoes.sql",
+        "2026-12-17T02:58:38.238Z",
+        35438,
+        0,
+        "1a270a5c4262c23e1dfba17d216f2fe5d4fabb28a9e9119301ab13cc2ecbc198",
+        "4143d7c474a578e0a62c9aedd54af1c4a295eba4af7b2dd208dd8f169b6eb046",
+        "quarentena 4/4 parados + 2/2 ativos"
+      ],
+      [
+        45,
+        "20261215194102_dep02_ret01_pericias.sql",
+        "2026-12-17T02:59:21.748Z",
+        5619,
+        0,
+        "cbf2a601472b108a3d633c30ccefd4fbffdc35c4b63cb301d2b3f29df7431d64",
+        "55af9a6de9c54d93b7f6c303051c2f3138d24521adf91c25979d31da71e674fd",
+        "quarentena 4/4 parados + 2/2 ativos"
+      ]
+    ],
+    "fundacao": [
+      {
+        "id": "DB1.1",
+        "status": "APROVADO",
+        "evidence": [
+          {
+            "fn": 280,
+            "rel": 90,
+            "rls": 32,
+            "tr": 79,
+            "fk": 81,
+            "pub": 9,
+            "roles": 30,
+            "auth": 72
+          },
+          {
+            "fn": 327,
+            "rel": 91,
+            "rls": 32,
+            "tr": 92,
+            "fk": 82,
+            "pub": 9,
+            "roles": 30,
+            "auth": 80
+          },
+          {
+            "fn": 334,
+            "rel": 92,
+            "rls": 32,
+            "tr": 144,
+            "fk": 82,
+            "pub": 10,
+            "roles": 31,
+            "auth": 80
+          },
+          {
+            "fn": 420,
+            "rel": 102,
+            "rls": 32,
+            "tr": 144,
+            "fk": 83,
+            "pub": 10,
+            "roles": 31,
+            "auth": 80
+          }
+        ]
+      },
+      {
+        "id": "DB1.2",
+        "status": "APROVADO",
+        "evidence": {
+          "entradas": {
+            "roles": [
+              "authenticator",
+              "pgbouncer",
+              "supabase_auth_admin",
+              "supabase_etl_admin",
+              "supabase_read_only_user",
+              "supabase_replication_admin",
+              "supabase_storage_admin"
+            ],
+            "sched": {
+              "cron.job": null,
+              "net.http_request_queue": null,
+              "pg_prepared_xacts": 0,
+              "pg_subscription": 0,
+              "pg_foreign_server": 0
+            }
+          },
+          "REST titular 39": "antes",
+          "Storage iniciou": {
+            "valid": 200,
+            "sent": 24,
+            "total": 68
+          },
+          "Storage interrompido": {
+            "status": "ECONNRESET",
+            "objects": 0
+          },
+          "quarentena": {
+            "elapsed": 14684,
+            "open": [
+              {
+                "usename": "supabase_admin",
+                "application_name": "plat02db1-74d9a1"
+              },
+              {
+                "usename": "postgres",
+                "application_name": "plat02db1-74d9a1"
+              }
+            ],
+            "admitted": 1,
+            "snapshotTerminated": 1,
+            "newLoginDenied": true
+          },
+          "corte39": {
+            "confirmed": "2026-12-17T02:57:11.223Z",
+            "state": {
+              "unico": true,
+              "ep": "1",
+              "fase": "fechado",
+              "desde": "2026-12-17T02:57:11.166Z"
+            },
+            "hash": "8bfd0eef3a3dd8306fc159059932d1e678150c1b671c87ccb1c876e22189e651"
+          }
+        }
+      },
+      {
+        "id": "DB1.3",
+        "status": "APROVADO",
+        "evidence": {
+          "esperaMs": 391,
+          "ep": 3,
+          "closed": 4,
+          "confirmado": "2026-12-17T03:07:55.908Z"
+        }
+      },
+      {
+        "id": "DB1.4",
+        "status": "APROVADO",
+        "evidence": {
+          "initial": 39,
+          "after": 45,
+          "old": 403,
+          "renew": 200,
+          "sameSession": true,
+          "at": "2026-12-17T03:01:53.066Z"
+        }
+      },
+      {
+        "id": "DB1.5",
+        "status": "APROVADO",
+        "evidence": {
+          "update": 406,
+          "erro": "PGRST106",
+          "lista": "PGRST106",
+          "user": true
+        }
+      },
+      {
+        "id": "DB1.6",
+        "status": "APROVADO",
+        "evidence": {
+          "pendente": "pendente",
+          "autorizado": true,
+          "ausente": true
+        }
+      },
+      {
+        "id": "DB1.7",
+        "status": "APROVADO",
+        "evidence": {
+          "closed": 6,
+          "total": 31,
+          "qty": 5,
+          "op": "446d6b4fbb2e21661d7aef331c891eb219f923d7897c0cb0ce0fbf5b0bde2210",
+          "pending": "bcb9fd651de7ca986af3400c9a1537840fc7884f98b1b5895f14d5bff7b8b85f",
+          "access": "f1926e7e98d40d35041dd58c8f550a91d801fdcda33dd24fc20e8f793005f2fd"
+        }
+      },
+      {
+        "id": "DB1.8",
+        "status": "APROVADO",
+        "evidence": [
+          {
+            "test": "security12",
+            "start": "2026-12-17T03:02:07.129Z",
+            "ms": 24539,
+            "exit": 0
+          },
+          {
+            "test": "objects12",
+            "start": "2026-12-17T03:02:31.670Z",
+            "ms": 9451,
+            "exit": 0
+          },
+          {
+            "test": "privacy12",
+            "start": "2026-12-17T03:02:41.122Z",
+            "ms": 9446,
+            "exit": 0
+          },
+          {
+            "test": "com2112",
+            "start": "2026-12-17T03:02:50.569Z",
+            "ms": 9660,
+            "exit": 0
+          },
+          {
+            "test": "boundary12",
+            "start": "2026-12-17T03:03:00.230Z",
+            "ms": 11237,
+            "exit": 0
+          },
+          {
+            "test": "run:server09",
+            "start": "2026-12-17T03:03:11.467Z",
+            "ms": 17728,
+            "exit": 0
+          },
+          {
+            "test": "run:attack09",
+            "start": "2026-12-17T03:03:29.195Z",
+            "ms": 2820,
+            "exit": 0
+          },
+          {
+            "test": "rev",
+            "start": "2026-12-17T03:03:32.015Z",
+            "ms": 105786,
+            "exit": 0
+          },
+          {
+            "test": "absent",
+            "start": "2026-12-17T03:05:17.803Z",
+            "ms": 52747,
+            "exit": 0
+          },
+          {
+            "test": "ret",
+            "start": "2026-12-17T03:06:10.551Z",
+            "ms": 37199,
+            "exit": 0
+          }
+        ]
+      },
+      {
+        "id": "DB1.9",
+        "status": "APROVADO",
+        "evidence": {
+          "transição perdida antes": {
+            "ep": 8,
+            "fase": "fechado"
+          },
+          "transição perdida depois": {
+            "ep": 9,
+            "fase": "conciliar",
+            "ready": true
+          },
+          "licença válida sem autoridade na ficha": {
+            "status": 403,
+            "code": "42501"
+          },
+          "web 1.4.10 em mediado": {
+            "update": 406,
+            "erro": "PGRST106",
+            "lista": "PGRST106",
+            "user": true
+          },
+          "refechamento": {
+            "ep": 11,
+            "qt": 5,
+            "hash": "d86c4ac9d0816a61a2320346a529a4200dfa4c04d6fd6e9baa81eadfb340d618"
+          }
+        }
+      },
+      {
+        "id": "DB1.10",
+        "status": "APROVADO",
+        "evidence": {
+          "at": "2026-12-17T03:53:23.489Z",
+          "same": true,
+          "prior": {
+            "containers": 2,
+            "networks": 4,
+            "volumes": 45,
+            "images": 10,
+            "debug": 2
+          }
+        }
+      }
+    ],
+    "anterior": {
+      "sha": "77794a694d43c42903cc69da8ff1c55479ab3a8f9d97119691288ad198aef85e",
+      "checks": [
+        [
+          "fechado",
+          {
+            "status": 500,
+            "code": "55000",
+            "hash": "eb54bafcd4ad763287fba7b34d4e43ff65b3cbfbfaff819d138e9a032161dff0"
+          }
+        ],
+        [
+          "versao",
+          {
+            "status": 400,
+            "code": "22023",
+            "hash": "eb54bafcd4ad763287fba7b34d4e43ff65b3cbfbfaff819d138e9a032161dff0"
+          }
+        ],
+        [
+          "terminal sem confirmação",
+          {
+            "status": 400,
+            "code": "22023",
+            "hash": "614f5fbfd353e35431411d2723584ccfabceb439c1a6290a5992d5c7002687f6"
+          }
+        ],
+        [
+          "livro indevido",
+          {
+            "status": 400,
+            "code": "22023",
+            "hash": "614f5fbfd353e35431411d2723584ccfabceb439c1a6290a5992d5c7002687f6"
+          }
+        ],
+        [
+          "consulta de removido",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "614f5fbfd353e35431411d2723584ccfabceb439c1a6290a5992d5c7002687f6"
+          }
+        ],
+        [
+          "terminal confirmado",
+          true
+        ],
+        [
+          "sessão anterior",
+          {
+            "code": "42501",
+            "hash": "614f5fbfd353e35431411d2723584ccfabceb439c1a6290a5992d5c7002687f6"
+          }
+        ],
+        [
+          "ex-membro",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "614f5fbfd353e35431411d2723584ccfabceb439c1a6290a5992d5c7002687f6"
+          }
+        ],
+        [
+          "recurso alheio",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "614f5fbfd353e35431411d2723584ccfabceb439c1a6290a5992d5c7002687f6"
+          }
+        ],
+        [
+          "foto truncada",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "614f5fbfd353e35431411d2723584ccfabceb439c1a6290a5992d5c7002687f6"
+          }
+        ],
+        [
+          "troca",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "614f5fbfd353e35431411d2723584ccfabceb439c1a6290a5992d5c7002687f6"
+          }
+        ],
+        [
+          "terminal mediado",
+          {
+            "status": 500,
+            "code": "55000",
+            "hash": "614f5fbfd353e35431411d2723584ccfabceb439c1a6290a5992d5c7002687f6"
+          }
+        ],
+        [
+          "cadastro sem licença",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "23c68c4e97f368d9ef67b95116c2a18334a400a003fc3100047ac6bc5faffce2"
+          }
+        ],
+        [
+          "cadastro e perfil",
+          true
+        ],
+        [
+          "mesa sem nome",
+          {
+            "status": 400,
+            "code": "22023",
+            "hash": "23c68c4e97f368d9ef67b95116c2a18334a400a003fc3100047ac6bc5faffce2"
+          }
+        ],
+        [
+          "convite errado",
+          {
+            "status": 400,
+            "code": "22023",
+            "hash": "75c33b85c4ccdf79431f60aea34e5c49bcb4e2fac9d6bd781aa3903c7deffdd2"
+          }
+        ],
+        [
+          "mesa e ingresso",
+          "participante"
+        ],
+        [
+          "tipo não reconhecido",
+          {
+            "status": 400,
+            "code": "22023",
+            "hash": "1020ca9c822f1cc9f93cb9d1699491d8631b5624a72ec7cc0c212bc93e4c5fcb"
+          }
+        ],
+        [
+          "foto livre",
+          {
+            "status": 400,
+            "code": "22023",
+            "hash": "a4fd7c420e19f2d2aa75ffd07ca4e26a60266ad18ac5b8c0a38fa2f2145c414a"
+          }
+        ],
+        [
+          "divergência",
+          {
+            "status": 409,
+            "code": "PT409",
+            "hash": "42dffebd5b33769e59837b3789275cc9bc773f375063375f9ee17d4c9f3d753d"
+          }
+        ],
+        [
+          "CAS obsoleto",
+          {
+            "status": 409,
+            "code": "PT409",
+            "hash": "42dffebd5b33769e59837b3789275cc9bc773f375063375f9ee17d4c9f3d753d"
+          }
+        ],
+        [
+          "comprovante vazio",
+          {
+            "status": 400,
+            "code": "22023",
+            "hash": "42dffebd5b33769e59837b3789275cc9bc773f375063375f9ee17d4c9f3d753d"
+          }
+        ],
+        [
+          "campos, CAS e replay",
+          true
+        ],
+        [
+          "perícia desconhecida",
+          {
+            "status": 400,
+            "code": "22023",
+            "hash": "3075cee22e8b418ae450b977386c8b4e8b107a146c0f29a3db162cf2e3b5220b"
+          }
+        ],
+        [
+          "slot inválido",
+          {
+            "code": "PT409",
+            "hash": "3075cee22e8b418ae450b977386c8b4e8b107a146c0f29a3db162cf2e3b5220b"
+          }
+        ],
+        [
+          "RET 0–10 e 10–9",
+          [
+            null,
+            [
+              4
+            ],
+            [
+              6
+            ],
+            [
+              8
+            ],
+            [
+              10
+            ],
+            [
+              12
+            ],
+            [
+              4,
+              12
+            ],
+            [
+              6,
+              12
+            ],
+            [
+              8,
+              12
+            ],
+            [
+              10,
+              12
+            ],
+            [
+              12,
+              12
+            ]
+          ]
+        ],
+        [
+          "DML HTTP",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "3075cee22e8b418ae450b977386c8b4e8b107a146c0f29a3db162cf2e3b5220b"
+          }
+        ],
+        [
+          "RPC HTTP",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "3075cee22e8b418ae450b977386c8b4e8b107a146c0f29a3db162cf2e3b5220b"
+          }
+        ],
+        [
+          "RPC SQL",
+          {
+            "code": "42501",
+            "hash": "3075cee22e8b418ae450b977386c8b4e8b107a146c0f29a3db162cf2e3b5220b"
+          }
+        ],
+        [
+          "DML SQL",
+          {
+            "code": "42501",
+            "hash": "3075cee22e8b418ae450b977386c8b4e8b107a146c0f29a3db162cf2e3b5220b"
+          }
+        ],
+        [
+          "expirada",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "3075cee22e8b418ae450b977386c8b4e8b107a146c0f29a3db162cf2e3b5220b"
+          }
+        ],
+        [
+          "revogada",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "3075cee22e8b418ae450b977386c8b4e8b107a146c0f29a3db162cf2e3b5220b"
+          }
+        ],
+        [
+          "participante sem controle",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "3075cee22e8b418ae450b977386c8b4e8b107a146c0f29a3db162cf2e3b5220b"
+          }
+        ],
+        [
+          "mudança de regime",
+          {
+            "status": 409,
+            "code": "PT409",
+            "hash": "aa1031f2ec6ebb752b6bc835e6521bf1330da4cf5496dcbc555ea4d422c980b6"
+          }
+        ],
+        [
+          "quantidade divergente",
+          {
+            "status": 409,
+            "code": "PT409",
+            "hash": "3db1f91736d375404bfed829ad724c9160b04147e406ae554e35b2fd983f7abb"
+          }
+        ],
+        [
+          "custódia e repetição",
+          {
+            "n": 31,
+            "efeitos": 1,
+            "identidade": true
+          }
+        ],
+        [
+          "pessoal ação mista",
+          {
+            "status": 400,
+            "code": "22023",
+            "hash": "0690ca54a3870a714ae56d18c17d65bf9abbcecc3516650937822a1d1f4b7111"
+          }
+        ],
+        [
+          "saldo exato",
+          true
+        ],
+        [
+          "modelo sem vínculo",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "609dcc919d4a6928589b8aa29ab7fab0ea0a926d6a059880e00cfa59a599fa23"
+          }
+        ],
+        [
+          "exclusão ambígua",
+          {
+            "status": 400,
+            "code": "22023",
+            "hash": "609dcc919d4a6928589b8aa29ab7fab0ea0a926d6a059880e00cfa59a599fa23"
+          }
+        ],
+        [
+          "modelo, desvínculo e vínculo",
+          true
+        ],
+        [
+          "dois autores concorrentes da mesma conta",
+          "PT409"
+        ],
+        [
+          "visibilidade inválida",
+          {
+            "status": 400,
+            "code": "22023",
+            "hash": "71519f4ff6e2be1618b76f475e15ee2f8bb4ba4e060b2d36f95dadc89cf51d6a"
+          }
+        ],
+        [
+          "evento e privacidade",
+          true
+        ],
+        [
+          "nota sem cargo",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "0236adf0381a8d77544f85b38979e056699c829319e0960f857ac76d356cbb3a"
+          }
+        ],
+        [
+          "nota CRUD por UUID",
+          true
+        ],
+        [
+          "npc sem cargo",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "903f5113e6ea0e1390828d58086e3b2e47527c8fccce0f1f009c2b4f66eed11b"
+          }
+        ],
+        [
+          "npc CRUD por UUID",
+          true
+        ],
+        [
+          "cena sem cargo",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "fa88e200885171acffad676a9ba9ec235005437bb768152732dd6711f1c89879"
+          }
+        ],
+        [
+          "cena CRUD por UUID",
+          true
+        ],
+        [
+          "token sem cargo",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "3b55db07b439316f56f7b15b28cd4cb82c1d480d992cdd456ad13767ac06a3a4"
+          }
+        ],
+        [
+          "token CAS",
+          {
+            "status": 409,
+            "code": "PT409",
+            "hash": "da47d33f129da039002ba09a9e9f172791bc532f47173ba515b963686a26b2b2"
+          }
+        ],
+        [
+          "token",
+          true
+        ],
+        [
+          "mapa participante",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "2960d97dc77fc02177020ecba3e6b31c847d346ceb0a19883944f4472853e51d"
+          }
+        ],
+        [
+          "mapa",
+          true
+        ],
+        [
+          "sessão narrativa de jogador",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "9d5c6a409fa7056b48b589817f70c6b23f11bbbe530dd9e836a6c274c4fd1364"
+          }
+        ],
+        [
+          "sessão narrativa",
+          true
+        ],
+        [
+          "remoção alheia",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "085005624cc8575362f4ef7c2784da1094baa0d378225176d1306942988d9863"
+          }
+        ],
+        [
+          "revogação de participação",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "b60d2110100ea76a25f33ebb376d4ad8ae3d3c1b68018a20ebe644cabb69ca52"
+          }
+        ],
+        [
+          "revogação de participação",
+          true
+        ],
+        [
+          "mapa sem titularidade",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "b60d2110100ea76a25f33ebb376d4ad8ae3d3c1b68018a20ebe644cabb69ca52"
+          }
+        ],
+        [
+          "upload gm",
+          200
+        ],
+        [
+          "excluir gm",
+          true
+        ],
+        [
+          "upload p",
+          200
+        ],
+        [
+          "excluir p",
+          true
+        ],
+        [
+          "drenagem",
+          {
+            "status": 500,
+            "code": "55P03",
+            "hash": null
+          }
+        ],
+        [
+          "época antiga",
+          {
+            "status": 500,
+            "code": "55000",
+            "hash": "ea3ac61f34b636e6c80e109aa34f8110fe9e01a2e2b6485f4618b9db33740537"
+          }
+        ],
+        [
+          "corte confirmado",
+          {
+            "unico": true,
+            "ep": "14",
+            "fase": "fechado",
+            "desde": "2026-12-17T03:10:29.104Z"
+          }
+        ]
+      ],
+      "extra": [
+        [
+          "preparação de 3 mesas sob manutenção",
+          true
+        ],
+        [
+          "RET, pausa e COM-18",
+          true
+        ],
+        [
+          "presença alheia",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "0328ac0bc1490bb19762300cb5041cd2f1744cd0eb7c1d3f2c386a38cb129f44"
+          }
+        ],
+        [
+          "presença entrada e saída",
+          true
+        ],
+        [
+          "Realtime, autoria e externo",
+          {
+            "pos": {
+              "joined": true,
+              "extension": true,
+              "events": [
+                [
+                  true,
+                  11,
+                  [
+                    "mesa_id",
+                    "revisao"
+                  ]
+                ]
+              ],
+              "started": true
+            },
+            "neg": {
+              "joined": true,
+              "extension": true,
+              "events": [],
+              "started": true
+            }
+          }
+        ],
+        [
+          "compra de terceiro",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "c554811d695e9ca9d94ed96b1aafd20d8c35169c6a0a2b79a8fe57570747437e"
+          }
+        ],
+        [
+          "compra COM21",
+          true
+        ],
+        [
+          "reserva",
+          {
+            "status": 409,
+            "code": "PT409",
+            "hash": "818a700bb5ff0b6cbdd487d1eb4b52f9874b54847f88efbcb90230f7ca9a145a"
+          }
+        ],
+        [
+          "aceite do remetente",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "818a700bb5ff0b6cbdd487d1eb4b52f9874b54847f88efbcb90230f7ca9a145a"
+          }
+        ],
+        [
+          "oferta, reserva e aceite",
+          7
+        ],
+        [
+          "rolagem de jogador",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "992f8d7d8a9c92104279f7478dea4255480f164efaca51949094412ad47a28dd"
+          }
+        ],
+        [
+          "6B aberto",
+          [
+            "operacao",
+            "resultado"
+          ]
+        ],
+        [
+          "combate de participante",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "f692a5cc98f1fbffe9033a5ff2d1a4d734e1670e29651aaba07b9929152eec47"
+          }
+        ],
+        [
+          "COM18 alheio",
+          {
+            "status": 403,
+            "code": "42501",
+            "hash": "42bb394723f680c8b22ca19e0dd491be146726d8e52715fc589820a6d5e8dfa3"
+          }
+        ],
+        [
+          "resolução COM18 sem reexecução",
+          {
+            "candidatos": 2
+          }
+        ]
+      ],
+      "refresh": [
+        {
+          "ms": 0,
+          "mesmoSegundo": true,
+          "identico": true,
+          "sid": true,
+          "ator": true,
+          "renovou": true
+        },
+        {
+          "ms": 0,
+          "mesmoSegundo": true,
+          "identico": true,
+          "sid": true,
+          "ator": true,
+          "renovou": true
+        },
+        {
+          "ms": 1250,
+          "mesmoSegundo": false,
+          "identico": false,
+          "sid": true,
+          "ator": true,
+          "renovou": true
+        }
+      ]
+    },
+    "encerramento": {
+      "state": [
+        {
+          "name": "plat02db1-74d9a1-peer",
+          "image": "supabase/storage-api:v1.98.7",
+          "digest": "sha256:4d72e2a446855a8c5e9c91b5772b39a28e9f492ef032bb30f2bb9e9749efca6f",
+          "start": "2026-12-17T02:47:33.332847189Z",
+          "oom": false,
+          "restarts": 0,
+          "mem": 79691776,
+          "exit": 0,
+          "stop": "2026-12-17T03:39:45.941541873Z"
+        },
+        {
+          "name": "plat02db1-74d9a1-rt",
+          "image": "supabase/realtime:v2.177.1",
+          "digest": "sha256:d7592d8b5dc9dff915ffe4494b32b55cd3e3453f8a60a36ca24e0a97d46b600d",
+          "start": "2026-12-17T03:00:13.92320534Z",
+          "oom": false,
+          "restarts": 0,
+          "mem": 377487360,
+          "exit": 137,
+          "stop": "2026-12-17T03:40:28.993667333Z"
+        },
+        {
+          "name": "plat02db1-74d9a1-storage",
+          "image": "supabase/storage-api:v1.98.7",
+          "digest": "sha256:4d72e2a446855a8c5e9c91b5772b39a28e9f492ef032bb30f2bb9e9749efca6f",
+          "start": "2026-12-17T03:00:11.03532347Z",
+          "oom": false,
+          "restarts": 0,
+          "mem": 251658240,
+          "exit": 137,
+          "stop": "2026-12-17T03:42:35.46019288Z"
+        },
+        {
+          "name": "plat02db1-74d9a1-rest",
+          "image": "postgrest/postgrest:v14.18",
+          "digest": "sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+          "start": "2026-12-17T03:18:56.015086799Z",
+          "oom": false,
+          "restarts": 0,
+          "mem": 125829120,
+          "exit": 137,
+          "stop": "2026-12-17T03:44:07.652754711Z"
+        },
+        {
+          "name": "plat02db1-74d9a1-auth",
+          "image": "supabase/gotrue:v2.199.0",
+          "digest": "sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f",
+          "start": "2026-12-17T03:00:04.850948236Z",
+          "oom": false,
+          "restarts": 0,
+          "mem": 125829120,
+          "exit": 0,
+          "stop": "2026-12-17T03:47:40.971529093Z"
+        },
+        {
+          "name": "plat02db1-74d9a1-db",
+          "image": "public.ecr.aws/supabase/postgres:17.12.0.000",
+          "digest": "sha256:8630950b489ecc70563300180287a98c192a4a48f5ae00b4febdaeea1abe85de",
+          "start": "2026-12-17T02:46:50.329418853Z",
+          "oom": false,
+          "restarts": 0,
+          "mem": 671088640,
+          "exit": 137,
+          "stop": "2026-12-17T03:50:17.310630225Z"
+        }
+      ],
+      "counts": {
+        "sessions": "0",
+        "files": "0"
+      },
+      "at": "2026-12-17T03:39:48.419Z"
+    },
+    "matched": {
+      "at": "2026-12-17T03:53:23.489Z",
+      "same": true,
+      "prior": {
+        "containers": 2,
+        "networks": 4,
+        "volumes": 45,
+        "images": 10,
+        "debug": 2
+      }
+    },
+    "sessoes": {
+      "utc": "2026-12-17T03:38:28.682Z",
+      "before": 5,
+      "afterLogout": 1,
+      "syntheticOnly": 1,
+      "final": 0
+    },
+    "final17": {
+      "unico": true,
+      "ep": "29",
+      "fase": "fechado",
+      "desde": "2026-12-17T03:27:34.727Z",
+      "passagens": "0",
+      "objetos": "0",
+      "historia": "45"
+    },
+    "files": 0,
+    "particoes19": {
+      "anterior": [
+        "2026_12_15",
+        "2026_12_16",
+        "2026_12_17",
+        "2026_12_18",
+        "2026_12_19"
+      ],
+      "atual": [
+        "2026_12_16",
+        "2026_12_17",
+        "2026_12_18",
+        "2026_12_19",
+        "2026_12_20"
+      ],
+      "particoes": [
+        {
+          "relname": "messages_2026_12_16",
+          "relispartition": true,
+          "lim": "FOR VALUES FROM ('2026-12-16 00:00:00') TO ('2026-12-17 00:00:00')",
+          "parent": "realtime.messages"
+        },
+        {
+          "relname": "messages_2026_12_17",
+          "relispartition": true,
+          "lim": "FOR VALUES FROM ('2026-12-17 00:00:00') TO ('2026-12-18 00:00:00')",
+          "parent": "realtime.messages"
+        },
+        {
+          "relname": "messages_2026_12_18",
+          "relispartition": true,
+          "lim": "FOR VALUES FROM ('2026-12-18 00:00:00') TO ('2026-12-19 00:00:00')",
+          "parent": "realtime.messages"
+        },
+        {
+          "relname": "messages_2026_12_19",
+          "relispartition": true,
+          "lim": "FOR VALUES FROM ('2026-12-19 00:00:00') TO ('2026-12-20 00:00:00')",
+          "parent": "realtime.messages"
+        },
+        {
+          "relname": "messages_2026_12_20",
+          "relispartition": true,
+          "lim": "FOR VALUES FROM ('2026-12-20 00:00:00') TO ('2026-12-21 00:00:00')",
+          "parent": "realtime.messages"
+        }
+      ],
+      "antes": [
+        "960fcf3ff261787ad2021eb4fce70373c91114084e0afa9c9e23f501cb04b9ec",
+        "960fcf3ff261787ad2021eb4fce70373c91114084e0afa9c9e23f501cb04b9ec",
+        "960fcf3ff261787ad2021eb4fce70373c91114084e0afa9c9e23f501cb04b9ec",
+        "960fcf3ff261787ad2021eb4fce70373c91114084e0afa9c9e23f501cb04b9ec",
+        "960fcf3ff261787ad2021eb4fce70373c91114084e0afa9c9e23f501cb04b9ec"
+      ],
+      "depois": [
+        "960fcf3ff261787ad2021eb4fce70373c91114084e0afa9c9e23f501cb04b9ec",
+        "960fcf3ff261787ad2021eb4fce70373c91114084e0afa9c9e23f501cb04b9ec",
+        "960fcf3ff261787ad2021eb4fce70373c91114084e0afa9c9e23f501cb04b9ec",
+        "960fcf3ff261787ad2021eb4fce70373c91114084e0afa9c9e23f501cb04b9ec",
+        "960fcf3ff261787ad2021eb4fce70373c91114084e0afa9c9e23f501cb04b9ec"
+      ]
+    },
+    "antes19": [
+      [
+        "estrutura de perfil",
+        [
+          "email",
+          "id",
+          "nome",
+          "username"
+        ]
+      ],
+      [
+        "modelo sem edição de nível",
+        {
+          "status": 400,
+          "code": "22023",
+          "hash": "05c7a20f511a2416e60cfd52312f71605245bd4d37d3ed428e972a2a1c6347d5"
+        }
+      ],
+      [
+        "mesa sem edição direta",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "05c7a20f511a2416e60cfd52312f71605245bd4d37d3ed428e972a2a1c6347d5"
+        }
+      ],
+      [
+        "perfil sem edição direta",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "05c7a20f511a2416e60cfd52312f71605245bd4d37d3ed428e972a2a1c6347d5"
+        }
+      ],
+      [
+        "entradas",
+        57
+      ],
+      [
+        "chave ocupada p",
+        {
+          "status": 409,
+          "code": "PT409",
+          "hash": "4441ca07dd763f0202e89d8b6f996768c6d9cd370ab8591a3dceda6cb730a7b7"
+        }
+      ],
+      [
+        "objeto preservado até exclusão p",
+        "6b1048f8a6d40bac0b2954c18fefa40c4ea7a96120fc2e54b7317c0e43c2bbec"
+      ],
+      [
+        "chave ocupada gm",
+        {
+          "status": 409,
+          "code": "PT409",
+          "hash": "9aa4d207c04edf625f5a809334d4bf11cc8c5bdac7eba25902acd2f80bbce7fb"
+        }
+      ],
+      [
+        "objeto preservado até exclusão gm",
+        "6b1048f8a6d40bac0b2954c18fefa40c4ea7a96120fc2e54b7317c0e43c2bbec"
+      ],
+      [
+        "base conferida",
+        "fechado"
+      ]
+    ],
+    "dominio19": [
+      [
+        "perfil alheio",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "perfil obsoleto",
+        {
+          "status": 409,
+          "code": "PT409",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "perfil UUID divergente",
+        {
+          "status": 409,
+          "code": "PT409",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "fotografia ator",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "fotografia geracao",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "fotografia sessao",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "fotografia mesa",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "fotografia ficha",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "fotografia papel",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "fotografia epoca",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "fotografia fase",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "fotografia autoridade",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "fotografia ate",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "fotografia protocolo",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "truncada",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "troca de conta",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "escopo externo",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "Xerife sem titularidade",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "renovada anterior",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "licença para renovada anterior",
+        {
+          "code": "42501",
+          "hash": "348f6ed4edf84c057e2de92b8963e288c0a4098f0ecfe66d1c52c9ae4acb2a13"
+        }
+      ],
+      [
+        "sessão desligada",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "0d00c00fdb971b14b9eed9cd550ec8f393b9635889c0b6ccaa832274e7daccc2"
+        }
+      ],
+      [
+        "inserção direta de perfil",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "0d00c00fdb971b14b9eed9cd550ec8f393b9635889c0b6ccaa832274e7daccc2"
+        }
+      ],
+      [
+        "perfil, troca e renovação",
+        true
+      ],
+      [
+        "jogador não é modelo",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "0d00c00fdb971b14b9eed9cd550ec8f393b9635889c0b6ccaa832274e7daccc2"
+        }
+      ],
+      [
+        "modelo alheio",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "0d00c00fdb971b14b9eed9cd550ec8f393b9635889c0b6ccaa832274e7daccc2"
+        }
+      ],
+      [
+        "modelo CAS",
+        {
+          "status": 409,
+          "code": "PT409",
+          "hash": "5e797921d1434548e8e6d05370f675cc03191415e40f4bc079684750b39f075b"
+        }
+      ],
+      [
+        "modelo homônimo isolado",
+        true
+      ],
+      [
+        "mesa de jogador",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "5e797921d1434548e8e6d05370f675cc03191415e40f4bc079684750b39f075b"
+        }
+      ],
+      [
+        "mesa trocada",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "5e797921d1434548e8e6d05370f675cc03191415e40f4bc079684750b39f075b"
+        }
+      ],
+      [
+        "mesa CAS",
+        {
+          "status": 409,
+          "code": "PT409",
+          "hash": "9a48a40a1fbf647333e23ced4cb708d2e3e32fcda189defc149558887b0343a8"
+        }
+      ],
+      [
+        "pasta de jogador",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "9a48a40a1fbf647333e23ced4cb708d2e3e32fcda189defc149558887b0343a8"
+        }
+      ],
+      [
+        "nota com pai incorreto",
+        {
+          "status": 409,
+          "code": "PT409",
+          "hash": "ecab65e43277b9f8b0e31a96dfbf7041060997542572fb37a1c14c7df99673e4"
+        }
+      ],
+      [
+        "exclusão sem intenção",
+        {
+          "status": 400,
+          "code": "22023",
+          "hash": "fe7acce3e8cba0b2592864dfbac98394329f0008f1695ca1327f3803f2597ae0"
+        }
+      ],
+      [
+        "pasta, UUID e concorrência",
+        "PT409"
+      ],
+      [
+        "cliente antigo substitui vetor",
+        {
+          "status": 400,
+          "code": "22023",
+          "hash": "f097f05d12dd37b404cab483b9532c85e2e67bc93f1d0fbb056964b912827104"
+        }
+      ],
+      [
+        "duplicata sem primeiro",
+        {
+          "code": "PT409",
+          "hash": "247f8abddc912711d5183ce9d4c414f6e2c1736f686db4132559c6904c8e2a08"
+        }
+      ],
+      [
+        "RET 0–10–9 perda e repetição",
+        200
+      ],
+      [
+        "revogação em curso",
+        {
+          "status": 500,
+          "code": "55P03",
+          "hash": null
+        }
+      ],
+      [
+        "revogado",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "aa12c45fd0e88a6240af0ba1a6fab179dff8fed1408932f382155b7cdffc09a6"
+        }
+      ],
+      [
+        "leitura pós-revogação",
+        {
+          "status": 403,
+          "code": "42501",
+          "hash": "aa12c45fd0e88a6240af0ba1a6fab179dff8fed1408932f382155b7cdffc09a6"
+        }
+      ],
+      [
+        "sinal após retirada",
+        {
+          "pos": {
+            "joined": true,
+            "extension": true,
+            "events": [
+              [
+                true,
+                21,
+                [
+                  "mesa_id",
+                  "revisao"
+                ]
+              ]
+            ],
+            "started": true
+          },
+          "neg": {
+            "joined": true,
+            "extension": true,
+            "events": [],
+            "started": true
+          }
+        }
+      ],
+      [
+        "reentrada com visita antiga",
+        {
+          "status": 409,
+          "code": "PT409",
+          "hash": "065933c0b11384dd01684427a9772f8ccc9154e5d564fcb6c4949b1652bef55c"
+        }
+      ],
+      [
+        "época encerrada",
+        {
+          "status": 500,
+          "code": "55000",
+          "hash": "065933c0b11384dd01684427a9772f8ccc9154e5d564fcb6c4949b1652bef55c"
+        }
+      ],
+      [
+        "domínio fechado",
+        true
+      ]
+    ],
+    "installed19": {
+      "at": "2026-12-17T03:18:19.999Z",
+      "hashes": {
+        "08-contrato.sql": "a4915d4829b75f65a4cede4c35f4658cda494c821bd6ec10fecf90d97707e9ab",
+        "09-entidades.sql": "b8f3f9f65101af1583fc79da8638293b07568fd1e566233b89694b94a96b4e4e",
+        "10-arquivos.sql": "403119036d36734e97f7e7ef611ec4deb014714ef2a254d060837b919bf04878",
+        "11-fronteira.sql": "c9a61bf02fd9cb5e4a6e45416d4222e7d71492b6be8594dd9a55d5a9e318f930"
+      },
+      "edges": 175
+    },
+    "privilegios-instalado": {
+      "state": {
+        "unico": true,
+        "ep": "20",
+        "fase": "fechado",
+        "desde": "2026-12-17T03:13:33.766Z",
+        "ingressos": "0",
+        "passagens": "0",
+        "objetos": "0",
+        "historia": "45"
+      },
+      "report": [
+        [
+          "public.abandonar_recarga(uuid,uuid)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.adquirir_arma_catalogo(uuid,uuid,uuid,text,text,integer,text,text,numeric,boolean,bigint)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.adquirir_arma_catalogo(uuid,uuid,uuid,text,text,integer,text,text,numeric,boolean)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          "public.ajustar_fadiga_6b_instancia(uuid,uuid,bigint,integer,text)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.alterar_automacao(uuid,uuid,text,bigint)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.aplicar_dano_6b_instancia(uuid,uuid,bigint,integer,integer[],text)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.aprovar_reacao_ataque(uuid,uuid,uuid,integer,uuid,uuid,text,uuid,bigint,bigint)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.confirmar_consequencia_ataque(uuid,uuid,uuid,text,bigint,integer,bigint)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.confirmar_entrega_item(uuid)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          "public.consultar_registros_operacao(uuid,text,uuid,uuid,text,text)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.consumir_6b_instancia(uuid,uuid,bigint,integer[],text)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.consumir_6b_xerife(uuid,text,bigint,integer[],uuid)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.consumir_6b_xerife(uuid,text,bigint,integer[])",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          "public.curar_dano_6b_instancia(uuid,uuid,bigint,integer[],text)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.definir_visibilidade_token(uuid,boolean)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.entrar_na_mesa_por_codigo(text)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.entregar_reliquia_ficha(uuid,uuid,uuid,uuid,timestamp with time zone,text,text,integer,integer,bigint,uuid,uuid)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.enviar_item_para_jogador(uuid,uuid,jsonb,integer,uuid)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.estado_automacao(uuid)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.gerenciar_acao_combate(uuid,uuid,uuid,text,text,text,integer,text,boolean,boolean,uuid,integer,bigint,text)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.gerenciar_acoplamento_luneta_ficha(uuid,text,text,text,text,text)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.gerenciar_combate_cliente(uuid,text,bigint,jsonb,uuid,uuid)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.gerenciar_combate(uuid,text,bigint,jsonb,uuid,uuid)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.gerenciar_mapas(uuid,text,uuid,jsonb)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.gerenciar_mira_combate(uuid,uuid,uuid,text,text,text,text,text,boolean,boolean,uuid,jsonb,uuid,integer,bigint,bigint,text)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.gerenciar_reacao_combate(uuid,uuid,uuid,text,text,text,integer,text,text,uuid,numeric,boolean,text,boolean,boolean,text,uuid,integer,bigint,bigint,text)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.historico_6b_xerife(uuid,text,bigint)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.historico_ataques(uuid,uuid,uuid,uuid,integer,text,timestamp with time zone,uuid,integer)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.historico_intervencoes(uuid,uuid,bigint,uuid)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.inicializar_6b_instancia(uuid,uuid,integer[],text,uuid,uuid,text,text,integer,integer[],integer[],integer[])",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.iniciar_nova_sessao_mesa(uuid)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.interromper_mira_xerife(uuid,uuid,uuid,uuid,text,uuid,bigint,text)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.intervir_ataque(uuid,uuid,uuid,bigint,text,text,text)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.is_mestre_da_mesa(uuid)",
+          "leitura pura",
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          "public.ler_6b_individual(uuid,uuid,uuid)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.ler_6b_instancia(uuid,uuid)",
+          "leitura pura",
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          "public.ler_6b_xerife(uuid,text)",
+          "leitura pura",
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          "public.ler_municao_sobrenatural(uuid)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.ler_resolucao_ataque(uuid,uuid)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.listar_consequencias_ataque(uuid,timestamp with time zone,uuid,integer)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.listar_consequencias_ataque(uuid)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.listar_mesas_acessiveis(uuid)",
+          "leitura pura",
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          "public.mapa_visivel_ao_usuario(uuid,uuid)",
+          "leitura pura",
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          "public.obter_cena_publica(uuid)",
+          "leitura pura",
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          "public.obter_combate_publico(uuid)",
+          "leitura pura",
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          "public.obter_mapa_publico(uuid)",
+          "leitura pura",
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          "public.operar_6b_individual(uuid,uuid,bigint,uuid,text,integer[],uuid,uuid,integer,bigint,jsonb)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.operar_equipamento(uuid,uuid,text,uuid,text,bigint,jsonb)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.operar_habilidade_criatura(uuid,uuid,uuid,jsonb)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.operar_oficio_mesa(uuid,uuid,uuid,text,bigint,jsonb)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.operar_recarga_instancia(uuid,uuid,uuid,uuid,uuid,text,text,bigint,text,jsonb)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.operar_reliquia(uuid,uuid,uuid,uuid,text,bigint,text,integer,integer,uuid)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.painel_equipamento(uuid,uuid,uuid)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.painel_habilidades_criatura(uuid,uuid)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.plat02_acesso(uuid,uuid,text,bigint)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.plat02_estado_autor(uuid,uuid)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.plat02_historico(uuid,integer,timestamp with time zone,uuid)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.plat02_inventario(uuid,uuid)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.plat02_ler_stash(uuid,uuid)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.plat02_movimentar(uuid,uuid,text,uuid,text,integer,bigint,bigint,timestamp with time zone,text,bigint)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.plat02_pessoal(uuid,uuid,uuid,text,timestamp with time zone,jsonb)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.plat02_recibo(uuid,uuid,boolean)",
+          "conciliação terminal",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.pode_ler_arquivo_mapa(text)",
+          "leitura pura",
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          "public.presenca_6b_xerife(uuid,uuid,uuid,boolean)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.protocolo_6b_ativo(uuid)",
+          "leitura pura",
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          "public.reacoes_pagas_ataque(uuid)",
+          "leitura pura",
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.recarregar_arma_ficha(uuid,uuid,uuid,bigint,text,text,uuid,uuid,integer,bigint,bigint)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.reconciliar_6b_xerife(uuid,text,uuid)",
+          "conciliação terminal",
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          "public.reconciliar_equipamento(uuid,uuid)",
+          "conciliação terminal",
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          "public.reconciliar_pedido_painel(uuid,uuid)",
+          "conciliação terminal",
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          "public.remover_6b_instancia(uuid,uuid)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.renovar_6b_instancia(uuid,uuid,bigint,text,boolean)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.renovar_6b_xerife(uuid,text,bigint,uuid)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.renovar_6b_xerife(uuid,text,bigint)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          "public.resolver_ataque(uuid,uuid,jsonb)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.rolar_6b_instancia(uuid,uuid,bigint,text)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.rolar_6b_xerife(uuid,text,bigint,uuid)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          "public.rolar_6b_xerife(uuid,text,bigint)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          "public.salvar_cena_6b(uuid,uuid,bigint,uuid,jsonb,uuid,uuid)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          "public.sincronizar_token_status(uuid,integer,integer,integer,integer)",
+          "mutação",
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      ],
+      "inherited": [
+        {
+          "actor": "authenticator",
+          "granted": "anon",
+          "inherit_option": false,
+          "set_option": true,
+          "admin_option": false
+        },
+        {
+          "actor": "authenticator",
+          "granted": "authenticated",
+          "inherit_option": false,
+          "set_option": true,
+          "admin_option": false
+        },
+        {
+          "actor": "authenticator",
+          "granted": "service_role",
+          "inherit_option": false,
+          "set_option": true,
+          "admin_option": false
+        },
+        {
+          "actor": "db1_exec",
+          "granted": "authenticated",
+          "inherit_option": true,
+          "set_option": false,
+          "admin_option": false
+        },
+        {
+          "actor": "postgres",
+          "granted": "anon",
+          "inherit_option": true,
+          "set_option": true,
+          "admin_option": true
+        },
+        {
+          "actor": "postgres",
+          "granted": "authenticated",
+          "inherit_option": true,
+          "set_option": true,
+          "admin_option": true
+        },
+        {
+          "actor": "postgres",
+          "granted": "authenticator",
+          "inherit_option": true,
+          "set_option": true,
+          "admin_option": true
+        },
+        {
+          "actor": "postgres",
+          "granted": "service_role",
+          "inherit_option": true,
+          "set_option": true,
+          "admin_option": true
+        },
+        {
+          "actor": "supabase_realtime_admin",
+          "granted": "anon",
+          "inherit_option": false,
+          "set_option": true,
+          "admin_option": false
+        },
+        {
+          "actor": "supabase_realtime_admin",
+          "granted": "authenticated",
+          "inherit_option": false,
+          "set_option": true,
+          "admin_option": false
+        },
+        {
+          "actor": "supabase_realtime_admin",
+          "granted": "service_role",
+          "inherit_option": false,
+          "set_option": true,
+          "admin_option": false
+        },
+        {
+          "actor": "supabase_storage_admin",
+          "granted": "authenticator",
+          "inherit_option": false,
+          "set_option": true,
+          "admin_option": false
+        }
+      ],
+      "direct": [],
+      "pubs": [
+        {
+          "pubname": "supabase_realtime",
+          "schemaname": "public",
+          "tablename": "eventos_mesa"
+        },
+        {
+          "pubname": "supabase_realtime",
+          "schemaname": "public",
+          "tablename": "itens_entregues_pendentes"
+        },
+        {
+          "pubname": "supabase_realtime",
+          "schemaname": "public",
+          "tablename": "mesa_6b_aberto"
+        },
+        {
+          "pubname": "supabase_realtime",
+          "schemaname": "public",
+          "tablename": "mesa_6b_instancia"
+        },
+        {
+          "pubname": "supabase_realtime",
+          "schemaname": "public",
+          "tablename": "mesa_combate_sinais"
+        },
+        {
+          "pubname": "supabase_realtime",
+          "schemaname": "public",
+          "tablename": "mesa_mapa_sinais"
+        },
+        {
+          "pubname": "supabase_realtime",
+          "schemaname": "public",
+          "tablename": "mesa_token_status"
+        },
+        {
+          "pubname": "supabase_realtime",
+          "schemaname": "public",
+          "tablename": "mesa_tokens"
+        },
+        {
+          "pubname": "supabase_realtime",
+          "schemaname": "public",
+          "tablename": "mesas"
+        },
+        {
+          "pubname": "supabase_realtime_messages_publication",
+          "schemaname": "realtime",
+          "tablename": "messages"
+        }
+      ],
+      "added": [
+        {
+          "signature": "db2api.r1_descobrir(uuid,uuid,uuid,integer)",
+          "owner": "r1_editor",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "e3ae300e62874c45fa04cc7daee8d1abf8a9f6b315f0dffc5f70d46a891457a5",
+          "grants": "{r1_editor=X/r1_editor,authenticated=X/r1_editor}",
+          "who": [
+            "authenticated",
+            "db1_exec"
+          ]
+        },
+        {
+          "signature": "db2api.r1_mesa(jsonb,uuid,uuid,text,text)",
+          "owner": "r1_editor",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "dc8b6877e3057488d25f1013506ce8c992e8e7583f42a2d0010dd15db4e0710b",
+          "grants": "{r1_editor=X/r1_editor,authenticated=X/r1_editor}",
+          "who": [
+            "authenticated",
+            "db1_exec"
+          ]
+        },
+        {
+          "signature": "db2api.r1_modelo(jsonb,uuid,uuid,text,integer)",
+          "owner": "r1_editor",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "388c9ad5e9d1ecfb494224f8ebdcbf61edd43d930a06eca2ee3754dedd55d2fe",
+          "grants": "{r1_editor=X/r1_editor,authenticated=X/r1_editor}",
+          "who": [
+            "authenticated",
+            "db1_exec"
+          ]
+        },
+        {
+          "signature": "db2api.r1_nota(jsonb,uuid,text,uuid,uuid,text,text,text,boolean)",
+          "owner": "r1_editor",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "1e47f15d052f2e41d80f7f65eb2694121d72767386b7fab4f4427ec833be71c4",
+          "grants": "{r1_editor=X/r1_editor,authenticated=X/r1_editor}",
+          "who": [
+            "authenticated",
+            "db1_exec"
+          ]
+        },
+        {
+          "signature": "db2api.r1_perfil(jsonb,uuid,uuid,text)",
+          "owner": "r1_editor",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "73e8482de117fc169cf51649fee43074bb4e6a85ac02c9d1eb5dc72762714361",
+          "grants": "{r1_editor=X/r1_editor,authenticated=X/r1_editor}",
+          "who": [
+            "authenticated",
+            "db1_exec"
+          ]
+        },
+        {
+          "signature": "db2api.r1_preparar(jsonb,uuid,uuid,text,text,bigint)",
+          "owner": "r1_editor",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "91416bd0acdadd814880a4eaae72fcbbfa7c4c2198df4da90df748e2dbc6b8a2",
+          "grants": "{r1_editor=X/r1_editor,authenticated=X/r1_editor}",
+          "who": [
+            "authenticated",
+            "db1_exec"
+          ]
+        },
+        {
+          "signature": "db2api.r1_retirar(jsonb,uuid,uuid,text,boolean)",
+          "owner": "r1_editor",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "f44a28841a37ccba6f4767f27aeb58e7fb3b4128cdf0556b557a9b4f93a19763",
+          "grants": "{r1_editor=X/r1_editor,authenticated=X/r1_editor}",
+          "who": [
+            "authenticated",
+            "db1_exec"
+          ]
+        },
+        {
+          "signature": "db2api.r1_vincular(jsonb,uuid,uuid)",
+          "owner": "r1_editor",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "95f2c01adce6c54c2a480838214383fad4a58f81f48bb964398b6b519ea282de",
+          "grants": "{r1_editor=X/r1_editor,authenticated=X/r1_editor}",
+          "who": [
+            "authenticated",
+            "db1_exec"
+          ]
+        },
+        {
+          "signature": "r1.abrir(jsonb,uuid,text,jsonb)",
+          "owner": "supabase_admin",
+          "prosecdef": false,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "0145a1ae0fbd222fbe1e904b3746b0e787d97a16ec2b3bd8ba77f2fb21718fd3",
+          "grants": "{supabase_admin=X/supabase_admin,r1_editor=X/supabase_admin}",
+          "who": []
+        },
+        {
+          "signature": "r1.alvo(jsonb,uuid)",
+          "owner": "supabase_admin",
+          "prosecdef": false,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "6c3375936bcd4b2d1d3b5f1600764334dec2124d6da5625a0ec935c711746144",
+          "grants": "{supabase_admin=X/supabase_admin,r1_editor=X/supabase_admin}",
+          "who": []
+        },
+        {
+          "signature": "r1.apontar(r1.versoes,boolean)",
+          "owner": "supabase_admin",
+          "prosecdef": false,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "7bc0f1c14bd4228d9a39027becbad6949bb693ad24ebf4d711b0cd7e578d73a9",
+          "grants": "{supabase_admin=X/supabase_admin,r1_editor=X/supabase_admin}",
+          "who": []
+        },
+        {
+          "signature": "r1.assinar(jsonb)",
+          "owner": "supabase_admin",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "a6afb604a8aa3de7ccb6052396c146798ff57c31c62e77a30a8fe04a9678dd9a",
+          "grants": "{supabase_admin=X/supabase_admin,r1_editor=X/supabase_admin}",
+          "who": []
+        },
+        {
+          "signature": "r1.baixa()",
+          "owner": "supabase_admin",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "ac20843d8e15d5fcec7297e40bd6eece66d9bcaa9242eaef4e471b395ab41a4f",
+          "grants": "{supabase_admin=X/supabase_admin}",
+          "who": []
+        },
+        {
+          "signature": "r1.conferir(uuid,uuid,text,text,bigint)",
+          "owner": "r1_editor",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "b6d37da326898cccd913a27143d5857e430cf243d678ab2a61435df858dbcb42",
+          "grants": "{r1_editor=X/r1_editor,r1_verificador=X/r1_editor}",
+          "who": [
+            "r1_verificador"
+          ]
+        },
+        {
+          "signature": "r1.estado()",
+          "owner": "supabase_admin",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "22666345f48c211c9780feacade980928d3997283392f26ce97e5419bd05b63f",
+          "grants": "{supabase_admin=X/supabase_admin,r1_editor=X/supabase_admin}",
+          "who": []
+        },
+        {
+          "signature": "r1.meta(uuid)",
+          "owner": "supabase_admin",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "5110fc6deb998efe2057cfe55341790b7a267db508ab8196f78a4304ad629192",
+          "grants": "{supabase_admin=X/supabase_admin,r1_editor=X/supabase_admin}",
+          "who": []
+        },
+        {
+          "signature": "r1.ocupado(text,text)",
+          "owner": "supabase_admin",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "9c659f249244b873896530d1a617b94aaf83b9db054e6daedd09e192e2c076ee",
+          "grants": "{supabase_admin=X/supabase_admin,r1_editor=X/supabase_admin}",
+          "who": []
+        },
+        {
+          "signature": "r1.proteger()",
+          "owner": "supabase_admin",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "3f943e0c3e37fd84173a94637bfc807bf01560dcdfcdc6d089edde887549b006",
+          "grants": "{supabase_admin=X/supabase_admin}",
+          "who": []
+        },
+        {
+          "signature": "r1.reserva()",
+          "owner": "supabase_admin",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "bf115b2cdd56549270882c5567d5715243e3af8deeab1165c882a0a0f730878b",
+          "grants": "{supabase_admin=X/supabase_admin}",
+          "who": []
+        },
+        {
+          "signature": "r1.rev_perfil()",
+          "owner": "supabase_admin",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "f248b84f6a7e408716d694dec6258cad7993b00e754dac319c124c82e3677515",
+          "grants": "{supabase_admin=X/supabase_admin,r1_editor=X/supabase_admin}",
+          "who": []
+        }
+      ],
+      "grants": [
+        {
+          "signature": "db2.concluir(jsonb)",
+          "owner": "supabase_admin",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\""
+          ],
+          "h": "56dde9e82a9f120ba7196dce4e893a3d73e325785d6fc5194015732d54795ecc",
+          "grants": "{supabase_admin=X/supabase_admin,db1_exec=X/supabase_admin,r1_editor=X/supabase_admin}",
+          "who": [
+            "db1_exec"
+          ]
+        },
+        {
+          "signature": "db2.iniciar(jsonb,uuid,text,jsonb)",
+          "owner": "supabase_admin",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\"",
+            "TimeZone=UTC"
+          ],
+          "h": "5f3569e2711f3df337376c6164fd55ed1946d751e371e2682dcf5f60f17b3ed6",
+          "grants": "{supabase_admin=X/supabase_admin,db1_exec=X/supabase_admin,r1_editor=X/supabase_admin}",
+          "who": [
+            "db1_exec"
+          ]
+        },
+        {
+          "signature": "db2api.fotografia(uuid,uuid,uuid,integer)",
+          "owner": "supabase_admin",
+          "prosecdef": true,
+          "proconfig": [
+            "search_path=\"\"",
+            "TimeZone=UTC"
+          ],
+          "h": "01175765bd99ef2a555ac292017b24820952e2c854643e3e29b1fbc97e2f0474",
+          "grants": "{supabase_admin=X/supabase_admin,authenticated=X/supabase_admin,r1_editor=X/supabase_admin}",
+          "who": [
+            "authenticated",
+            "db1_exec"
+          ]
+        }
+      ],
+      "newTriggers": [
+        {
+          "rel": "db2.arquivos",
+          "tgname": "r1_reserva",
+          "func": "r1.reserva()",
+          "tgenabled": "O"
+        },
+        {
+          "rel": "public.fichas",
+          "tgname": "r1_proteger",
+          "func": "r1.proteger()",
+          "tgenabled": "O"
+        },
+        {
+          "rel": "public.mesas",
+          "tgname": "r1_proteger",
+          "func": "r1.proteger()",
+          "tgenabled": "O"
+        },
+        {
+          "rel": "storage.objects",
+          "tgname": "r1_baixa",
+          "func": "r1.baixa()",
+          "tgenabled": "O"
+        }
+      ],
+      "audit": [],
+      "edges": [
+        {
+          "comando": "r1_mesa",
+          "alvo": "public.mesas",
+          "eventos": [
+            "UPDATE"
+          ]
+        },
+        {
+          "comando": "r1_modelo",
+          "alvo": "public.fichas",
+          "eventos": [
+            "UPDATE"
+          ]
+        },
+        {
+          "comando": "r1_nota",
+          "alvo": "public.mesas",
+          "eventos": [
+            "UPDATE"
+          ]
+        },
+        {
+          "comando": "r1_perfil",
+          "alvo": "public.usuarios",
+          "eventos": [
+            "UPDATE"
+          ]
+        },
+        {
+          "comando": "r1_retirar_foto",
+          "alvo": "public.fichas",
+          "eventos": [
+            "UPDATE"
+          ]
+        },
+        {
+          "comando": "r1_retirar_mapa",
+          "alvo": "public.mesas",
+          "eventos": [
+            "UPDATE"
+          ]
+        },
+        {
+          "comando": "r1_vincular_foto",
+          "alvo": "public.fichas",
+          "eventos": [
+            "UPDATE"
+          ]
+        },
+        {
+          "comando": "r1_vincular_mapa",
+          "alvo": "public.mesas",
+          "eventos": [
+            "UPDATE"
+          ]
+        }
+      ],
+      "files": [],
+      "hashes": {
+        "inherited": "24d87bf7624a7eafdd18c06b6083241d2be1e21fe2caed12898edd8935ad18c0",
+        "acl": "904cee5be8f32372add0c85e9f4ac159c203fa67c21f6561b7aa9bd77d62ff8e",
+        "fk": "5f88e7d8c146edceb474adf3f3812b5a70de383f6e7b1082cab84aeb189226ad",
+        "policy": "49fe01616bbc1eb88414d2a9d34e2043d883b203fd578fc8af168338687d476d"
+      },
+      "specific": [
+        {
+          "schemaname": "public",
+          "tablename": "fichas",
+          "policyname": "r1_ficha_editar",
+          "cmd": "UPDATE",
+          "roles": "{r1_editor}",
+          "qual": "(usuario_id = auth.uid())",
+          "with_check": "(usuario_id = auth.uid())"
+        },
+        {
+          "schemaname": "public",
+          "tablename": "fichas",
+          "policyname": "r1_ficha_ler",
+          "cmd": "SELECT",
+          "roles": "{r1_editor}",
+          "qual": "(usuario_id = auth.uid())",
+          "with_check": null
+        },
+        {
+          "schemaname": "public",
+          "tablename": "mesas",
+          "policyname": "r1_mesa_editar",
+          "cmd": "UPDATE",
+          "roles": "{r1_editor}",
+          "qual": "(mestre_id = auth.uid())",
+          "with_check": "(mestre_id = auth.uid())"
+        },
+        {
+          "schemaname": "public",
+          "tablename": "mesas",
+          "policyname": "r1_mesa_ler",
+          "cmd": "SELECT",
+          "roles": "{r1_editor}",
+          "qual": "(mestre_id = auth.uid())",
+          "with_check": null
+        },
+        {
+          "schemaname": "public",
+          "tablename": "usuarios",
+          "policyname": "r1_perfil_editar",
+          "cmd": "UPDATE",
+          "roles": "{r1_editor}",
+          "qual": "(id = auth.uid())",
+          "with_check": "(id = auth.uid())"
+        },
+        {
+          "schemaname": "public",
+          "tablename": "usuarios",
+          "policyname": "r1_perfil_ler",
+          "cmd": "SELECT",
+          "roles": "{r1_editor}",
+          "qual": "(id = auth.uid())",
+          "with_check": null
+        }
+      ],
+      "editor": [
+        {
+          "table_schema": "public",
+          "table_name": "fichas",
+          "column_name": "classe",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "fichas",
+          "column_name": "dados",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "fichas",
+          "column_name": "dados",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "fichas",
+          "column_name": "id",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "fichas",
+          "column_name": "mesa_id",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "fichas",
+          "column_name": "nivel",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "fichas",
+          "column_name": "nome_personagem",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "fichas",
+          "column_name": "retrato_url",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "fichas",
+          "column_name": "retrato_url",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "fichas",
+          "column_name": "updated_at",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "fichas",
+          "column_name": "usuario_id",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesa_tokens",
+          "column_name": "mapa_id",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesa_tokens",
+          "column_name": "mesa_id",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesas",
+          "column_name": "descricao",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesas",
+          "column_name": "descricao",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesas",
+          "column_name": "id",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesas",
+          "column_name": "mapas",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesas",
+          "column_name": "mapas",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesas",
+          "column_name": "mestre_id",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesas",
+          "column_name": "nome",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesas",
+          "column_name": "nome",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesas",
+          "column_name": "notas_mestre",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesas",
+          "column_name": "notas_mestre",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesas",
+          "column_name": "notas_mestre_versao",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "mesas",
+          "column_name": "updated_at",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "usuarios",
+          "column_name": "id",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "usuarios",
+          "column_name": "nome",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_schema": "public",
+          "table_name": "usuarios",
+          "column_name": "nome",
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "internal": [
+        {
+          "rolname": "r1_editor",
+          "rolcanlogin": false,
+          "rolsuper": false,
+          "rolbypassrls": false
+        },
+        {
+          "rolname": "r1_verificador",
+          "rolcanlogin": false,
+          "rolsuper": false,
+          "rolbypassrls": false
+        }
+      ]
+    }
+  }
+}
