@@ -107,8 +107,13 @@ OS.saveCharacterFile = async function (filename, payload) {
     const exists = OS.isTauri()
       ? (await OS.listCharacters()).some(c => c.filename === filename)
       : localStorage.getItem(LS_CHAR_PREFIX + filename) !== null;
-    const previous = exists ? OS.unwrapCharacterPayload(await OS.loadCharacterFile(filename)) : {};
-    validateSkillWrite(OS.unwrapCharacterPayload(JSON.parse(text)), previous);
+    const prior=exists ? await OS.loadCharacterFile(filename) : null;
+    const incoming=JSON.parse(text);
+    if(exists && (prior?.meta?.ficha_id || incoming.meta?.ficha_id) &&
+       (prior?.meta?.ficha_id!==incoming.meta?.ficha_id || prior?.meta?.usuario_id!==incoming.meta?.usuario_id))
+      throw Error("Arquivo de outra ficha. Confira o vínculo.");
+    const previous = exists ? OS.unwrapCharacterPayload(prior) : {};
+    validateSkillWrite(OS.unwrapCharacterPayload(incoming), previous);
     return writeCharacter(filename, text);
   };
   if (navigator.locks) return navigator.locks.request("sheet/" + filename, persist);

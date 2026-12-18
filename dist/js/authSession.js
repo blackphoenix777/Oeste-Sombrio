@@ -74,10 +74,18 @@ OS.startAuthSession = async function () {
   if (!client) return;
   if (!OS._authSubscription) {
     OS._authSubscription = client.auth.onAuthStateChange(function (event,session) {
-      if(["SIGNED_OUT","TOKEN_REFRESHED","USER_UPDATED"].includes(event))OS.stash?.reset();
+      if(["SIGNED_OUT","SIGNED_IN","TOKEN_REFRESHED","USER_UPDATED"].includes(event))OS.stash?.reset();
       if(event==="SIGNED_IN"){
         const active=OS.activeMesaState;
-        if(!active?.mesaId || active.currentUserId===session?.user?.id)return;
+        if(!active?.mesaId)return;
+        if(active.currentUserId===session?.user?.id){
+          const visit=OS.mesaSessionKey?.();
+          setTimeout(()=>{
+            if(visit && visit===OS.mesaSessionKey?.() && OS.authSession?.userId===active.currentUserId)
+              void OS.stash?.refresh();
+          },0);
+          return;
+        }
         OS.invalidateMesaAuthority?.();
       }
       if (event === "SIGNED_OUT") OS.clearAuthSession();

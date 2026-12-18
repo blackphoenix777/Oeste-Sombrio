@@ -689,9 +689,8 @@ OS.logoutLocalSession = async function () {
   if (OS.flushMesaNotes && !(await OS.flushMesaNotes())) return false;
   if (OS.activeMesaState && OS.activeMesaState.deliveryTask) await OS.activeMesaState.deliveryTask;
   try {
-    if (OS.activeCharacterFilename && OS.persistActiveCharacter) {
-      await OS.persistActiveCharacter();
-      if (OS.saveToStorage) OS.saveToStorage();
+    if (OS.activeCharacterFilename || OS.activeMesaState?.gmEditingSheet) {
+      if(!OS.playerSaveBlocked?.() && OS.saveToStorage?.())await OS._lastSheetSavePromise;
     }
   } catch (err) {
     console.error("[authUI] Erro ao salvar personagem ativo antes de sair:", err);

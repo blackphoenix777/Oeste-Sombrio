@@ -2126,7 +2126,7 @@ OS.renderInventory = function () {
     }
     const snapshot = OS.activeMesaState._ownPlayerSheetDados;
     if (!confirmedInventories.has(snapshot)) {
-      confirmedInventories.set(snapshot, snapshot.inventoryItems);
+      confirmedInventories.set(snapshot, structuredClone(snapshot.inventoryItems));
     }
     snapshot.inventoryItems = OS.inventoryItems.slice();
     if (OS.activeMesaState.combateAtivo && OS.activeMesaState.combateAtivo.ativo && typeof OS.renderMesaCombat === "function") {
@@ -2276,7 +2276,7 @@ async function moveRegisteredStack(source, destination, quantity) {
       return;
     }
     const {data,error}=await client.rpc("painel_equipamento",{p_mesa:room,p_ficha:sheet});
-    if(!current())return;
+    if(!current() || OS.stash.mode()==="unknown")return;
     if(error)throw Error(error.message);
     const row=data.itens.find(r=>r.item.id===source.id);
     if(!row)throw Error("Equipamento ausente. Releia a ficha.");
@@ -3182,6 +3182,12 @@ OS.installScopeOnWeapon = async function (scopeItemId, weaponItemId, options) {
     return { ok: false, unavailable: true, errorCode: "SCOPE_BINDING_RPC_UNAVAILABLE", message: unavailMsg };
   }
 
+  const visit=OS.mesaSessionKey?.(), session=OS.authSession;
+  if(!st.isMestre && st.mesaId){
+    try { await OS.stash.requireMode(); }
+    catch { return blockedInventory(); }
+    if(visit!==OS.mesaSessionKey?.() || session!==OS.authSession || fichaId!==st.playerFichaId)return blockedInventory();
+  }
   var editingSheetAtRequest = st.gmEditingSheet;
   var filenameAtRequest = OS.activeCharacterFilename;
   var itemsAtRequest = OS.inventoryItems;
@@ -3208,7 +3214,7 @@ OS.installScopeOnWeapon = async function (scopeItemId, weaponItemId, options) {
       return { ok: false, errorCode: "INVALID_RPC_RESPONSE", message: invMsg };
     }
     var inventoryApplied = !!(
-      currentFichaId && fichaId === currentFichaId &&
+      visit===OS.mesaSessionKey?.() && session===OS.authSession && currentFichaId && fichaId === currentFichaId &&
       !OS.isReadOnlySheet && OS.activeMesaState === activeMesa &&
       st.gmEditingSheet === editingSheetAtRequest && getScopeInstallationFichaId(st) === fichaId &&
       OS.activeCharacterFilename === filenameAtRequest && OS.inventoryItems === itemsAtRequest &&

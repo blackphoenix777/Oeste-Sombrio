@@ -85,33 +85,70 @@ export function observeFetch(input, options) {
   return response;
 }
 
-export function atRest() {
+class UpdateBlock extends Error {}
+function blocked(code, message) {
+  return Object.assign(new UpdateBlock(message), {code});
+}
+
+function activity() {
   const room = OS.activeMesaState;
   const visible = id => document.getElementById(id)?.getClientRects().length;
-  return !!(visible("home-screen") || visible("login-screen")) &&
-    !visible("ficha") && !visible("mesa-screen") && !OS._loginInProgress &&
-    !room?.mesaId && !room?.gmEditingSheet && !OS.hasPendingMesaNotes?.() &&
-    !document.querySelector(".modal-overlay.open, dialog[open]:not(#os-update)");
+  if (OS._loginInProgress) return blocked("AUTH_BUSY","Aguarde a conclusão do login.");
+  if (OS.hasPendingMesaNotes?.()) return blocked("NOTES","Confirme as notas da mesa.");
+  if (room?.mesaId || room?.gmEditingSheet || visible("ficha") || visible("mesa-screen") ||
+      !(visible("home-screen") || visible("login-screen")))
+    return blocked("PROFILE_BUSY","Conclua a edição e volte ao menu ou à tela de login.");
+  if (document.querySelector(".modal-overlay.open, dialog[open]:not(#os-update)"))
+    return blocked("MODAL","Feche a janela de edição para continuar.");
+}
+export function atRest() {
+  return !activity();
+}
+export function updateBlockMessage(error) {
+  return error instanceof UpdateBlock ? error.message : undefined;
 }
 
 const marker = /^oeste\.(?:(?:6b|ataque|tracker|instancia|cena)\.pendente|intervencao|ferimento|equipamento|conjunto)\./;
 export function assertSafe() {
   const room = OS.activeMesaState || {};
   if (failures.has("unknown-transport")) throw Error("Unknown transport");
-  if (!atRest() || pending.size || failures.size || OS.saveTimer ||
-      room.deliveryTask || room.deliveryError || room._pendingPlayerSheetUpsert ||
-      room.sceneSaveTimer || room.sceneWrite || room.sceneVersionConflict || room._isFlushingSceneRemote ||
-      room.isDraggingLocal || Object.keys(room.pendingLocalTokenUpdates || {}).length ||
-      OS.stash?.busy() || Object.keys(localStorage).some(key => marker.test(key) || key.startsWith("oeste.plat02.pendente.")) ||
-      Object.keys(sessionStorage).some(key => key.startsWith("os_pending_aim_consume_"))) {
-    throw Error("Unconfirmed save");
+  const busy=activity();
+  if(busy)throw busy;
+  if(pending.size || OS.saveTimer || room._pendingPlayerSheetUpsert || OS.stash?.busy())
+    throw blocked("WRITING","Há gravação ou envio em curso. Aguarde a conclusão.");
+  if(room.deliveryTask || room.deliveryError)
+    throw blocked("DELIVERY","Há uma entrega em curso ou sem confirmação. Confira a mesa.");
+  if(room.sceneVersionConflict)throw blocked("SCENE_CONFLICT","Resolva o conflito da cena na mesa.");
+  if(room.sceneSaveTimer || room.sceneWrite || room._isFlushingSceneRemote ||
+     room.isDraggingLocal || Object.keys(room.pendingLocalTokenUpdates || {}).length)
+    throw blocked("SCENE_BUSY","Conclua a gravação da cena e das posições.");
+  let local, session;
+  try {
+    local=Object.keys(localStorage);
+    session=Object.keys(sessionStorage);
+  } catch {
+    throw blocked("PROFILE_STORAGE","Não foi possível conferir o armazenamento deste perfil.");
+  }
+  const stash=local.filter(key=>key.startsWith("oeste.plat02.pendente."));
+  if(stash.length){
+    const user=OS.authSession?.userId;
+    if(user && !stash.some(key=>key.startsWith("oeste.plat02.pendente."+user+".")))
+      throw blocked("STASH_PROFILE","O perfil atual não pode conciliar o envio do depósito. Volte à conta de origem.");
+    throw blocked("STASH_PENDING","Envio do depósito sem desfecho neste perfil. Consulte o recibo na conta de origem.");
+  }
+  if(local.some(key=>marker.test(key)) || session.some(key=>key.startsWith("os_pending_aim_consume_")))
+    throw blocked("OP_PENDING","Operação de mesa sem desfecho neste perfil. Concilie na conta de origem.");
+  if(failures.size){
+    if([...failures].some(k=>k.startsWith("cache/") || k.startsWith("payload/")))
+      throw blocked("LOCAL_SAVE","Arquivo ou rascunho local sem confirmação. Confira o armazenamento e salve novamente.");
+    throw blocked("SAVE_UNCONFIRMED","Gravação sem confirmação. Revise e salve novamente na conta de origem.");
   }
 }
 
 export async function confirmSaves() {
   let timer;
   const limit = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(Error("Save timeout")), 30000);
+    timer = setTimeout(() => reject(blocked("SAVE_TIMEOUT","A gravação ainda não terminou. Aguarde e confira a sincronização.")), 30000);
   });
   try {
     while (pending.size) await Promise.race([Promise.all([...pending]), limit]);

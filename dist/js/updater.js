@@ -1,7 +1,7 @@
 import { OS } from "./app.js";
 import { updaterBridge } from "./updatePlugin.js";
 import { createUpdateDialog } from "./updateDialog.js";
-import { atRest, confirmSaves, assertSafe } from "./updateSafety.js";
+import { atRest, confirmSaves, assertSafe, updateBlockMessage } from "./updateSafety.js";
 
 const bridge = /Windows/i.test(navigator.userAgent) && updaterBridge(window.__TAURI__);
 const transitions = {
@@ -79,6 +79,11 @@ async function download(update, dialog, state) {
 }
 
 function failure(phase, error) {
+  const reason=updateBlockMessage(error);
+  if(reason)return reason;
+  if(error?.message==="Invalid version")return "Versão incompatível com a instalação atual. Confira a versão no menu.";
+  if(phase==="ready" && error?.message==="Receipt failed")
+    return "Não foi possível registrar a reabertura. Confira a instalação anterior e o armazenamento do perfil.";
   if (error?.message === "Unknown transport")
     return "Uma operação remota ficou sem resposta conclusiva. Confira a sincronização dos dados antes de fechar o aplicativo. A atualização está bloqueada nesta sessão.";
   if (/signature|minisign|pubkey|base64/i.test(String(error)))
@@ -107,11 +112,11 @@ async function attempt(dialog, silent) {
     }
     if (!update.version || update.currentVersion !== await bridge.version()) throw Error("Invalid version");
     if (!atRest()) {
-      if (!silent) await state.move("failed", update, "Volte ao menu após concluir a operação em andamento.");
+      if (!silent) assertSafe();
       return false;
     }
     if (!await state.move("available", update)) return false;
-    if (!atRest()) throw Error("Busy");
+    if (!atRest()) assertSafe();
     guarded = true;
     await bridge.guard(true);
     state.move("downloading", update);
@@ -121,7 +126,8 @@ async function attempt(dialog, silent) {
     await paint();
     await confirmSaves();
     state.move("ready", update);
-    await bridge.receipt(update.version);
+    try { await bridge.receipt(update.version); }
+    catch { throw Error("Receipt failed"); }
     recorded = true;
     await paint();
     assertSafe();
@@ -166,9 +172,12 @@ OS.checkForUpdates = function ({ silent = false } = {}) {
     const dialog = createUpdateDialog();
     try {
       if (!bridge || !atRest()) {
-        await dialog.render("failed", null, bridge
-          ? "Conclua a edição e volte ao menu para atualizar."
-          : "Atualizações disponíveis no aplicativo para Windows.");
+        let reason="Atualizações disponíveis no aplicativo para Windows.";
+        if(bridge){
+          try { assertSafe(); }
+          catch(error){reason=failure("saving",error);}
+        }
+        await dialog.render("failed", null, reason);
         return;
       }
       while (await attempt(dialog, silent)) silent = false;

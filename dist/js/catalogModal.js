@@ -602,6 +602,7 @@ async function addToInventory() {
       purchaseGate=regime==="com18" || !!localStorage.getItem(pendingKey) || OS.attackResolution?.enabled();
       if (!purchaseGate) {
         const result=await OS.getSupabaseClient().rpc("ler_resolucao_ataque",{p_mesa:mesaId});
+        if(visit!==OS.mesaSessionKey?.() || OS.stash.mode()!==regime)return;
         if(result.error && result.error.code!=="PGRST202")throw Error("Consulte a mesa antes de confirmar a aquisição.");
         if(!result.error && typeof result.data?.ativo!=="boolean")throw Error("Estado da mesa indisponível.");
         purchaseGate=result.data?.ativo===true;
@@ -668,9 +669,23 @@ async function addToInventory() {
 
   if (!OS.addInventoryItem) return;
 
-  OS.addInventoryItem(target, qty, resolvedGroup, resolvedListId, isMut ? item : null, dest);
-
-  if (OS.activeCharacterFilename && OS.persistActiveCharacter) {
+  const added=OS.addInventoryItem(target, qty, resolvedGroup, resolvedListId, isMut ? item : null, dest);
+  if(!added){
+    if(state.mode!=="loot"){
+      OS.setCharacterMoney?.(currentMoney);
+      if(wasDiscounted)OS.firstPurchaseDiscountUsed=false;
+    }
+    return;
+  }
+  if(mesa?.mesaId && !mesa.isMestre){
+    const queued=OS.saveToStorage();
+    const saved=queued && await OS._lastSheetSavePromise;
+    if(visit!==OS.mesaSessionKey?.())return;
+    if(saved!==true){
+      if(hint)hint.textContent="Compra sem confirmação. Confira o rascunho antes de tentar novamente.";
+      return;
+    }
+  }else if (OS.activeCharacterFilename && OS.persistActiveCharacter) {
     OS.persistActiveCharacter().catch(function () {});
   }
 

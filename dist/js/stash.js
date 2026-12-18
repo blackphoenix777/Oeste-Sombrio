@@ -16,9 +16,15 @@ function guardInputs(mode) {
     if(input){fields.set(input,input.readOnly);input.readOnly=true;}
   }
 }
+function gmSheet(st,user){
+  const rows=(st.playerSheets || []).filter(r=>r.usuario_id===user && r.dados?.tipo_ficha==="jogador");
+  return rows.length===1 ? rows[0].id : null;
+}
 const current=c=>!!c && c===active && c.epoch===epoch && c.visit===OS.mesaSessionKey?.() &&
+  c.session===OS.authSession && c.room===c.st.mesaId && c.user===c.st.currentUserId &&
   OS.activeMesaState===c.st && c.user===OS.authSession?.userId && OS.isAuthenticated?.() &&
-  c.owner===(c.st.playerFichaId || null) && c.gm===!!c.st.isMestre;
+  c.owner===(c.st.playerFichaId || null) && c.gm===!!c.st.isMestre &&
+  (!c.gm || c.sheet===gmSheet(c.st,c.user));
 function reset(reason="") {
   ++epoch;
   active=null;
@@ -33,7 +39,8 @@ function context() {
   if(!OS.isAuthenticated?.() || !visit || !st?.mesaId || !st.currentUserId || st.currentUserId!==OS.authSession?.userId)
     throw Error(revoked);
   const user=st.currentUserId, room=st.mesaId, owner=st.playerFichaId||null;
-  const c={st,visit,user,room,owner,epoch,gm:!!st.isMestre,sheet:owner,mode:"unknown",notice:"",
+  const c={st,visit,user,room,owner,epoch,session:OS.authSession,gm:!!st.isMestre,
+    sheet:st.isMestre?gmSheet(st,user):owner,mode:"unknown",notice:"",
     key:prefix+user+"."+room+".", known:"oeste.plat02.protegido."+user+"."+room,
     check(){if(!current(c))throw Error("O contexto da operação mudou.");}};
   active=c;
@@ -88,36 +95,49 @@ function confirmMode(c,mode) {
   if(firstTraditional && !c.gm)OS.renderInventory?.();
   if(!c.gm)guardInputs(mode);
 }
-async function discover(c) {
+function invalidateMode(c) {
+  if(!current(c))return;
+  c.mode="unknown";
+  c.data=null;
+  if(!c.gm)guardInputs("traditional");
+}
+async function discover(c,valid=()=>true) {
   c.check();
   if(c.discovery)return c.discovery;
-  c.discovery=readMode(c).catch(e=>{
-    if(current(c) && c.mode==="unprotected")c.mode="unknown";
+  c.discovery=readMode(c,valid).catch(e=>{
+    invalidateMode(c);
     throw e;
   }).finally(()=>{c.discovery=null;});
   return c.discovery;
 }
-async function readMode(c) {
-  let state;
-  try { state=await rpc(c,"ler_stash",{p_ficha:c.sheet}); }
-  catch(e) {
-    // A falha de uma RPC só não prova que o servidor é anterior.
-    if(!e.missing || localStorage.getItem(c.known))throw e;
-    try { await rpc(c,"inventario",{p_ficha:c.owner}); }
-    catch(other) {
-      if(!other.missing)throw other;
-      const access=await OS.readAccessibleMesa(c.room);
-      c.check();
-      if(access?.error || !access?.data || (access.data.mestre_id===c.user)!==c.gm)throw Error(revoked);
-      confirmMode(c,"unprotected");
-      return {habilitado:false,protegido:false};
-    }
-    throw Error("Contratos parcialmente disponíveis.");
+async function readMode(c,valid) {
+  const sheet=c.sheet;
+  const state=await rpc(c,"ler_stash",{p_ficha:sheet});
+  c.check();
+  if(!navigator.onLine)throw Error(offline);
+  if(sheet!==c.sheet || state.xerife!==c.gm)throw Error(revoked);
+  // B-integracao retorna exatamente três formas. Uma leitura de mesas nunca
+  // atesta ausência de provisão, inclusive quando faltam ambas as RPCs.
+  const keys=["habilitado","protegido","xerife"];
+  const invalid=()=>{throw Error("Regime não confirmado. Atualize o depósito.");};
+  if(typeof state.habilitado!=="boolean" || typeof state.protegido!=="boolean")invalid();
+  if(state.protegido){
+    keys.push("tradicional","combate");
+    if(typeof state.tradicional!=="boolean" || typeof state.combate!=="boolean")invalid();
   }
-  if(typeof state.habilitado!=="boolean" || typeof state.protegido!=="boolean" ||
-      (state.protegido && typeof state.tradicional!=="boolean") || (state.habilitado && !state.protegido))
-    throw Error("Contratos incompletos. Atualize a mesa.");
-  if(state.xerife!==c.gm)throw Error(revoked);
+  if(state.habilitado){
+    keys.push("liberado","acessoEfetivo","versaoAcesso","revisaoEstoque","estoque","pessoais","fichaAtualizada");
+    if(!state.protegido || typeof state.liberado!=="boolean" ||
+       state.acessoEfetivo!==(state.liberado && !state.combate) || !Array.isArray(state.estoque) ||
+       (sheet ? !Array.isArray(state.pessoais) || typeof state.fichaAtualizada!=="string" || !state.fichaAtualizada
+              : state.pessoais!==null || state.fichaAtualizada!==null))invalid();
+    if(!["number","string"].includes(typeof state.versaoAcesso) ||
+       !["number","string"].includes(typeof state.revisaoEstoque))invalid();
+    version(state.versaoAcesso);
+    if(state.revisaoEstoque!==0 && state.revisaoEstoque!=="0")version(state.revisaoEstoque);
+  }
+  if(Object.keys(state).some(key=>!keys.includes(key)))invalid();
+  if(!valid())throw Error(stale);
   confirmMode(c,!state.protegido?"unprotected":state.tradicional?"traditional":"com18");
   return state;
 }
@@ -141,8 +161,7 @@ function sameTime(a,b) {
 }
 async function load(c,apply,valid=()=>true) {
   c.check();
-  if(c.gm)c.sheet=c.st.playerSheets?.find(r=>r.usuario_id===c.user && r.dados?.tipo_ficha==="jogador")?.id||null;
-  const state=await discover(c);
+  const state=await discover(c,valid);
   const data={state,requests:[],items:[],sent:[]};
   if(!state.protegido)return data;
   if(c.sheet) {
@@ -187,18 +206,18 @@ function refresh(valid=()=>true,force=false) {
   c.loading=(async()=>{
     try {
       const pending=refs(c)[0];
-      if(pending)await discover(c);
+      if(pending)await discover(c,valid);
       const result=pending && await receipt(c,pending);
       const data=await load(c,!!c.needsRead || !!(pending && result?.situacao!=="desconhecido"),valid);
       c.check();
-      if(!valid())return;
+      if(!valid()){invalidateMode(c);return;}
       c.data=data;
       if(result?.op===pending?.op && pending && ["confirmado","pendente","resolvido","cancelado","encerrado"].includes(result.situacao)){
         track(c,pending,result);forget(c,pending);c.notice=success(result);c.error=false;
       }
       c.needsRead=false;
       if(c.error){c.notice="";c.error=false;}
-    }catch(e){if(current(c) && valid()){c.error=true;fail(c,e);}}
+    }catch(e){if(current(c)){invalidateMode(c);if(valid()){c.error=true;fail(c,e);}}}
     finally{
       c.loading=null;
       if(current(c)){
@@ -214,17 +233,20 @@ function mode() {
   const st=OS.activeMesaState;
   if(!st?.mesaId)return OS.activeCharacterMesaId?"unknown":"outside";
   if(st.isMestre)return "outside";
-  return current(active)?active.mode:"unknown";
+  return navigator.onLine && current(active) && !(active.discovery && active.mode==="unprotected")
+    ? active.mode : "unknown";
 }
 async function requireMode() {
   if(mode()==="outside")return "outside";
   const c=context();
-  if(!navigator.onLine && c.mode==="unprotected")return c.mode;
+  if(!navigator.onLine){invalidateMode(c);throw Error(offline);}
   if(c.busy)throw Error("Aguarde a operação atual.");
   if(c.loading)await c.loading;
   c.check();
   if(c.busy || c.needsRead || refs(c).length)throw Error("Concilie a operação anterior no depósito.");
   await discover(c);
+  c.check();
+  if(mode()==="unknown")throw Error(stale);
   return c.mode;
 }
 function success(r) {
@@ -401,9 +423,7 @@ function open() {
   }catch(e){OS.showMesaToast?.(message(e),true);}
 }
 function suspend() {
-  const cached=mode();
   reset(offline);
-  if(cached==="unprotected" && OS.activeMesaState?.mesaId && OS.isAuthenticated?.())context().mode=cached;
 }
 OS.stash={
   reset,refresh,mode,requireMode,open,personal:personalAction,
@@ -454,13 +474,14 @@ async function reconcileAfterRevocation(event){
       localStorage.removeItem(key);
       terms.delete(op);
     }
-  }catch(e){if(valid())OS.showToast?.(e.message||unknown,"error");}
+  }catch{if(valid())OS.showToast?.("Sem confirmação do envio. A referência foi preservada para conciliação.","error");}
   finally{button.disabled=false;}
 }
 document.getElementById("btn-stash-reconcile")?.addEventListener("click",reconcileAfterRevocation);
 document.getElementById("btn-stash")?.addEventListener("click",open);
 window.addEventListener("offline",suspend);
 window.addEventListener("online",async()=>{
-  const visit=OS.mesaSessionKey?.();
-  if(visit && await OS.verifyAuthSession() && visit===OS.mesaSessionKey?.())void refresh(()=>true,true);
+  reset();
+  const visit=OS.mesaSessionKey?.(), generation=epoch;
+  if(visit && await OS.verifyAuthSession() && generation===epoch && visit===OS.mesaSessionKey?.())void refresh(()=>true,true);
 });

@@ -1,4 +1,5 @@
-import { skillDice, skillKeys, validateSkillWrite } from "./rules/skill-progression.js";
+import { skillDice } from "./rules/skill-progression.js";
+import { sameJson, sheetConflict, changedFields, mergeSheet, confirmedSheet, latestSheet, writeSheet, sheetColumns } from "./sheetRevision.js";
 import { projectFatigueTransition, cumulativeSheetPenalty, distributeEffective6B } from "./rules/fatigueRules.js";
 import { eligibleDamageIndices, validateDamageChoice, changeSheetWound, consumedSheetIndices } from "./rules/vitalityRules.js";
 /**
@@ -2614,16 +2615,15 @@ OS.deleteMesa = async function (mesaId) {
   var uid = await OS.getCurrentUserId();
   if (!client || !uid) return false;
 
-  // Antes do DELETE na mesa (ou em paralelo), limpa dados.mesa_id nas fichas próprias vinculadas no banco
+  // Só limpar os espelhos após confirmar a mesa efetivamente excluída.
   // O banco já faz ON DELETE SET NULL na coluna fichas.mesa_id para todos os jogadores.
   var delRes = await client
     .from("mesas")
     .delete()
-    .eq("id", mesaId);
+    .eq("id", mesaId).eq("mestre_id",uid).select("id").maybeSingle();
 
-  if (delRes && delRes.error) {
-    console.error("[mesaScreen] Erro ao excluir mesa:", delRes.error);
-    alert("Não foi possível excluir a mesa: " + (delRes.error.message || "Erro desconhecido"));
+  if (delRes?.error || delRes?.data?.id!==mesaId || OS.authSession?.userId!==uid) {
+    OS.showToast?.("Exclusão não confirmada. Confira a mesa antes de tentar novamente.","error");
     return false;
   }
 
@@ -2638,23 +2638,25 @@ OS.deleteMesa = async function (mesaId) {
   try {
     var ownFichas = await client
       .from("fichas")
-      .select("id, dados, mesa_id")
+      .select("id,usuario_id,dados,mesa_id,updated_at")
       .eq("usuario_id", uid)
       .is("mesa_id", null);
     if (ownFichas && Array.isArray(ownFichas.data)) {
       for (var rIdx = 0; rIdx < ownFichas.data.length; rIdx++) {
         var r = ownFichas.data[rIdx];
-        if (r && r.dados && (r.dados.mesa_id === mesaId || r.dados.mesaId === mesaId)) {
+        if (r?.usuario_id===uid && r.mesa_id===null && OS.authSession?.userId===uid &&
+            r.dados && (r.dados.mesa_id === mesaId || r.dados.mesaId === mesaId)) {
           var updatedDados = deepClone(r.dados);
           delete updatedDados.mesa_id;
           delete updatedDados.mesaId;
-          await client.from("fichas").update({ dados: updatedDados }).eq("id", r.id)
-            .eq("usuario_id",uid).is("mesa_id",null);
+          const result=await writeSheet(client,r,updatedDados);
+          if(result.error || !confirmedSheet(result.data,r,updatedDados))
+            OS.showToast?.("Confira o vínculo da ficha. A limpeza não foi confirmada.","error");
         }
       }
     }
   } catch (e) {
-    /* ignore */
+    OS.showToast?.("Confira o vínculo. A limpeza da ficha não foi confirmada.","error");
   }
 
   // Limpa dados.mesa_id no cache local de personagens
@@ -2669,7 +2671,8 @@ OS.deleteMesa = async function (mesaId) {
         } catch (readErr) {
           payload = null;
         }
-        if (!payload) continue;
+        if (!payload || payload.meta?.usuario_id && payload.meta.usuario_id!==uid) continue;
+        if(OS.authSession?.userId!==uid)return false;
         var currentMesaId = OS.getCharacterMesaId ? OS.getCharacterMesaId(payload, item) : null;
         if (currentMesaId === String(mesaId)) {
           if (payload.meta && typeof payload.meta === "object") {
@@ -3719,8 +3722,7 @@ OS.refreshMesaStageAndTokens = async function () {
       4,
       Math.min(64, parseInt(String(m.grid_cols || 24), 10) || 24)
     );
-    st.npcsMesa = Array.isArray(m.npcs_mesa) ? deepClone(m.npcs_mesa) : [];
-    sanitizeNpcsMesaListInPlace(st.npcsMesa);
+    acceptNpcList(st,m.npcs_mesa);
     if (st.isMestre) {
       await OS.restoreMesaSceneState(m);
       OS.renderMesaNpcsList();
@@ -3861,6 +3863,8 @@ OS.invalidateMesaAuthority=function(skipNavigation){
   s._pendingPlayerSheetUpsert=null;
   OS.clearMesaMaps?.();
   OS.activeCharacterFilename=null;OS.activeCharacterName=null;OS.activeCharacterMesaId=null;
+  s._playerForm=null;s._statsDraft=null;s._npcWrite=null;s._npcBase=null;
+  s._npcRemoved=null;s._npcConflict=false;
   Object.assign(s,{mesaId:null,currentUserId:null,mesa:null,membro:null,isMestre:false,playerFichaId:null,gmEditingSheet:null,
     supernaturalAmmo:[],instance6BStates:{},activeMapId:null,mapas:[],mapaUrl:"",sceneCreatures:[],playerSheets:[],npcsMesa:[],gmPopups:[],mesaTokens:[],feedEvents:[],tokenStatus:{},_ownPlayerSheetDados:null,_ownPlayerFichaRow:null});
   OS.setMesaRealtimeStatusUi("idle","Fora da mesa");
@@ -3876,6 +3880,7 @@ OS.reconnectMesaRealtimeNow = async function (mesaIdArg) {
     return null;
   }
   st._needsResyncOnSubscribe = true;
+  OS.stash?.reset();
   OS.setMesaRealtimeStatusUi("reconnecting");
   const key=mesaSessionKey();
   const teardown=OS.teardownMesaRealtimeChannel({preserveAttempts:true});
@@ -3962,7 +3967,7 @@ OS.subscribeMesaRealtimeChannel = function (mesaId, opts) {
         if(map!==st.activeMapId){dirty=true;continue;}
         st.mesa=access.data;
         if(st.isMestre){
-          st.npcsMesa=deepClone(access.data.npcs_mesa||[]);
+          acceptNpcList(st,access.data.npcs_mesa);
           // Uma releitura de sinal jamais publica a cópia local da cena.
           if(!st.gmEditingSheet && !st.sceneSaveTimer && !st._isFlushingSceneRemote && !st.sceneVersionConflict)
             await OS.restoreMesaSceneState(access.data,true);
@@ -3994,6 +3999,7 @@ OS.subscribeMesaRealtimeChannel = function (mesaId, opts) {
   function failed(){
     if(!current() || refused)return;
     refused=true;joined=false;changesReady=false;++statusEpoch;
+    OS.stash?.reset();
     OS.activeMesaState._needsResyncOnSubscribe=true;OS.attackConsequences?.offline();
     OS.setMesaRealtimeStatusUi("reconnecting");OS.scheduleMesaRealtimeReconnect(mesaId);
     Promise.resolve().then(()=>sync(true));
@@ -4148,12 +4154,7 @@ OS.handleRealtimeMesaChange = function (payload) {
 
   // 4. npcs_mesa alterada
   if (m.npcs_mesa !== undefined) {
-    var incomingNpcs = Array.isArray(m.npcs_mesa)
-      ? deepClone(m.npcs_mesa)
-      : [];
-    sanitizeNpcsMesaListInPlace(incomingNpcs);
-    if (JSON.stringify(incomingNpcs) !== JSON.stringify(st.npcsMesa || [])) {
-      st.npcsMesa = incomingNpcs;
+    if (acceptNpcList(st,m.npcs_mesa)) {
       if (st.isMestre && OS.renderMesaNpcsList) {
         OS.renderMesaNpcsList();
       }
@@ -4185,8 +4186,8 @@ OS.handleRealtimeEventoMesa = function (payload) {
         if (OS.renderMesaFloatingPopups) OS.renderMesaFloatingPopups();
       });
     } else {
-      OS.loadPlayerSheetForMesa(st.mesaId, st.currentUserId).then(function () {
-        if (typeof OS.showToast === "function") {
+      OS.loadPlayerSheetForMesa(st.mesaId, st.currentUserId).then(function (loaded) {
+        if (loaded && typeof OS.showToast === "function") {
           OS.showToast("O Mestre iniciou uma Nova Sessão! Novas Fichas do Destino foram sorteadas e o 6B foi preparado.", "info");
         }
       });
@@ -4350,6 +4351,9 @@ OS.playerSaveBlocked = () => !!OS.activeMesaState?.mesaId && !OS.activeMesaState
 OS.openMesa = async function (mesaId) {
   if (OS.activeMesaState.deliveryTask) await OS.activeMesaState.deliveryTask;
   if (!await finishPlayerVisit()) return false;
+  if(OS.activeMesaState._npcWrite || OS.activeMesaState._npcConflict){
+    OS.showMesaToast?.("Confira a gravação dos NPCs antes de mudar de mesa.",true);return false;
+  }
   OS.stash?.reset();
   const navigation=++mesaNavigationGeneration;
   const visiting=()=>navigation===mesaNavigationGeneration;
@@ -4402,6 +4406,8 @@ OS.openMesa = async function (mesaId) {
   OS.activeMesaState.currentUserId = uid;
   OS.activeMesaState.isMestre = isMestre;
   OS.activeMesaState._ownPlayerSheetDados=null;
+  OS.activeMesaState._playerForm=null;
+  OS.activeMesaState._statsDraft=null;
   OS.activeMesaState._ownPlayerFichaRow=null;
   OS.activeMesaState._pendingPlayerSheetUpsert=null;
   OS.activeMesaState.playerSheets=[];
@@ -4414,12 +4420,11 @@ OS.openMesa = async function (mesaId) {
     4,
     Math.min(64, parseInt(String(mesa.grid_cols || 24), 10) || 24)
   );
-  OS.activeMesaState.npcsMesa = Array.isArray(mesa.npcs_mesa)
-    ? deepClone(mesa.npcs_mesa)
-    : [];
-  var npcsSanitizedMutated = sanitizeNpcsMesaListInPlace(
-    OS.activeMesaState.npcsMesa
-  );
+  OS.activeMesaState._npcWrite=null;
+  OS.activeMesaState._npcConflict=false;
+  OS.activeMesaState._npcBase=null;
+  acceptNpcList(OS.activeMesaState,mesa.npcs_mesa);
+  OS.activeMesaState._npcRemoved=null;
   OS.activeMesaState.mesaTokens = [];
   OS.activeMesaState.gmPopups = [];
   OS.activeMesaState.gmPopupsHubExpanded = false;
@@ -4529,9 +4534,6 @@ OS.openMesa = async function (mesaId) {
 
     OS.renderMesaEmCenaPlaceholder();
     OS.renderMesaNpcsList();
-    if (npcsSanitizedMutated) {
-      OS.saveMesaNpcsRemote();
-    }
     // A real difference in the mirror may require a versioned scene write.
     // Load the map first so that the write has a confirmed destination.
     await Promise.all([OS.loadMesaPlayersSheets(mesa.id), OS.loadMesaTokens(mesa.id)]);
@@ -4565,11 +4567,16 @@ OS.openMesa = async function (mesaId) {
     OS.activeMesaState.sceneCreatures = [];
     OS.activeMesaState.gmPopups = [];
     OS.activeMesaState.gmPopupsHubExpanded = false;
-    await Promise.all([
+    const [loaded]=await Promise.all([
       OS.loadPlayerSheetForMesa(mesa.id, uid),
       OS.loadMesaTokens(mesa.id)
     ]);
     if(!visiting())return false;
+    if(!loaded){
+      OS.invalidateMesaAuthority();
+      OS.showToast?.("Não foi possível confirmar a ficha vinculada. Confira a mesa.","error");
+      return false;
+    }
     OS.renderMesaSceneCards();
     if (OS.renderMesaFloatingPopups) {
       OS.renderMesaFloatingPopups();
@@ -4624,7 +4631,9 @@ OS.isBlankPlayerMesaSheet = function (dados) {
 };
 
 OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
-  const key=mesaSessionKey();
+  const key=mesaSessionKey(), session=OS.authSession, st=OS.activeMesaState;
+  const sheet=st.playerFichaId, writes=writesForVisit(), revision=writes.revision, opened=st._ownPlayerSheetDados;
+  const request=st._loadPlayerSequence=(st._loadPlayerSequence || 0)+1;
   var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
   if (!client || !mesaId || !userId) return;
 
@@ -4634,11 +4643,28 @@ OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
     .eq("mesa_id", mesaId)
     .eq("usuario_id", userId)
     .order("updated_at", { ascending: false })
-    .limit(1);
+    .limit(2);
 
-  if (key!==mesaSessionKey() || mesaId !== OS.activeMesaState.mesaId || userId !== OS.activeMesaState.currentUserId || OS.activeMesaState.isMestre || res.error) return;
+  if(session!==OS.authSession || session?.userId!==userId || st!==OS.activeMesaState ||
+     request!==st._loadPlayerSequence || sheet!==st.playerFichaId || key!==mesaSessionKey() ||
+     mesaId!==st.mesaId || userId!==st.currentUserId || st.isMestre || res.error)return false;
+  if(!Array.isArray(res.data) || res.data.length>1){
+    OS.showMesaToast?.("Vínculo ambíguo. Confira as fichas da mesa.",true);return;
+  }
   var fichaRow =
     res && Array.isArray(res.data) && res.data.length ? res.data[0] : null;
+  if(res.data.some(r=>!r?.id || r.usuario_id!==userId || r.mesa_id!==mesaId)){
+    OS.showMesaToast?.("Vínculo não confirmado. Confira a mesa.",true);return;
+  }
+  if(sheet){
+    if(!fichaRow || fichaRow.id!==sheet){OS.invalidateMesaAuthority();return false;}
+    if(!opened || opened!==st._ownPlayerSheetDados || writes.revision!==revision || writes.pending ||
+        writes.failed || OS.saveTimer || st._pendingPlayerSheetUpsert || st.deliveryTask){
+      OS.showMesaToast?.("Ficha em edição. Confira o rascunho antes de sincronizar.",true);
+      return false;
+    }
+    return renderSheetSnapshot(()=>OS.applyOwnMesaSnapshot(fichaRow));
+  }
 
   if (!fichaRow) {
     if (OS.switchMesaSidebarTab) OS.switchMesaSidebarTab("fichas");
@@ -4647,7 +4673,7 @@ OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
       userId: userId,
       existingFichaId: null
     });
-    return;
+    return true;
   }
 
   var existingDados =
@@ -4664,10 +4690,10 @@ OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
       mesaId: mesaId,
       userId: userId,
       existingFichaId: fichaRow.id,
-      originalUpdatedAt: fichaRow.updated_at,
+      originalUpdatedAt: fichaRow.updated_at, originalDados: deepClone(existingDados),
       defaultName: existingDefaultName
     });
-    return;
+    return true;
   }
 
   OS.activeMesaState.playerFichaId = fichaRow.id;
@@ -4683,10 +4709,12 @@ OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
   }
   var charName = fichaRow.nome_personagem || dados.nome || "Personagem";
   OS.activeCharacterName = charName;
-  OS.activeCharacterFilename = OS.toCharacterFilename(charName);
+  OS.activeCharacterFilename = OS.toCharacterFilename("mesa_"+fichaRow.id);
   OS.activeCharacterMesaId = mesaId;
   OS.initCylinder();
+  OS.rememberPlayerForm();
   if (OS.renderMesaCombat) OS.renderMesaCombat();
+  return true;
 };
 
 OS.leaveMesaScreen = async function () {
@@ -4706,6 +4734,9 @@ OS.leaveMesaScreen = async function () {
 
   }
   if (!await finishPlayerVisit()) return false;
+  if(leaving.isMestre && leaving.gmEditingSheet && leaving.gmEditingSheet.mode!=="player-readonly" &&
+     !await OS.saveActiveGmEditedSheet())return false;
+  if(leaving._npcWrite || leaving._npcConflict)return false;
   OS.stash?.reset();
   ++mesaNavigationGeneration;
   if (OS.clearXerife6B) OS.clearXerife6B();
@@ -4718,12 +4749,6 @@ OS.leaveMesaScreen = async function () {
 
   if (OS.activeMesaState && OS.activeMesaState.mesaId) {
     if (OS.activeMesaState.isMestre) {
-      if (
-        OS.activeMesaState.gmEditingSheet &&
-        OS.activeMesaState.gmEditingSheet.mode !== "player-readonly"
-      ) {
-        await OS.saveActiveGmEditedSheet();
-      }
       const room = OS.activeMesaState;
       if (room.sceneWrite) await room.sceneWrite;
       if (room.sceneVersionConflict) {
@@ -4763,6 +4788,9 @@ OS.leaveMesaScreen = async function () {
   OS.activeMesaState.gmEditingSheet = null;
   OS.activeMesaState.playerFichaId = null;
   OS.activeMesaState._ownPlayerSheetDados = null;
+  OS.activeMesaState._playerForm=null;
+  OS.activeMesaState._statsDraft=null;
+  OS.activeMesaState._npcRemoved=null;
   OS.activeMesaState._ownPlayerFichaRow = null;
   OS.activeMesaState.playerSheets = [];
   OS.activeMesaState.feedEvents = [];
@@ -4780,7 +4808,17 @@ OS.leaveMesaScreen = async function () {
 
 OS.closeMesaToHome = OS.leaveMesaScreen;
 
-OS.saveActivePlayerMesaSheet = async function (stateArg) {
+// A representação de abertura é distinta da linha confirmada. A serialização
+// pode preencher campos ausentes, mudar tipos e normalizar itens históricos.
+OS.rememberPlayerForm = function(form=OS.collectState()) {
+  const st=OS.activeMesaState;
+  st._playerForm={visit:mesaSessionKey(),id:st.playerFichaId,fields:deepClone(form),
+    base:deepClone(OS.sheetSaveBaseline?.(st._ownPlayerSheetDados)||st._ownPlayerSheetDados)};
+};
+
+OS.saveActivePlayerMesaSheet = async function (stateArg,panelEdit) {
+  const captured=deepClone(stateArg || OS.collectState());
+  const session=OS.authSession, sheet=OS.activeMesaState?.playerFichaId;
   const writes=writesForVisit(), revision=++writes.revision;
   const prior=writes.tail;
   writes.pending++;
@@ -4791,11 +4829,15 @@ OS.saveActivePlayerMesaSheet = async function (stateArg) {
     const next=(async()=>{
       if (prior && await prior!==true) return false;
       if (writes.unknown || writes.key!==mesaSessionKey()) return false;
-      return savePlayerInVisit(stateArg,writes.key);
+      if(session!==OS.authSession || sheet!==OS.activeMesaState?.playerFichaId)return false;
+      return savePlayerInVisit(captured,writes.key,panelEdit);
     })();
     writes.tail=next;
     saved=await next;
     return saved;
+  } catch {
+    if(writes.key===mesaSessionKey())OS.showMesaToast?.("Gravação não confirmada. Confira o rascunho.",true);
+    return false;
   } finally {
     writes.pending--;
     if (revision===writes.revision) {
@@ -4805,7 +4847,7 @@ OS.saveActivePlayerMesaSheet = async function (stateArg) {
   }
 };
 
-async function savePlayerInVisit(stateArg,visit) {
+async function savePlayerInVisit(stateArg,visit,panelEdit) {
   if (OS.activeMesaState && OS.activeMesaState._pendingPlayerSheetUpsert) {
     try {
       if (!await OS.activeMesaState._pendingPlayerSheetUpsert) return false;
@@ -4823,25 +4865,24 @@ async function savePlayerInVisit(stateArg,visit) {
     return false;
   }
   var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
-  const snapshot=OS.activeMesaState._ownPlayerSheetDados || {};
-  const baseline=OS.sheetSaveBaseline ? OS.sheetSaveBaseline(snapshot) : snapshot;
-  var state = {...baseline,...(stateArg || OS.collectState())};
-  state.mesa_id = OS.activeMesaState.mesaId;
-  state.freeEdit = false;
-  if (!client) return false;
-
-  var mesaId = OS.activeMesaState.mesaId, fichaId=OS.activeMesaState.playerFichaId, userId=OS.activeMesaState.currentUserId;
-  const latest=await client.from("fichas").select("dados,updated_at").eq("id",fichaId).eq("usuario_id",userId).eq("mesa_id",mesaId).maybeSingle();
-  if (visit!==mesaSessionKey()) return false;
-  if (latest.error || !latest.data || OS.activeMesaState.mesaId!==mesaId || OS.activeMesaState.playerFichaId!==fichaId) {
-    OS.showToast?.("A ficha precisa ser sincronizada antes de salvar.","error"); return false;
-  }
-  if (OS.stash?.mode()==="unknown") {
-    try { await OS.stash.requireMode(); } catch { OS.showMesaToast?.("Não foi possível verificar a proteção da ficha.",true); return false; }
-    if(visit!==mesaSessionKey() || fichaId!==OS.activeMesaState.playerFichaId)return false;
-  }
-  const remote=latest.data.dados || {};
-  const remoteChanged=JSON.stringify(remote)!==JSON.stringify(baseline);
+  const st=OS.activeMesaState, snapshot=st._ownPlayerSheetDados, session=OS.authSession;
+  const mesaId=st.mesaId, fichaId=st.playerFichaId, userId=st.currentUserId;
+  const current=()=>visit===mesaSessionKey() && OS.activeMesaState===st && session===OS.authSession &&
+    session?.userId===userId && OS.isAuthenticated?.() && st.playerFichaId===fichaId && !st.isMestre;
+  if(!client || !snapshot || !current())return false;
+  const form=st._playerForm?.visit===visit && st._playerForm.id===fichaId ? st._playerForm : null;
+  const baseline=panelEdit?.base || form?.base || OS.sheetSaveBaseline?.(snapshot) || snapshot;
+  const changes=changedFields(panelEdit?.base || form?.fields || baseline,stateArg);
+  const target={id:fichaId,usuario_id:userId,mesa_id:mesaId};
+  const needsMode=Object.keys(changes).some(k=>OS.stash.protectedField(k) ||
+    ["downtimeDays","downtime-days","downtimeWeeks","downtime-weeks"].includes(k));
+  const regime=needsMode ? await OS.stash.requireMode() : OS.stash.mode();
+  if(!current() || needsMode && ["outside","unknown"].includes(regime))return false;
+  const latest=await latestSheet(client,target);
+  if(!current() || needsMode && OS.stash.mode()!==regime)return false;
+  const remote=latest.dados;
+  let state={...baseline,...changes};
+  const remoteChanged=!sameJson(remote,baseline);
   // Retreino e Profissão usam o mesmo contador. O mesmo ordinal não pode
   // representar dois trabalhos concorrentes, mesmo se os valores coincidirem.
   if(OS.stash?.mode()==="traditional"){
@@ -4850,17 +4891,6 @@ async function savePlayerInVisit(stateArg,visit) {
       OS.showMesaToast?.("O período mudou em outra sessão. Confira a semana antes de salvar o retreino.",true);
       return false;
     }
-  }
-  // As faces de uma perícia são uma unidade de conflito, nunca um OR entre sessões.
-  try {
-    for (const key of skillKeys(baseline, state, remote)) {
-      const vector = data => skillDice(data, key).join() + "/" + (data[key + "-ret01"] || "");
-      if (vector(state) !== vector(baseline) && vector(remote) !== vector(baseline) &&
-          vector(state) !== vector(remote)) throw new Error("Perícia alterada em outra sessão.");
-    }
-  } catch (err) {
-    OS.showMesaToast?.(err.message + " Rascunho mantido.", true);
-    return false;
   }
   // O formulário completa controles ausentes e serializa câmaras como texto.
   // Em ficha já vinculada ao 6B, só o protocolo individual grava o cilindro.
@@ -4871,39 +4901,28 @@ async function savePlayerInVisit(stateArg,visit) {
     "markedChambers", "fatigueZeroedChambers", "fatigueAbsorbed6B", "defenseIndices6B",
     "versao6B", "hasPerformedInitialReload", "tipo_ficha", "freeEdit"
   ]);
-  const merged={...remote};
-  for (const key of Object.keys(state)) {
-    if (preserveCylinder && (key.startsWith("chamber-") || cylinderKeys.has(key))) continue;
-    if (OS.stash?.guarded() && OS.stash.protectedField(key))continue;
-    const wanted=JSON.stringify(state[key]), was=JSON.stringify(baseline[key]), now=JSON.stringify(remote[key]);
-    if (wanted===was || wanted===now) continue;
-    if (now!==was) {
-      OS.showMesaToast?.("O campo "+key+" mudou em outra sessão. Rascunho mantido. Revise antes de salvar.",true);
-      return false;
-    }
-    merged[key]=state[key];
+  if(needsMode && OS.stash.guarded() && Object.hasOwn(changes,"inventoryItems") &&
+      form && !sameJson(changes.inventoryItems,remote.inventoryItems)){
+    OS.showMesaToast?.("Inventário protegido. Confira o rascunho e concilie pelo depósito.",true);
+    return false;
   }
-  try { validateSkillWrite(merged, remote); }
-  catch (err) { OS.showMesaToast?.(err.message + " Rascunho mantido.", true); return false; }
-  state=merged;
-  var query = client
-    .from("fichas")
-    .update({
-      nome_personagem: state.nome || "Personagem",
-      nivel: parseInt(String(state.nivel || 1), 10) || 1,
-      dados: state,
-      updated_at: new Date().toISOString()
-    })
-    .eq("id", fichaId).eq("usuario_id",userId).eq("mesa_id",mesaId);
-  query=latest.data.updated_at==null ? query.is("updated_at",null) : query.eq("updated_at",latest.data.updated_at);
+  for (const key of Object.keys(changes)) {
+    if (preserveCylinder && (key.startsWith("chamber-") || cylinderKeys.has(key))) delete changes[key];
+    if (OS.stash.guarded() && OS.stash.protectedField(key))delete changes[key];
+  }
+  if(Object.hasOwn(changes,"inventoryItems") && !sameJson(remote.inventoryItems,baseline.inventoryItems))
+    throw sheetConflict();
+  state=mergeSheet(baseline,changes,remote);
+  const columns=sheetColumns(remote,state);
   let res;
-  try { res=await query.select("id,dados").maybeSingle(); }
+  try { res=await writeSheet(client,latest,state,columns); }
   catch { res={status:0,error:{}}; }
-  if (visit!==mesaSessionKey() || OS.activeMesaState.playerFichaId!==fichaId) return false;
-  if (res?.error || res?.data?.id!==fichaId || !res.data.dados) {
+  if (!current()) return false;
+  if (res?.error || !confirmedSheet(res?.data,target,state) ||
+      Object.entries(columns).some(([key,value])=>res.data[key]!==value)) {
     const code=res?.error?.code;
     const busy=code==="55P03", conflict=code==="PT409" || (!res?.error && !res?.data);
-    const unknown=!busy && !conflict && (!res || !res.status || res.status>=500);
+    const unknown=!busy && !conflict && (!res || !res.status || res.status>=500 || !res.error);
     if (unknown) writesForVisit().unknown=true;
     OS.showMesaToast?.(unknown
       ? "Resultado desconhecido. Rascunho mantido. Confira o servidor antes de retomar em outra sessão."
@@ -4912,20 +4931,23 @@ async function savePlayerInVisit(stateArg,visit) {
     return false;
   }
   state=res.data.dados;
-  if (OS.activeMesaState.mesaId === mesaId && OS.activeMesaState.playerFichaId===fichaId && OS.activeMesaState.currentUserId===userId &&
-      Number(state.versao6B || 0)>=Number(OS.activeMesaState._ownPlayerSheetDados?.versao6B || 0)) {
-    if (state && typeof state === "object") {
-      const writes=writesForVisit();
-      if (!remoteChanged || writes.pending!==1 || OS.saveTimer || snapshot!==OS.activeMesaState._ownPlayerSheetDados ||
-          !renderSheetSnapshot(()=>OS.applyOwnMesaSnapshot({...res.data,usuario_id:userId,mesa_id:mesaId}))) {
-        OS.activeMesaState._ownPlayerSheetDados = deepClone(state);
-      }
-      OS.refreshAttackPreparation?.();
+  if(snapshot!==st._ownPlayerSheetDados || Number(state.versao6B||0)<Number(snapshot.versao6B||0))return false;
+  const writes=writesForVisit();
+  const render=(remoteChanged || panelEdit) && writes.pending===1 && !OS.saveTimer &&
+    renderSheetSnapshot(()=>OS.applyOwnMesaSnapshot?.(res.data));
+  if(!render){
+    st._ownPlayerSheetDados=deepClone(state);
+    // Uma resposta anterior não torna o restante do formulário enfileirado
+    // uma nova intenção contra os campos vindos de outra sessão.
+    if(form){
+      form.base={...form.base,...changes};
+      if(!panelEdit)form.fields={...form.fields,...stateArg};
     }
-    await OS.loadMesaTokens(mesaId);
-    if (visit===mesaSessionKey() && OS.renderMesaCombat) OS.renderMesaCombat();
   }
-  return true;
+  OS.refreshAttackPreparation?.();
+  await OS.loadMesaTokens(mesaId);
+  if(current())OS.renderMesaCombat?.();
+  return current();
 }
 
 /* ─── 4a. Bestiário Oficial (dist/data/bestiario/) ───────────── */
@@ -5013,6 +5035,7 @@ function setCustomNpcsLocalCache(uid, list) {
 }
 
 OS.loadCustomNpcs = async function () {
+  const session=OS.authSession;
   var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
   var uid = await OS.getCurrentUserId();
   if (!uid) {
@@ -5030,7 +5053,8 @@ OS.loadCustomNpcs = async function () {
         .is("mesa_id", null)
         .order("updated_at", { ascending: false });
 
-      if (res && Array.isArray(res.data)) {
+      if(session!==OS.authSession || session?.userId!==uid)return [];
+      if (!res?.error && Array.isArray(res?.data)) {
         res.data.forEach(function (row) {
           var d = row.dados && typeof row.dados === "object" ? row.dados : {};
           if (
@@ -5061,7 +5085,7 @@ OS.loadCustomNpcs = async function () {
               category:
                 (copyData.tipo_ficha || row.classe) === "monstro" ? "Monstro" : "NPC",
               updatedAt: row.updated_at,
-              data: copyData
+              data: copyData, original: deepClone(d), owner:uid
             });
           }
         });
@@ -5074,18 +5098,22 @@ OS.loadCustomNpcs = async function () {
     }
   }
 
+  if(session!==OS.authSession || session?.userId!==uid)return [];
   entries = getCustomNpcsLocalCache(uid);
   OS.bestiaryCatalog.custom = entries;
   return entries;
 };
 
-OS.saveCustomNpcToSupabase = async function (stateData, existingId, tipoFicha) {
+OS.saveCustomNpcToSupabase = async function (stateData, existingId, tipoFicha, source) {
+  const session=OS.authSession, visit=mesaSessionKey();
+  const current=()=>session===OS.authSession && session?.userId && OS.isAuthenticated?.() && visit===mesaSessionKey() &&
+    (!source?.mode || OS.activeMesaState.gmEditingSheet===source);
   if (OS.activeMesaState && OS.activeMesaState.mesaId && !OS.activeMesaState.isMestre) {
     return null;
   }
   var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
   var uid = await ensureUsuarioProfile();
-  if (!uid) return null;
+  if (!uid || !client || !current() || session.userId!==uid) return null;
 
   var cleanData = deepClone(stateData || {});
   cleanData.freeEdit = true;
@@ -5116,79 +5144,41 @@ OS.saveCustomNpcToSupabase = async function (stateData, existingId, tipoFicha) {
   var rawLv = parseInt(String(cleanData.nivel || 0), 10);
   var nivelInt = isNaN(rawLv) ? 0 : rawLv;
   var sqlClasse = cleanData.tipo_ficha || tipoFicha || "npc";
-  var nowIso = new Date().toISOString();
-
-  if (client) {
-    if (existingId) {
-      var upd = await client
-        .from("fichas")
-        .update({
-          nome_personagem: nome,
-          nivel: nivelInt,
-          classe: sqlClasse,
-          dados: cleanData,
-          updated_at: nowIso
-        })
-        .eq("id", existingId)
-        .eq("usuario_id", uid)
-        .is("mesa_id",null)
-        .select("*")
-        .single();
-
-      if (upd?.error?.code === "PT409") {
-        OS.showMesaToast?.("Conflito na ficha. Confira a versão salva antes de reenviar.", true);
-        return null;
-      }
-      if (upd && upd.data) {
-        await OS.loadCustomNpcs();
-        return upd.data;
-      }
-    } else {
-      var ins = await client
-        .from("fichas")
-        .insert({
-          usuario_id: uid,
-          mesa_id: null,
-          nome_personagem: nome,
-          nivel: nivelInt,
-          classe: sqlClasse,
-          dados: cleanData
-        })
-        .select("*")
-        .single();
-
-      if (ins?.error?.code === "PT409") {
-        OS.showMesaToast?.("Confira os dados da ficha antes de tentar novamente.", true);
-        return null;
-      }
-      if (ins && ins.data) {
-        await OS.loadCustomNpcs();
-        return ins.data;
-      }
+  try {
+    let result, expected=cleanData;
+    const target={id:existingId,usuario_id:uid,mesa_id:null};
+    let columns={nome_personagem:nome,nivel:nivelInt,classe:sqlClasse};
+    if(existingId){
+      if(!source?.original || !source.form || source.owner!==uid ||
+          (source.customId || source.id)!==existingId)throw sheetConflict();
+      const row=await latestSheet(client,target);
+      if(!current())return null;
+      const delta=changedFields(source.form,stateData);
+      for(const k of Object.keys(delta))if(!Object.hasOwn(cleanData,k))delete delta[k];
+      const patch=Object.fromEntries(Object.keys(delta).map(k=>[k,cleanData[k]]));
+      expected=mergeSheet(source.original,patch,row.dados);
+      columns=sheetColumns(row.dados,expected);
+      if("tipo_ficha" in patch)columns.classe=sqlClasse;
+      if("nivel" in patch)columns.nivel=nivelInt;
+      result=await writeSheet(client,row,expected,columns);
+    }else{
+      // O mesmo editor não pode criar outra cópia ao perder a confirmação.
+      target.id=source?.mode ? (source.insertId??=crypto.randomUUID()) : crypto.randomUUID();
+      result=await client.from("fichas").insert({...target,...columns,dados:expected}).select("*").single();
     }
+    if(!current() || result.error || !confirmedSheet(result.data,target,expected) ||
+       Object.entries(columns).some(([k,v])=>!sameJson(v,result.data[k])))throw sheetConflict();
+    if(source?.mode){
+      source.original=deepClone(result.data.dados);
+      source.form=deepClone(stateData);
+      source.customId=result.data.id;
+    }
+    await OS.loadCustomNpcs();
+    return current()?result.data:null;
+  } catch {
+    if(current())OS.showMesaToast?.("Modelo sem confirmação. Confira o rascunho antes de salvar.",true);
+    return null;
   }
-
-  // Fallback local por usuário
-  var localList = getCustomNpcsLocalCache(uid);
-  var fallbackId = existingId || generateUid("npc");
-  var entry = {
-    key: "custom:" + fallbackId,
-    id: fallbackId,
-    sourceType: "custom",
-    name: nome,
-    category: sqlClasse === "monstro" ? "Monstro" : "NPC",
-    updatedAt: nowIso,
-    data: cleanData
-  };
-  var idx = localList.findIndex(function (x) {
-    return x.id === fallbackId;
-  });
-  if (idx >= 0) validateSkillWrite(cleanData, localList[idx].data || {});
-  if (idx >= 0) localList[idx] = entry;
-  else localList.unshift(entry);
-  setCustomNpcsLocalCache(uid, localList);
-  OS.bestiaryCatalog.custom = localList;
-  return { id: fallbackId, nome_personagem: nome, dados: cleanData };
 };
 
 /* ─── 4c. Cards em Cena (cena_ativa em public.mesas + localStorage) ─── */
@@ -7141,7 +7131,17 @@ OS.updatePlayerSheetStats = function (fichaId, changes) {
   changes = changes || {};
   var fichaRow = resolvePlayerFichaRow(fichaId);
   if (!fichaRow || !fichaRow.dados) return null;
-  var d = fichaRow.dados;
+  const base=deepClone(fichaRow.dados), d=deepClone(base);
+  if(st.legacy6BRoom===st.mesaId && !Object.keys(changes).length && st._ownPlayerSheetDados){
+    // A rolagem legada prepara os campos do cilindro antes de chamar o painel.
+    const original=OS.sheetSaveBaseline?.(st._ownPlayerSheetDados)||st._ownPlayerSheetDados;
+    for(const k of Object.keys(d)){
+      if(!k.startsWith("chamber-") && !["activeConditions","defesa","iniciativa","originalChambers","defenseIndices6B",
+        "fatigueAbsorbed6B","fatigueZeroedChambers","damagedChambers","usedChambers","consumedChambers",
+        "markedChambers","hasPerformedInitialReload"].includes(k))continue;
+      if(Object.hasOwn(original,k))base[k]=original[k];else delete base[k];
+    }
+  }
   const protectedChange=changes.wound || changes.toggleChamber!==undefined || changes.fadiga!==undefined;
   const removed=d.activeConditions?.[changes.removeConditionIndex];
   const name=String(changes.addCondition || removed?.nome || removed?.name || removed || "").toLowerCase();
@@ -7155,10 +7155,10 @@ OS.updatePlayerSheetStats = function (fichaId, changes) {
     if (changes.toggleChamber!==undefined) return OS.commandIndividual6B("CONSUMO",[Number(changes.toggleChamber)],{}, {},versao);
     return OS.commandIndividual6B("CONDICAO",[],{nome:changes.fadiga!==undefined?"Fatigado":name[0].toUpperCase()+name.slice(1),grau:changes.fadiga ?? (changes.addCondition?1:0)}, {},versao);
   }
-  const previousFatigue = countFadigaFromState(d);
+  const previousFatigue = countFadigaFromState(deepClone(d));
   const distribution = () => distributeEffective6B(Array.from({ length: 6 }, (_, i) => d["chamber-" + i]), d.defenseIndices6B);
   const before = distribution();
-  var info6B = OS.getCreature6BDisplayInfo(d, { isPlayer: true });
+  var info6B = OS.getCreature6BDisplayInfo(deepClone(d), { isPlayer: true });
   var maxChambers = info6B.count;
 
   if (changes.defesa !== undefined) {
@@ -7214,44 +7214,37 @@ OS.updatePlayerSheetStats = function (fichaId, changes) {
     if (changes.defesa === undefined && after.defense !== before.defense) d.defesa = String((Number(d.defesa) || 0) + after.defense - before.defense);
     if (changes.iniciativa === undefined && after.initiative !== before.initiative) d.iniciativa = String(resolveIndividual6BInitiative(d, {fromChambersOnly:true}));
   }
-  if (st.combateAtivo && st.combateAtivo.ativo) {
-    if ((changes.iniciativa !== undefined || (statsChanged && distribution().initiative !== before.initiative)) && OS.recordNextRoundInitiative) {
-      OS.recordNextRoundInitiative(fichaRow.id, d.iniciativa);
+  if(!st.mesaId || st.isMestre || st.playerFichaId!==fichaId ||
+     (fichaRow.usuario_id && fichaRow.usuario_id!==st.currentUserId))return null;
+  const visit=mesaSessionKey(), session=OS.authSession;
+  const patch=changedFields(base,d);
+  const intent={base,patch,visit,id:fichaId};
+  st._statsDraft=intent;
+  return observeSave("stats/"+sheetKey(),(async()=>{
+    const saved=await OS.saveActivePlayerMesaSheet(patch,intent);
+    if(visit!==mesaSessionKey() || session!==OS.authSession || st.playerFichaId!==fichaId)return null;
+    if(!saved){
+      OS.showMesaToast?.("Atributos sem confirmação. Revise o rascunho antes de salvar.",true);
+      return null;
     }
-    if (
-      (changes.addCondition !== undefined || changes.removeConditionIndex !== undefined) &&
-      OS.recalculateCombatantTurnBudget
-    ) {
-      OS.recalculateCombatantTurnBudget(fichaRow.id);
-    }
-  }
-
-  // Se o próprio jogador estiver com sua ficha ativa
-  if (st.playerFichaId && String(st.playerFichaId) === String(fichaRow.id)) {
-    OS.activeCharacterState = d;
-    if (OS.applyState && typeof document !== "undefined" && OS.$("ficha")) {
-      OS.applyState(d, { readOnlyMode: false });
-    }
-    if (OS.saveCharacter) OS.saveCharacter();
-  }
-
-  // Persiste no Supabase
-  var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
-  if (client && fichaRow.id) {
-    client.from("fichas").update({
-      dados: d,
-      updated_at: new Date().toISOString()
-    }).eq("id", fichaRow.id).eq("mesa_id",OS.activeMesaState.mesaId)
-      .eq("usuario_id",OS.activeMesaState.currentUserId).then(function (res) {
-      if (res && res.error) {
-        console.warn("[mesaScreen] Falha ao atualizar dados da ficha:", res.error);
+    if(st._statsDraft===intent)st._statsDraft=null;
+    fichaRow.dados=deepClone(st._ownPlayerSheetDados);
+    if (st.combateAtivo && st.combateAtivo.ativo) {
+      if ((changes.iniciativa !== undefined || (statsChanged && distribution().initiative !== before.initiative)) && OS.recordNextRoundInitiative) {
+        OS.recordNextRoundInitiative(fichaRow.id, d.iniciativa);
       }
-    });
-  }
+      if (
+        (changes.addCondition !== undefined || changes.removeConditionIndex !== undefined) &&
+        OS.recalculateCombatantTurnBudget
+      ) {
+        OS.recalculateCombatantTurnBudget(fichaRow.id);
+      }
+    }
 
-  if (OS.renderMesaSceneCards) OS.renderMesaSceneCards();
-  if (OS.renderMesaFloatingPopups) OS.renderMesaFloatingPopups();
-  return fichaRow;
+    OS.renderMesaSceneCards?.();
+    OS.renderMesaFloatingPopups?.();
+    return fichaRow;
+  })(),Boolean);
 };
 
 OS.rollPlayerPopup6B = function (fichaId) {
@@ -7320,8 +7313,9 @@ OS.rollPlayerPopup6B = function (fichaId) {
         const before = distributeEffective6B(values, latest.dados.defenseIndices6B);
         const after = distributeEffective6B(values, indices);
         latest.dados.defenseIndices6B = indices.slice();
-        OS.updatePlayerSheetStats(fichaId, {defesa:Number(latest.dados.defesa) + after.defense - before.defense,
-          iniciativa:resolveIndividual6BInitiative(latest.dados,{fromChambersOnly:true})});
+        latest.dados.defesa=String(Number(latest.dados.defesa) + after.defense - before.defense);
+        latest.dados.iniciativa=String(resolveIndividual6BInitiative(latest.dados,{fromChambersOnly:true}));
+        OS.updatePlayerSheetStats(fichaId, {});
         return true;
       }});
       OS.openDefenseModal();
@@ -8208,23 +8202,91 @@ OS.renderMesaPlayersCards = function () {
 
 /* ─── Lista 3 do Mestre: NPCs/Monstros na Mesa (mesas.npcs_mesa) ─── */
 
-OS.saveMesaNpcsRemote = async function () {
-  var st = OS.activeMesaState;
-  if (!st || !st.mesaId || !st.isMestre) return false;
-  var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
-  if (!client) return false;
-  var payload = deepClone(st.npcsMesa || []);
-  if (st.mesa) st.mesa.npcs_mesa = payload;
-  var res = await client
-    .from("mesas")
-    .update({ npcs_mesa: payload })
-    .eq("id", st.mesaId).select("id").maybeSingle();
-  if (!res?.data?.id || res.error) {
-    if (res.error?.code === "PT409") OS.showMesaToast?.("Conflito nos dados do NPC. Revise a versão salva.", true);
-    console.error("[saveMesaNpcsRemote] Gravação sem confirmação");
-    return false;
-  }
+function acceptNpcList(st,raw){
+  if(st._npcWrite || st._npcConflict || st.gmEditingSheet?.mode==="mesa-npc" && st._npcBase)return false;
+  const list=deepClone(raw??[]);
+  if(!Array.isArray(list))return false;
+  sanitizeNpcsMesaListInPlace(list);
+  st._npcBase=deepClone(list);
+  st.npcsMesa=list;
   return true;
+}
+
+function npcIndex(rows) {
+  if(!Array.isArray(rows))throw sheetConflict();
+  const index=new Map();
+  for(const row of rows){
+    if(!row?.mesaNpcId || index.has(row.mesaNpcId) || !row.data)throw sheetConflict();
+    index.set(row.mesaNpcId,row);
+  }
+  return index;
+}
+
+function mergeNpcList(base, draft, latest, removed) {
+  const opened=npcIndex(base), wanted=npcIndex(draft), now=npcIndex(latest);
+  for(const [id,old] of opened){
+    if(!wanted.has(id)){
+      if(!removed.has(id) || !sameJson(old,now.get(id)))throw sheetConflict();
+      now.delete(id);
+    }
+  }
+  for(const [id,item] of wanted){
+    const old=opened.get(id), remote=now.get(id);
+    if(!old){
+      if(remote)throw sheetConflict();
+      now.set(id,item);
+    }else if(!sameJson(old,item)){
+      if(!remote)throw sheetConflict();
+      const {data,updatedAt,...fields}=changedFields(old,item);
+      const merged=mergeSheet(old,fields,remote);
+      if(data)merged.data=mergeSheet(old.data,changedFields(old.data,data),remote.data);
+      if(updatedAt)merged.updatedAt=updatedAt;
+      now.set(id,merged);
+    }
+  }
+  return [...now.values()];
+}
+
+OS.saveMesaNpcsRemote = function (removeId) {
+  const st=OS.activeMesaState, visit=mesaSessionKey(), session=OS.authSession;
+  const room=st?.mesaId, user=st?.currentUserId, client=OS.getSupabaseClient?.();
+  const current=()=>visit && visit===mesaSessionKey() && st===OS.activeMesaState && st.isMestre &&
+    session===OS.authSession && session?.userId===user && OS.isAuthenticated?.();
+  if(!current() || !client || !st._npcBase)return Promise.resolve(false);
+  if(removeId)(st._npcRemoved??=new Set()).add(removeId);
+  const prior=st._npcWrite, draft=deepClone(st.npcsMesa);
+  const save=(async()=>{
+    if(prior && !await prior || !current())throw sheetConflict();
+    const base=st._npcBase;
+    const read=await client.from("mesas").select("id,mestre_id,npcs_mesa")
+      .eq("id",room).eq("mestre_id",user).maybeSingle();
+    if(!current() || read.error || read.data?.id!==room || read.data.mestre_id!==user ||
+        read.data.npcs_mesa===undefined)throw sheetConflict();
+    const raw=read.data.npcs_mesa;
+    const payload=mergeNpcList(base,draft,raw??[],st._npcRemoved || new Set());
+    // O documento com dados privados nunca vai em parâmetros da URL.
+    const {data,error}=await client.rpc("plat02_gravar_npcs_se_iguais",
+      {p_mesa:room,p_antes:raw,p_depois:payload});
+    if(!current() || error || data?.id!==room || data.mestre_id!==user || !sameJson(data.npcs_mesa,payload))
+      throw sheetConflict();
+    st.mesa.npcs_mesa=deepClone(payload);
+    st._npcConflict=false;
+    if(sameJson(st.npcsMesa,draft)){
+      st._npcBase=deepClone(payload);
+      st.npcsMesa=deepClone(payload);
+      st._npcRemoved=null;
+      OS.renderMesaNpcsList?.();
+    }else st._npcBase=draft;
+    return true;
+  })().catch(()=>{
+    if(current()){
+      st._npcConflict=true;
+      OS.showMesaToast?.("Coleção sem confirmação. Rascunho mantido. Confira os NPCs.",true);
+    }
+    return false;
+  }).finally(()=>{if(st._npcWrite===save)st._npcWrite=null;});
+  st._npcWrite=save;
+  return observeSave("npcs/"+room+"/"+user,save);
 };
 
 OS.getMesaNpcById = function (mesaNpcId) {
@@ -8318,7 +8380,7 @@ OS.addBestiarioEntryToMesa = async function (sourceEntry) {
 
   st.npcsMesa.push(npcItem);
   OS.renderMesaNpcsList();
-  await OS.saveMesaNpcsRemote();
+  if(!await OS.saveMesaNpcsRemote())return null;
   OS.closeBestiarioModal();
   if (st.activeSidebarTab !== "fichas") {
     OS.switchMesaSidebarTab("fichas");
@@ -8349,7 +8411,7 @@ OS.removeMesaNpc = async function (mesaNpcId) {
   if (OS.renderMesaFloatingPopups) {
     OS.renderMesaFloatingPopups();
   }
-  await OS.saveMesaNpcsRemote();
+  return OS.saveMesaNpcsRemote(mesaNpcId);
 };
 
 OS.openMesaNpcFullSheet = function (mesaNpcId) {
@@ -9311,6 +9373,8 @@ OS.openSheetInGmWorkspace = function (stateData, contextMeta) {
   var freshSuffix =
     "npc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
   OS.activeMesaState.gmEditingSheet = {
+    original:deepClone(contextMeta.original || stateData || {}),
+    owner:OS.authSession?.userId,
     mode: contextMeta.mode || "custom", // "custom" | "mesa-npc" | "scene"
     customId: contextMeta.customId || null,
     mesaNpcId: contextMeta.mesaNpcId || null,
@@ -9389,6 +9453,7 @@ OS.openSheetInGmWorkspace = function (stateData, contextMeta) {
   } else {
     OS.showSheetScreen({ insideMesa: false, readOnlyMode: false });
   }
+  OS.activeMesaState.gmEditingSheet.form=deepClone(OS.collectState());
 };
 
 /**
@@ -9431,12 +9496,15 @@ OS.saveActiveGmEditedSheet = function (stateArg) {
     return Promise.resolve(null);
   }
   const editingRoom=OS.activeMesaState.mesaId, editingUser=OS.activeMesaState.currentUserId;
+  const session=OS.authSession, visit=mesaSessionKey();
   var capturedState = stateArg ? deepClone(stateArg) : OS.collectState();
 
   gmSheetSaveChain = gmSheetSaveChain
     .catch(function () {})
     .then(async function () {
-      if (OS.activeMesaState.mesaId!==editingRoom || OS.activeMesaState.currentUserId!==editingUser || OS.activeMesaState.gmEditingSheet!==editCtx) return null;
+      if(session!==OS.authSession || visit!==mesaSessionKey() || editCtx.owner!==session?.userId ||
+        OS.activeMesaState.mesaId!==editingRoom || OS.activeMesaState.currentUserId!==editingUser ||
+        OS.activeMesaState.gmEditingSheet!==editCtx)return null;
       var state = deepClone(capturedState);
       state.freeEdit = true;
       OS.sanitizeCreature6BData(state);
@@ -9447,20 +9515,21 @@ OS.saveActiveGmEditedSheet = function (stateArg) {
       if (editCtx.mode === "mesa-npc" && editCtx.mesaNpcId) {
         var npcItem = OS.getMesaNpcById(editCtx.mesaNpcId);
         if (npcItem) {
-          npcItem.data = deepClone(state);
-          npcItem.isCriatura = editedModeChoice;
-          npcItem.operationalMode =
-            editedModeChoice === true
-              ? "creature_mode"
-              : editedModeChoice === false
-              ? "full_sheet"
-              : null;
-          if (state.nome) npcItem.name = state.nome;
-          npcItem.updatedAt = new Date().toISOString();
-          OS.renderMesaNpcsList();
-          if (OS.renderMesaFloatingPopups) OS.renderMesaFloatingPopups();
-          if (!(await OS.saveMesaNpcsRemote())) return null;
-          return npcItem;
+          const delta=changedFields(editCtx.form,state);
+          npcItem.data=mergeSheet(editCtx.original,delta,npcItem.data);
+          if("isCriatura" in delta || "is-criatura" in delta || "operationalMode" in delta){
+            npcItem.isCriatura=editedModeChoice;
+            npcItem.operationalMode=editedModeChoice==null ? null : editedModeChoice?"creature_mode":"full_sheet";
+          }
+          if("nome" in delta)npcItem.name=state.nome;
+          npcItem.updatedAt=new Date().toISOString();
+          if(!await OS.saveMesaNpcsRemote() || OS.activeMesaState.gmEditingSheet!==editCtx)return null;
+          const saved=OS.getMesaNpcById(editCtx.mesaNpcId);
+          if(!saved)return null;
+          editCtx.original=deepClone(saved.data);
+          editCtx.form=deepClone(state);
+          OS.renderMesaFloatingPopups?.();
+          return saved;
         }
         return null;
       }
@@ -9549,12 +9618,15 @@ OS.saveActiveGmEditedSheet = function (stateArg) {
       var savedRow = await OS.saveCustomNpcToSupabase(
         state,
         editCtx.customId,
-        targetTipo
+        targetTipo,editCtx
       );
       if (savedRow && savedRow.id) {
         editCtx.customId = savedRow.id;
       }
       return savedRow;
+    }).catch(()=>{
+      if(OS.activeMesaState.gmEditingSheet===editCtx)OS.showMesaToast?.("Conflito na gravação. Rascunho mantido.",true);
+      return null;
     });
 
   return observeSave("editor/" + sheetKey(), gmSheetSaveChain, Boolean);
@@ -9608,7 +9680,7 @@ OS.onStandaloneFreeEditClosed = async function () {
       OS.activeMesaState.gmEditingSheet.mode !== "player-readonly" &&
       !OS.isReadOnlySheet
     ) {
-      await OS.saveActiveGmEditedSheet();
+      if(!await OS.saveActiveGmEditedSheet())return false;
     }
     OS.activeMesaState.gmEditingSheet = null;
   }
@@ -9629,43 +9701,13 @@ OS.onSheetSavedHook = async function (state) {
     (OS.activeMesaState.playerFichaId || OS.activeMesaState._pendingPlayerSheetUpsert)
   ) {
     return OS.saveActivePlayerMesaSheet(state);
-  } else if (!OS.activeMesaState?.mesaId && state && !state.freeEdit && state.nome) {
-    // Quando o jogador salva sua ficha na Home (ex: após upload de retrato),
-    // sincroniza também com a linha correspondente em public.fichas (se houver)
-    var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
-    var uid = await OS.getCurrentUserId();
-    if (client && uid) {
-      try {
-        var q = client
-          .from("fichas")
-          .select("id, mesa_id")
-          .eq("usuario_id", uid)
-          .eq("nome_personagem", state.nome)
-          .limit(1);
-        var res = await q;
-        if (res?.error || !Array.isArray(res?.data)) return false;
-        if (res.data.length) {
-          var row = res.data[0];
-          var copyState = deepClone(state);
-          if (row.mesa_id) copyState.mesa_id = row.mesa_id;
-          if (row.mesa_id || copyState.versao6B != null) { OS.showToast?.("Salve a ficha vinculada pela mesa.","error"); return false; }
-          const saved = await client
-            .from("fichas")
-            .update({
-              nome_personagem: copyState.nome || "Personagem",
-              nivel: parseInt(String(copyState.nivel || 1), 10) || 1,
-              dados: copyState,
-              updated_at: new Date().toISOString()
-            })
-            .eq("id", row.id).eq("usuario_id",uid).is("mesa_id",null).select("id").maybeSingle();
-          if (saved.error || !saved.data) OS.showToast?.(saved.error?.message || "Vínculo alterado. Reabra a ficha.","error");
-          return !saved.error && saved.data?.id === row.id;
-        }
-      } catch (e) {
-        OS.showToast?.("Falha ao sincronizar a ficha.","error");
-        return false;
-      }
-    } else if (state.mesa_id || OS.isAuthenticated?.()) return false;
+  } else if (!OS.activeMesaState?.mesaId && state && !state.freeEdit) {
+    // O arquivo da Home não tem prova de UUID e revisão de origem.
+    // Nome, mesmo único hoje, não identifica uma linha remota.
+    if(state.mesa_id || state.mesaId || OS.activeCharacterMesaId || state.versao6B!=null){
+      OS.showToast?.("Vínculo sem confirmação. Abra a ficha pela mesa para sincronizar.","error");
+      return false;
+    }
   }
   return true;
 };
@@ -9752,6 +9794,7 @@ OS.duplicateOfficialToCustomNpcs = async function (entryArg) {
   clonedData.tipo_ficha = "npc";
 
   var saved = await OS.saveCustomNpcToSupabase(clonedData, null, "npc");
+  if(!saved?.id)return null;
   await OS.loadCustomNpcs();
 
   bestiarioModalState.activeTab = "custom";
@@ -9780,14 +9823,19 @@ OS.editSelectedBestiarioEntry = async function (entryArg) {
     // Entradas oficiais nunca são alteradas diretamente: cria/abre cópia editável em freeEdit
     var dup = await OS.duplicateOfficialToCustomNpcs(entry);
     var customId = dup && dup.id ? dup.id : null;
-    OS.openSheetInGmWorkspace(deepClone(entry.data), {
+    if(!customId)return;
+    OS.openSheetInGmWorkspace(deepClone(dup.dados), {
       mode: "custom",
       customId: customId,
       tipoFicha: "npc",
       title: "Editando Cópia de Bestiário: " + (entry.name || "Criatura")
     });
   } else {
+    if(!entry.original || entry.owner!==OS.authSession?.userId){
+      OS.showToast?.("Releia o modelo na conta de origem antes de editar.","error");return;
+    }
     OS.openSheetInGmWorkspace(deepClone(entry.data), {
+      original:entry.original,
       mode: "custom",
       customId: entry.id,
       tipoFicha: entry.data.tipo_ficha || null,
@@ -10022,6 +10070,8 @@ OS.renderBestiarioModal = function () {
     dInputImg.addEventListener("change", async function () {
       var file = dInputImg.files && dInputImg.files[0];
       if (!file) return;
+      const session=OS.authSession, visit=mesaSessionKey();
+      const original=deepClone(selected.data);
       dBtnTrocarImg.disabled = true;
       try {
         var uploadFn = OS.uploadCharacterPortrait || OS.uploadCharacterPortraitFile;
@@ -10049,12 +10099,14 @@ OS.renderBestiarioModal = function () {
           : null;
 
         if (uploadedUrl) {
-          selected.data.retrato_url = uploadedUrl;
-          await OS.saveCustomNpcToSupabase(
-            selected.data,
-            selected.id,
-            selected.data.tipo_ficha || "npc"
-          );
+          if(session!==OS.authSession || visit!==mesaSessionKey())return;
+          const draft={...original,retrato_url:uploadedUrl};
+          const saved=await OS.saveCustomNpcToSupabase(draft,selected.id,draft.tipo_ficha || "npc",
+            {...selected,form:original});
+          if(!saved || session!==OS.authSession || visit!==mesaSessionKey()){
+            if(session===OS.authSession && dFbImg)dFbImg.textContent="Retrato sem confirmação no modelo.";
+            return;
+          }
           if (
             OS.activeMesaState &&
             Array.isArray(OS.activeMesaState.npcsMesa)
@@ -10073,7 +10125,7 @@ OS.renderBestiarioModal = function () {
             });
             if (updatedInMesa) {
               OS.renderMesaNpcsList();
-              await OS.saveMesaNpcsRemote();
+              if(!await OS.saveMesaNpcsRemote())return;
             }
           }
           OS.renderBestiarioModal();

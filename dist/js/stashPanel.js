@@ -243,7 +243,7 @@ function render(c,refs,api,tracking) {
   }
   host.replaceChildren();
   const label=!navigator.onLine?"Sem conexão":c.busy?"Operação em processamento":!state?
-    (c.loading?"Carregando…":"Indisponível"):!state.habilitado?(state.protegido?"Pausa técnica":"Depósito indisponível"):
+    (c.loading?"Carregando…":"Regime não confirmado · atualize"):!state.habilitado?(state.protegido?"Pausa técnica":"Mesa sem depósito provisionado"):
     state.combate?"Combate · movimentações suspensas":state.liberado?"Depósito liberado":"Depósito bloqueado · consulta permitida";
   status.textContent=[label,c.notice].filter(Boolean).join(" — ");
   status.dataset.live=String(!!state?.acessoEfetivo);

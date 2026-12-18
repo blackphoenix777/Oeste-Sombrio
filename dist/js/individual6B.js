@@ -1,4 +1,5 @@
 import { OS } from "./app.js";
+import { sameJson } from "./sheetRevision.js";
 
 const active = new Set();
 const pendingPrefix = "oeste.6b.pendente.";
@@ -53,18 +54,32 @@ function display(c, data, signalOnly=false) {
   if (Number(data.revisaoDinheiro||0)<Number(previous.revisaoDinheiro||0)) return false;
   const form=OS.collectState?.() || {};
   const merged={...data};
-  // Mantém edições locais quando o mesmo campo não mudou no servidor.
+  const opened=c.st._playerForm;
+  const fields=opened?.visit===c.visit && opened.id===c.sheet ? opened.fields : previous;
+  const retained=[];
+  // Não transformar a hidratação em edição ou apagar um conflito na releitura.
   for (const [key,value] of Object.entries(form)) {
     if (OS.stash?.guarded() && OS.stash.protectedField(key)) continue;
     if (OS.attackResolution?.enabled() && ["dinheiro","revisaoDinheiro","firstPurchaseDiscountUsed"].includes(key)) continue;
     if (key.startsWith("chamber-") || key.startsWith("fadiga-") || ["versao6B","originalChambers","usedChambers","consumedChambers","damagedChambers","markedChambers","fatigueZeroedChambers","fatigueAbsorbed6B","defenseIndices6B","iniciativa","defesa","hasPerformedInitialReload","activeConditions"].includes(key)) continue;
-    if (JSON.stringify(value)!==JSON.stringify(previous[key]) && JSON.stringify(previous[key])===JSON.stringify(data[key])) merged[key]=value;
+    if(sameJson(value,fields[key]) || sameJson(value,data[key]))continue;
+    if(!sameJson(previous[key],data[key])){
+      OS.showMesaToast?.("O mesmo campo mudou. Confira o rascunho antes de sincronizar.",true);
+      return false;
+    }
+    retained.push(key);
+    merged[key]=value;
   }
   c.st._ownPlayerSheetDados=structuredClone(data);
   if (c.st._ownPlayerFichaRow?.id===c.sheet) c.st._ownPlayerFichaRow.dados=structuredClone(data);
   const row=c.st.playerSheets?.find(r=>r.id===c.sheet);
   if (row) row.dados=structuredClone(data);
   OS.applyState?.(merged,{readOnlyMode:false});
+  if(OS.rememberPlayerForm){
+    const next=OS.collectState();
+    for(const key of retained)next[key]=fields[key];
+    OS.rememberPlayerForm(next);
+  }
   if (!signalOnly && c.st.combateAtivo?.ativo && previous.iniciativa!==data.iniciativa) OS.recordNextRoundInitiative?.(c.sheet,data.iniciativa);
   OS.refreshAttackPreparation?.();
   if (previous.versao6B !== data.versao6B) OS.attackConsequences?.refresh(c.room);
@@ -84,7 +99,7 @@ OS.applyOwnMesaSnapshot = function (row) {
   if (!display(c,data,true)) return false;
   const name=data.nome || row.nome_personagem || "Personagem";
   OS.activeCharacterName=name;
-  OS.activeCharacterFilename=OS.toCharacterFilename(name);
+  OS.activeCharacterFilename=OS.toCharacterFilename("mesa_"+c.sheet);
   return true;
 };
 

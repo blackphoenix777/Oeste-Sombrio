@@ -251,21 +251,18 @@ async function uploadPortrait(file, options) {
   var versionedUrl = publicUrl + (publicUrl.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now();
 
   if (options.skipSheetApply) {
-    showPortraitFeedback("✓ Imagem atualizada com sucesso!", false, customFb);
+    showPortraitFeedback("Imagem enviada. Aguardando confirmação da ficha.", false, customFb);
     return versionedUrl;
   }
 
   OS.characterPortraitUrl = versionedUrl;
   OS.renderPortraitPreview(versionedUrl);
-  showPortraitFeedback("✓ Retrato atualizado com sucesso!", false);
-  OS.saveToStorage();
-  if (OS._lastSheetSavePromise) {
-    try {
-      await OS._lastSheetSavePromise;
-    } catch (e) {
-      /* logged inside saveToStorage */
-    }
+  const saved=OS.saveToStorage() && await OS._lastSheetSavePromise;
+  if(saved!==true){
+    showPortraitFeedback("Retrato enviado, mas a ficha não foi confirmada. Confira o rascunho.",true);
+    return null;
   }
+  showPortraitFeedback("✓ Retrato atualizado com sucesso!", false);
   return versionedUrl;
 }
 
@@ -980,6 +977,26 @@ OS.collectState = function () {
     OS.activeCharacterState = state;
   };
 
+  OS.saveLinkedDraft = function (room, state) {
+    const visit=OS.mesaSessionKey?.();
+    if(room._draftVisit!==visit || !room._draftId){
+      room._draftId=crypto.randomUUID();
+      room._draftVisit=visit;
+    }
+    const key=["oeste.rascunho",room.currentUserId,room.mesaId,room.playerFichaId||"criacao",room._draftId].join(".");
+    const raw=JSON.stringify({state,base:room._playerForm?.base});
+    localStorage.setItem(key,raw);
+    return ()=>{if(localStorage.getItem(key)===raw)localStorage.removeItem(key);};
+  };
+
+  OS.persistConfirmedSheet = async function(room, id, data){
+    const payload=OS.wrapCharacterPayload({...data,mesa_id:room.mesaId},data.nome);
+    payload.meta.ficha_id=id;
+    payload.meta.usuario_id=room.currentUserId;
+    await OS.saveCharacterFile(OS.toCharacterFilename("mesa_"+id),payload);
+    return true;
+  };
+
   OS.saveToStorage = function () {
     if (OS.isReadOnlySheet || OS.applyingMesaSnapshot) return false;
     clearTimeout(OS.saveTimer);
@@ -987,38 +1004,52 @@ OS.collectState = function () {
     const key = sheetKey();
     try {
       var state = OS.collectState();
-      localStorage.setItem(OS.STORAGE_KEY, JSON.stringify(state));
-      cacheResult(key, true);
-      if (OS.activeCharacterFilename && OS.persistActiveCharacter) {
-        observeSave("payload/" + key, OS.persistActiveCharacter()).catch(function (err) {
-          OS.setStatus("Arquivo não salvo. Confira a versão da ficha antes de tentar novamente.", false);
-          console.error("character file:", err);
-        });
-      }
-      var room = OS.activeMesaState;
-      var sheetId = room && room.playerFichaId;
-      if (sheetId && room.mesaId && !room.isMestre && typeof OS.onSheetSavedHook === "function") {
-        var mesaId = room.mesaId, visit = OS.mesaSessionKey?.();
-        OS.setStatus("Salvando na mesa…", false);
-        var pending = Promise.resolve(OS.onSheetSavedHook(state)).catch(function (err) {
-          console.error("[onSheetSavedHook]", err);
+      const room=OS.activeMesaState, sheetId=room?.playerFichaId, visit=OS.mesaSessionKey?.();
+      const session=OS.authSession, editor=room?.gmEditingSheet, file=OS.activeCharacterFilename;
+      const linked=room?.mesaId && !room.isMestre;
+      const current=()=>session===OS.authSession && visit===OS.mesaSessionKey?.() && room===OS.activeMesaState &&
+        room?.playerFichaId===sheetId && room?.gmEditingSheet===editor && (linked || file===OS.activeCharacterFilename);
+      let discard;
+      if(linked){
+        discard=OS.saveLinkedDraft(room,state);
+        if(!sheetId || !room._ownPlayerSheetDados || room._pendingPlayerSheetUpsert){
+          OS.setStatus("Rascunho local. Aguarde a confirmação do vínculo.",false);
           return false;
-        }).then(function (saved) {
-          if (visit === OS.mesaSessionKey?.() && OS._lastSheetSavePromise === pending && OS.activeMesaState === room &&
-              room.mesaId === mesaId && room.playerFichaId === sheetId) {
-            OS.setStatus(saved === true ? "Salvo na mesa" : "Salvamento na mesa não confirmado", saved === true);
-          }
-          return saved;
-        });
-        OS._lastSheetSavePromise = observeSave(key, pending);
+        }
+      }else if(editor){
+        if(!session?.userId)return false;
+        const draftKey="oeste.rascunho."+session.userId+"."+key+"."+editor._uploadSuffix;
+        const raw=JSON.stringify(state);
+        localStorage.setItem(draftKey,raw);
+        discard=()=>{if(localStorage.getItem(draftKey)===raw)localStorage.removeItem(draftKey);};
+      }else if(!state.mesa_id && !state.mesaId && !OS.activeCharacterMesaId){
+        localStorage.setItem(OS.STORAGE_KEY, JSON.stringify(state));
+      }
+      cacheResult(key,true);
+      OS.setStatus("Salvando…",false);
+      const save=async()=>{
+        if(!linked && !editor && file && !state.mesa_id && !state.mesaId && !OS.activeCharacterMesaId){
+          if(await observeSave("payload/"+key,OS.persistActiveCharacter())!==true || !current())return false;
+        }
+        if(typeof OS.onSheetSavedHook==="function"){
+          if(await OS.onSheetSavedHook(state)!==true || !current())return false;
+        }else if(linked || editor)return false;
+        if(linked){
+          const confirmed=structuredClone(OS.sheetSaveBaseline?.(room._ownPlayerSheetDados)||room._ownPlayerSheetDados);
+          if(!confirmed || await observeSave("payload/"+key,OS.persistConfirmedSheet(room,sheetId,confirmed))!==true)return false;
+        }
+        if(!current())return false;
+        discard?.();
         return true;
-      }
-      if (typeof OS.onSheetSavedHook === "function") {
-        OS._lastSheetSavePromise = observeSave(key, OS.onSheetSavedHook(state)).catch(function (err) {
-          console.error("[onSheetSavedHook]", err);
-        });
-      }
-      OS.setStatus("Salvo automaticamente", true);
+      };
+      const pending=observeSave(key,save().catch(()=>false));
+      OS._lastSheetSavePromise=pending;
+      pending.then(saved=>{
+        if(!current() || OS._lastSheetSavePromise!==pending || OS.saveTimer)return;
+        const label=linked?"Salvo na mesa":editor?"Edição confirmada":
+          session?.userId?"Salvo localmente. Sem vínculo remoto confirmado.":"Salvo localmente";
+        OS.setStatus(saved ? label : "Salvamento sem confirmação. Confira o rascunho.",saved);
+      });
       return true;
     } catch (err) {
       cacheResult(key, false);
@@ -1033,10 +1064,14 @@ OS.collectState = function () {
     if (OS.saveTimer) clearTimeout(OS.saveTimer);
     OS.setStatus("Salvando…", false);
     const visit=OS.mesaSessionKey?.(), sheet=OS.activeMesaState?.playerFichaId;
+    const editor=OS.activeMesaState?.gmEditingSheet, file=OS.activeCharacterFilename, user=OS.authSession?.userId;
     OS.saveTimer = setTimeout(function () {
       OS.saveTimer = null;
-      if (visit!==OS.mesaSessionKey?.() || sheet!==OS.activeMesaState?.playerFichaId) return;
+      if (visit!==OS.mesaSessionKey?.() || sheet!==OS.activeMesaState?.playerFichaId ||
+          editor!==OS.activeMesaState?.gmEditingSheet || file!==OS.activeCharacterFilename || user!==OS.authSession?.userId)return;
       if (OS.playerSaveBlocked?.()) {
+        try { OS.saveLinkedDraft(OS.activeMesaState,OS.collectState()); }
+        catch { cacheResult(sheetKey(),false); }
         OS.setStatus("Rascunho pendente. Revise antes de salvar.",false);
         return;
       }
@@ -1142,7 +1177,8 @@ OS.collectState = function () {
     if (OS.updateBuffButtonUI) OS.updateBuffButtonUI();
     if (!isFree && OS.updateStatsFields) OS.updateStatsFields(false);
     try {
-      if (!OS.applyingMesaSnapshot) localStorage.removeItem(OS.STORAGE_KEY);
+      if (!OS.applyingMesaSnapshot && !OS.activeMesaState?.mesaId && !OS.activeMesaState?.gmEditingSheet)
+        localStorage.removeItem(OS.STORAGE_KEY);
     } catch (e) {
       /* ignore */
     }
