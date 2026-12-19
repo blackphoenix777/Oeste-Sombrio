@@ -1,0 +1,2924 @@
+{
+  "run": "final03a1-f0e866b5314749c8",
+  "start": "2026-12-19T23:44:57.42Z",
+  "samples": [
+    [
+      "2026-12-19T23:44:57.95Z",
+      1986,
+      53,
+      0,
+      4
+    ],
+    [
+      "2026-12-19T23:45:02.962Z",
+      1986,
+      53,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:45:07.977Z",
+      1984,
+      53,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:45:12.979Z",
+      1995,
+      53,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:45:17.995Z",
+      2279,
+      48,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:45:22.995Z",
+      2268,
+      48,
+      0,
+      4
+    ],
+    [
+      "2026-12-19T23:45:28.012Z",
+      2276,
+      48,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:45:33.028Z",
+      2281,
+      48,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:45:38.028Z",
+      2285,
+      48,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:45:43.028Z",
+      2283,
+      48,
+      3,
+      null
+    ],
+    [
+      "2026-12-19T23:45:48.044Z",
+      2276,
+      48,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:45:53.061Z",
+      2285,
+      48,
+      7,
+      3
+    ],
+    [
+      "2026-12-19T23:45:58.935Z",
+      1984,
+      50,
+      0,
+      4
+    ],
+    [
+      "2026-12-19T23:46:04.678Z",
+      1832,
+      52,
+      279,
+      3
+    ],
+    [
+      "2026-12-19T23:46:09.69Z",
+      1809,
+      52,
+      3,
+      4
+    ],
+    [
+      "2026-12-19T23:46:14.7Z",
+      1738,
+      52,
+      3,
+      3
+    ]
+  ],
+  "peak": 2,
+  "images": [
+    [
+      "public.ecr.aws/supabase/postgres:17.12.0.000",
+      "sha256:8630950b489ecc70563300180287a98c192a4a48f5ae00b4febdaeea1abe85de",
+      "sha256:8630950b489ecc70563300180287a98c192a4a48f5ae00b4febdaeea1abe85de"
+    ],
+    [
+      "postgrest/postgrest:v14.18",
+      "sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+      "sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf"
+    ]
+  ],
+  "ids": [
+    "20886229198b746f4ec78a3f4bafd38608eb8ce70d0707189a66500403a33f2f",
+    "643c93f1e82c48a4135c0889a7639351bf72fdc69f0914ff945f5d483cd5341c"
+  ],
+  "cleanup": [
+    [
+      "running",
+      false,
+      0
+    ],
+    [
+      "running",
+      false,
+      0
+    ]
+  ],
+  "engine": "29.10.2",
+  "before": {
+    "bridge": "3621819bd17f0c9e8d4ed0fcc6b95fc763645c64ced9a4e33b102c5c25549c63",
+    "groups": [
+      "fa7de00c019a74cd84ef2246d9ab480e840353c061024040de46b2c1ffddb3f0",
+      "2d29d60868c7a3ddeada50548a180dcf88ab9ab691a6159e487aa1ff5dd2b4bc",
+      "38739fa4eb7ea4e6be7808a9252c5379476ba774872f946bd15d57f80d33ae5a",
+      "8bf38e63ee95de13ce52534311a81dfa2f9589e09c521bd50ba2df0065ba8ee4"
+    ],
+    "counts": [
+      2,
+      4,
+      45,
+      12
+    ],
+    "states": [
+      "exited",
+      "exited"
+    ],
+    "published": 0,
+    "sha": "5563119fc3d298e4d3d117f1a5089d116860adedbfe0d8ff5479807e9fc7b98d"
+  },
+  "restart": [
+    [
+      "38e5e18734c154ebea01e5803ddb8341f95efa2cc8a801538b3d99e67850c1e5",
+      "unless-stopped"
+    ],
+    [
+      "3b47ac665755085a3bde1b3dadba7abb2fb02260256e1bcdac951b51d1a0b870",
+      "no"
+    ]
+  ],
+  "ports": [
+    51239,
+    51240
+  ],
+  "network": "fef7aa0c94f72eb123513a0e2d028f789064ec06848ec5905dc3be528a2bd3e9",
+  "initial": {
+    "pg": "PostgreSQL 17.12 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+    "users": "auth.users",
+    "uid": "auth.uid()",
+    "buckets": null,
+    "objects": null,
+    "folder": null,
+    "publication": true
+  },
+  "uid": {
+    "modern": false,
+    "legacy": true
+  },
+  "jwtProvided": false,
+  "map": 45,
+  "tests": [
+    {
+      "name": "45-sem-revisao",
+      "pass": true,
+      "effect": 0
+    },
+    {
+      "name": "rollback",
+      "pass": true,
+      "effect": "1d48db7f1fd9024aab9af63550dd606af7cbd9bb5f582f850476b285c052435f"
+    },
+    {
+      "name": "reversao",
+      "pass": true,
+      "effect": "1d48db7f1fd9024aab9af63550dd606af7cbd9bb5f582f850476b285c052435f"
+    },
+    {
+      "name": "original-tradicional-exclusao",
+      "pass": true,
+      "effect": [
+        [
+          201,
+          1
+        ],
+        200,
+        [
+          200,
+          1
+        ],
+        200,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "incremento-rollback",
+      "pass": true,
+      "effect": "fd469ce1be4a151fda5497be7738e56f4553ffab71738e95dac56d4cc4bf990b"
+    },
+    {
+      "name": "incremento-reversao",
+      "pass": true,
+      "effect": "fd469ce1be4a151fda5497be7738e56f4553ffab71738e95dac56d4cc4bf990b"
+    },
+    {
+      "name": "incremento-instalado",
+      "pass": true,
+      "effect": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "duas-sessoes",
+      "pass": true,
+      "effect": {
+        "barrier": "wait",
+        "loser": "PT409",
+        "occupied": false
+      }
+    },
+    {
+      "name": "npc-concorrencia",
+      "pass": true,
+      "effect": {
+        "barrier": "wait",
+        "loser": "PT409",
+        "occupied": false
+      }
+    },
+    {
+      "name": "F01-rpc",
+      "pass": true,
+      "effect": [
+        [
+          409,
+          "PT409"
+        ],
+        1
+      ]
+    },
+    {
+      "name": "F01-reler-rpc",
+      "pass": true,
+      "effect": [
+        200,
+        null
+      ]
+    },
+    {
+      "name": "F01-patch",
+      "pass": true,
+      "effect": [
+        [
+          409,
+          "PT409"
+        ],
+        1
+      ]
+    },
+    {
+      "name": "F01-reler-patch",
+      "pass": true,
+      "effect": [
+        200,
+        null
+      ]
+    },
+    {
+      "name": "F01-autor-p",
+      "pass": true,
+      "effect": [
+        [
+          409,
+          "PT409"
+        ],
+        [
+          200,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "F01-autor-out",
+      "pass": true,
+      "effect": [
+        [
+          409,
+          "PT409"
+        ],
+        [
+          200,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "F01-omissao",
+      "pass": true,
+      "effect": [
+        200,
+        1
+      ]
+    },
+    {
+      "name": "F01-null",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "F01-expectativa-antiga",
+      "pass": true,
+      "effect": "PT409"
+    },
+    {
+      "name": "final-avulsa-exclusao",
+      "pass": true,
+      "effect": [
+        [
+          201,
+          1
+        ],
+        200,
+        [
+          200,
+          1
+        ],
+        200,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "final-avulsa-patch",
+      "pass": true,
+      "effect": [
+        200,
+        false
+      ]
+    },
+    {
+      "name": "final-avulsa-imutavel",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "final-avulsa-rebase",
+      "pass": false,
+      "effect": {
+        "conflict": false,
+        "status": 200,
+        "changed": true
+      }
+    },
+    {
+      "name": "final-avulsa-carimbo",
+      "pass": true,
+      "effect": [
+        [
+          201,
+          1
+        ],
+        200,
+        false
+      ]
+    },
+    {
+      "name": "final-tradicional-exclusao",
+      "pass": true,
+      "effect": [
+        [
+          201,
+          1
+        ],
+        200,
+        [
+          200,
+          1
+        ],
+        200,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "final-tradicional-patch",
+      "pass": true,
+      "effect": [
+        200,
+        false
+      ]
+    },
+    {
+      "name": "final-tradicional-imutavel",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "final-tradicional-rebase",
+      "pass": false,
+      "effect": {
+        "conflict": false,
+        "status": 200,
+        "changed": true
+      }
+    },
+    {
+      "name": "final-tradicional-carimbo",
+      "pass": true,
+      "effect": [
+        [
+          201,
+          1
+        ],
+        200,
+        false
+      ]
+    },
+    {
+      "name": "ativa-delete",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "ativa-insert",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "ativa-upsert",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "ativa-foto",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "ativa-desvincular",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "ativa-copia",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "ativa-vincular",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "destinatario",
+      "pass": true,
+      "effect": {
+        "id": "med",
+        "dir": "retirar",
+        "actor": "b",
+        "op": "673cfb8a-afe9-4027-84dd-313127a79949",
+        "access": 2,
+        "version": 2,
+        "status": 200,
+        "combat": false,
+        "receipts": 1
+      }
+    },
+    {
+      "name": "ativa-delete-pos-retirada",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "pausada-delete",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "pausada-insert",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "pausada-upsert",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "pausada-foto",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "pausada-desvincular",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "pausada-copia",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "pausada-vincular",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "L01-fora",
+      "pass": true,
+      "effect": [
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "name": "L01-depositar-p",
+      "pass": true,
+      "effect": {
+        "id": "reserva2",
+        "dir": "depositar",
+        "actor": "p",
+        "op": "fa840cb5-a581-41b4-a097-cc4a94bed64f",
+        "access": 4,
+        "version": 1,
+        "status": 409,
+        "code": "PT409",
+        "combat": true,
+        "receipts": 0
+      }
+    },
+    {
+      "name": "L01-retirar-p",
+      "pass": true,
+      "effect": {
+        "id": "med",
+        "dir": "retirar",
+        "actor": "p",
+        "op": "a8720a56-8d0b-4f7c-acd5-c10da3320250",
+        "access": 4,
+        "version": 4,
+        "status": 409,
+        "code": "PT409",
+        "combat": true,
+        "receipts": 0
+      }
+    },
+    {
+      "name": "L01-retirar-b",
+      "pass": true,
+      "effect": {
+        "id": "med",
+        "dir": "retirar",
+        "actor": "b",
+        "op": "20e28116-a79f-44fc-9f00-8d5f10e81689",
+        "access": 4,
+        "version": 4,
+        "status": 409,
+        "code": "PT409",
+        "combat": true,
+        "receipts": 0
+      }
+    },
+    {
+      "name": "L01-retorno",
+      "pass": true,
+      "effect": [
+        200,
+        200
+      ]
+    },
+    {
+      "name": "livre",
+      "pass": true
+    },
+    {
+      "name": "ausente",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "nula",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "formato",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "data",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "divergente",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "ficha-b",
+      "pass": true,
+      "effect": [
+        200,
+        0
+      ]
+    },
+    {
+      "name": "ficha-gm",
+      "pass": true,
+      "effect": [
+        200,
+        0
+      ]
+    },
+    {
+      "name": "ficha-ex",
+      "pass": true,
+      "effect": [
+        200,
+        0
+      ]
+    },
+    {
+      "name": "ficha-out",
+      "pass": true,
+      "effect": [
+        200,
+        0
+      ]
+    },
+    {
+      "name": "ficha-anon",
+      "pass": true,
+      "effect": [
+        401,
+        "42501"
+      ]
+    },
+    {
+      "name": "cors",
+      "pass": true
+    },
+    {
+      "name": "A",
+      "pass": true,
+      "effect": [
+        200,
+        null,
+        0
+      ]
+    },
+    {
+      "name": "contexto",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "fuso-RET01",
+      "pass": true,
+      "effect": [
+        200,
+        1
+      ]
+    },
+    {
+      "name": "B-obsoleta",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "B-nome",
+      "pass": true,
+      "effect": [
+        200,
+        1
+      ]
+    },
+    {
+      "name": "selo",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "C",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "intencional",
+      "pass": true,
+      "effect": [
+        200,
+        1
+      ]
+    },
+    {
+      "name": "npc-p",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "npc-b",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "npc-ex",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "npc-out",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "npc-anon",
+      "pass": true,
+      "effect": [
+        401,
+        "42501"
+      ]
+    },
+    {
+      "name": "npc-uuid",
+      "pass": true,
+      "effect": [
+        200,
+        null
+      ]
+    },
+    {
+      "name": "npc-obsoleta",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "npc-legado",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409",
+        1
+      ]
+    },
+    {
+      "name": "npc-nulo",
+      "pass": true,
+      "effect": [
+        [
+          404,
+          "PGRST202"
+        ],
+        [
+          400,
+          "22023"
+        ],
+        [
+          409,
+          "PT409"
+        ]
+      ]
+    },
+    {
+      "name": "npc-vazia",
+      "pass": true,
+      "effect": [
+        200,
+        null
+      ]
+    },
+    {
+      "name": "npc-recriada",
+      "pass": true,
+      "effect": [
+        200,
+        null
+      ]
+    },
+    {
+      "name": "isolamento",
+      "pass": true
+    },
+    {
+      "name": "avulsa",
+      "pass": true,
+      "effect": [
+        200,
+        1
+      ]
+    },
+    {
+      "name": "null-antigo",
+      "pass": true,
+      "effect": [
+        200,
+        1
+      ]
+    },
+    {
+      "name": "entrega",
+      "pass": true,
+      "effect": [
+        [
+          200,
+          null
+        ],
+        [
+          200,
+          1
+        ],
+        [
+          204,
+          null
+        ],
+        [
+          200,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "6b",
+      "pass": true,
+      "effect": [
+        [
+          200,
+          null
+        ],
+        1,
+        [
+          5
+        ],
+        true
+      ]
+    },
+    {
+      "name": "cilindro",
+      "pass": true,
+      "effect": [
+        [
+          409,
+          "PT409"
+        ],
+        1,
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "pausa-compra",
+      "pass": true,
+      "effect": [
+        [
+          200,
+          null
+        ],
+        [
+          409,
+          "PT409"
+        ]
+      ]
+    },
+    {
+      "name": "consumo",
+      "pass": true,
+      "effect": [
+        200,
+        null
+      ]
+    },
+    {
+      "name": "bloqueado",
+      "pass": true
+    },
+    {
+      "name": "liberado",
+      "pass": true,
+      "effect": [
+        200,
+        null
+      ]
+    },
+    {
+      "name": "D-recibo",
+      "pass": true,
+      "effect": [
+        [
+          200,
+          null
+        ],
+        [
+          200,
+          null
+        ],
+        [
+          409,
+          "PT409"
+        ],
+        1,
+        1
+      ]
+    },
+    {
+      "name": "deposito-obsoleto",
+      "pass": true,
+      "effect": [
+        409,
+        "PT409"
+      ]
+    },
+    {
+      "name": "ultima-unidade",
+      "pass": true,
+      "effect": [
+        {
+          "barrier": "nowait",
+          "loser": "PT409",
+          "occupied": true
+        },
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        1
+      ]
+    }
+  ],
+  "reference": "1d48db7f1fd9024aab9af63550dd606af7cbd9bb5f582f850476b285c052435f",
+  "facts": {
+    "tipo": "timestamp with time zone",
+    "finite": true,
+    "rls": true,
+    "privado": true,
+    "docs": true
+  },
+  "oldTriggers": [
+    "com13_requer_inventario_explicito",
+    "com18_efeitos_gastos",
+    "com21_origem_ficha",
+    "plat02_saida",
+    "preservar_6b_individual",
+    "preservar_recibos_inventario",
+    "ret01_pericias",
+    "trg_validar_acoplamento_luneta_ficha",
+    "zz_plat02x_foto"
+  ],
+  "acl": [
+    {
+      "proname": "plat02_gravar_npcs_se_iguais",
+      "prosecdef": false,
+      "owner": "postgres",
+      "app": true,
+      "anon": false,
+      "service": true
+    },
+    {
+      "proname": "plat02_revisao_ficha",
+      "prosecdef": false,
+      "owner": "postgres",
+      "app": false,
+      "anon": false,
+      "service": false
+    }
+  ],
+  "delta": [
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "http": [
+    [
+      "GET",
+      200,
+      183
+    ],
+    [
+      "POST",
+      200,
+      19
+    ],
+    [
+      "POST",
+      200,
+      12
+    ],
+    [
+      "POST",
+      409,
+      8
+    ],
+    [
+      "PATCH",
+      200,
+      9
+    ],
+    [
+      "POST",
+      201,
+      17
+    ],
+    [
+      "PATCH",
+      200,
+      20
+    ],
+    [
+      "DELETE",
+      200,
+      9
+    ],
+    [
+      "PATCH",
+      200,
+      6
+    ],
+    [
+      "GET",
+      200,
+      7
+    ],
+    [
+      "POST",
+      201,
+      10
+    ],
+    [
+      "POST",
+      200,
+      53
+    ],
+    [
+      "POST",
+      200,
+      10
+    ],
+    [
+      "POST",
+      409,
+      8
+    ],
+    [
+      "POST",
+      200,
+      9
+    ],
+    [
+      "POST",
+      200,
+      8
+    ],
+    [
+      "POST",
+      200,
+      39
+    ],
+    [
+      "PATCH",
+      409,
+      8
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      409,
+      11
+    ],
+    [
+      "PATCH",
+      200,
+      5
+    ],
+    [
+      "POST",
+      409,
+      9
+    ],
+    [
+      "PATCH",
+      200,
+      6
+    ],
+    [
+      "PATCH",
+      200,
+      9
+    ],
+    [
+      "PATCH",
+      409,
+      8
+    ],
+    [
+      "POST",
+      201,
+      13
+    ],
+    [
+      "PATCH",
+      200,
+      21
+    ],
+    [
+      "DELETE",
+      200,
+      8
+    ],
+    [
+      "PATCH",
+      200,
+      6
+    ],
+    [
+      "GET",
+      200,
+      7
+    ],
+    [
+      "POST",
+      201,
+      8
+    ],
+    [
+      "PATCH",
+      200,
+      5
+    ],
+    [
+      "PATCH",
+      409,
+      7
+    ],
+    [
+      "GET",
+      200,
+      7
+    ],
+    [
+      "PATCH",
+      200,
+      11
+    ],
+    [
+      "DELETE",
+      200,
+      12
+    ],
+    [
+      "POST",
+      201,
+      10
+    ],
+    [
+      "PATCH",
+      200,
+      6
+    ],
+    [
+      "POST",
+      201,
+      15
+    ],
+    [
+      "PATCH",
+      200,
+      21
+    ],
+    [
+      "DELETE",
+      200,
+      7
+    ],
+    [
+      "PATCH",
+      200,
+      5
+    ],
+    [
+      "GET",
+      200,
+      14
+    ],
+    [
+      "POST",
+      201,
+      18
+    ],
+    [
+      "PATCH",
+      200,
+      5
+    ],
+    [
+      "PATCH",
+      409,
+      6
+    ],
+    [
+      "GET",
+      200,
+      6
+    ],
+    [
+      "PATCH",
+      200,
+      8
+    ],
+    [
+      "DELETE",
+      200,
+      7
+    ],
+    [
+      "POST",
+      201,
+      8
+    ],
+    [
+      "PATCH",
+      200,
+      5
+    ],
+    [
+      "POST",
+      200,
+      9
+    ],
+    [
+      "POST",
+      200,
+      12
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      10
+    ],
+    [
+      "POST",
+      200,
+      31
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "DELETE",
+      409,
+      6
+    ],
+    [
+      "POST",
+      409,
+      7
+    ],
+    [
+      "POST",
+      409,
+      7
+    ],
+    [
+      "PATCH",
+      409,
+      7
+    ],
+    [
+      "PATCH",
+      409,
+      7
+    ],
+    [
+      "POST",
+      409,
+      7
+    ],
+    [
+      "POST",
+      201,
+      8
+    ],
+    [
+      "PATCH",
+      409,
+      7
+    ],
+    [
+      "POST",
+      200,
+      8
+    ],
+    [
+      "POST",
+      200,
+      26
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "DELETE",
+      409,
+      5
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      8
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      6
+    ],
+    [
+      "POST",
+      200,
+      18
+    ],
+    [
+      "POST",
+      200,
+      9
+    ],
+    [
+      "DELETE",
+      409,
+      6
+    ],
+    [
+      "POST",
+      409,
+      6
+    ],
+    [
+      "POST",
+      409,
+      7
+    ],
+    [
+      "PATCH",
+      409,
+      6
+    ],
+    [
+      "PATCH",
+      409,
+      7
+    ],
+    [
+      "POST",
+      409,
+      7
+    ],
+    [
+      "POST",
+      201,
+      7
+    ],
+    [
+      "PATCH",
+      409,
+      7
+    ],
+    [
+      "POST",
+      200,
+      6
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      6
+    ],
+    [
+      "POST",
+      200,
+      29
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      25
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      24
+    ],
+    [
+      "POST",
+      200,
+      19
+    ],
+    [
+      "POST",
+      200,
+      6
+    ],
+    [
+      "POST",
+      200,
+      6
+    ],
+    [
+      "POST",
+      200,
+      6
+    ],
+    [
+      "POST",
+      409,
+      7
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      409,
+      9
+    ],
+    [
+      "POST",
+      200,
+      6
+    ],
+    [
+      "POST",
+      409,
+      7
+    ],
+    [
+      "POST",
+      200,
+      10
+    ],
+    [
+      "POST",
+      200,
+      6
+    ],
+    [
+      "POST",
+      200,
+      6
+    ],
+    [
+      "POST",
+      200,
+      9
+    ],
+    [
+      "POST",
+      200,
+      15
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      22
+    ],
+    [
+      "POST",
+      200,
+      6
+    ],
+    [
+      "PATCH",
+      409,
+      7
+    ],
+    [
+      "PATCH",
+      409,
+      7
+    ],
+    [
+      "PATCH",
+      409,
+      7
+    ],
+    [
+      "PATCH",
+      409,
+      6
+    ],
+    [
+      "PATCH",
+      409,
+      6
+    ],
+    [
+      "PATCH",
+      200,
+      7
+    ],
+    [
+      "PATCH",
+      200,
+      5
+    ],
+    [
+      "PATCH",
+      200,
+      5
+    ],
+    [
+      "PATCH",
+      200,
+      5
+    ],
+    [
+      "PATCH",
+      401,
+      9
+    ],
+    [
+      "OPTIONS",
+      200,
+      3
+    ],
+    [
+      "PATCH",
+      200,
+      90
+    ],
+    [
+      "PATCH",
+      409,
+      7
+    ],
+    [
+      "PATCH",
+      200,
+      10
+    ],
+    [
+      "PATCH",
+      409,
+      6
+    ],
+    [
+      "PATCH",
+      200,
+      7
+    ],
+    [
+      "PATCH",
+      409,
+      6
+    ],
+    [
+      "PATCH",
+      200,
+      8
+    ],
+    [
+      "PATCH",
+      409,
+      6
+    ],
+    [
+      "PATCH",
+      200,
+      8
+    ],
+    [
+      "POST",
+      409,
+      8
+    ],
+    [
+      "POST",
+      409,
+      6
+    ],
+    [
+      "POST",
+      409,
+      6
+    ],
+    [
+      "POST",
+      409,
+      6
+    ],
+    [
+      "POST",
+      401,
+      5
+    ],
+    [
+      "POST",
+      200,
+      6
+    ],
+    [
+      "POST",
+      409,
+      5
+    ],
+    [
+      "PATCH",
+      409,
+      6
+    ],
+    [
+      "POST",
+      404,
+      6
+    ],
+    [
+      "POST",
+      400,
+      9
+    ],
+    [
+      "POST",
+      409,
+      6
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      6
+    ],
+    [
+      "PATCH",
+      200,
+      7
+    ],
+    [
+      "PATCH",
+      200,
+      8
+    ],
+    [
+      "POST",
+      200,
+      10
+    ],
+    [
+      "PATCH",
+      200,
+      17
+    ],
+    [
+      "POST",
+      204,
+      7
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      20
+    ],
+    [
+      "PATCH",
+      409,
+      8
+    ],
+    [
+      "POST",
+      200,
+      13
+    ],
+    [
+      "POST",
+      200,
+      35
+    ],
+    [
+      "PATCH",
+      409,
+      7
+    ],
+    [
+      "POST",
+      200,
+      21
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      6
+    ],
+    [
+      "POST",
+      200,
+      14
+    ],
+    [
+      "POST",
+      200,
+      8
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      409,
+      7
+    ],
+    [
+      "PATCH",
+      409,
+      5
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      7
+    ],
+    [
+      "POST",
+      200,
+      8
+    ]
+  ],
+  "server": "postgrest/14.18",
+  "routes": [
+    {
+      "proname": "plat02_acesso",
+      "proargnames": [
+        "p_mesa",
+        "p_op",
+        "p_acao",
+        "p_versao"
+      ],
+      "prosecdef": true,
+      "app": true
+    },
+    {
+      "proname": "plat02_estado_autor",
+      "proargnames": [
+        "p_mesa",
+        "p_op"
+      ],
+      "prosecdef": true,
+      "app": true
+    },
+    {
+      "proname": "plat02_gravar_npcs_se_iguais",
+      "proargnames": [
+        "p_mesa",
+        "p_antes",
+        "p_depois"
+      ],
+      "prosecdef": false,
+      "app": true
+    },
+    {
+      "proname": "plat02_historico",
+      "proargnames": [
+        "p_mesa",
+        "p_limite",
+        "p_antes",
+        "p_antes_op"
+      ],
+      "prosecdef": true,
+      "app": true
+    },
+    {
+      "proname": "plat02_inventario",
+      "proargnames": [
+        "p_mesa",
+        "p_ficha"
+      ],
+      "prosecdef": true,
+      "app": true
+    },
+    {
+      "proname": "plat02_ler_stash",
+      "proargnames": [
+        "p_mesa",
+        "p_ficha"
+      ],
+      "prosecdef": true,
+      "app": true
+    },
+    {
+      "proname": "plat02_movimentar",
+      "proargnames": [
+        "p_mesa",
+        "p_op",
+        "p_direcao",
+        "p_ficha",
+        "p_item",
+        "p_quantidade",
+        "p_versao_item",
+        "p_versao_acesso",
+        "p_ficha_atualizada",
+        "p_fundir",
+        "p_versao_destino"
+      ],
+      "prosecdef": true,
+      "app": true
+    },
+    {
+      "proname": "plat02_pessoal",
+      "proargnames": [
+        "p_mesa",
+        "p_op",
+        "p_ficha",
+        "p_acao",
+        "p_atualizada",
+        "p_args"
+      ],
+      "prosecdef": true,
+      "app": true
+    },
+    {
+      "proname": "plat02_recibo",
+      "proargnames": [
+        "p_mesa",
+        "p_op",
+        "p_encerrar"
+      ],
+      "prosecdef": true,
+      "app": true
+    }
+  ],
+  "baselineNpc": {
+    "rpc": [
+      409,
+      "PT409"
+    ],
+    "preserved": true,
+    "patch": [
+      200,
+      1
+    ],
+    "lost": true
+  },
+  "manualRestore": {
+    "original-tradicional": {
+      "insert": [
+        201,
+        1
+      ],
+      "qty": 1
+    },
+    "final-avulsa": {
+      "insert": [
+        201,
+        1
+      ],
+      "qty": 1
+    },
+    "final-tradicional": {
+      "insert": [
+        201,
+        1
+      ],
+      "qty": 1
+    }
+  },
+  "sources": {
+    "mesaScreen": "26235630433732a6482039100d67a18d8b29f03fb10fd3775344f2b16ae9eb4d",
+    "homeScreen": "2d5b3c3c6290a62413a5fc944a9e8820816fbe340235e4914812fb890c08863b",
+    "sheetRevision": "9d33496bab2dc801a7c44a34e42fcc713078eb41f4cac58ef63c0cd122bd39c9",
+    "sql": "6f886c9b6d52658fef3f3786d3d59878585b595e87368c1c1fa4ec2d2bfb37da",
+    "down": "d99eaef82ac7d38c55baf27992b6580a3a5d7e2fb7bf84ecfd88f88b5c48c565"
+  },
+  "writers": [
+    {
+      "f": "com13_integridade.modelo_criatura(mesas,jsonb)",
+      "prosecdef": false,
+      "dono": "postgres",
+      "app": false
+    },
+    {
+      "f": "com13_integridade.ret01_guardar()",
+      "prosecdef": true,
+      "dono": "postgres",
+      "app": false
+    },
+    {
+      "f": "plat02_gravar_npcs_se_iguais(uuid,jsonb,jsonb)",
+      "prosecdef": false,
+      "dono": "postgres",
+      "app": true
+    }
+  ],
+  "mesaPolicies": [
+    {
+      "policyname": "mesas_edit",
+      "cmd": "UPDATE",
+      "roles": "{authenticated}",
+      "qual": "(mestre_id = auth.uid())",
+      "with_check": null
+    },
+    {
+      "policyname": "mesas_select_mestre",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "qual": "(mestre_id = ( SELECT auth.uid() AS uid))",
+      "with_check": null
+    }
+  ],
+  "grants": [
+    {
+      "rolname": "anon",
+      "rolbypassrls": false,
+      "rolinherit": true,
+      "tabela": true,
+      "coluna": true,
+      "rpc": false,
+      "herdados": "{}"
+    },
+    {
+      "rolname": "authenticated",
+      "rolbypassrls": false,
+      "rolinherit": true,
+      "tabela": true,
+      "coluna": true,
+      "rpc": true,
+      "herdados": "{}"
+    },
+    {
+      "rolname": "authenticator",
+      "rolbypassrls": false,
+      "rolinherit": false,
+      "tabela": false,
+      "coluna": false,
+      "rpc": false,
+      "herdados": "{}"
+    },
+    {
+      "rolname": "service_role",
+      "rolbypassrls": true,
+      "rolinherit": true,
+      "tabela": true,
+      "coluna": true,
+      "rpc": true,
+      "herdados": "{}"
+    }
+  ],
+  "functions": [
+    {
+      "proname": "gerenciar_combate",
+      "dono": "postgres",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "proacl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "app": true,
+      "anon": false,
+      "body": "8ddaac461c9781f9058b14994d0c144a"
+    },
+    {
+      "proname": "plat02_cas_npcs",
+      "dono": "postgres",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "proacl": "{postgres=X/postgres}",
+      "app": false,
+      "anon": false,
+      "body": "1703df1c8448def3be1c7ddab03e869d"
+    },
+    {
+      "proname": "plat02_criacao_ficha",
+      "dono": "postgres",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "proacl": "{postgres=X/postgres}",
+      "app": false,
+      "anon": false,
+      "body": "425e71709da211a89b0f1954d6f4835e"
+    },
+    {
+      "proname": "plat02_gravar_npcs_se_iguais",
+      "dono": "postgres",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "proacl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "app": true,
+      "anon": false,
+      "body": "a5159e8c1c80aad8c69026957dab00a1"
+    }
+  ],
+  "custody": [
+    {
+      "label": "ativa",
+      "before": {
+        "active": false,
+        "fight": null,
+        "liberado": true,
+        "habilitado": true,
+        "versao_acesso": "2",
+        "revisao_estoque": "0",
+        "ledger": [
+          [
+            "med",
+            1,
+            1,
+            "p",
+            false
+          ]
+        ],
+        "loads": 0,
+        "movements": 3,
+        "receipts": "18e452111c774f2f01949aaad1abba82",
+        "sheets": "a592c52cd55512a416f37d4f905b9ee9",
+        "equipment": "644c6d5db9a14eeae68ea0c4ea54c2b0",
+        "p": [
+          [
+            "med",
+            1
+          ]
+        ],
+        "pCash": "800",
+        "b": [],
+        "bCash": "800"
+      },
+      "deposit": {
+        "id": "med",
+        "dir": "depositar",
+        "actor": "p",
+        "op": "808d6d3c-4dbe-4984-a4ca-64491ec38acf",
+        "access": 2,
+        "version": 1,
+        "status": 200,
+        "combat": false,
+        "receipts": 1
+      },
+      "stock": {
+        "active": false,
+        "fight": null,
+        "liberado": true,
+        "habilitado": true,
+        "versao_acesso": "2",
+        "revisao_estoque": "1",
+        "ledger": [
+          [
+            "med",
+            2,
+            1,
+            "stock",
+            false
+          ]
+        ],
+        "loads": 0,
+        "movements": 4,
+        "receipts": "a1de75a340d6f893c7446761a02bb10e",
+        "sheets": "7bf22fe381b2994908053ac16e1c11e8",
+        "equipment": "dc914bf08543f9a7a2ea1deed0bd49d3",
+        "p": [],
+        "pCash": "800",
+        "b": [],
+        "bCash": "800"
+      },
+      "current": {
+        "active": false,
+        "fight": null,
+        "liberado": true,
+        "habilitado": true,
+        "versao_acesso": "2",
+        "revisao_estoque": "1",
+        "ledger": [
+          [
+            "med",
+            2,
+            1,
+            "stock",
+            false
+          ]
+        ],
+        "loads": 0,
+        "movements": 4,
+        "receipts": "a1de75a340d6f893c7446761a02bb10e",
+        "sheets": "7bf22fe381b2994908053ac16e1c11e8",
+        "equipment": "dc914bf08543f9a7a2ea1deed0bd49d3",
+        "p": [],
+        "pCash": "800",
+        "b": [],
+        "bCash": "800"
+      },
+      "attempts": [
+        [
+          "delete",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ],
+        [
+          "insert",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ],
+        [
+          "upsert",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ],
+        [
+          "foto",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ],
+        [
+          "desvincular",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ],
+        [
+          "copia",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ],
+        [
+          "vincular",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ],
+        [
+          "delete-pos-retirada",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ]
+      ],
+      "withdraw": {
+        "id": "med",
+        "dir": "retirar",
+        "actor": "b",
+        "op": "673cfb8a-afe9-4027-84dd-313127a79949",
+        "access": 2,
+        "version": 2,
+        "status": 200,
+        "combat": false,
+        "receipts": 1
+      },
+      "final": {
+        "active": false,
+        "fight": null,
+        "liberado": true,
+        "habilitado": true,
+        "versao_acesso": "2",
+        "revisao_estoque": "2",
+        "ledger": [
+          [
+            "med",
+            3,
+            1,
+            "b",
+            false
+          ]
+        ],
+        "loads": 0,
+        "movements": 5,
+        "receipts": "4348805bc02daffeab2236cd0692c6bc",
+        "sheets": "77eb3176515235472793ade3c2abc2f8",
+        "equipment": "b99bc16c8381674207a49beacf673847",
+        "p": [],
+        "pCash": "800",
+        "b": [
+          [
+            "med",
+            1
+          ]
+        ],
+        "bCash": "800"
+      }
+    },
+    {
+      "label": "pausada",
+      "before": {
+        "active": false,
+        "fight": null,
+        "liberado": true,
+        "habilitado": true,
+        "versao_acesso": "2",
+        "revisao_estoque": "0",
+        "ledger": [
+          [
+            "med",
+            1,
+            1,
+            "p",
+            false
+          ]
+        ],
+        "loads": 0,
+        "movements": 3,
+        "receipts": "6303815ceff0bbd3bb195f0c98fe7578",
+        "sheets": "645430e2696fca825878cd766fb269fc",
+        "equipment": "1ed0c34f226758e1ca0e4fb78905f467",
+        "p": [
+          [
+            "med",
+            1
+          ]
+        ],
+        "pCash": "800",
+        "b": [],
+        "bCash": "800"
+      },
+      "deposit": {
+        "id": "med",
+        "dir": "depositar",
+        "actor": "p",
+        "op": "045be867-f177-48d3-a4ff-f4c5db0a04bf",
+        "access": 2,
+        "version": 1,
+        "status": 200,
+        "combat": false,
+        "receipts": 1
+      },
+      "stock": {
+        "active": false,
+        "fight": null,
+        "liberado": true,
+        "habilitado": true,
+        "versao_acesso": "2",
+        "revisao_estoque": "1",
+        "ledger": [
+          [
+            "med",
+            2,
+            1,
+            "stock",
+            false
+          ]
+        ],
+        "loads": 0,
+        "movements": 4,
+        "receipts": "5fda50b4c03865772286a986b35c010d",
+        "sheets": "0aebc767d0092252f9931b39e201a0fd",
+        "equipment": "771494b5fa9e0a6206c08c959c70c21b",
+        "p": [],
+        "pCash": "800",
+        "b": [],
+        "bCash": "800"
+      },
+      "current": {
+        "active": false,
+        "fight": null,
+        "liberado": false,
+        "habilitado": false,
+        "versao_acesso": "3",
+        "revisao_estoque": "1",
+        "ledger": [
+          [
+            "med",
+            2,
+            1,
+            "stock",
+            false
+          ]
+        ],
+        "loads": 0,
+        "movements": 5,
+        "receipts": "5836373ec87dec3540c056c452d1ac60",
+        "sheets": "0aebc767d0092252f9931b39e201a0fd",
+        "equipment": "771494b5fa9e0a6206c08c959c70c21b",
+        "p": [],
+        "pCash": "800",
+        "b": [],
+        "bCash": "800"
+      },
+      "attempts": [
+        [
+          "delete",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ],
+        [
+          "insert",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ],
+        [
+          "upsert",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ],
+        [
+          "foto",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ],
+        [
+          "desvincular",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ],
+        [
+          "copia",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ],
+        [
+          "vincular",
+          [
+            409,
+            "PT409"
+          ],
+          true
+        ]
+      ]
+    }
+  ],
+  "combat": {
+    "before": {
+      "active": false,
+      "fight": null,
+      "liberado": true,
+      "habilitado": true,
+      "versao_acesso": "3",
+      "revisao_estoque": "0",
+      "ledger": [
+        [
+          "med",
+          1,
+          1,
+          "p",
+          false
+        ],
+        [
+          "reserva2",
+          1,
+          1,
+          "p",
+          false
+        ]
+      ],
+      "loads": 0,
+      "movements": 5,
+      "receipts": "18903b51daf51da01df7c92b4f6f5507",
+      "sheets": "069533228cfb1a82b5e8c056a4b50a54",
+      "equipment": "46605694686e13f2ae9d0f6e4bfe4458",
+      "p": [
+        [
+          "med",
+          1
+        ],
+        [
+          "reserva2",
+          1
+        ]
+      ],
+      "pCash": "800",
+      "b": [],
+      "bCash": "800"
+    },
+    "valid": [
+      {
+        "id": "med",
+        "dir": "depositar",
+        "actor": "p",
+        "op": "3ce37b2a-51c5-4fe7-aabf-62d375be4ccf",
+        "access": 3,
+        "version": 1,
+        "status": 200,
+        "combat": false,
+        "receipts": 1
+      },
+      {
+        "id": "med",
+        "dir": "retirar",
+        "actor": "p",
+        "op": "b789e521-ea3f-4f95-be8f-6241b1c4cbf8",
+        "access": 3,
+        "version": 2,
+        "status": 200,
+        "combat": false,
+        "receipts": 1
+      },
+      {
+        "id": "med",
+        "dir": "depositar",
+        "actor": "p",
+        "op": "eaf5f3e3-8cca-4b1b-8c76-b01af029e6f6",
+        "access": 3,
+        "version": 3,
+        "status": 200,
+        "combat": false,
+        "receipts": 1
+      }
+    ],
+    "ready": {
+      "active": false,
+      "fight": null,
+      "liberado": true,
+      "habilitado": true,
+      "versao_acesso": "3",
+      "revisao_estoque": "3",
+      "ledger": [
+        [
+          "med",
+          4,
+          1,
+          "stock",
+          false
+        ],
+        [
+          "reserva2",
+          1,
+          1,
+          "p",
+          false
+        ]
+      ],
+      "loads": 0,
+      "movements": 8,
+      "receipts": "e072ddfb059bce806a86a49eedfcf7cc",
+      "sheets": "91bed1b6ac2875be3eae19ce43121629",
+      "equipment": "5d1b710cdb52b5ed078031c77a861e5c",
+      "p": [
+        [
+          "reserva2",
+          1
+        ]
+      ],
+      "pCash": "800",
+      "b": [],
+      "bCash": "800"
+    },
+    "start": [
+      200,
+      null
+    ],
+    "active": {
+      "active": true,
+      "fight": "1b5163b2-b1f1-4190-b8d9-49890e45b143",
+      "liberado": true,
+      "habilitado": true,
+      "versao_acesso": "4",
+      "revisao_estoque": "3",
+      "ledger": [
+        [
+          "med",
+          4,
+          1,
+          "stock",
+          false
+        ],
+        [
+          "reserva2",
+          1,
+          1,
+          "p",
+          false
+        ]
+      ],
+      "loads": 0,
+      "movements": 9,
+      "receipts": "59f31292319fdfdada130352aeb7edd4",
+      "sheets": "91bed1b6ac2875be3eae19ce43121629",
+      "equipment": "5d1b710cdb52b5ed078031c77a861e5c",
+      "p": [
+        [
+          "reserva2",
+          1
+        ]
+      ],
+      "pCash": "800",
+      "b": [],
+      "bCash": "800"
+    },
+    "denials": [
+      {
+        "id": "reserva2",
+        "dir": "depositar",
+        "actor": "p",
+        "op": "fa840cb5-a581-41b4-a097-cc4a94bed64f",
+        "access": 4,
+        "version": 1,
+        "status": 409,
+        "code": "PT409",
+        "combat": true,
+        "receipts": 0,
+        "intact": true
+      },
+      {
+        "id": "med",
+        "dir": "retirar",
+        "actor": "p",
+        "op": "a8720a56-8d0b-4f7c-acd5-c10da3320250",
+        "access": 4,
+        "version": 4,
+        "status": 409,
+        "code": "PT409",
+        "combat": true,
+        "receipts": 0,
+        "intact": true
+      },
+      {
+        "id": "med",
+        "dir": "retirar",
+        "actor": "b",
+        "op": "20e28116-a79f-44fc-9f00-8d5f10e81689",
+        "access": 4,
+        "version": 4,
+        "status": 409,
+        "code": "PT409",
+        "combat": true,
+        "receipts": 0,
+        "intact": true
+      }
+    ],
+    "end": [
+      200,
+      null
+    ],
+    "after": [
+      {
+        "id": "reserva2",
+        "dir": "depositar",
+        "actor": "p",
+        "op": "02b3ec69-14f2-4a93-a5be-dca40a9a364e",
+        "access": 5,
+        "version": 1,
+        "status": 200,
+        "combat": false,
+        "receipts": 1
+      },
+      {
+        "id": "med",
+        "dir": "retirar",
+        "actor": "p",
+        "op": "7f310aa1-8218-4453-bad3-005f209048da",
+        "access": 5,
+        "version": 4,
+        "status": 200,
+        "combat": false,
+        "receipts": 1
+      }
+    ],
+    "final": {
+      "active": false,
+      "fight": null,
+      "liberado": true,
+      "habilitado": true,
+      "versao_acesso": "5",
+      "revisao_estoque": "5",
+      "ledger": [
+        [
+          "med",
+          5,
+          1,
+          "p",
+          false
+        ],
+        [
+          "reserva2",
+          2,
+          1,
+          "stock",
+          false
+        ]
+      ],
+      "loads": 0,
+      "movements": 12,
+      "receipts": "f48a6f464442e7a95b5597ae3b70afce",
+      "sheets": "2f1447ff1a64654b0f73c3529acf32aa",
+      "equipment": "6875611ce4c6f4076be0093600094cf5",
+      "p": [
+        [
+          "med",
+          1
+        ]
+      ],
+      "pCash": "800",
+      "b": [],
+      "bCash": "800"
+    }
+  },
+  "cors": {
+    "keys": [
+      "apikey",
+      "authorization",
+      "content-profile",
+      "content-type",
+      "prefer",
+      "x-client-info",
+      "x-plat02-revision"
+    ],
+    "status": 200,
+    "origin": "*",
+    "headers": [
+      "authorization",
+      "apikey",
+      "authorization",
+      "content-profile",
+      "content-type",
+      "prefer",
+      "x-client-info",
+      "x-plat02-revision",
+      "accept",
+      "accept-language",
+      "content-language"
+    ],
+    "methods": [
+      "get",
+      "post",
+      "patch",
+      "put",
+      "delete",
+      "options",
+      "head"
+    ]
+  },
+  "purchase": {
+    "newItems": 1,
+    "delta": -0.20000000000004547,
+    "stale": [
+      409,
+      "PT409"
+    ]
+  },
+  "stashEffects": {
+    "personal": 0,
+    "stock": 1,
+    "cashUnchanged": true,
+    "stampAdvanced": true
+  },
+  "complete": true,
+  "closing": true,
+  "after": {
+    "bridge": "3621819bd17f0c9e8d4ed0fcc6b95fc763645c64ced9a4e33b102c5c25549c63",
+    "groups": [
+      "fa7de00c019a74cd84ef2246d9ab480e840353c061024040de46b2c1ffddb3f0",
+      "2d29d60868c7a3ddeada50548a180dcf88ab9ab691a6159e487aa1ff5dd2b4bc",
+      "38739fa4eb7ea4e6be7808a9252c5379476ba774872f946bd15d57f80d33ae5a",
+      "8bf38e63ee95de13ce52534311a81dfa2f9589e09c521bd50ba2df0065ba8ee4"
+    ],
+    "counts": [
+      2,
+      4,
+      45,
+      12
+    ],
+    "states": [
+      "exited",
+      "exited"
+    ],
+    "published": 0,
+    "sha": "5563119fc3d298e4d3d117f1a5089d116860adedbfe0d8ff5479807e9fc7b98d"
+  },
+  "clean": true,
+  "end": "2026-12-19T23:46:19.309Z"
+}

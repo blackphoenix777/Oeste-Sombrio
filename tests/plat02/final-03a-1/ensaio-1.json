@@ -1,0 +1,174 @@
+{
+  "run": "final03a1-bf3cd9cf70e6a99b",
+  "start": "2026-12-19T23:43:40.417Z",
+  "samples": [
+    [
+      "2026-12-19T23:43:40.836Z",
+      1524,
+      53,
+      0,
+      4
+    ],
+    [
+      "2026-12-19T23:43:45.837Z",
+      1521,
+      53,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:43:50.85Z",
+      1527,
+      53,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:43:55.851Z",
+      1526,
+      53,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:44:00.854Z",
+      1524,
+      53,
+      67,
+      null
+    ],
+    [
+      "2026-12-19T23:44:05.867Z",
+      1529,
+      53,
+      0,
+      5
+    ],
+    [
+      "2026-12-19T23:44:10.869Z",
+      1524,
+      53,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:44:15.882Z",
+      1523,
+      53,
+      3,
+      null
+    ],
+    [
+      "2026-12-19T23:44:20.884Z",
+      1520,
+      53,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:44:25.885Z",
+      1520,
+      53,
+      0,
+      null
+    ],
+    [
+      "2026-12-19T23:44:30.885Z",
+      1535,
+      53,
+      3,
+      null
+    ],
+    [
+      "2026-12-19T23:44:35.901Z",
+      1533,
+      53,
+      3,
+      4
+    ]
+  ],
+  "peak": 0,
+  "images": [
+    [
+      "public.ecr.aws/supabase/postgres:17.12.0.000",
+      "sha256:8630950b489ecc70563300180287a98c192a4a48f5ae00b4febdaeea1abe85de",
+      "sha256:8630950b489ecc70563300180287a98c192a4a48f5ae00b4febdaeea1abe85de"
+    ],
+    [
+      "postgrest/postgrest:v14.18",
+      "sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf",
+      "sha256:c7cd7e265a85b05248abf53f4473fcec7e327c282d0bd0cf60f1551996d09fcf"
+    ]
+  ],
+  "ids": [],
+  "cleanup": [],
+  "engine": "29.10.2",
+  "before": {
+    "bridge": "3621819bd17f0c9e8d4ed0fcc6b95fc763645c64ced9a4e33b102c5c25549c63",
+    "groups": [
+      "fa7de00c019a74cd84ef2246d9ab480e840353c061024040de46b2c1ffddb3f0",
+      "2d29d60868c7a3ddeada50548a180dcf88ab9ab691a6159e487aa1ff5dd2b4bc",
+      "38739fa4eb7ea4e6be7808a9252c5379476ba774872f946bd15d57f80d33ae5a",
+      "8bf38e63ee95de13ce52534311a81dfa2f9589e09c521bd50ba2df0065ba8ee4"
+    ],
+    "counts": [
+      2,
+      4,
+      45,
+      12
+    ],
+    "states": [
+      "exited",
+      "exited"
+    ],
+    "published": 0,
+    "sha": "5563119fc3d298e4d3d117f1a5089d116860adedbfe0d8ff5479807e9fc7b98d"
+  },
+  "restart": [
+    [
+      "38e5e18734c154ebea01e5803ddb8341f95efa2cc8a801538b3d99e67850c1e5",
+      "unless-stopped"
+    ],
+    [
+      "3b47ac665755085a3bde1b3dadba7abb2fb02260256e1bcdac951b51d1a0b870",
+      "no"
+    ]
+  ],
+  "ports": [
+    51112,
+    51113
+  ],
+  "failure": {
+    "stage": "admission",
+    "code": "ERR_ASSERTION",
+    "site": [
+      "lab.cjs:212:2",
+      "lab.cjs:268:6"
+    ],
+    "object": []
+  },
+  "closing": true,
+  "after": {
+    "bridge": "3621819bd17f0c9e8d4ed0fcc6b95fc763645c64ced9a4e33b102c5c25549c63",
+    "groups": [
+      "fa7de00c019a74cd84ef2246d9ab480e840353c061024040de46b2c1ffddb3f0",
+      "2d29d60868c7a3ddeada50548a180dcf88ab9ab691a6159e487aa1ff5dd2b4bc",
+      "38739fa4eb7ea4e6be7808a9252c5379476ba774872f946bd15d57f80d33ae5a",
+      "8bf38e63ee95de13ce52534311a81dfa2f9589e09c521bd50ba2df0065ba8ee4"
+    ],
+    "counts": [
+      2,
+      4,
+      45,
+      12
+    ],
+    "states": [
+      "exited",
+      "exited"
+    ],
+    "published": 0,
+    "sha": "5563119fc3d298e4d3d117f1a5089d116860adedbfe0d8ff5479807e9fc7b98d"
+  },
+  "clean": true,
+  "end": "2026-12-19T23:44:36.941Z"
+}
