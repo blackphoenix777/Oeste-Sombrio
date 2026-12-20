@@ -1,7 +1,7 @@
 import { OS } from "./app.js";
 import { updaterBridge } from "./updatePlugin.js";
 import { createUpdateDialog } from "./updateDialog.js";
-import { atRest, confirmSaves, assertSafe, updateBlockMessage } from "./updateSafety.js";
+import { atRest, confirmSaves, assertSafe, beginHandoff, updateBlockMessage } from "./updateSafety.js";
 
 const bridge = /Windows/i.test(navigator.userAgent) && updaterBridge(window.__TAURI__);
 const transitions = {
@@ -86,7 +86,9 @@ function failure(phase, error) {
     return "Não foi possível registrar a reabertura. Confira a instalação anterior e o armazenamento do perfil.";
   if (error?.message === "Unknown transport")
     return "Uma operação remota ficou sem resposta conclusiva. Confira a sincronização dos dados antes de fechar o aplicativo. A atualização está bloqueada nesta sessão.";
-  if (/signature|minisign|pubkey|base64/i.test(String(error)))
+  if (/signed for version|signature does not specify the version/i.test(String(error)))
+    return "A assinatura não confirma a versão anunciada. Pacote recusado. Confira a publicação oficial.";
+  if (/signature|minisign|pubkey|base64|invalid (padding|last symbol|symbol|byte)|invalid input length/i.test(String(error)))
     return "Assinatura inválida ou ilegível. O pacote foi recusado. Confira a publicação oficial.";
   if (phase === "saving" || phase === "ready")
     return "Há dados ou operações sem confirmação. Confira o armazenamento, salve a ficha ou reconcilie a mesa e tente de novo pelo menu.";
@@ -130,10 +132,13 @@ async function attempt(dialog, silent) {
     catch { throw Error("Receipt failed"); }
     recorded = true;
     await paint();
-    assertSafe();
-    state.move("installing", update);
-    // No intervening await between the last safety check and native handoff.
-    await update.install({ restartAfterInstall: true });
+    const release = beginHandoff();
+    try {
+      state.move("installing", update);
+      await update.install({ restartAfterInstall: true });
+    } finally {
+      release();
+    }
     // Windows normally exits inside install(). A return is not proof of success.
     state.move("awaitingRestart", update);
     await bridge.guard(false);

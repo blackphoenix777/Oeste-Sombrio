@@ -1,3 +1,4 @@
+import { handingOff } from "./updateSafety.js";
 import { OS } from "./app.js";
 import { rpc, version, movement, access, personal, receipt, stale, unknown, revoked, offline, message } from "./stashRpc.js";
 import { panel } from "./stashPanel.js";
@@ -308,6 +309,7 @@ async function finish(c,ref,result) {
   return result;
 }
 async function send(c,command,ref) {
+  if (handingOff()) throw Error("Aguarde o término da atualização.");
   c.check();
   if(!ref) {
     if(refs(c).length)throw Error(unknown);

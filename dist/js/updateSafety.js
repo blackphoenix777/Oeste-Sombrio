@@ -49,9 +49,10 @@ const readOnlyRpc = new Set([
 // Block handoff during other Supabase mutations, uploads and session renewals.
 // HTTP completion alone never confirms a sheet save. Its own promise does.
 export function observeFetch(input, options) {
-  const response = fetch(input, options);
   const method = (options?.method || input?.method || "GET").toUpperCase();
-  if (["GET", "HEAD", "OPTIONS"].includes(method)) return response;
+  if (["GET", "HEAD", "OPTIONS"].includes(method)) return fetch(input, options);
+  if (handoff) return Promise.reject(blocked("UPDATE_HANDOFF", "Aguarde o término da atualização."));
+  const response = fetch(input, options);
   const url = new URL(input?.url || input, location.href);
   const rpc = /^\/rest\/v1\/rpc\/([a-z_0-9]+)$/.exec(url.pathname);
   if (method === "POST" && rpc && readOnlyRpc.has(rpc[1]) &&
@@ -156,4 +157,16 @@ export async function confirmSaves() {
   } finally {
     clearTimeout(timer);
   }
+}
+
+let handoff = false;
+export function handingOff() { return handoff; }
+
+// Acquire synchronously in the same turn as the last check. A rejected
+// handoff must not keep the next save (or the next attempt) locked.
+export function beginHandoff() {
+  if (handoff) throw blocked("UPDATE_HANDOFF", "Já existe uma instalação em andamento.");
+  assertSafe();
+  handoff = true;
+  return () => { handoff = false; };
 }

@@ -41,6 +41,7 @@
   },
   "plugins": {
     "updater": {
+      "requireSignedVersion": true,
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEYwOEVCOTYyRDU4NTE0MEEKUldRS0ZJWFZZcm1POEtzR3NrQXZhU2dqRXNKZ1hKM3pjWERkSE1yTW12azJHVmw0L0g1bVY1Sm8K",
       "endpoints": [
         "https://github.com/blackphoenix777/Oeste-Sombrio/releases/latest/download/latest.json"

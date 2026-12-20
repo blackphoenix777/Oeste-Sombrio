@@ -7,7 +7,7 @@ import { skillDice, validateSkillWrite } from "./rules/skill-progression.js";
 function skillSlots() {
   return document.querySelectorAll('#ficha input.die-checkbox[id$="-d12-2"]');
 }
-import { observeSave, sheetKey, cacheResult } from "./updateSafety.js";
+import { observeSave, sheetKey, cacheResult, handingOff } from "./updateSafety.js";
 
 OS.freeEdit = false;
 OS.activeSheetTipo = null;
@@ -998,6 +998,7 @@ OS.collectState = function () {
   };
 
   OS.saveToStorage = function () {
+    if (handingOff()) return false;
     if (OS.isReadOnlySheet || OS.applyingMesaSnapshot) return false;
     clearTimeout(OS.saveTimer);
     OS.saveTimer = null;
