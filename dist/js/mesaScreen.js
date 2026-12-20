@@ -1,5 +1,5 @@
 import { skillDice } from "./rules/skill-progression.js";
-import { sameJson, sheetConflict, changedFields, mergeSheet, confirmedSheet, latestSheet, writeSheet, sheetColumns } from "./sheetRevision.js";
+import { sameCreation, sheetOrigin, openPlayerOrigin, confirmedInsert, sameJson, sheetConflict, changedFields, mergeSheet, confirmedSheet, latestSheet, writeSheet, sheetColumns } from "./sheetRevision.js";
 import { projectFatigueTransition, cumulativeSheetPenalty, distributeEffective6B } from "./rules/fatigueRules.js";
 import { eligibleDamageIndices, validateDamageChoice, changeSheetWound, consumedSheetIndices } from "./rules/vitalityRules.js";
 /**
@@ -2638,7 +2638,7 @@ OS.deleteMesa = async function (mesaId) {
   try {
     var ownFichas = await client
       .from("fichas")
-      .select("id,usuario_id,dados,mesa_id,updated_at")
+      .select("id,usuario_id,dados,mesa_id,created_at,updated_at")
       .eq("usuario_id", uid)
       .is("mesa_id", null);
     if (ownFichas && Array.isArray(ownFichas.data)) {
@@ -3863,7 +3863,7 @@ OS.invalidateMesaAuthority=function(skipNavigation){
   s._pendingPlayerSheetUpsert=null;
   OS.clearMesaMaps?.();
   OS.activeCharacterFilename=null;OS.activeCharacterName=null;OS.activeCharacterMesaId=null;
-  s._playerForm=null;s._statsDraft=null;s._npcWrite=null;s._npcBase=null;
+  s._playerForm=null;s._playerOrigin=null;s._statsDraft=null;s._npcWrite=null;s._npcBase=null;
   s._npcRemoved=null;s._npcConflict=false;
   Object.assign(s,{mesaId:null,currentUserId:null,mesa:null,membro:null,isMestre:false,playerFichaId:null,gmEditingSheet:null,
     supernaturalAmmo:[],instance6BStates:{},activeMapId:null,mapas:[],mapaUrl:"",sceneCreatures:[],playerSheets:[],npcsMesa:[],gmPopups:[],mesaTokens:[],feedEvents:[],tokenStatus:{},_ownPlayerSheetDados:null,_ownPlayerFichaRow:null});
@@ -3946,13 +3946,25 @@ OS.subscribeMesaRealtimeChannel = function (mesaId, opts) {
         if (!st.isMestre) {
           const sheet=st.playerFichaId, writes=writesForVisit(), revision=writes.revision;
           const baseline=st._ownPlayerSheetDados, receipt=st._inventoryRead;
-          const query=client.from("fichas").select("id,usuario_id,mesa_id,nome_personagem,dados")
+          const query=client.from("fichas").select("id,usuario_id,mesa_id,nome_personagem,dados,created_at")
             .eq("mesa_id",mesaId).eq("usuario_id",st.currentUserId);
           const owner=await (sheet ? query.eq("id",sheet) : query.order("updated_at",{ascending:false}).limit(1)).maybeSingle();
           if (!current() || epoch!==statusEpoch) return;
           if (!validRead() || sheet!==st.playerFichaId) {dirty=true;continue;}
           if (owner.error && owner.error.code!=="42501") throw Error("Titularidade indisponível");
-          if (owner.error || (sheet && !owner.data)) {OS.invalidateMesaAuthority();return;}
+          if (owner.error || (sheet && !owner.data)) {
+            if(sheet && OS.saveTimer && st._playerOrigin && OS.authSession?.userId===st.currentUserId){
+              try { OS.saveLinkedDraft(st,OS.collectState()); }
+              catch { OS.showToast?.("Não foi possível guardar o rascunho local.","error"); }
+            }
+            OS.invalidateMesaAuthority();
+            OS.showToast?.("Ficha indisponível. Confira o rascunho antes de reabrir a mesa.","error");
+            return;
+          }
+          if(sheet && !sameCreation(owner.data,st._playerOrigin)){
+            OS.showMesaToast?.("A ficha mudou de identidade. Confira o rascunho e reabra a mesa.",true);
+            return;
+          }
           // Não substituir um rascunho por criação de outra sessão nem criar ficha no polling.
           if (!sheet && owner.data && !st._pendingPlayerSheetUpsert) {
             OS.showToast?.("Ficha vinculada em outra sessão. Reabra a mesa.","info");
@@ -4331,14 +4343,53 @@ OS.prepareStashWrite = async function(delivery) {
 OS.applyStashSnapshot = function(row) {
   const writes=writesForVisit(), st=OS.activeMesaState;
   if(writes.failed || writes.pending || OS.saveTimer || st._pendingPlayerSheetUpsert || row.id!==st.playerFichaId)return false;
+  // A projeção protegida do stash não inclui created_at. Ela nunca define
+  // a origem de uma edição. Toda escrita da ficha volta à abertura verificada.
+  if(!st._playerOrigin || st._playerOrigin.id!==row.id ||
+     (Object.hasOwn(row,"created_at") && !sameCreation(row,st._playerOrigin)))return false;
   st._inventoryRead=(st._inventoryRead||0)+1;
   return renderSheetSnapshot(()=>OS.applyOwnMesaSnapshot(row));
 };
-async function finishPlayerVisit() {
+// Guardar uma cópia à parte ao sair de um conflito. Não confirmar a
+// gravação, liberar o atualizador ou importar a cópia em outra abertura.
+function archiveConflict(owner,key,payload) {
+  if(!owner || owner!==OS.authSession?.userId || !OS.isAuthenticated?.())return false;
+  try {
+    const raw=JSON.stringify(payload);
+    const path=["oeste.rascunho",owner,"conflito",key,crypto.randomUUID()].join(".");
+    localStorage.setItem(path,raw);
+    if(localStorage.getItem(path)!==raw)throw sheetConflict();
+    clearTimeout(OS.saveTimer);
+    OS.saveTimer=null;
+    return true;
+  } catch {
+    OS.showToast?.("Não foi possível guardar o rascunho. O editor continua aberto.","error");
+    return false;
+  }
+}
+
+async function finishPlayerVisit(exit) {
   if(OS.stash?.busy()){OS.showMesaToast?.("Aguarde a confirmação da operação.",true);return false;}
   const st=OS.activeMesaState;
   if (!st.mesaId || st.isMestre) return true;
   const visit=mesaSessionKey(), writes=writesForVisit();
+  if(exit && writes.failed && !writes.pending && !writes.unknown && !st._pendingPlayerSheetUpsert &&
+      !st.deliveryError && !st.deliveryTask && st._playerOrigin && st._playerOrigin.usuario_id===st.currentUserId){
+    // Só oferecer a saída especial após ausência comprovada da criação aberta.
+    const origin=st._playerOrigin, session=OS.authSession, revision=writes.revision;
+    try { await latestSheet(OS.getSupabaseClient(),origin); }
+    catch(error){
+      if(!error?.missingCreation || visit!==mesaSessionKey() || session!==OS.authSession ||
+          st!==OS.activeMesaState || origin!==st._playerOrigin || revision!==writes.revision ||
+          writes.pending || st.deliveryTask || st.deliveryError || OS.stash?.busy())return false;
+      const payload={origin,state:OS.collectState(),form:st._playerForm,attributes:st._statsDraft};
+      if(exit.saved===JSON.stringify(payload) && !OS.saveTimer)return true;
+      if(!window.confirm("A ficha não está mais disponível nesta criação. Guardar o rascunho local e sair sem gravar na mesa?"))return false;
+      if(!archiveConflict(st.currentUserId,origin.id,payload))return false;
+      exit.saved=JSON.stringify(payload);
+      return true;
+    }
+  }
   if (st._pendingPlayerSheetUpsert || st.deliveryError || writes.pending || writes.failed) {
     OS.showMesaToast?.("Aguarde a confirmação ou revise o rascunho e salve antes de sair.",true);
     return false;
@@ -4405,6 +4456,7 @@ OS.openMesa = async function (mesaId) {
   OS.activeMesaState.membro = membro;
   OS.activeMesaState.currentUserId = uid;
   OS.activeMesaState.isMestre = isMestre;
+  OS.activeMesaState._playerOrigin=null;
   OS.activeMesaState._ownPlayerSheetDados=null;
   OS.activeMesaState._playerForm=null;
   OS.activeMesaState._statsDraft=null;
@@ -4657,7 +4709,10 @@ OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
     OS.showMesaToast?.("Vínculo não confirmado. Confira a mesa.",true);return;
   }
   if(sheet){
-    if(!fichaRow || fichaRow.id!==sheet){OS.invalidateMesaAuthority();return false;}
+    if(!sameCreation(fichaRow,st._playerOrigin)){
+      OS.showMesaToast?.("Ficha ausente ou recriada. Confira o rascunho e reabra a mesa.",true);
+      return false;
+    }
     if(!opened || opened!==st._ownPlayerSheetDados || writes.revision!==revision || writes.pending ||
         writes.failed || OS.saveTimer || st._pendingPlayerSheetUpsert || st.deliveryTask){
       OS.showMesaToast?.("Ficha em edição. Confira o rascunho antes de sincronizar.",true);
@@ -4681,8 +4736,15 @@ OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
       ? fichaRow.dados
       : {};
 
+  try {
+    sheetOrigin(fichaRow);
+    st.playerFichaId=fichaRow.id;
+    openPlayerOrigin(st,fichaRow,key);
+  } catch {
+    OS.showMesaToast?.("Criação da ficha não identificada. Reabra a mesa.",true);
+    return false;
+  }
   if (OS.isBlankPlayerMesaSheet(existingDados)) {
-    OS.activeMesaState.playerFichaId = fichaRow.id;
     var existingDefaultName =
       fichaRow.nome_personagem || existingDados.nome || "";
     if (OS.switchMesaSidebarTab) OS.switchMesaSidebarTab("fichas");
@@ -4690,13 +4752,12 @@ OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
       mesaId: mesaId,
       userId: userId,
       existingFichaId: fichaRow.id,
-      originalUpdatedAt: fichaRow.updated_at, originalDados: deepClone(existingDados),
+      originalCreatedAt: fichaRow.created_at, originalUpdatedAt: fichaRow.updated_at, originalDados: deepClone(existingDados),
       defaultName: existingDefaultName
     });
     return true;
   }
 
-  OS.activeMesaState.playerFichaId = fichaRow.id;
   var dados = deepClone(existingDados);
   dados.freeEdit = false;
   dados.mesa_id = mesaId;
@@ -4718,7 +4779,8 @@ OS.loadPlayerSheetForMesa = async function (mesaId, userId) {
 };
 
 OS.leaveMesaScreen = async function () {
-  if (!await finishPlayerVisit()) return false;
+  const exit={};
+  if (!await finishPlayerVisit(exit)) return false;
   if (OS.flushMesaNotes && !(await OS.flushMesaNotes())) return false;
   if (OS.activeMesaState.deliveryTask) await OS.activeMesaState.deliveryTask;
   // Do not let a pending inventory debounce run later against the Home form.
@@ -4733,7 +4795,7 @@ OS.leaveMesaScreen = async function () {
         leaving.mesaId !== roomId || leaving.playerFichaId !== sheet || OS.saveTimer) return false;
 
   }
-  if (!await finishPlayerVisit()) return false;
+  if (!await finishPlayerVisit(exit)) return false;
   if(leaving.isMestre && leaving.gmEditingSheet && leaving.gmEditingSheet.mode!=="player-readonly" &&
      !await OS.saveActiveGmEditedSheet())return false;
   if(leaving._npcWrite || leaving._npcConflict)return false;
@@ -4787,6 +4849,7 @@ OS.leaveMesaScreen = async function () {
   OS.activeMesaState._isFlushingSceneRemote = false;
   OS.activeMesaState.gmEditingSheet = null;
   OS.activeMesaState.playerFichaId = null;
+  OS.activeMesaState._playerOrigin=null;
   OS.activeMesaState._ownPlayerSheetDados = null;
   OS.activeMesaState._playerForm=null;
   OS.activeMesaState._statsDraft=null;
@@ -4812,13 +4875,13 @@ OS.closeMesaToHome = OS.leaveMesaScreen;
 // pode preencher campos ausentes, mudar tipos e normalizar itens históricos.
 OS.rememberPlayerForm = function(form=OS.collectState()) {
   const st=OS.activeMesaState;
-  st._playerForm={visit:mesaSessionKey(),id:st.playerFichaId,fields:deepClone(form),
+  st._playerForm={origin:st._playerOrigin,visit:mesaSessionKey(),id:st.playerFichaId,fields:deepClone(form),
     base:deepClone(OS.sheetSaveBaseline?.(st._ownPlayerSheetDados)||st._ownPlayerSheetDados)};
 };
 
 OS.saveActivePlayerMesaSheet = async function (stateArg,panelEdit) {
   const captured=deepClone(stateArg || OS.collectState());
-  const session=OS.authSession, sheet=OS.activeMesaState?.playerFichaId;
+  const session=OS.authSession, room=OS.activeMesaState, sheet=room?.playerFichaId, origin=room?._playerOrigin;
   const writes=writesForVisit(), revision=++writes.revision;
   const prior=writes.tail;
   writes.pending++;
@@ -4829,8 +4892,9 @@ OS.saveActivePlayerMesaSheet = async function (stateArg,panelEdit) {
     const next=(async()=>{
       if (prior && await prior!==true) return false;
       if (writes.unknown || writes.key!==mesaSessionKey()) return false;
-      if(session!==OS.authSession || sheet!==OS.activeMesaState?.playerFichaId)return false;
-      return savePlayerInVisit(captured,writes.key,panelEdit);
+      if(session!==OS.authSession || room!==OS.activeMesaState || sheet!==room?.playerFichaId)return false;
+      if(!origin || room._playerOrigin!==origin || (panelEdit && panelEdit.origin!==origin))throw sheetConflict();
+      return savePlayerInVisit(captured,writes.key,panelEdit,origin);
     })();
     writes.tail=next;
     saved=await next;
@@ -4847,7 +4911,7 @@ OS.saveActivePlayerMesaSheet = async function (stateArg,panelEdit) {
   }
 };
 
-async function savePlayerInVisit(stateArg,visit,panelEdit) {
+async function savePlayerInVisit(stateArg,visit,panelEdit,origin) {
   if (OS.activeMesaState && OS.activeMesaState._pendingPlayerSheetUpsert) {
     try {
       if (!await OS.activeMesaState._pendingPlayerSheetUpsert) return false;
@@ -4868,12 +4932,14 @@ async function savePlayerInVisit(stateArg,visit,panelEdit) {
   const st=OS.activeMesaState, snapshot=st._ownPlayerSheetDados, session=OS.authSession;
   const mesaId=st.mesaId, fichaId=st.playerFichaId, userId=st.currentUserId;
   const current=()=>visit===mesaSessionKey() && OS.activeMesaState===st && session===OS.authSession &&
-    session?.userId===userId && OS.isAuthenticated?.() && st.playerFichaId===fichaId && !st.isMestre;
+    session?.userId===userId && OS.isAuthenticated?.() && st.playerFichaId===fichaId && !st.isMestre &&
+    st._playerOrigin===origin && origin.id===fichaId && origin.mesa_id===mesaId && origin.usuario_id===userId;
   if(!client || !snapshot || !current())return false;
   const form=st._playerForm?.visit===visit && st._playerForm.id===fichaId ? st._playerForm : null;
   const baseline=panelEdit?.base || form?.base || OS.sheetSaveBaseline?.(snapshot) || snapshot;
   const changes=changedFields(panelEdit?.base || form?.fields || baseline,stateArg);
-  const target={id:fichaId,usuario_id:userId,mesa_id:mesaId};
+  if(st._playerForm && form?.origin!==origin)throw sheetConflict();
+  const target=origin;
   const needsMode=Object.keys(changes).some(k=>OS.stash.protectedField(k) ||
     ["downtimeDays","downtime-days","downtimeWeeks","downtime-weeks"].includes(k));
   const regime=needsMode ? await OS.stash.requireMode() : OS.stash.mode();
@@ -4915,7 +4981,7 @@ async function savePlayerInVisit(stateArg,visit,panelEdit) {
   state=mergeSheet(baseline,changes,remote);
   const columns=sheetColumns(remote,state);
   let res;
-  try { res=await writeSheet(client,latest,state,columns); }
+  try { res=await writeSheet(client,latest,state,columns,target); }
   catch { res={status:0,error:{}}; }
   if (!current()) return false;
   if (res?.error || !confirmedSheet(res?.data,target,state) ||
@@ -5034,6 +5100,17 @@ function setCustomNpcsLocalCache(uid, list) {
   }
 }
 
+function modelDraftSuffix(createdAt) {
+  return encodeURIComponent(createdAt || "sem-origem")+"-"+crypto.randomUUID();
+}
+
+function customSheet(row) {
+  const d=row?.dados;
+  return !!d && (d.isBestiaryCustom===true || d.freeEdit===true ||
+    ["npc","monstro"].includes(d.tipo_ficha) || ["npc","monstro"].includes(row.classe) ||
+    d.isCriatura!==undefined || d["is-criatura"]!==undefined || d.operationalMode!==undefined);
+}
+
 OS.loadCustomNpcs = async function () {
   const session=OS.authSession;
   var client = OS.getSupabaseClient ? OS.getSupabaseClient() : null;
@@ -5057,17 +5134,7 @@ OS.loadCustomNpcs = async function () {
       if (!res?.error && Array.isArray(res?.data)) {
         res.data.forEach(function (row) {
           var d = row.dados && typeof row.dados === "object" ? row.dados : {};
-          if (
-            d.isBestiaryCustom === true ||
-            d.freeEdit === true ||
-            d.tipo_ficha === "npc" ||
-            d.tipo_ficha === "monstro" ||
-            row.classe === "npc" ||
-            row.classe === "monstro" ||
-            d.isCriatura !== undefined ||
-            d["is-criatura"] !== undefined ||
-            d.operationalMode !== undefined
-          ) {
+          if (customSheet(row)) {
             var copyData = deepClone(d);
             copyData.freeEdit = true;
             copyData.isBestiaryCustom = true;
@@ -5085,7 +5152,7 @@ OS.loadCustomNpcs = async function () {
               category:
                 (copyData.tipo_ficha || row.classe) === "monstro" ? "Monstro" : "NPC",
               updatedAt: row.updated_at,
-              data: copyData, original: deepClone(d), owner:uid
+              data: copyData, original: deepClone(d), owner:uid, created_at:row.created_at
             });
           }
         });
@@ -5147,12 +5214,15 @@ OS.saveCustomNpcToSupabase = async function (stateData, existingId, tipoFicha, s
   try {
     let result, expected=cleanData;
     const target={id:existingId,usuario_id:uid,mesa_id:null};
+    if(source && source.owner!==uid)throw sheetConflict();
     let columns={nome_personagem:nome,nivel:nivelInt,classe:sqlClasse};
     if(existingId){
       if(!source?.original || !source.form || source.owner!==uid ||
           (source.customId || source.id)!==existingId)throw sheetConflict();
+      target.created_at=source.created_at;
       const row=await latestSheet(client,target);
       if(!current())return null;
+      if(!customSheet(row))throw sheetConflict();
       const delta=changedFields(source.form,stateData);
       for(const k of Object.keys(delta))if(!Object.hasOwn(cleanData,k))delete delta[k];
       const patch=Object.fromEntries(Object.keys(delta).map(k=>[k,cleanData[k]]));
@@ -5160,22 +5230,42 @@ OS.saveCustomNpcToSupabase = async function (stateData, existingId, tipoFicha, s
       columns=sheetColumns(row.dados,expected);
       if("tipo_ficha" in patch)columns.classe=sqlClasse;
       if("nivel" in patch)columns.nivel=nivelInt;
-      result=await writeSheet(client,row,expected,columns);
+      result=await writeSheet(client,row,expected,columns,target);
     }else{
       // O mesmo editor não pode criar outra cópia ao perder a confirmação.
-      target.id=source?.mode ? (source.insertId??=crypto.randomUUID()) : crypto.randomUUID();
+      if(source?.insertId){
+        // Sem comprovante não há como diferenciar ausência, exclusão ou reutilização.
+        // Mesmo um modelo compatível exige abertura explícita na lista.
+        const check=await client.from("fichas").select("*").eq("id",source.insertId)
+          .eq("usuario_id",uid).is("mesa_id",null).maybeSingle();
+        if(!current())return null;
+        source.creationConflict=true;
+        const found=!check.error && check.data?.id===source.insertId && check.data.usuario_id===uid &&
+          check.data.mesa_id===null && customSheet(check.data);
+        OS.showMesaToast?.(found
+          ? "Confira o modelo em Meus NPCs e reabra-o antes de editar. Rascunho mantido."
+          : "Criação incerta. Confira Meus NPCs antes de criar outra cópia. Rascunho mantido.",true);
+        return null;
+      }
+      target.id=crypto.randomUUID();
+      if(source?.mode)source.insertId=target.id;
       result=await client.from("fichas").insert({...target,...columns,dados:expected}).select("*").single();
     }
-    if(!current() || result.error || !confirmedSheet(result.data,target,expected) ||
+    if(!current() || result.error || !(existingId?confirmedSheet:confirmedInsert)(result.data,target,expected) ||
        Object.entries(columns).some(([k,v])=>!sameJson(v,result.data[k])))throw sheetConflict();
     if(source?.mode){
       source.original=deepClone(result.data.dados);
       source.form=deepClone(stateData);
+      source.creationConflict=false;
+      source.created_at=result.data.created_at;
       source.customId=result.data.id;
+      if(!existingId)source._uploadSuffix=modelDraftSuffix(source.created_at);
     }
     await OS.loadCustomNpcs();
     return current()?result.data:null;
-  } catch {
+  } catch(error) {
+    if(current() && source?.mode && (error?.missingCreation || existingId && !source.created_at))
+      source.creationConflict=true;
     if(current())OS.showMesaToast?.("Modelo sem confirmação. Confira o rascunho antes de salvar.",true);
     return null;
   }
@@ -7218,7 +7308,7 @@ OS.updatePlayerSheetStats = function (fichaId, changes) {
      (fichaRow.usuario_id && fichaRow.usuario_id!==st.currentUserId))return null;
   const visit=mesaSessionKey(), session=OS.authSession;
   const patch=changedFields(base,d);
-  const intent={base,patch,visit,id:fichaId};
+  const intent={base,patch,visit,id:fichaId,origin:st._playerOrigin};
   st._statsDraft=intent;
   return observeSave("stats/"+sheetKey(),(async()=>{
     const saved=await OS.saveActivePlayerMesaSheet(patch,intent);
@@ -9376,10 +9466,11 @@ OS.openSheetInGmWorkspace = function (stateData, contextMeta) {
     original:deepClone(contextMeta.original || stateData || {}),
     owner:OS.authSession?.userId,
     mode: contextMeta.mode || "custom", // "custom" | "mesa-npc" | "scene"
+    created_at:contextMeta.created_at,
     customId: contextMeta.customId || null,
     mesaNpcId: contextMeta.mesaNpcId || null,
     instanceId: contextMeta.instanceId || null,
-    _uploadSuffix: freshSuffix,
+    _uploadSuffix: contextMeta.customId ? modelDraftSuffix(contextMeta.created_at) : freshSuffix,
     isNewCustomNpc: !!contextMeta.isNewCustomNpc,
     tipoFicha: contextMeta.tipoFicha !== undefined ? contextMeta.tipoFicha : null,
     title: contextMeta.title || "Modo Edição Livre — Criatura / NPC"
@@ -9632,10 +9723,19 @@ OS.saveActiveGmEditedSheet = function (stateArg) {
   return observeSave("editor/" + sheetKey(), gmSheetSaveChain, Boolean);
 };
 
+function leaveModelConflict(editor) {
+  if(!editor || editor.mode!=="custom" || editor!==OS.activeMesaState?.gmEditingSheet ||
+     editor.owner!==OS.authSession?.userId || !editor.creationConflict)return false;
+  const id=editor.customId || editor.insertId;
+  if(!id || !window.confirm("Criação sem confirmação. Guardar o rascunho local e voltar à lista para conferir o modelo?"))return false;
+  return archiveConflict(editor.owner,id,{id,created_at:editor.created_at,insertId:editor.insertId,
+    state:OS.collectState(),base:editor.original});
+}
+
 OS.closeMesaSheetEditor = async function () {
   var editCtx = OS.activeMesaState && OS.activeMesaState.gmEditingSheet;
   if (editCtx && editCtx.mode !== "player-readonly" && !OS.isReadOnlySheet) {
-    if (!(await OS.saveActiveGmEditedSheet())) {
+    if (!(await OS.saveActiveGmEditedSheet()) && !leaveModelConflict(editCtx)) {
       OS.showMesaToast?.("Gravação não confirmada. O editor continua aberto.", true);
       return;
     }
@@ -9680,7 +9780,9 @@ OS.onStandaloneFreeEditClosed = async function () {
       OS.activeMesaState.gmEditingSheet.mode !== "player-readonly" &&
       !OS.isReadOnlySheet
     ) {
-      if(!await OS.saveActiveGmEditedSheet())return false;
+      const editor=OS.activeMesaState.gmEditingSheet;
+      if(!await OS.saveActiveGmEditedSheet() && !leaveModelConflict(editor))return false;
+      if(editor!==OS.activeMesaState.gmEditingSheet)return false;
     }
     OS.activeMesaState.gmEditingSheet = null;
   }
@@ -9826,6 +9928,7 @@ OS.editSelectedBestiarioEntry = async function (entryArg) {
     if(!customId)return;
     OS.openSheetInGmWorkspace(deepClone(dup.dados), {
       mode: "custom",
+      created_at:dup.created_at,
       customId: customId,
       tipoFicha: "npc",
       title: "Editando Cópia de Bestiário: " + (entry.name || "Criatura")
@@ -9837,6 +9940,7 @@ OS.editSelectedBestiarioEntry = async function (entryArg) {
     OS.openSheetInGmWorkspace(deepClone(entry.data), {
       original:entry.original,
       mode: "custom",
+      created_at:entry.created_at,
       customId: entry.id,
       tipoFicha: entry.data.tipo_ficha || null,
       title: "Editando NPC Customizado: " + (entry.name || "NPC")

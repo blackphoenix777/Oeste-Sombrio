@@ -3,7 +3,7 @@
  */
 import { OS } from "./app.js";
 import { observeSave } from "./updateSafety.js";
-import { sameJson, mergeSheet, confirmedSheet, latestSheet, writeSheet } from "./sheetRevision.js";
+import { sameStamp, openPlayerOrigin, confirmedInsert, sameJson, mergeSheet, confirmedSheet, latestSheet, writeSheet } from "./sheetRevision.js";
 
 // Aba ativa da página inicial (rota padrão pós-login: "mesas")
 OS.activeHomeTab = "mesas";
@@ -532,6 +532,7 @@ OS.createNewCharacter = async function (options) {
           const columns={nome_personagem:state.nome || name,nivel:parseInt(String(state.nivel || 1),10)||1};
           let result, expected=state;
           if(existingFichaId){
+            target.created_at=options.originalCreatedAt;
             const latest=await latestSheet(client,target);
             if(!current() || OS.stash.mode()!==regime || !options.originalDados ||
                !Object.hasOwn(options,"originalUpdatedAt") || !OS.isBlankPlayerMesaSheet(latest.dados))return false;
@@ -539,14 +540,15 @@ OS.createNewCharacter = async function (options) {
             const intention=Object.fromEntries(Object.entries(state).filter(([key])=>
               key==="nome" || !Object.hasOwn(options.originalDados,key)));
             expected=mergeSheet(options.originalDados,intention,latest.dados);
-            if(latest.updated_at!==options.originalUpdatedAt || !sameJson(latest.dados,options.originalDados))return false;
-            result=await writeSheet(client,latest,expected,columns);
+            if(!(latest.updated_at===null && options.originalUpdatedAt===null || sameStamp(latest.updated_at,options.originalUpdatedAt)) || !sameJson(latest.dados,options.originalDados))return false;
+            result=await writeSheet(client,latest,expected,columns,target);
           }else{
             result=await client.from("fichas").insert({...target,...columns,dados:state}).select("*").single();
           }
-          if(!current() || result.error || !confirmedSheet(result.data,target,expected) ||
+          if(!current() || result.error || !(existingFichaId?confirmedSheet:confirmedInsert)(result.data,target,expected) ||
             result.data.nome_personagem!==columns.nome_personagem || result.data.nivel!==columns.nivel)return false;
           existingFichaId=room.playerFichaId=target.id;
+          openPlayerOrigin(room,result.data,visit);
           OS.activeCharacterFilename=OS.toCharacterFilename("mesa_"+target.id);
           room._ownPlayerSheetDados=structuredClone(result.data.dados);
           OS.rememberPlayerForm(state);
