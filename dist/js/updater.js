@@ -1,9 +1,38 @@
 import { OS } from "./app.js";
 import { updaterBridge } from "./updatePlugin.js";
 import { createUpdateDialog } from "./updateDialog.js";
-import { atRest, confirmSaves, assertSafe, beginHandoff, updateBlockMessage } from "./updateSafety.js";
+import { atRest, confirmSaves, assertSafe, beginHandoff, handingOff, updateBlockMessage } from "./updateSafety.js";
 
-const bridge = /Windows/i.test(navigator.userAgent) && updaterBridge(window.__TAURI__);
+// Keep the version, window guard and receipt protocol. The plugin's generic
+// updater commands are not exposed to the WebView.
+function channelBridge(tauri) {
+  const local = updaterBridge(tauri);
+  if (!tauri || !local) return local; // updaterBridge returns null outside Tauri.
+  const { invoke, Channel } = tauri.core;
+  return {
+    version: local.version, guard: local.guard, receipt: local.receipt,
+    async check() {
+      const offer = await invoke("channel_check");
+      if (!offer) return null;
+      const { rid } = offer;
+      return {
+        ...offer,
+        download(callback) {
+          const onEvent = new Channel();
+          onEvent.onmessage = callback;
+          return invoke("channel_download", { rid, onEvent });
+        },
+        install() {
+          if (!handingOff()) throw Error("Missing handoff");
+          return invoke("channel_install", { rid });
+        },
+        close: () => invoke("plugin:resources|close", { rid })
+      };
+    }
+  };
+}
+
+const bridge = /Windows/i.test(navigator.userAgent) && channelBridge(window.__TAURI__);
 const transitions = {
   idle: ["checking", "awaitingRestart"],
   checking: ["current", "available", "failed"],
@@ -79,6 +108,12 @@ async function download(update, dialog, state) {
 }
 
 function failure(phase, error) {
+  if (error === "Installation not confirmed")
+    return "Instalação NSIS por usuário não confirmada. Confira a origem, a pasta e a versão com o responsável antes de atualizar.";
+  if (error === "Incompatible package")
+    return "Pacote incompatível com a versão ou com o canal NSIS. Confira a publicação oficial.";
+  if (error === "Outside update channel")
+    return "Não foi possível confirmar o canal oficial. Confira a conexão e a publicação antes de tentar novamente.";
   const reason=updateBlockMessage(error);
   if(reason)return reason;
   if(error?.message==="Invalid version")return "Versão incompatível com a instalação atual. Confira a versão no menu.";

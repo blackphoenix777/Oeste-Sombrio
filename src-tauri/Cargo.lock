@@ -80,6 +80,7 @@ name = "app"
 version = "1.4.10"
 dependencies = [
  "log",
+ "reqwest",
  "serde",
  "serde_json",
  "tauri",

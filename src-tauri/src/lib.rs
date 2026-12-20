@@ -198,32 +198,9 @@ fn delete_character(app: AppHandle, filename: String) -> Result<(), String> {
   Ok(())
 }
 
-const NSIS_TARGET: &str = "windows-x86_64-nsis";
-
-fn nsis_layout() -> bool {
-  cfg!(all(windows, target_arch = "x86_64"))
-    && matches!(tauri::utils::platform::bundle_type(), Some(tauri::utils::config::BundleType::Nsis))
-    && std::env::current_exe().is_ok_and(|exe| {
-      exe.file_name().is_some_and(|n| n == "DarkWest.exe")
-        && exe.with_file_name("uninstall.exe").is_file()
-    })
-}
-
-// Check the manifest's initial asset URL. The plugin still owns redirects.
-fn official_asset(release: &tauri_plugin_updater::RemoteRelease) -> bool {
-  use tauri_plugin_updater::RemoteReleaseInner;
-  let v = &release.version;
-  let RemoteReleaseInner::Static { platforms } = &release.data else { return false };
-  if platforms.len() != 1 || !v.pre.is_empty() || !v.build.is_empty()
-    || !release.signature(NSIS_TARGET).is_ok_and(|s| !s.trim().is_empty()) {
-    return false;
-  }
-  let Ok(url) = release.download_url(NSIS_TARGET) else { return false };
-  url.scheme() == "https" && url.host_str() == Some("github.com") && url.port().is_none()
-    && url.username().is_empty() && url.password().is_none()
-    && url.query().is_none() && url.fragment().is_none()
-    && url.path() == format!("/blackphoenix777/Oeste-Sombrio/releases/download/v{v}/Dark.West.Character.Sheet_{v}_x64-setup.exe")
-}
+mod update_http;
+mod update_origin;
+mod update_channel;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -249,12 +226,7 @@ pub fn run() {
         }
       }
     })
-    .plugin(tauri_plugin_updater::Builder::new()
-      .target(NSIS_TARGET)
-      .default_version_comparator(|current, release| {
-        release.version > current && nsis_layout() && official_asset(&release)
-      })
-      .build())
+    .plugin(tauri_plugin_updater::Builder::new().build())
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -266,6 +238,9 @@ pub fn run() {
       Ok(())
     })
     .invoke_handler(tauri::generate_handler![
+      update_channel::channel_check,
+      update_channel::channel_download,
+      update_channel::channel_install,
       update_window_guard,
       update_receipt,
       list_characters,
