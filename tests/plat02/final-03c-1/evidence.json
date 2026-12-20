@@ -1,0 +1,467 @@
+{
+  "entry": "09894ec0f46c8fa2499981a2d393897ae71f6936",
+  "product": {
+    "dist/js/updater.js": "1548c55a1687e9a5a1cfde1b58cb6bcd9be108d9a8d296c88058edcb668c66ec",
+    "src-tauri/Cargo.toml": "0c873d766109451367822b06cd68cdb63153ad5d79c8ff252ee95e17a6410ae5",
+    "src-tauri/Cargo.lock": "4339e9f99d0367a285969a8a23ca20bef96b629d3bfb662cee1df26efccf6c85",
+    "src-tauri/capabilities/default.json": "3274cf173d071a9596b3a5a49273a3695cf74c97ba2ccee118c0c69a4e492cb3",
+    "src-tauri/src/lib.rs": "d4228b0ce379912ea496e6fd916f09f95dcdf23b782f609ec0d6d614d403a80e",
+    "src-tauri/src/update_channel.rs": "f8a171c1a0f9d846f81a6db14059c620133f9da18b024e4d435d39e31c9295b4",
+    "src-tauri/src/update_http.rs": "80124628a661cfb5bf4effb48c5168e42338d9f3628776bf65ccb365d083e330",
+    "src-tauri/src/update_origin.rs": "7c6b699dccb0480d5ffa5118e83745e86271d3b28ac44a18bf1406984587239e"
+  },
+  "rounds": [
+    {
+      "ports": [
+        54091,
+        54302
+      ],
+      "start": "2026-12-20T16:19:30.156Z",
+      "end": "2026-12-20T16:20:16.395Z",
+      "qa": "78af7e2f31e01b3de1e56e5e78553edfde5a2aff2f744175a34668dde777ebd5",
+      "finished": true,
+      "exits": [
+        0,
+        0,
+        0
+      ],
+      "samples": 15,
+      "minMiB": 3593,
+      "maxCommit": 39
+    },
+    {
+      "ports": [
+        54802,
+        54868,
+        54803
+      ],
+      "start": "2026-12-20T16:23:18.015Z",
+      "end": "2026-12-20T16:23:22.789Z",
+      "qa": "9300b0312869b6945c3d8ca65d23427e8affdf3617168f5d481b0ce961912640",
+      "finished": true,
+      "exits": [
+        0
+      ],
+      "samples": 3,
+      "minMiB": 3651,
+      "maxCommit": 38
+    },
+    {
+      "ports": [
+        54955,
+        55076,
+        54956
+      ],
+      "start": "2026-12-20T16:24:18.658Z",
+      "end": "2026-12-20T16:24:56.425Z",
+      "qa": "7e95e46e984752e84a090445e5cc2d9e0b2257139b5f31bb01c531a5aaa94f18",
+      "finished": true,
+      "exits": [
+        0,
+        0,
+        0
+      ],
+      "samples": 12,
+      "minMiB": 3590,
+      "maxCommit": 38
+    },
+    {
+      "ports": [
+        54955,
+        55415,
+        54956
+      ],
+      "start": "2026-12-20T16:27:15.941Z",
+      "end": "2026-12-20T16:27:54.584Z",
+      "qa": "7e95e46e984752e84a090445e5cc2d9e0b2257139b5f31bb01c531a5aaa94f18",
+      "finished": true,
+      "exits": [
+        0,
+        0,
+        0
+      ],
+      "samples": 13,
+      "minMiB": 3586,
+      "maxCommit": 39
+    }
+  ],
+  "base": {
+    "manifestRedirect": {
+      "network": [
+        "manifest",
+        "otherManifest"
+      ],
+      "audit": [],
+      "offer": "Atualização disponível"
+    },
+    "hop": {
+      "network": [
+        "manifest",
+        "otherManifest",
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Atualização disponível"
+    },
+    "assetRedirect": {
+      "network": [
+        "manifest",
+        "asset",
+        "otherAsset"
+      ],
+      "audit": [
+        "called",
+        "verified",
+        "inert"
+      ],
+      "offer": "Atualização disponível",
+      "detail": "O instalador retornou sem confirmar a reabertura. Aguarde o término e confira a versão antes de atualizar novamente."
+    },
+    "slow": {
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [
+        "called",
+        "verified",
+        "inert"
+      ],
+      "progress": [
+        "8.192 bytes de 131.072 bytes6%",
+        "24.576 bytes de 131.072 bytes18%"
+      ],
+      "offer": "Atualização disponível",
+      "detail": "O instalador retornou sem confirmar a reabertura. Aguarde o término e confira a versão antes de atualizar novamente."
+    }
+  },
+  "history": {
+    "manifest": "eb2dd17992af881e34da5633467ca1c6842e695e98420c37617542b85271ffc1",
+    "artifact": "167a5c9c732b16097983ed8d2c86c71b05ec0d2c7a0c17294483d45c3222b469",
+    "signatureHash": "f2b4ba50903e6710c70b16a0a0fbc36d888fef73d9d089905196714f86398b82",
+    "size": 5665991,
+    "version": "1.4.10",
+    "verified": true,
+    "signedVersion": false
+  },
+  "cli": {
+    "network": [
+      "manifest",
+      "asset"
+    ],
+    "audit": [],
+    "offer": "Atualização disponível",
+    "detail": "A assinatura não confirma a versão anunciada. Pacote recusado. Confira a publicação oficial."
+  },
+  "inertHash": "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+  "webview": "159.0.4402.72",
+  "tauri": "2.12.5",
+  "oldIPCBlocked": true,
+  "forbiddenConnections": 0,
+  "cases": {
+    "layout": {
+      "network": [],
+      "audit": [],
+      "offer": "Não foi possível concluir a atualização.",
+      "detail": "Instalação NSIS por usuário não confirmada. Confira a origem, a pasta e a versão com o responsável antes de atualizar."
+    },
+    "cancel": {
+      "network": [
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Atualização disponível"
+    },
+    "equal": {
+      "network": [
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Você já está na versão mais recente."
+    },
+    "older": {
+      "network": [
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Você já está na versão mais recente."
+    },
+    "otherArch": {
+      "network": [
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Não foi possível concluir a atualização."
+    },
+    "wrongFile": {
+      "network": [
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Não foi possível concluir a atualização."
+    },
+    "generic": {
+      "network": [
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Não foi possível concluir a atualização."
+    },
+    "dynamic": {
+      "network": [
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Não foi possível concluir a atualização."
+    },
+    "msi": {
+      "network": [
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Não foi possível concluir a atualização."
+    },
+    "missing": {
+      "network": [
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Não foi possível concluir a atualização."
+    },
+    "foreign": {
+      "network": [
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Não foi possível concluir a atualização."
+    },
+    "loop": {
+      "network": [
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Não foi possível concluir a atualização."
+    },
+    "manifestRedirect": {
+      "network": [
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Não foi possível concluir a atualização."
+    },
+    "firstHop": {
+      "network": [
+        "manifest"
+      ],
+      "audit": [],
+      "offer": "Não foi possível concluir a atualização."
+    },
+    "hop": {
+      "network": [
+        "manifest",
+        "tag"
+      ],
+      "audit": [],
+      "offer": "Não foi possível concluir a atualização."
+    },
+    "excess": {
+      "network": [
+        "manifest",
+        "tag",
+        "edgeManifest"
+      ],
+      "audit": [],
+      "offer": "Não foi possível concluir a atualização."
+    },
+    "chain": {
+      "network": [
+        "manifest",
+        "tag",
+        "edgeManifest",
+        "asset",
+        "edgeAsset"
+      ],
+      "audit": [
+        "called",
+        "verified",
+        "inert"
+      ],
+      "offer": "Atualização disponível",
+      "detail": "O instalador retornou sem confirmar a reabertura. Aguarde o término e confira a versão antes de atualizar novamente."
+    },
+    "short": {
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [],
+      "offer": "Atualização disponível",
+      "detail": "Assinatura inválida ou ilegível. O pacote foi recusado. Confira a publicação oficial."
+    },
+    "changed": {
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [],
+      "offer": "Atualização disponível",
+      "detail": "Assinatura inválida ou ilegível. O pacote foi recusado. Confira a publicação oficial."
+    },
+    "legacy": {
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [],
+      "offer": "Atualização disponível",
+      "detail": "A assinatura não confirma a versão anunciada. Pacote recusado. Confira a publicação oficial."
+    },
+    "invalid": {
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [],
+      "offer": "Atualização disponível",
+      "detail": "Assinatura inválida ou ilegível. O pacote foi recusado. Confira a publicação oficial."
+    },
+    "mismatch": {
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [],
+      "offer": "Atualização disponível",
+      "detail": "A assinatura não confirma a versão anunciada. Pacote recusado. Confira a publicação oficial."
+    },
+    "cut": {
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [],
+      "offer": "Atualização disponível",
+      "detail": "Download interrompido ou pacote incompleto. Verifique a conexão e tente novamente."
+    },
+    "unknown": {
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [
+        "called",
+        "verified",
+        "inert"
+      ],
+      "progress": [
+        "8.192 bytes recebidos"
+      ],
+      "offer": "Atualização disponível",
+      "detail": "O instalador retornou sem confirmar a reabertura. Aguarde o término e confira a versão antes de atualizar novamente."
+    },
+    "refusal": {
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [
+        "called",
+        "verified"
+      ],
+      "offer": "Atualização disponível",
+      "detail": "Não foi possível iniciar a instalação. Confira o espaço em disco e os avisos do Windows antes de tentar novamente."
+    },
+    "late": {
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [],
+      "progress": [
+        "8.192 bytes de 131.072 bytes6%"
+      ],
+      "offer": "Atualização disponível",
+      "detail": "Arquivo ou rascunho local sem confirmação. Confira o armazenamento e salve novamente."
+    },
+    "assetRedirect": {
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [],
+      "offer": "Atualização disponível",
+      "detail": "Download interrompido ou pacote incompleto. Verifique a conexão e tente novamente."
+    },
+    "otherBlocked": {
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [],
+      "offer": "Atualização disponível",
+      "detail": "O perfil atual não pode conciliar o envio do depósito. Volte à conta de origem."
+    },
+    "slow": {
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [
+        "called",
+        "verified",
+        "inert"
+      ],
+      "progress": [
+        "8.192 bytes de 131.072 bytes6%",
+        "24.576 bytes de 131.072 bytes18%"
+      ],
+      "offer": "Atualização disponível",
+      "detail": "O instalador retornou sem confirmar a reabertura. Aguarde o término e confira a versão antes de atualizar novamente."
+    }
+  },
+  "synthetic": {
+    "clean": {
+      "reason": "clean",
+      "preserved": false,
+      "calls": 0
+    },
+    "logout": {
+      "reason": "clean",
+      "preserved": false,
+      "calls": 0
+    },
+    "pending": {
+      "reason": "STASH_PENDING",
+      "preserved": true,
+      "calls": 0
+    },
+    "other": {
+      "reason": "STASH_PROFILE",
+      "preserved": true,
+      "calls": 0
+    },
+    "restart": {
+      "reason": "STASH_PENDING",
+      "preserved": true,
+      "calls": 0
+    },
+    "offline": {
+      "reason": "STASH_PENDING",
+      "preserved": true,
+      "calls": 1
+    },
+    "desconhecido": {
+      "reason": "STASH_PENDING",
+      "preserved": true,
+      "calls": 2
+    },
+    "confirmado": {
+      "reason": "clean",
+      "preserved": false,
+      "calls": 3,
+      "archived": "confirmado"
+    }
+  },
+  "duplicateExit": 0,
+  "reopen": "A nova versão está aberta."
+}
