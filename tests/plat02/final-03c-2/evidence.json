@@ -1,0 +1,128 @@
+{
+  "productCommit": "c36eb3bf5164d94376aefd187f234e3f409752f2",
+  "previousEvidenceCommit": "c570029474fe94afebb5115c21f08ebe702172bd",
+  "previousEvidenceSHA256": "c5c1d65a8dff2d7658827998f21d96a2e9b368816e8efef6d04a031e3e76d0ee",
+  "diskAndBlobLF": {
+    "dist/js/updater.js": "1548c55a1687e9a5a1cfde1b58cb6bcd9be108d9a8d296c88058edcb668c66ec",
+    "src-tauri/Cargo.toml": "0c873d766109451367822b06cd68cdb63153ad5d79c8ff252ee95e17a6410ae5",
+    "src-tauri/Cargo.lock": "4339e9f99d0367a285969a8a23ca20bef96b629d3bfb662cee1df26efccf6c85",
+    "src-tauri/capabilities/default.json": "3274cf173d071a9596b3a5a49273a3695cf74c97ba2ccee118c0c69a4e492cb3",
+    "src-tauri/src/lib.rs": "d4228b0ce379912ea496e6fd916f09f95dcdf23b782f609ec0d6d614d403a80e",
+    "src-tauri/src/update_channel.rs": "f8a171c1a0f9d846f81a6db14059c620133f9da18b024e4d435d39e31c9295b4",
+    "src-tauri/src/update_http.rs": "80124628a661cfb5bf4effb48c5168e42338d9f3628776bf65ccb365d083e330",
+    "src-tauri/src/update_origin.rs": "7c6b699dccb0480d5ffa5118e83745e86271d3b28ac44a18bf1406984587239e"
+  },
+  "cliSource": "registry.npmjs.org/@tauri-apps cached archives, SHA-512 against HTTPS metadata, Windows x64 MSVC",
+  "cli": {
+    "cliVersion": "2.12.4",
+    "pins": {
+      "cli": "JI9bHfudSRJikGOrjbXEm6RjzzvmKuLc+JixB1NE8hNzQkNlCCIC3pTES3uypkR9lxHrsbxzcnSwhI2IxBQphw==",
+      "cli-win32-x64-msvc": "DJhDeCqjLDNMWYFy7ZS8cfeAHX2RK0RbQMLiA3bMVVkXRDJ4NBYiHriGqsUhsr9iG41aTb+dJGkFPmPw1gWwVw=="
+    },
+    "version": "1.4.11",
+    "native": "1362ea4e49f3468e2991ecb08b3b2f27491cbeb6f3eec5fa83e5c1589d8c62d7",
+    "invoked": "tauri-cli 2.12.4",
+    "flag": true,
+    "inert": "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+    "versionField": "1.4.11",
+    "omittedVersionField": false
+  },
+  "firstVerification": {
+    "at": "2026-12-20T17:07:44.214Z",
+    "plugin": "2.14.1",
+    "regression": true,
+    "rows": {
+      "changed": "minisign",
+      "correct": "accepted",
+      "different": "versionMismatch",
+      "invalid": "encoding",
+      "truncated": "minisign",
+      "withoutVersion": "missingVersion"
+    },
+    "history": {
+      "historical": "missingVersion"
+    }
+  },
+  "verification": {
+    "at": "2026-12-20T17:15:40.008Z",
+    "plugin": "2.14.1",
+    "regression": true,
+    "rows": {
+      "changed": "minisign",
+      "correct": "accepted",
+      "different": "versionMismatch",
+      "invalid": "encoding",
+      "truncated": "minisign",
+      "withoutVersion": "missingVersion"
+    },
+    "history": {
+      "historical": "missingVersion"
+    }
+  },
+  "publicRead": {
+    "hops": [
+      {
+        "utc": "2026-12-20T17:12:34.497Z",
+        "method": "GET",
+        "host": "github.com",
+        "from": 0,
+        "path": "/blackphoenix777/Oeste-Sombrio/releases/latest/download/latest.json",
+        "allowed": true,
+        "reason": "configured endpoint",
+        "status": 302
+      },
+      {
+        "utc": "2026-12-20T17:13:03.477Z",
+        "method": "GET",
+        "host": "github.com",
+        "from": 302,
+        "path": "/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/latest.json",
+        "allowed": true,
+        "reason": "tag and latest.json",
+        "status": 302
+      },
+      {
+        "utc": "2026-12-20T17:13:30.884Z",
+        "method": "GET",
+        "host": "release-assets.githubusercontent.com",
+        "from": 302,
+        "path": "/github-production-release-asset/1454462930/<uuid>",
+        "allowed": true,
+        "reason": "repository object and exact attachment",
+        "status": 200
+      },
+      {
+        "utc": "2026-12-20T17:13:57.875Z",
+        "method": "HEAD",
+        "host": "github.com",
+        "from": 0,
+        "path": "/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.10/Dark.West.Character.Sheet_1.4.10_x64-setup.exe",
+        "allowed": true,
+        "reason": "tag, version and NSIS asset",
+        "status": 302
+      },
+      {
+        "utc": "2026-12-20T17:14:26.503Z",
+        "method": "HEAD",
+        "host": "release-assets.githubusercontent.com",
+        "from": 302,
+        "path": "/github-production-release-asset/1454462930/<uuid>",
+        "allowed": true,
+        "reason": "repository object and exact attachment",
+        "status": 200,
+        "length": 5665991
+      }
+    ],
+    "manifestSHA256": "eb2dd17992af881e34da5633467ca1c6842e695e98420c37617542b85271ffc1",
+    "version": "1.4.10",
+    "platform": "windows-x86_64-nsis",
+    "signatureSHA256": "f2b4ba50903e6710c70b16a0a0fbc36d888fef73d9d089905196714f86398b82",
+    "status": "GET manifest and HEAD package complete"
+  },
+  "scope": "manual QA signature, official Update::verify, historical local file read, GET JSON + HEAD NSIS only",
+  "incidents": [
+    "QA loader 0xc0000139",
+    "QA link LNK1181",
+    "local policy process timeout before any network hop"
+  ]
+}
