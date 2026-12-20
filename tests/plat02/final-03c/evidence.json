@@ -1,0 +1,463 @@
+{
+  "entry": "b15139a2d1afcc1abcf6e6a622cd4f08f8cb14ce",
+  "product": {
+    "dist/js/updater.js": "b4b58faa1a92dd5fc579746b41eee03a71b99b6ff0c790549c5f52bb7c607e59",
+    "dist/js/updateSafety.js": "15318556876a86d5c77f7f03d63343b9ff94afa19dc2f8019652193af3d14e13",
+    "dist/js/storage.js": "4c702b7ce6ea459190a370ccef1773d57a2fde8d4f49953014b9cabc0454514f",
+    "dist/js/stash.js": "e109f2cec67fc2ab1befa26b0f0b82c8ca109af423297d84d28caf363714eaec",
+    "dist/js/updateDialog.js": "a6ed9637f25f874ddd9c098f4ce2e390b7e7d5d1702e19648ee84d1929ae0741",
+    "src-tauri/src/lib.rs": "d02e1080bb749268a0f9e33bbb2b8ac3ca35e0e1255920171839b7205db76f94",
+    "src-tauri/tauri.conf.json": "18fc8b91e1ba97f7259d05385c950c7b8dbbc8a7342f263ee9c2f8d23f21ab40"
+  },
+  "lock": "fb3b952d2a94981360778545cece683eecd125c6c0f02714a21351166d5ced1b",
+  "qaBinary": "3ed1d271c50704e0f40b5eefde65081e17f479809b01e399f8c3d5698eca1ded",
+  "inert": "02c9a68f567b8ec215d893cde67ae2da41ba3c9b838d0ba4d3d04ab3cdc58da6",
+  "iterations": [
+    {
+      "ports": [
+        49325,
+        49517
+      ],
+      "complete": false,
+      "exits": [
+        0
+      ],
+      "samples": 0,
+      "minMiB": null,
+      "maxCommit": null
+    },
+    {
+      "ports": [
+        49325,
+        49645
+      ],
+      "complete": false,
+      "last": "otherBlocked",
+      "exits": [
+        0
+      ],
+      "samples": 7,
+      "minMiB": 3438,
+      "maxCommit": 39
+    },
+    {
+      "ports": [
+        49325,
+        49797
+      ],
+      "complete": true,
+      "last": "slow",
+      "exits": [
+        0,
+        0,
+        0
+      ],
+      "samples": 12,
+      "minMiB": 3451,
+      "maxCommit": 38
+    },
+    {
+      "ports": [
+        50252,
+        50357
+      ],
+      "complete": true,
+      "last": "slow",
+      "exits": [
+        0,
+        0,
+        0
+      ],
+      "samples": 12,
+      "minMiB": 3470,
+      "maxCommit": 38
+    }
+  ],
+  "boots": [
+    {
+      "start": "2026-12-20T15:59:16.025Z",
+      "exit": 0,
+      "stop": "2026-12-20T15:59:38.405Z",
+      "runtime": "159.0.4402.72",
+      "tauri": "2.12.5",
+      "version": "1.4.10"
+    },
+    {
+      "start": "2026-12-20T15:59:38.479Z",
+      "exit": 0,
+      "stop": "2026-12-20T15:59:45.596Z",
+      "runtime": "159.0.4402.72",
+      "tauri": "2.12.5",
+      "version": "1.4.10"
+    },
+    {
+      "start": "2026-12-20T15:59:45.668Z",
+      "exit": 0,
+      "stop": "2026-12-20T15:59:52.044Z",
+      "runtime": "159.0.4402.72",
+      "tauri": "2.12.5",
+      "version": "1.4.10"
+    }
+  ],
+  "adapter": "bcb0ba353502b08a2d760aef30af04d9e3e11a4a421ad02814f3a97e7fe38a4b",
+  "inputs": 36,
+  "cases": [
+    {
+      "mode": "cancel",
+      "offset": 0,
+      "n": 0,
+      "offer": "Atualização disponível",
+      "network": [
+        "manifest"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "equal",
+      "offset": 0,
+      "n": 1,
+      "offer": "Você já está na versão mais recente.",
+      "network": [
+        "manifest"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "older",
+      "offset": 0,
+      "n": 2,
+      "offer": "Você já está na versão mais recente.",
+      "network": [
+        "manifest"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "otherArch",
+      "offset": 0,
+      "n": 3,
+      "offer": "Você já está na versão mais recente.",
+      "network": [
+        "manifest"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "wrongFile",
+      "offset": 0,
+      "n": 4,
+      "offer": "Você já está na versão mais recente.",
+      "network": [
+        "manifest"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "generic",
+      "offset": 0,
+      "n": 5,
+      "offer": "Você já está na versão mais recente.",
+      "network": [
+        "manifest"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "dynamic",
+      "offset": 0,
+      "n": 6,
+      "offer": "Você já está na versão mais recente.",
+      "network": [
+        "manifest"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "msi",
+      "offset": 0,
+      "n": 7,
+      "offer": "Você já está na versão mais recente.",
+      "network": [
+        "manifest"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "missing",
+      "offset": 0,
+      "n": 8,
+      "offer": "Não foi possível concluir a atualização.",
+      "network": [
+        "manifest"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "foreign",
+      "offset": 0,
+      "n": 9,
+      "offer": "Você já está na versão mais recente.",
+      "network": [
+        "manifest"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "loop",
+      "offset": 0,
+      "n": 10,
+      "offer": "Não foi possível concluir a atualização.",
+      "network": [
+        "manifest",
+        "manifest",
+        "manifest",
+        "manifest",
+        "manifest",
+        "manifest",
+        "manifest",
+        "manifest",
+        "manifest",
+        "manifest",
+        "manifest"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "manifestRedirect",
+      "offset": 0,
+      "n": 21,
+      "offer": "Atualização disponível",
+      "network": [
+        "manifest",
+        "otherManifest"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "hop",
+      "offset": 0,
+      "n": 23,
+      "offer": "Atualização disponível",
+      "network": [
+        "manifest",
+        "otherManifest",
+        "manifest"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "changed",
+      "offset": 0,
+      "n": 26,
+      "offer": "Atualização disponível",
+      "detail": "Assinatura inválida ou ilegível. O pacote foi recusado. Confira a publicação oficial.",
+      "retry": "Tentar novamente",
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "legacy",
+      "offset": 0,
+      "n": 28,
+      "offer": "Atualização disponível",
+      "detail": "A assinatura não confirma a versão anunciada. Pacote recusado. Confira a publicação oficial.",
+      "retry": "Tentar novamente",
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "invalid",
+      "offset": 0,
+      "n": 30,
+      "offer": "Atualização disponível",
+      "detail": "Assinatura inválida ou ilegível. O pacote foi recusado. Confira a publicação oficial.",
+      "retry": "Tentar novamente",
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "mismatch",
+      "offset": 0,
+      "n": 32,
+      "offer": "Atualização disponível",
+      "detail": "A assinatura não confirma a versão anunciada. Pacote recusado. Confira a publicação oficial.",
+      "retry": "Tentar novamente",
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "cut",
+      "offset": 0,
+      "n": 34,
+      "offer": "Atualização disponível",
+      "detail": "Download interrompido ou pacote incompleto. Verifique a conexão e tente novamente.",
+      "retry": "Tentar novamente",
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "unknown",
+      "offset": 0,
+      "n": 36,
+      "offer": "Atualização disponível",
+      "progress": [
+        "8.192 bytes recebidos"
+      ],
+      "detail": "O instalador retornou sem confirmar a reabertura. Aguarde o término e confira a versão antes de atualizar novamente.",
+      "retry": "",
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [
+        "called",
+        "verified",
+        "inert"
+      ]
+    },
+    {
+      "mode": "refusal",
+      "offset": 3,
+      "n": 38,
+      "offer": "Atualização disponível",
+      "detail": "Não foi possível iniciar a instalação. Confira o espaço em disco e os avisos do Windows antes de tentar novamente.",
+      "retry": "Tentar novamente",
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [
+        "called",
+        "verified"
+      ]
+    },
+    {
+      "mode": "late",
+      "offset": 5,
+      "n": 40,
+      "offer": "Atualização disponível",
+      "progress": [
+        "8.192 bytes de 131.072 bytes6%"
+      ],
+      "detail": "Arquivo ou rascunho local sem confirmação. Confira o armazenamento e salve novamente.",
+      "retry": "",
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "assetRedirect",
+      "offset": 5,
+      "n": 42,
+      "offer": "Atualização disponível",
+      "detail": "O instalador retornou sem confirmar a reabertura. Aguarde o término e confira a versão antes de atualizar novamente.",
+      "retry": "",
+      "network": [
+        "manifest",
+        "asset",
+        "otherAsset"
+      ],
+      "audit": [
+        "called",
+        "verified",
+        "inert"
+      ]
+    },
+    {
+      "mode": "otherBlocked",
+      "offset": 8,
+      "n": 45,
+      "offer": "Atualização disponível",
+      "detail": "O perfil atual não pode conciliar o envio do depósito. Volte à conta de origem.",
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": []
+    },
+    {
+      "mode": "slow",
+      "offset": 8,
+      "n": 47,
+      "offer": "Atualização disponível",
+      "progress": [
+        "8.192 bytes de 131.072 bytes6%",
+        "24.576 bytes de 131.072 bytes18%"
+      ],
+      "closeRequested": true,
+      "detail": "O instalador retornou sem confirmar a reabertura. Aguarde o término e confira a versão antes de atualizar novamente.",
+      "retry": "",
+      "network": [
+        "manifest",
+        "asset"
+      ],
+      "audit": [
+        "called",
+        "verified",
+        "inert"
+      ]
+    }
+  ],
+  "syntheticReceipts": {
+    "clean": {
+      "reason": "clean",
+      "preserved": false,
+      "calls": 0
+    },
+    "logout": {
+      "reason": "clean",
+      "preserved": false,
+      "calls": 0
+    },
+    "pending": {
+      "reason": "STASH_PENDING",
+      "preserved": true,
+      "calls": 0
+    },
+    "other": {
+      "reason": "STASH_PROFILE",
+      "preserved": true,
+      "calls": 0
+    },
+    "restart": {
+      "reason": "STASH_PENDING",
+      "preserved": true,
+      "calls": 0
+    },
+    "offline": {
+      "reason": "STASH_PENDING",
+      "preserved": true,
+      "calls": 1
+    },
+    "desconhecido": {
+      "reason": "STASH_PENDING",
+      "preserved": true,
+      "calls": 2
+    },
+    "confirmado": {
+      "reason": "clean",
+      "preserved": false,
+      "calls": 3,
+      "archived": "confirmado"
+    }
+  },
+  "secondExit": 0,
+  "syntheticReopen": "A nova versão está aberta."
+}
