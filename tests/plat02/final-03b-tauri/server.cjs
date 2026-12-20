@@ -127,7 +127,8 @@ module.exports=async(ctx,info,tokens)=>{
   entry.status=code;entry.end=ua()
   const result=body.length&&meta['content-type']?.includes('json')?JSON.parse(body):null
   if(result?.code&&/^[A-Z0-9_]+$/.test(result.code))entry.code=result.code
-  if(result?.op)entry.reply=result.op
+  if(result?.op){entry.reply=result.op;entry.situation=result.situacao}
+  res.once('finish',()=>{entry.delivered=ua()})
   if(name==='fichas'&&method!=='GET'){
    const row=Array.isArray(result)?result[0]:result
    entry.rows=Array.isArray(result)?result.length:Number(!!row?.id)
@@ -137,6 +138,7 @@ module.exports=async(ctx,info,tokens)=>{
    ok(code===200&&result.op===args.p_op&&result.situacao==='confirmado'&&!res.headersSent)
    cut.fired=true
    await cut.audit(args.p_op)
+   ok(!res.headersSent&&!res.writableEnded)
    entry.destroyed=ua()
    res.socket.destroy()
    return
@@ -146,7 +148,8 @@ module.exports=async(ctx,info,tokens)=>{
   res.end(body)
  }
  const server=http.createServer((req,res)=>receive(req,res).catch(e=>{
-  faults.push({site:e.stack?.match(/server\.cjs:\d+/)?.[0],code:e.code||e.name})
+  const route=req.url.split('?')[0]
+  faults.push({method:req.method,route:/^\/(rest|auth)\/v1\/[a-z0-9_\/]+$/.test(route)?route:'local',site:e.stack?.match(/server\.cjs:\d+/)?.[0],code:e.code||e.name})
   res.destroy()
  }))
  server.requestTimeout=16000

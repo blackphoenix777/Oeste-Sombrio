@@ -28,7 +28,10 @@ ok(main.connectionIssue.ended&&main.failure.stage==='T1'&&!main.complete&&!main.
 const a=main.attempts[0]
 ok(!a.pass&&a.problem.state.login&&!a.syntheticAuth.length&&!a.httpNative.length&&!a.clicks.length)
 ok(a.steps[0].gm[0][0]==='liberar'&&a.steps[0].gm[0][1]===200)
-ok.equal(hash(file('suite.cjs')),a.source)
+// A suíte evoluiu depois do registro da interrupção.
+const historic=f=>require('child_process').execFileSync('git',['cat-file','blob',
+ 'e869511218302055ab3bcbce16214e113e6d3f5b:tests/plat02/final-03b-tauri/'+f])
+ok.equal(hash(historic('suite.cjs')),a.source)
 ok.deepEqual(main.build,control.build)
 ok.equal(hash(fs.readFileSync('src-tauri/Cargo.lock')),main.build.lock)
 for(const x of [a,control]){
@@ -44,7 +47,7 @@ for(const x of [a,control]){
 }
 ok(control.done&&control.markerReturned&&!control.httpNative.length&&control.boots.length===2)
 ok.notEqual(control.boots[0].pid,control.boots[1].pid)
-ok.equal(hash(file('probe.mjs')),control.served['/js/qa-native.js'])
+ok.equal(hash(historic('probe.mjs')),control.served['/js/qa-native.js'])
 ok.deepEqual(control.dialogs.map(d=>d.result),[false,true])
 ok(control.dialogs.every(d=>d.via==='uia'))
 console.log('Integridade do registro parcial confirmada. Nenhuma aprovação T1–T7.')

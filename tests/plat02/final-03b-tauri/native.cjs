@@ -1,6 +1,7 @@
 'use strict'
 const ok=require('assert/strict'),fs=require('fs'),path=require('path'),cp=require('child_process')
 const readline=require('node:readline')
+const {clock}=require('./monitor.cjs')
 const {paths,flags,hash}=require('./build.cjs')
 const sleep=require('timers/promises').setTimeout
 function validate(id){
@@ -53,7 +54,7 @@ async function createApp(id,env,log){
 
 async function launch(id,report,ui){
  const {info,p}=validate(id)
- const log={};(report.boots??=[]).push(log)
+ const log={start:clock()};(report.boots??=[]).push(log)
  ui.reset()
  const env={}
  for(const k of ['SystemRoot','WINDIR','COMSPEC','ProgramFiles','ProgramFiles(x86)','ProgramW6432','SystemDrive','PROCESSOR_ARCHITECTURE','NUMBER_OF_PROCESSORS','PUBLIC','ProgramData'])
@@ -63,7 +64,7 @@ async function launch(id,report,ui){
   WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:flags})
 
  const app=await createApp(id,env,log)
- log.pid=app.pid
+ log.created=clock();log.pid=app.pid
  let input,lines
  const childEnv={...process.env,OS_QA_PID:String(app.pid),OS_QA_EXE:p.exe,OS_QA_REAL:fs.realpathSync.native(p.exe),
   OS_QA_LONG:path.join(fs.realpathSync.native(p.root),'wv'),OS_QA_PROFILE:p.profile}
@@ -86,13 +87,13 @@ async function launch(id,report,ui){
   }
   input?.stdin.end()
   for(let i=0;i<75&&app.exitCode===null&&!log.failed;i++)await sleep(200)
-  log.exit=app.exitCode
+  log.stopped=clock();log.exit=app.exitCode
   ok.equal(log.exit,0)
   ui.reset()
  }
  try{
   for(let i=0;i<130&&!ui.ready;i++){await sleep(200);ok(!log.failed&&app.exitCode===null)}
-  ok(ui.ready)
+  ok(ui.ready);log.ready=clock()
   input=cp.spawn('pwsh.exe',['-NoProfile','-NonInteractive','-File',path.join(__dirname,'window.ps1')],{env:childEnv,windowsHide:true})
   input.stderr.on('data',data=>{console.error('window',data.toString().match(/(?:identity|handle|runtime|target|Cannot|ParserError|denied|negado)/)?.[0]||'error')})
   lines=readline.createInterface({input:input.stdout})[Symbol.asyncIterator]()

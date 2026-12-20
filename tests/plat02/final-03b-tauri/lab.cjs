@@ -1,7 +1,9 @@
 // Windows, Docker Desktop Linux local. Não chama CLI de criação, pull ou compose.
 // Node 24, pg disponível no host, pwsh 7. Executar pela raiz com o Desktop estável.
 const assert=require('node:assert/strict'),net=require('node:net')
-const execFile=require('node:util').promisify(require('node:child_process').execFile),{randomBytes}=require('node:crypto')
+const {measure,record,clock}=require('./monitor.cjs')
+const writeReport=record(process.argv[5])
+const {randomBytes}=require('node:crypto')
 const sleep=require('node:timers/promises').setTimeout
 const {prepare,hash,candidate}=require('../final-03a/base.cjs')
 for(const k of Object.keys(process.env))if(/^PG|proxy/i.test(k))delete process.env[k]
@@ -30,7 +32,7 @@ const images=[
 const rnd=(n=24)=>randomBytes(n).toString('hex')
 const dbPass=rnd(),authPass=rnd(),jwt=rnd(36),run='native03b-'+rnd(8),label='os.native03b',Labels={[label]:run}
 const host='127.0.0.1',ports=[],own=[],clients=new Set(),utc=()=>new Date().toISOString()
-const report={run,start:utc(),samples:[],peak:0,images:[],ids:[],cleanup:[]}
+const report={run,bridge:[],pulse:[],start:utc(),samples:[],peak:0,images:[],ids:[],cleanup:[]}
 let stage='preflight',network,baseline,observer,abort,low=0,high=0,pending,failures=0
 const phase=s=>{stage=s;if(abort)throw abort}
 const post=(p,b)=>engine(p,'POST',b,15000)
@@ -83,13 +85,9 @@ async function guard(){
  }
 }
 async function sample(ping=true){
- const at=utc(),r=await execFile('pwsh.exe',['-NoProfile','-NonInteractive','-Command',
-  '$ErrorActionPreference="Stop";Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory -OperationTimeoutSec 4 | Select-Object AvailableMBytes,PercentCommittedBytesInUse,PagesPersec | ConvertTo-Json -Compress'],
-  {timeout:6000,windowsHide:true,encoding:'utf8'})
- const m=JSON.parse(r.stdout),a=m.AvailableMBytes,b=m.PercentCommittedBytesInUse,t=Date.now()
- assert(Number.isFinite(a)&&Number.isFinite(b))
- if(ping)assert.equal(await engine('/_ping'),'OK')
- report.samples.push([at,a,b,m.PagesPersec,ping?Date.now()-t:null])
+ const row=await measure(),[,a,b]=row,t=performance.now()
+ if(ping){assert.equal(await engine('/_ping'),'OK');row[4]=Math.ceil(performance.now()-t)}
+ report.samples.push(row)
  low=a<768?low+1:0;high=b>95?high+1:0
  assert(low<3&&high<3)
 }
@@ -104,7 +102,10 @@ async function bind(i){
  const port=i?3000:5432
  const listener=net.createServer(async socket=>{
    sockets.add(socket)
-   socket.setTimeout(25000,()=>socket.destroy())
+   const link={kind:i?'rest':'pg',port:socket.remotePort,start:clock()}
+   report.bridge.push(link)
+   socket.setTimeout(25000,()=>{link.idle=clock();socket.destroy()})
+   socket.once('close',()=>{link.end=clock()})
    socket.on('error',()=>socket.destroy())
    socket.on('close',()=>sockets.delete(socket))
    try{
@@ -122,7 +123,7 @@ async function bind(i){
     req.on('upgrade',(res,io,head)=>{
       io.setTimeout(0)
       io.on('error',()=>socket.destroy())
-      io.on('close',()=>socket.end())
+      io.on('close',()=>{link.peer=clock();socket.end()})
       socket.on('close',()=>io.destroy())
       if(socket.destroyed)return io.destroy()
       let buf=Buffer.alloc(0)
@@ -169,13 +170,23 @@ async function start(i){
  c.started=true
  await guard();await bind(i)
 }
-async function connect(user){
+async function connect(user,idle=false){
  phase(stage)
  const x=new Client({host,port:ports[0],user,password:user==='authenticator'?authPass:dbPass,database:'postgres',ssl:false,
   connectionTimeoutMillis:3000,query_timeout:16000,statement_timeout:12000,lock_timeout:5000,idle_in_transaction_session_timeout:18000})
  clients.add(x)
- x.on('error',e=>{report.connectionIssue={user,ended:/terminated/i.test(e.message)};abort=e})
- try{await x.connect();return x}catch(e){await x.end().catch(()=>{});clients.delete(x);throw e}
+ x.on('error',e=>{
+  const issue={user,pid:x.processID,at:clock(),ended:/terminated/i.test(e.message),code:safe(e).code}
+  if(idle&&x.link?.idle&&issue.ended){report.idle.ended=issue;return}
+  report.connectionIssue=issue;abort=e
+ })
+ try{
+  await x.connect()
+  x.link=report.bridge.findLast(b=>b.port===x.connection.stream.localPort&&b.kind==='pg')
+  assert(x.link)
+  x.link.pid=x.processID
+  return x
+ }catch(e){await x.end().catch(()=>{});clients.delete(x);throw e}
 }
 function safe(e){
  const code=/^[A-Z0-9_]{4,25}$/.test(e.code)?e.code:/^engine (HTTP \d+|timeout)$/.test(e.message)?e.message:'fault'
@@ -232,16 +243,44 @@ async function main(){
      if(i===21||!['ECONNREFUSED','ECONNRESET','57P03','08006'].includes(e.code)&&!/^Connection terminated/.test(e.message))throw e
    }
  }
- const ctx={alive:()=>!abort,connect,authPass,phase,report,guard,candidate,hash,safe,jwt,ports,start,sleep}
+ const ctx={writeReport,alive:()=>!abort,connect,authPass,phase,report,guard,candidate,hash,safe,jwt,ports,start,sleep}
  ctx.db=await prepare(ctx)
  // prepare usa supabase_admin só durante a montagem. Encerrar antes do limite ocioso.
  for(const x of clients)if(x!==ctx.db){await x.end();clients.delete(x)}
  phase('proofs')
+ // Um cliente diagnóstico sem atividade é separado das sessões ativas.
+ const keys=new Map()
+ ctx.readProbe=async label=>{
+   if(abort)throw abort
+   const start=clock()
+   const sessions=await Promise.all([ctx.db,ctx.audit].filter(Boolean).map(async x=>{
+    const row=(await x.query("select pg_backend_pid() pid, current_database() db")).rows[0]
+    const role=x===ctx.db?'executor':'audit'
+    if(!keys.has(role))keys.set(role,row.pid)
+    assert(row.db==='postgres'&&row.pid===x.processID&&row.pid===keys.get(role)&&!x.link.end&&!x.link.idle)
+    x.link.role=role
+    return [role,row.pid,x.link.port]
+   }))
+   report.pulse.push({label,start,ms:clock()[1]-start[1],sessions})
+ }
  let heart
  const pulse=setInterval(()=>{
-   if(!abort&&!heart)heart=Promise.all([...clients].map(x=>x.query('select 1'))).catch(e=>{abort=e}).finally(()=>{heart=null})
- },9500)
- try{await require('./cases.cjs')(ctx)}finally{clearInterval(pulse);await heart}
+   if(!abort&&!heart)heart=ctx.readProbe(stage).catch(e=>{abort=e}).finally(()=>{heart=null})
+ },4000)
+ try{
+  phase('idle')
+  const idle=await connect('postgres',true)
+  idle.link.role='idle'
+  const pid=(await idle.query('select pg_backend_pid() pid')).rows[0].pid
+  report.idle={pid,start:clock()}
+  for(let i=0;i<120&&!report.idle.ended&&!abort;i++)await sleep(250)
+  assert(report.idle.ended&&idle.link.idle&&idle.link.idle[1]-report.idle.start[1]>=24900)
+  clients.delete(idle)
+  await idle.end()
+  await ctx.readProbe('post-idle')
+  await require('./cases.cjs')(ctx)
+ }finally{clearInterval(pulse);await heart}
+ clearInterval(observer);await pending
  await sample();await guard()
  report.complete=true
 }
@@ -277,7 +316,8 @@ async function cleanup(){
  finally{
   try{await cleanup()}catch(e){report.residue=safe(e)}
   report.end=utc()
-  console.log(JSON.stringify(report))
+  writeReport(report)
+  console.log(JSON.stringify({peak:report.peak,clean:report.clean,tests:report.tests,failure:report.failure,residue:report.residue,monitor:report.monitor,min:Math.min(...report.samples.map(x=>x[1]))}))
   if(!report.clean||!report.complete||report.monitor||report.tests?.some(t=>!t.pass))process.exitCode=1
  }
 })()

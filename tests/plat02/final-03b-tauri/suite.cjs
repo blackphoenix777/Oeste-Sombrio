@@ -27,7 +27,19 @@ module.exports=async function suite(ctx,shared,report){
  }
  async function boot(){
   await guard()
-  instance=await launch(id,report,ui)
+  const tag=report.name+'-'+(report.boots?.length||0)
+  await ctx.readProbe('antes-'+tag)
+  const launchPromise=launch(id,report,ui)
+  const during=ctx.readProbe('abrindo-'+tag).then(()=>null,e=>e)
+  instance=await launchPromise
+  const failed=await during
+  if(failed)throw failed
+  await ctx.readProbe('depois-'+tag)
+  const check=await call(endpoint(r.p),'p',undefined,'GET')
+  const independent=await sheet(r.p)
+  ok(check.status===200&&check.rows===1&&check.value[0].id===independent.id)
+  instance.log.postcheck=[check.status,check.rows,r.p]
+  await guard()
  }
  async function locate(sel,v){
   return wait(async()=>{
@@ -133,6 +145,9 @@ module.exports=async function suite(ctx,shared,report){
    (select jsonb_agg(jsonb_build_array(case when e.em_stash then 1 when e.ficha=$2 then 0 when e.ficha=$3 then 2 else -1 end,
       e.estado->'qty',e.versao::text)) from com13_integridade.equipamentos e where e.mesa=m.id and e.arma=$4 and not e.retirado) ledger,
    (select coalesce(jsonb_agg(op order by op),'[]') from com13_integridade.movimentos_equipamento where mesa=m.id) ops,
+   (select coalesce(jsonb_agg(jsonb_build_array(op,pedido#>>'{stash,tipo}',pedido#>>'{stash,argumentos,origem}',
+    pedido#>>'{stash,argumentos,quantidade}',resposta->>'situacao',resposta->>'op',ator=(select usuario_id from fichas where id=$2)) order by op),'[]')
+    from com13_integridade.movimentos_equipamento where mesa=m.id and pedido#>>'{stash,tipo}' in ('depositar','retirar')) receipts,
    (select md5(string_agg(to_jsonb(f)::text,'|' order by id)) from fichas f where f.mesa_id=m.id) sheets
    from mesas m join com13_integridade.stash_controle c on c.mesa=m.id where m.id=$1`,[r.m,r.p,r.b,id],audit)
   const projection=[]
@@ -158,6 +173,7 @@ module.exports=async function suite(ctx,shared,report){
  function receipt(state,x){
   ok(x.status===200&&x.op===x.reply&&x.op)
   ok.equal(state.ops.filter(v=>v===x.op).length,1)
+  ok.deepEqual(state.receipts.filter(v=>v[0]===x.op),[[x.op,x.dir,'med','1','confirmado',x.op,true]])
  }
 
  try{
@@ -201,7 +217,7 @@ module.exports=async function suite(ctx,shared,report){
   if(report.name==='T23'){
    await open(blocked)
    const initial=await verify(r,0)
-   ok(!(await read(nav)).text.includes('LIBERAR'))
+   ok(!/\bLiberar\b/i.test((await read(nav)).text))
    const denied=await rpc('acesso',{p_mesa:r.m,p_op:U(),p_acao:'liberar',p_versao:initial.versao_acesso})
    report.denied=[denied.status,denied.code]
    ok.deepEqual(report.denied,[403,'42501'])
@@ -237,7 +253,10 @@ module.exports=async function suite(ctx,shared,report){
    ok.equal(moves().length,3)
   }
   if(report.name==='T4'){
-   await open();await tab(mine);await move(deposit)
+   await open();await tab(mine)
+   const initial=await verify(r,0)
+   ok(!initial.receipts.length)
+   await move(deposit)
    await tab(stock);await move(withdraw)
    await tab(mine)
    step('corte')
@@ -246,7 +265,7 @@ module.exports=async function suite(ctx,shared,report){
     const after=await verify(r,1)
     ok.equal(after.ops.length,before.ops.length+1)
     ok.equal(after.ops.filter(x=>x===op).length,1)
-    report.beforeCut=performance.now()
+    receipt(after,moves()[2]);report.beforeCut=performance.now()
    }}
    await move(deposit,true,true)
    await wait(()=>moves()[2]?.destroyed,'corte')
@@ -271,6 +290,7 @@ module.exports=async function suite(ctx,shared,report){
    }
    await tab(stock);await item(withdraw)
    report.webview=await probe('attempts')
+   ok(report.webview.length>=3)
    ok(moves().slice(2).every(x=>x.op===op&&x.sent&&x.end&&x.reply===op))
    ok.equal(ui.cut.received,moves().length-2)
    ok.deepEqual(await inspect(r),after)
@@ -312,7 +332,8 @@ module.exports=async function suite(ctx,shared,report){
    ok.deepEqual(await archive(),saved)
    await login('p');await enter();await expand();await sleep(950)
    ok.deepEqual(await archive(),saved)
-   ok.equal((await read('#nome')).value,'Segunda')
+   report.reopened=(await read('#nome')).value
+   ok.equal(report.reopened,'Segunda')
    ok.deepEqual(await sheet(r.p),replacement)
    await probe('fill','#nome','Legitima')
    ok(await save())
@@ -331,6 +352,7 @@ module.exports=async function suite(ctx,shared,report){
    step('troca-B')
    await logout();await login('b');await enter()
    const second=report.second=await probe('personal',null,draft)
+   ok(!requests.some(x=>x.actor==='b'&&x.op===op))
    ok(!second.leak&&second.name==='Eco'&&!second.items.length&&!second.operations)
    ok.deepEqual(await archive(),saved)
    await open();await tab(stock);await item(withdraw)
@@ -349,7 +371,8 @@ module.exports=async function suite(ctx,shared,report){
    ok((await read(card('reserva2'))).text.includes('× 1'))
    await verify(r,0,'reserva2')
    const back=await verify(r,1)
-   ok.deepEqual(back.ops,[op])
+   ok.equal(back.ops.filter(v=>v===op).length,1)
+   ok.deepEqual(back.ops,report.sql.find(x=>x.step==='T6'&&x.vector[1]===1).ops)
    const own=await rpc('recibo',{p_mesa:r.m,p_op:op,p_encerrar:false})
    ok(own.value.situacao==='confirmado'&&own.value.op===op)
    ok.equal(report.boots.length,1)
@@ -367,6 +390,7 @@ module.exports=async function suite(ctx,shared,report){
    report.prior=prior
    await probe('best')
    await click('#btn-bestiario-criar')
+   await wait(async()=>(await read('#nome')).visible,'editor')
    await probe('fill','#nome','Criado')
    await wait(async()=>/confirmada/.test((await state()).save),'modelo')
    const changes=requests.filter(x=>x.name==='fichas'&&x.method!=='GET')
@@ -382,7 +406,11 @@ module.exports=async function suite(ctx,shared,report){
    ok.deepEqual(report.optional,[[403,'42501']])
   }
  }catch(e){
-  report.problem={condition:e.condition,state:await state().catch(()=>null)}
+  report.problem={condition:e.condition,state:instance?await state().catch(()=>null):null}
+  if(ctx.alive()&&r&&instance){
+   if(!['T5','T7'].includes(report.name))await inspect(r)
+   else report.problem.stamp=(await sheet(r.p))?.updated_at
+  }
   throw e
  }finally{
   try{await instance?.stop()}finally{await ui.close()}

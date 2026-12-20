@@ -3,17 +3,29 @@
 const ok=require('node:assert/strict'),{randomUUID}=require('node:crypto')
 const {launch,validate}=require('./native.cjs')
 const sleep=require('node:timers/promises').setTimeout
+const {record,measure}=require('./monitor.cjs')
+const writeReport=record(process.argv[3])
 ;(async()=>{
  const id=process.argv[2],{info}=validate(id),report={build:info,maxGapMs:0,dialogs:[]}
  const marker={id:randomUUID(),value:randomUUID()}
+ report.samples=[await measure()]
  const ui=await require('./server.cjs')({user:{},report,alive:()=>false},info,{})
  let last=performance.now(),tick=0
+ let sample,problem
+ const sampler=setInterval(()=>{
+  if(!sample&&!problem)sample=measure().then(row=>{
+   report.samples.push(row)
+   const last=report.samples.slice(-3)
+   if(last.length===3)ok(!last.every(x=>x[1]<768)&&!last.every(x=>x[2]>95))
+  }).catch(e=>{problem=e}).finally(()=>{sample=null})
+ },5000)
  const beat=setInterval(()=>{
   const now=performance.now()
   report.maxGapMs=Math.max(report.maxGapMs,Math.round(now-last));last=now;tick++
  },250)
  try{
   for(const write of [true,false]){
+   if(problem)throw problem
    const native=await launch(id,report,ui)
    try{
     ok(await ui.probe('qa-marker',null,{...marker,write}))
@@ -36,10 +48,15 @@ const sleep=require('node:timers/promises').setTimeout
   }
   ok.notEqual(report.boots[0].pid,report.boots[1].pid)
   ok(!report.httpNative.length&&!report.transportErrors.length)
+  ok(!problem)
   report.done=true
  }finally{
+  clearInterval(sampler);await sample
   clearInterval(beat);report.ticks=tick
   await ui.close()
-  console.log(JSON.stringify(report))
+  if(problem)report.done=false
+  writeReport(report)
+  console.log(report.done,report.samples.length,report.maxGapMs,report.boots.map(x=>[x.pid,x.exit,x.spawnMs]))
+  if(problem)throw problem
  }
 })().catch(e=>{console.error(e.name,e.stack?.match(/[\w-]+\.cjs:\d+/g));process.exitCode=1})

@@ -70,15 +70,19 @@ module.exports=async ctx=>{
  const attempts=report.attempts=[]
  const shared={tokens:{p:sign('p'),b:sign('b')},infra:{call,rpc,readMode,endpoint},id}
  const checkpoint=()=>fs.writeFileSync(out,JSON.stringify(report))
- const groups=['T1','T23','T4','T5','T6','T7']
+ const groups=['T4','T5','T6','T23','T1','T7']
+ const subset=process.argv[6]?.split(',')||groups
+ ok(subset.every(x=>groups.includes(x))&&(!subset.includes('T6')||subset.includes('T5')))
+ report.groups=groups.filter(x=>subset.includes(x))
  const horizon=Date.now()+1500000
- for(let i=0;i<groups.length;){
+ for(let i=0;i<report.groups.length;){
   await guard();ok(Date.now()<horizon)
-  const name=groups[i]
+  const name=report.groups[i]
   if(name==='T6'&&!shared.draft){test(name,false,{dependency:'T5'});i++;continue}
   phase(name)
   for(const f of ['./suite.cjs','./native.cjs','./server.cjs'])delete require.cache[require.resolve(f)]
   const rec={name,utc:new Date().toISOString(),source:ctx.hash(fs.readFileSync(path.join(__dirname,'suite.cjs')))}
+  rec.executor=Object.fromEntries(['run.cjs','lab.cjs','monitor.cjs','cases.cjs','window.ps1','native.cjs','server.cjs','probe.mjs'].map(f=>[f,ctx.hash(fs.readFileSync(path.join(__dirname,f)))]))
   attempts.push(rec)
   checkpoint()
   let error
@@ -92,13 +96,14 @@ module.exports=async ctx=>{
     code:/^[A-Z0-9_]{4,25}$/.test(e.code)?e.code:undefined}
   }
   checkpoint()
+  ctx.writeReport({run:report.run,part:attempts.length,rec},attempts.length)
   if(!error){test(name,true);i++;continue}
   await guard()
   if(rec.boots?.some(x=>x.exit!==0)||rec.portFree===false||rec.transportErrors?.length)throw error
   // Recuperação limitada só por ação explícita do operador. A nova tentativa recebe outra mesa.
   let command='next'
   if(process.argv[4]==='--review'){
-   const resume=path.join(p.root,'review-'+attempts.length)
+   const resume=path.join(p.root,report.run+'-review-'+attempts.length)
    for(let n=0;n<180&&Date.now()<horizon;n++){
     if(!ctx.alive())throw error
     if(fs.existsSync(resume)){command=fs.readFileSync(resume,'utf8').trim();break}
