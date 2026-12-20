@@ -5931,7 +5931,29 @@ body.mesa-fullscreen-active #mesa-main-area {
 }
 
 /* Lateral Direita: 2 botões (💬 Chat | 👤 Fichas) e Gaveta Expansível (~1090px) */
+.mesa-sidebar-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+#btn-stash-fichas {
+  display: none;
+}
+
+#mesa-sidebar-feed.is-fichas-expanded #btn-stash-fichas {
+  display: inline-flex;
+  align-self: stretch;
+  margin-bottom: 8px;
+}
+
+#btn-stash-fichas:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .mesa-sidebar-tabs {
+  flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;

@@ -478,7 +478,9 @@ async function reconcileAfterRevocation(event){
   finally{button.disabled=false;}
 }
 document.getElementById("btn-stash-reconcile")?.addEventListener("click",reconcileAfterRevocation);
-document.getElementById("btn-stash")?.addEventListener("click",open);
+for (const id of ["btn-stash", "btn-stash-fichas"]) {
+  document.getElementById(id)?.addEventListener("click", open);
+}
 window.addEventListener("offline",suspend);
 window.addEventListener("online",async()=>{
   reset();
