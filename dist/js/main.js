@@ -124,7 +124,8 @@ OS.init = function () {
   }
   var equipTa = OS.$("equipamentos");
   if (equipTa) {
-    equipTa.dispatchEvent(new Event("input", { bubbles: true }));
+    // Ajuste inicial do campo sem acionar o salvamento delegado da ficha.
+    equipTa.dispatchEvent(new Event("input"));
   }
   // Pré-carrega catálogo JSON (sem alterar inventário/UI nesta etapa)
   if (OS.loadCustomItems) OS.loadCustomItems().catch(function () {});
