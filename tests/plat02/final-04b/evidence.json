@@ -1,0 +1,525 @@
+{
+  "stage": "PLAT-02 FINAL-04B",
+  "decision": "INCONCLUSIVO",
+  "reason": "NSIS 3.13 ausente nas fontes locais verificadas. Sem download externo.",
+  "preflight": {
+    "id": "os4b-7818dd568509",
+    "base": "623f0241b0eaafd89dca3c59b935a1ba15bbe2f1",
+    "utc": "2026-12-21T02:59:12.493Z",
+    "ms": 1650,
+    "pid": 248,
+    "prior": "e2cf0dfa80e4c70c95638b05c991330d30cad54f8e04c7424518e98e62f00074",
+    "inputs": 196,
+    "inputsSHA256": "0a7751d15fc9720c11155db0af65aa5ab4153f1e5b5d23b7e23b3096dab4f1b1",
+    "cli": "tauri-cli 2.12.4",
+    "native": "1362ea4e49f3468e2991ecb08b3b2f27491cbeb6f3eec5fa83e5c1589d8c62d7",
+    "pluginSHA256": "d957abbcb3f9f6c76d22a3a0f012f30880640d0bccb5634d2b12a9937e4c872b",
+    "nsisSHA1": "8e6eca937b32def00604f7b254f8afea26f4558c",
+    "expectedNSIS": "6d45d4e8ccf18fe1fdac9164058f356102a2ecf2",
+    "nsisMatches": false,
+    "utilsSHA1": "75197fee3c6a814fe035788d1c34ead39349b860",
+    "utilsMatch": true,
+    "classifier": [
+      {
+        "name": "baseline",
+        "source": "74beb131620546f6765d57d2296c8e739791445c8487eb6e47311d8b2b47300f",
+        "passed": 1
+      },
+      {
+        "name": "planned",
+        "source": "f9332a50be9f4db8f422f39254fcee766bd3f68ac08eca0a419141a6908ad4d9",
+        "passed": 2
+      }
+    ],
+    "planned": {
+      "product": "OesteQA7818dd568509",
+      "publisher": "OesteQA7818dd568509",
+      "executable": "OesteQA7818dd568509.exe",
+      "bundle": "local.qa.os4b-7818dd568509",
+      "versions": [
+        "1.4.11",
+        "1.4.12"
+      ]
+    }
+  },
+  "dependencies": {
+    "npmCiOffline": {
+      "installed": 13,
+      "ignoreScripts": true
+    },
+    "cargoMetadata": {
+      "offline": true,
+      "locked": true,
+      "target": "x86_64-pc-windows-msvc",
+      "packages": 317,
+      "tauri": "2.12.5",
+      "updater": "2.14.1",
+      "reqwest": "0.13.4",
+      "lockSHA256": "4339e9f99d0367a285969a8a23ca20bef96b629d3bfb662cee1df26efccf6c85"
+    },
+    "availableNSIS": "3.11",
+    "requiredNSIS": "3.13",
+    "requiredZipSHA256": "ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8"
+  },
+  "inventory": {
+    "before": {
+      "nonElevated": true,
+      "profileMatchesProcess": true,
+      "normalLocal": true,
+      "normalRoaming": true,
+      "normalDesktop": true,
+      "normalPrograms": true,
+      "webviewOverride": false,
+      "webview": "159.0.4402.72",
+      "views": {
+        "CurrentUser-Registry64": {
+          "official": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.9",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        },
+        "CurrentUser-Registry32": {
+          "official": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.9",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        },
+        "LocalMachine-Registry64": {
+          "official": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        },
+        "LocalMachine-Registry32": {
+          "official": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        }
+      },
+      "official": {
+        "process": 0,
+        "desktop": true,
+        "programs": true
+      },
+      "qa": {
+        "process": 0,
+        "install": false,
+        "local": false,
+        "roaming": false,
+        "desktop": false,
+        "programs": false,
+        "group": false
+      }
+    },
+    "after": {
+      "nonElevated": true,
+      "profileMatchesProcess": true,
+      "normalLocal": true,
+      "normalRoaming": true,
+      "normalDesktop": true,
+      "normalPrograms": true,
+      "webviewOverride": false,
+      "webview": "159.0.4402.72",
+      "views": {
+        "CurrentUser-Registry64": {
+          "official": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.9",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        },
+        "CurrentUser-Registry32": {
+          "official": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.9",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        },
+        "LocalMachine-Registry64": {
+          "official": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        },
+        "LocalMachine-Registry32": {
+          "official": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        }
+      },
+      "official": {
+        "process": 0,
+        "desktop": true,
+        "programs": true
+      },
+      "qa": {
+        "process": 0,
+        "install": false,
+        "local": false,
+        "roaming": false,
+        "desktop": false,
+        "programs": false,
+        "group": false
+      }
+    },
+    "equal": true
+  },
+  "packages": [],
+  "signingKeysCreated": 0,
+  "windowsInstallersRun": 0,
+  "gameStarts": 0,
+  "listenersCreated": 0,
+  "componentOnly": {
+    "kind": "Node / DOM, IPC, RPC and storage adapters",
+    "op": "e5555555-5555-4555-8555-555555555555",
+    "supervisor": 3684,
+    "utc": "2026-12-21T02:59:51.560Z",
+    "steps": [
+      {
+        "phase": "seed",
+        "pid": 10552,
+        "utc": "2026-12-21T02:59:51.561Z",
+        "ms": 224,
+        "samples": 9,
+        "minFreeMiB": 2821,
+        "maxGapMs": 35,
+        "createdMs": 6,
+        "exit": 0,
+        "moves": 0,
+        "receipts": 0,
+        "installs": 0,
+        "blocks": [
+          "WRITING",
+          "LOCAL_SAVE"
+        ],
+        "fileWrites": 2
+      },
+      {
+        "phase": "reopen",
+        "pid": 9172,
+        "utc": "2026-12-21T02:59:51.787Z",
+        "ms": 144,
+        "samples": 7,
+        "minFreeMiB": 2830,
+        "maxGapMs": 33,
+        "createdMs": 6,
+        "exit": 0,
+        "moves": 0,
+        "receipts": 0,
+        "installs": 0,
+        "blocks": [],
+        "fileWrites": 0
+      },
+      {
+        "phase": "restored",
+        "pid": 13804,
+        "utc": "2026-12-21T02:59:51.946Z",
+        "ms": 153,
+        "samples": 7,
+        "minFreeMiB": 2828,
+        "maxGapMs": 34,
+        "createdMs": 6,
+        "exit": 0,
+        "moves": 0,
+        "receipts": 0,
+        "installs": 0,
+        "blocks": [],
+        "fileWrites": 0
+      },
+      {
+        "phase": "uncertain",
+        "pid": 6452,
+        "utc": "2026-12-21T02:59:52.100Z",
+        "ms": 159,
+        "samples": 7,
+        "minFreeMiB": 2827,
+        "maxGapMs": 34,
+        "createdMs": 6,
+        "exit": 0,
+        "moves": 1,
+        "receipts": 0,
+        "installs": 0,
+        "blocks": [
+          "STASH_PENDING"
+        ],
+        "fileWrites": 0
+      },
+      {
+        "phase": "other",
+        "pid": 14496,
+        "utc": "2026-12-21T02:59:52.260Z",
+        "ms": 166,
+        "samples": 8,
+        "minFreeMiB": 2816,
+        "maxGapMs": 34,
+        "createdMs": 6,
+        "exit": 0,
+        "moves": 0,
+        "receipts": 0,
+        "installs": 0,
+        "blocks": [
+          "STASH_PROFILE",
+          "STASH_PROFILE"
+        ],
+        "wrongAuthorWriteDenied": true,
+        "fileWrites": 0
+      },
+      {
+        "phase": "bad-receipt",
+        "pid": 15280,
+        "utc": "2026-12-21T02:59:52.427Z",
+        "ms": 156,
+        "samples": 7,
+        "minFreeMiB": 2819,
+        "maxGapMs": 35,
+        "createdMs": 6,
+        "exit": 0,
+        "moves": 0,
+        "receipts": 1,
+        "installs": 0,
+        "blocks": [
+          "STASH_PENDING",
+          "STASH_PENDING"
+        ],
+        "fileWrites": 0
+      },
+      {
+        "phase": "author",
+        "pid": 14004,
+        "utc": "2026-12-21T02:59:52.583Z",
+        "ms": 155,
+        "samples": 7,
+        "minFreeMiB": 2821,
+        "maxGapMs": 35,
+        "createdMs": 6,
+        "exit": 0,
+        "moves": 0,
+        "receipts": 1,
+        "installs": 0,
+        "blocks": [
+          "STASH_PENDING"
+        ],
+        "handoffWriteDenied": true,
+        "fileWrites": 0
+      },
+      {
+        "phase": "edit",
+        "pid": 6264,
+        "utc": "2026-12-21T02:59:52.740Z",
+        "ms": 157,
+        "samples": 8,
+        "minFreeMiB": 2818,
+        "maxGapMs": 34,
+        "createdMs": 6,
+        "exit": 0,
+        "moves": 0,
+        "receipts": 0,
+        "installs": 0,
+        "blocks": [],
+        "fileWrites": 1
+      },
+      {
+        "phase": "readback",
+        "pid": 2092,
+        "utc": "2026-12-21T02:59:52.897Z",
+        "ms": 152,
+        "samples": 7,
+        "minFreeMiB": 2823,
+        "maxGapMs": 33,
+        "createdMs": 7,
+        "exit": 0,
+        "moves": 0,
+        "receipts": 0,
+        "installs": 0,
+        "blocks": [],
+        "fileWrites": 0
+      }
+    ],
+    "backup": [
+      {
+        "file": "QA_Local.json",
+        "bytes": 155,
+        "sha256": "d1f5246db00a250658f57e505bff48123b55274bd081037700e21df8be5b9783"
+      },
+      {
+        "file": "mesa_d4444444-4444-4444-8444-444444444444.json",
+        "bytes": 367,
+        "sha256": "38d9c87a3aeac6f1ab8b54b9f14183a60c334ccb83ef78b067feaf45433efc03"
+      },
+      {
+        "file": "store.json",
+        "bytes": 363,
+        "sha256": "0cd7d75c9746a51d3a130c16434ff258c2e69a035e990b3787f4398ff28f0043"
+      }
+    ],
+    "counts": {
+      "moves": 1,
+      "receipts": 2,
+      "installs": 0
+    },
+    "final": [
+      {
+        "file": "QA_Local.json",
+        "bytes": 162,
+        "sha256": "39fc7352e3519f31a433c8dde28518918dda4b60bec0249c8a934526aaa8a5a7"
+      },
+      {
+        "file": "mesa_d4444444-4444-4444-8444-444444444444.json",
+        "bytes": 367,
+        "sha256": "38d9c87a3aeac6f1ab8b54b9f14183a60c334ccb83ef78b067feaf45433efc03"
+      },
+      {
+        "file": "store.json",
+        "bytes": 576,
+        "sha256": "41cf19e9cad531d462b8685f46962a820d1ea6a1b4a9f4afa28bbe1b53e468bb"
+      }
+    ],
+    "ms": 1495,
+    "endUtc": "2026-12-21T02:59:53.053Z"
+  },
+  "results": [
+    [
+      "B1",
+      "NÃO EXECUTADO",
+      "Sem A instalável"
+    ],
+    [
+      "B1-classifier",
+      "APROVADO",
+      "Função pura e dados sintéticos"
+    ],
+    [
+      "B2",
+      "NÃO EXECUTADO",
+      "Sem WebView instalado"
+    ],
+    [
+      "B2-JS",
+      "APROVADO",
+      "Preferência, ficha independente, ficha vinculada e rascunho em adaptadores"
+    ],
+    [
+      "B3",
+      "NÃO EXECUTADO",
+      "Sem perfil de A"
+    ],
+    [
+      "B3-JS",
+      "APROVADO",
+      "Cópia e restauração dos três arquivos do modelo"
+    ],
+    [
+      "B4",
+      "INCONCLUSIVO",
+      "Sem integração instalada"
+    ],
+    [
+      "B4-JS",
+      "APROVADO",
+      "Pendência após reinício do Node, outro ator, recibo divergente e correto, gravações"
+    ],
+    [
+      "B5",
+      "NÃO EXECUTADO",
+      "Sem A ou B"
+    ],
+    [
+      "B5-assistido",
+      "NÃO EXECUTADO",
+      "Sem pacote, instalação e backup validados"
+    ],
+    [
+      "B6",
+      "NÃO EXECUTADO",
+      "Sem reabertura automática, oferecida ou manual"
+    ],
+    [
+      "B7",
+      "NÃO EXECUTADO",
+      "Sem transição entre versões"
+    ],
+    [
+      "B7-JS",
+      "APROVADO",
+      "Autoria, recusa de sobrescrita e edição local relida em novo processo"
+    ],
+    [
+      "B8-NSIS",
+      "NÃO EXECUTADO",
+      "Nada instalado"
+    ],
+    [
+      "B8-inventário",
+      "APROVADO",
+      "Inventários equivalentes"
+    ]
+  ]
+}
