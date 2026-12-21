@@ -1,0 +1,301 @@
+{
+  "stage": "PLAT-02 FINAL-04A",
+  "dateLocal": "2026-12-20",
+  "base": "973572249b7d62904534e70127481e7c86e56d53",
+  "channel": "c36eb3bf5164d94376aefd187f234e3f409752f2",
+  "priorEvidenceSHA256DiskAndBlob": "4fddb4b304f6b6e5a7055dbb07fd4b433e15be48dfdad3d33dce873069e70e63",
+  "sources": {
+    "commit": "d342143ce0f194a3f6f194cbbd05e377c2cae554",
+    "count": 196,
+    "crlf": 109,
+    "sha256OfInputs": "0a7751d15fc9720c11155db0af65aa5ab4153f1e5b5d23b7e23b3096dab4f1b1",
+    "changed": {
+      "package-lock.json": {
+        "worktree": "5ef679a7ea1df221b32024ba70d4fbe5cf909cea3f8a371bdc7f8888d352e7bb",
+        "lab": "d5d409fbdb6f849cd60b8914f67ba8d690652ef887ad7e86ad7ac08f004a04c3"
+      },
+      "package.json": {
+        "worktree": "5f1971b495fdbfd91d21e336ad20ac0619df431cb1eb25f1f210755b5d86336e",
+        "lab": "007a37848b887f3f9693b3864510577565252342cbf0527e458f31aabd1c033c"
+      },
+      "src-tauri/Cargo.lock": {
+        "worktree": "4339e9f99d0367a285969a8a23ca20bef96b629d3bfb662cee1df26efccf6c85",
+        "lab": "1503faba5e08612cf16a1d006f4b4a7364ccdfde31b74bd223ea4de00a109000"
+      },
+      "src-tauri/Cargo.toml": {
+        "worktree": "0c873d766109451367822b06cd68cdb63153ad5d79c8ff252ee95e17a6410ae5",
+        "lab": "d15dd7e666dbd05613ed2eff523c543b82e4b9a03e4dee441cade73720f80962"
+      },
+      "src-tauri/tauri.conf.json": {
+        "worktree": "18fc8b91e1ba97f7259d05385c950c7b8dbbc8a7342f263ee9c2f8d23f21ab40",
+        "lab": "9078ec84e4dce16d30841639d1430063b72af6f20afa2624dfbebf46f99dcf3a"
+      }
+    }
+  },
+  "cli": {
+    "source": "registry.npmjs.org via local npm cache / FINAL-03C.2 pins",
+    "lockEntries": 12,
+    "ci": "npm ci --offline --ignore-scripts --no-audit --no-fund",
+    "installed": 13,
+    "node": "24.24.0",
+    "npm": [
+      "11.21.2",
+      "11.21.3"
+    ],
+    "cli": "@tauri-apps/cli@2.12.4",
+    "native": "@tauri-apps/cli-win32-x64-msvc@2.12.4",
+    "nativeSHA256": "1362ea4e49f3468e2991ecb08b3b2f27491cbeb6f3eec5fa83e5c1589d8c62d7",
+    "invoked": "tauri-cli 2.12.4"
+  },
+  "tools": {
+    "cargo": "1.95.0",
+    "nsis": "3.13",
+    "nsisZipSHA256": "ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8",
+    "nsisExeSHA1": "6d45d4e8ccf18fe1fdac9164058f356102a2ecf2",
+    "nsisTauriUtils": "0.5.3",
+    "nsisTauriUtilsSHA1": "75197fee3c6a814fe035788d1c34ead39349b860"
+  },
+  "build": {
+    "synthetic": true,
+    "identifier": "local.qa.experimental.os4a",
+    "version": "1.4.11",
+    "installMode": "currentUser",
+    "entry": "pwsh -NoProfile -NonInteractive -File scripts/build-release.ps1 -SkipPublish -TagName v1.4.11 -ReleaseNotes <QA>",
+    "cli": "node node_modules/@tauri-apps/cli/tauri.js",
+    "commands": [
+      "--version",
+      "build --ci --no-bundle -- --offline --locked -j 2",
+      "bundle --ci --bundles nsis"
+    ],
+    "exit": 0,
+    "observations": [
+      "NSIS empty before build",
+      "Target: x64",
+      "Finished 1 bundle at: <nsis>/Dark West Character Sheet_1.4.11_x64-setup.exe",
+      "Finished 1 updater signature at: <nsis>/Dark West Character Sheet_1.4.11_x64-setup.exe.sig",
+      "Update::verify OK 1.4.11",
+      "Validated v1.4.11 <private>"
+    ],
+    "verification": {
+      "plugin": "tauri-plugin-updater 2.14.1",
+      "requireSignedVersion": true,
+      "verifierSHA256": "32a96b06cbb065a6cafb3e46ed6618f138608bef255381fd78846cd1b320af5e",
+      "renamedExeAndSigHashesMatch": true,
+      "embeddedSignatureMatches": true,
+      "manifestDate": "2026-12-21T01:55:22.253Z",
+      "finalHashesChecked": true
+    },
+    "archive": {
+      "test": "7z t / NSIS-3 Unicode / 8 files / Everything is Ok",
+      "payload": "DarkWest.exe",
+      "size": 15315456,
+      "machine": "8664",
+      "version": "1.4.11",
+      "standaloneSHA256": "07a924681c29061a0774261ea177732bdc9f8da7977d616494e9ae88ec190837",
+      "extractedSHA256": "7e4b8ee99a2731d54aaf3f966008000a98fab0df8e70a203a1e63018ad6a6ab4",
+      "onlyDifference": {
+        "offset": 12373504,
+        "from": "UNK",
+        "to": "NSS"
+      }
+    }
+  },
+  "tag": "v1.4.11",
+  "platform": "windows-x86_64-nsis",
+  "url": "https://github.com/blackphoenix777/Oeste-Sombrio/releases/download/v1.4.11/Dark.West.Character.Sheet_1.4.11_x64-setup.exe",
+  "artifacts": [
+    {
+      "name": "Dark.West.Character.Sheet_1.4.11_x64-setup.exe",
+      "size": 5741225,
+      "sha256": "5ac1808c1fe06e7b52cbbaaaa49f1c9001fa8193251b1ba2f7b6ffeb71813b0d"
+    },
+    {
+      "name": "Dark.West.Character.Sheet_1.4.11_x64-setup.exe.sig",
+      "size": 464,
+      "sha256": "7ce491a8c434695da89d455d58830f383024d7d8f4478caf574377b2f54825c0"
+    },
+    {
+      "name": "latest.json",
+      "size": 806,
+      "sha256": "c42a875c5e4f362a01933d9285dd63eec5bc5491b9564c9e1f9acd85290be2fe"
+    }
+  ],
+  "results": [
+    {
+      "test": "01",
+      "layer": "script",
+      "reason": "Update::verify OK 1.4.11",
+      "intents": 1,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "02",
+      "layer": "script + injected process",
+      "reason": "CLI version",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "03",
+      "layer": "script + injected process",
+      "reason": "asset set",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "07-tag",
+      "layer": "script",
+      "reason": "throw 'tag'",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "08",
+      "layer": "script + injected process",
+      "reason": "asset changed 2",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "09-build",
+      "layer": "script + injected process",
+      "reason": "build failed (41)",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "09-verifier",
+      "layer": "script + injected process",
+      "reason": "Update::verify failed (42)",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "04-encoding",
+      "layer": "Update::verify",
+      "reason": "Base64",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "05",
+      "layer": "Update::verify",
+      "reason": "SignedVersionMismatch",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "06-byte",
+      "layer": "Update::verify",
+      "reason": "Minisign",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "06-truncate",
+      "layer": "Update::verify",
+      "reason": "Minisign",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "04-key",
+      "layer": "Update::verify",
+      "reason": "Minisign",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "04-unversioned",
+      "layer": "Update::verify",
+      "reason": "MissingSignedVersion",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "04-absent",
+      "layer": "validate",
+      "reason": "embedded signature",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "04-key-in-json",
+      "layer": "validate",
+      "reason": "manifest identity",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "05-metadata",
+      "layer": "validate",
+      "reason": "manifest version",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "07-extra",
+      "layer": "validate",
+      "reason": "platform",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "07-target",
+      "layer": "validate",
+      "reason": "platform",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "07-repo",
+      "layer": "validate",
+      "reason": "asset URL",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "07-url",
+      "layer": "validate",
+      "reason": "asset URL",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "07-name",
+      "layer": "validate",
+      "reason": "asset URL",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "07-url-tag",
+      "layer": "validate",
+      "reason": "asset URL",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "07-file",
+      "layer": "validate",
+      "reason": "asset set",
+      "intents": 0,
+      "verdict": "APROVADO"
+    },
+    {
+      "test": "03-ambiguous",
+      "layer": "stage",
+      "reason": "asset set",
+      "intents": 0,
+      "verdict": "APROVADO"
+    }
+  ],
+  "workflow": {
+    "parser": "js-yaml 4.3.2",
+    "static": "APROVADO",
+    "remote": "NÃO EXECUTADO"
+  },
+  "intentRecords": 1,
+  "uploads": 0,
+  "installations": 0
+}
