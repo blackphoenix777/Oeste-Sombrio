@@ -1,0 +1,214 @@
+{
+  "main": "61821611d200e2ee1bcee6b290d5e136378efce2b4e94cd9df57447d6a2d59fd",
+  "starts": [
+    {
+      "label": "seed",
+      "trace": [
+        {
+          "kind": "beforeModules",
+          "ms": 31,
+          "nome": "Marca anterior",
+          "notas": "Caderno índigo"
+        },
+        {
+          "kind": "input",
+          "ms": 590,
+          "nome": "Marca anterior",
+          "notas": "Caderno índigo",
+          "field": "equipamentos",
+          "trusted": false,
+          "bubbles": false,
+          "source": [
+            "main.js:128",
+            "main.js:174",
+            "main.js:178"
+          ]
+        },
+        {
+          "kind": "DOM",
+          "ms": 593,
+          "nome": "Marca anterior",
+          "notas": "Caderno índigo"
+        },
+        {
+          "kind": "load",
+          "ms": 608,
+          "nome": "Marca anterior",
+          "notas": "Caderno índigo"
+        },
+        {
+          "kind": "getItem",
+          "ms": 1487,
+          "nome": "Marca anterior",
+          "notas": "Caderno índigo",
+          "source": []
+        }
+      ],
+      "timer": false,
+      "form": [
+        "",
+        ""
+      ],
+      "files": 0,
+      "drafts": 0,
+      "beforeHash": "7e29b70a12cbfc8d71742b2d645b4cd33c63d37b8a426323f631cf7ade6c83e5",
+      "afterHash": "7e29b70a12cbfc8d71742b2d645b4cd33c63d37b8a426323f631cf7ade6c83e5",
+      "equal": true
+    },
+    {
+      "label": "cacheOnly",
+      "trace": [
+        {
+          "kind": "beforeModules",
+          "ms": 28,
+          "nome": "Nova sem arquivo",
+          "notas": "Registro único"
+        },
+        {
+          "kind": "input",
+          "ms": 512,
+          "nome": "Nova sem arquivo",
+          "notas": "Registro único",
+          "field": "equipamentos",
+          "trusted": false,
+          "bubbles": false,
+          "source": [
+            "main.js:128",
+            "main.js:174",
+            "main.js:178"
+          ]
+        },
+        {
+          "kind": "DOM",
+          "ms": 516,
+          "nome": "Nova sem arquivo",
+          "notas": "Registro único"
+        },
+        {
+          "kind": "load",
+          "ms": 529,
+          "nome": "Nova sem arquivo",
+          "notas": "Registro único"
+        },
+        {
+          "kind": "getItem",
+          "ms": 1375,
+          "nome": "Nova sem arquivo",
+          "notas": "Registro único",
+          "source": []
+        }
+      ],
+      "timer": false,
+      "form": [
+        "",
+        ""
+      ],
+      "files": 0,
+      "drafts": 0,
+      "beforeHash": "f1bea10cfbda77820442ae3cb551411f2a6f7f5a694e719afa1dc247c1bc31c7",
+      "afterHash": "f1bea10cfbda77820442ae3cb551411f2a6f7f5a694e719afa1dc247c1bc31c7",
+      "equal": true
+    }
+  ],
+  "checks": [
+    "debounce blocks handoff",
+    "quota keeps previous",
+    "retry",
+    "in-flight save blocks handoff",
+    "handoff denies write",
+    "intentional empty fields",
+    "confirmed clear",
+    "new local file",
+    "selected JSON wins",
+    "logout",
+    "scoped draft",
+    "other account",
+    "return to A",
+    "explicit scoped readback",
+    "F02 same UUID new creation"
+  ],
+  "external": 0,
+  "browser": "159.0.8154.112",
+  "edit": [
+    {
+      "kind": "input",
+      "ms": 1572,
+      "nome": "Marca anterior",
+      "notas": "Caderno índigo",
+      "field": "nome",
+      "trusted": true,
+      "bubbles": true,
+      "source": []
+    },
+    {
+      "kind": "schedule",
+      "ms": 1572,
+      "nome": "Marca anterior",
+      "notas": "Caderno índigo",
+      "source": [
+        "storage.js:1069"
+      ]
+    },
+    {
+      "kind": "fire",
+      "ms": 1984,
+      "nome": "Marca anterior",
+      "notas": "Caderno índigo"
+    },
+    {
+      "kind": "setItem",
+      "ms": 1987,
+      "nome": "Nova sem arquivo",
+      "notas": "",
+      "source": [
+        "storage.js:1027",
+        "storage.js:1079"
+      ]
+    },
+    {
+      "kind": "schedule",
+      "ms": 2770,
+      "nome": "Nova sem arquivo",
+      "notas": "",
+      "source": [
+        "storage.js:1069"
+      ]
+    },
+    {
+      "kind": "input",
+      "ms": 2798,
+      "nome": "Nova sem arquivo",
+      "notas": "",
+      "field": "notas",
+      "trusted": true,
+      "bubbles": true,
+      "source": []
+    },
+    {
+      "kind": "schedule",
+      "ms": 2799,
+      "nome": "Nova sem arquivo",
+      "notas": "",
+      "source": [
+        "storage.js:1069"
+      ]
+    },
+    {
+      "kind": "fire",
+      "ms": 3200,
+      "nome": "Nova sem arquivo",
+      "notas": ""
+    },
+    {
+      "kind": "setItem",
+      "ms": 3202,
+      "nome": "Nova sem arquivo",
+      "notas": "Registro único",
+      "source": [
+        "storage.js:1027",
+        "storage.js:1079"
+      ]
+    }
+  ],
+  "errors": []
+}

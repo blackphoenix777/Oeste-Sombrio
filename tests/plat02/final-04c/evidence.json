@@ -1,0 +1,74 @@
+{
+  "stage": "FINAL-04C",
+  "scope": "Offline. Windows x64, Chrome local, frontend real, dados sintéticos",
+  "base": "715a9bbe488e3482477a51d9ecd8868cdc691b6a",
+  "product": "2cc99132aa8e5014666e37c114d8475b9c0083f2",
+  "node": "v24.24.0",
+  "playwrightCore": "1.62.1",
+  "cache": {
+    "beforeReason": "startup changed generic cache",
+    "afterExit": 0,
+    "beforeExit": 1,
+    "afterControls": 15
+  },
+  "checks": {
+    "playwrightCurrentFixturePasses": [
+      16,
+      16
+    ],
+    "final03a2After": 37,
+    "final03a2Before": 37,
+    "legacyPersistence": "2 conexões encerradas, inconclusivo",
+    "legacySafety": "Unconfirmed|Unknown vs Há gravação ou envio em curso",
+    "legacySafetyExit": 1,
+    "previousEvidenceExit": 0,
+    "final03cSafety": [
+      "PASS pending, reverse order, retry, negative results, cache, marker, conflict",
+      "PASS GET and stable POST RPC do not poison session",
+      "PASS explicit NOWAIT rejection distinguished from transport",
+      "PASS unknown write remains blocked"
+    ],
+    "playwrightHistoricalFixtureExits": [
+      1,
+      1
+    ],
+    "final03cBefore": {
+      "old": {
+        "rev": "v1.4.10",
+        "late": 0,
+        "requests": 0,
+        "clean": "open",
+        "logout": "open",
+        "other": "open"
+      },
+      "base": {
+        "rev": "b15139a2d1afcc1abcf6e6a622cd4f08f8cb14ce",
+        "late": 1,
+        "requests": 1,
+        "clean": "open",
+        "logout": "STASH_PENDING",
+        "other": "STASH_PROFILE"
+      },
+      "current": {
+        "rev": "work",
+        "late": 1,
+        "requests": 0,
+        "clean": "open",
+        "logout": "STASH_PENDING",
+        "other": "STASH_PROFILE"
+      }
+    },
+    "final03cLateExit": 0
+  },
+  "lf": {
+    "audit.cjs": "d2652b6ac236ed0a38b18536c34eebc21287aece3c86093a9bb8b1605bbe4b60",
+    "audit.json": "d5d65756da0277bb495864673414fd0c4446ff0cfc6eaaa08ce46916464a695d",
+    "baseline.cjs": "73b6de80dc3dc324c13aa54b28411f9d6f965e3726fcd6eae00663abbb2402ad",
+    "before.json": "16d570807ae93094ee9550e399d0a0d66fc804adc3e5937d4882026cb40b90c7",
+    "after.json": "71b90e3c3ad2119b8737bdc7246cc42633aefdb8af88e201d3109232a76b6206",
+    "cache.cjs": "be2f36c0eab7b79c9e431ded7604400827d82c106f096e9c3e3abb4988d55802",
+    "persist.cjs": "75c0149e18c96ca289d86d2ccb51be01b9cf5ba4f23c032fdbde7028387bf940",
+    "verify.cjs": "8cf6a6018c4aa5950970a6dece8403ad6c3e7d7ebf3137a028ae4579706b1146",
+    "readme.md": "d8552d73a4af55a85dae563d2498d6defdf9156b7f880384e77e161ccb0ded56"
+  }
+}

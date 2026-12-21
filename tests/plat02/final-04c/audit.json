@@ -1,0 +1,83 @@
+{
+  "base": "715a9bbe488e3482477a51d9ecd8868cdc691b6a",
+  "fix": "2cc99132aa8e5014666e37c114d8475b9c0083f2",
+  "previousEvidence": "c214b58a5cc71390c5fcc8d1489226b9a295f63a0c767947b7b59c3f72fa80f7",
+  "mainLF": "76fdd2a71c1ce9584fa92e86842d2c0e86a93108ee0e2da4120f767fa60b6b22",
+  "tree": "58cebb071ae983dd8aec703192e025487041c472",
+  "candidates": "3a50daf684b994be7cfd83fc19da56db7e91eb3c",
+  "official": 39,
+  "names": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+  ],
+  "units": [
+    {
+      "position": 40,
+      "file": "database/plat02-stash/migracoes-candidatas/A-stash-coletivo.sql",
+      "source": "25be27d9d779f91a3796b2c34857c91d73e1f2a6168ccc9efa1f49966886685c",
+      "operational": "978eb410513f6b9bd0a41f250307282c7e874290fc24384c97638ed6c3a07fe7"
+    },
+    {
+      "position": 41,
+      "file": "database/plat02-stash/migracoes-candidatas/A2-inventario-pessoal.sql",
+      "source": "2635bd6a7c33811d8a311cb75047cb58533b6b94381ff3a4e0627591a472d4c8",
+      "operational": "4d4187bbf090a4228fd86af20c536d7104419de9801202e5b677d07e7b86818d"
+    },
+    {
+      "position": 42,
+      "file": "database/plat02-stash/migracoes-candidatas/B-integracao.sql",
+      "source": "63a8c8a25ccb9d52776cb7c4598f22e22d61704b5d30d2244cf12dde5da71eb1",
+      "operational": "dc34f2ba4a8b26b5a3e0935c99b7ee95c0d93493dfa553eecf24d96a5dea0fb6"
+    },
+    {
+      "position": 43,
+      "file": "database/plat02-stash/migracoes-candidatas/B2-continuidade-funcional.sql",
+      "source": "df6c0d28a664aab0a3ce1b404317a3ba2cd7157d46698897a51fb953be972fc8",
+      "operational": "896439338aa1742086673cdf76d666c7defea74b5241161f60c771d3924b3d54"
+    },
+    {
+      "position": 44,
+      "file": "database/plat02-stash/migracoes-candidatas/C-correcoes-integradas.sql",
+      "source": "1fa9121be12ae4ccb794bc60c21726e7693ad94a6c337c39df9e22db973af051",
+      "operational": "0d9c4c26dc1af8597528a0fbdccacbcf3490b3f8461eadf7914086c80c0bc30a"
+    },
+    {
+      "position": 45,
+      "file": "database/plat02-stash/migracoes-candidatas/RET01-pericias.sql",
+      "source": "d71dd54ffa0c287fd1843f3528550c71c1dc56253130d3e60d76fc7682f27d34",
+      "operational": "7e911681b6a37acda370ebba70a39bec192a6b3f44b03c1dfcf74f5e82621b60"
+    }
+  ],
+  "corrections": [
+    {
+      "file": "final-02/revisao.sql",
+      "hash": "718bb5c7020dcd5b470b2091ffcfec3dac04d52bb566a2b5f9ce2f3d413decab",
+      "blob": "7dea0f9a4dae87f8b8a8c1125c9ed8e3843316d9"
+    },
+    {
+      "file": "final-03a-1/guarda.sql",
+      "hash": "6f886c9b6d52658fef3f3786d3d59878585b595e87368c1c1fa4ec2d2bfb37da",
+      "blob": "0d521ea29a9d0410079cc09a4a0018e8c3f368cb"
+    }
+  ],
+  "tags": [
+    {
+      "tag": "v1.4.9",
+      "commit": "08a41c59e8e204c970d435bc16b8a535fe9ef7d0",
+      "signedVersionRequired": false
+    },
+    {
+      "tag": "v1.4.10",
+      "commit": "b2dbc5a477c01cb8d430b6358686b8b4e7700048",
+      "signedVersionRequired": false
+    }
+  ],
+  "com16Marker": false
+}

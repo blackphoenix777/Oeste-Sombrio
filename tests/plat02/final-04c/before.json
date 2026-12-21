@@ -1,0 +1,252 @@
+{
+  "main": "3779252bf4901be42c8861d43f76b24200b98057d4413e9c59ff678dfc2acc16",
+  "starts": [
+    {
+      "label": "seed",
+      "trace": [
+        {
+          "kind": "beforeModules",
+          "ms": 23,
+          "nome": "Marca anterior",
+          "notas": "Caderno índigo"
+        },
+        {
+          "kind": "input",
+          "ms": 536,
+          "nome": "Marca anterior",
+          "notas": "Caderno índigo",
+          "field": "equipamentos",
+          "trusted": false,
+          "bubbles": true,
+          "source": [
+            "main.js:127",
+            "main.js:173",
+            "main.js:177"
+          ]
+        },
+        {
+          "kind": "schedule",
+          "ms": 538,
+          "nome": "Marca anterior",
+          "notas": "Caderno índigo",
+          "source": [
+            "storage.js:1069",
+            "main.js:127",
+            "main.js:173"
+          ]
+        },
+        {
+          "kind": "DOM",
+          "ms": 544,
+          "nome": "Marca anterior",
+          "notas": "Caderno índigo"
+        },
+        {
+          "kind": "load",
+          "ms": 555,
+          "nome": "Marca anterior",
+          "notas": "Caderno índigo"
+        },
+        {
+          "kind": "fire",
+          "ms": 941,
+          "nome": "Marca anterior",
+          "notas": "Caderno índigo"
+        },
+        {
+          "kind": "setItem",
+          "ms": 944,
+          "nome": "",
+          "notas": "",
+          "source": [
+            "storage.js:1027",
+            "storage.js:1079"
+          ]
+        },
+        {
+          "kind": "getItem",
+          "ms": 1444,
+          "nome": "",
+          "notas": "",
+          "source": []
+        }
+      ],
+      "timer": false,
+      "form": [
+        "",
+        ""
+      ],
+      "files": 0,
+      "drafts": 0,
+      "beforeHash": "7e29b70a12cbfc8d71742b2d645b4cd33c63d37b8a426323f631cf7ade6c83e5",
+      "afterHash": "0954aeb383d4f850dfa6010878b5ca66b222294a1190db213c28d9bcc5084620",
+      "equal": false
+    },
+    {
+      "label": "cacheOnly",
+      "trace": [
+        {
+          "kind": "beforeModules",
+          "ms": 22,
+          "nome": "Nova sem arquivo",
+          "notas": "Registro único"
+        },
+        {
+          "kind": "input",
+          "ms": 477,
+          "nome": "Nova sem arquivo",
+          "notas": "Registro único",
+          "field": "equipamentos",
+          "trusted": false,
+          "bubbles": true,
+          "source": [
+            "main.js:127",
+            "main.js:173",
+            "main.js:177"
+          ]
+        },
+        {
+          "kind": "schedule",
+          "ms": 480,
+          "nome": "Nova sem arquivo",
+          "notas": "Registro único",
+          "source": [
+            "storage.js:1069",
+            "main.js:127",
+            "main.js:173"
+          ]
+        },
+        {
+          "kind": "DOM",
+          "ms": 482,
+          "nome": "Nova sem arquivo",
+          "notas": "Registro único"
+        },
+        {
+          "kind": "load",
+          "ms": 494,
+          "nome": "Nova sem arquivo",
+          "notas": "Registro único"
+        },
+        {
+          "kind": "fire",
+          "ms": 896,
+          "nome": "Nova sem arquivo",
+          "notas": "Registro único"
+        },
+        {
+          "kind": "setItem",
+          "ms": 898,
+          "nome": "",
+          "notas": "",
+          "source": [
+            "storage.js:1027",
+            "storage.js:1079"
+          ]
+        },
+        {
+          "kind": "getItem",
+          "ms": 1349,
+          "nome": "",
+          "notas": "",
+          "source": []
+        }
+      ],
+      "timer": false,
+      "form": [
+        "",
+        ""
+      ],
+      "files": 0,
+      "drafts": 0,
+      "beforeHash": "f1bea10cfbda77820442ae3cb551411f2a6f7f5a694e719afa1dc247c1bc31c7",
+      "afterHash": "0954aeb383d4f850dfa6010878b5ca66b222294a1190db213c28d9bcc5084620",
+      "equal": false
+    }
+  ],
+  "checks": [],
+  "external": 0,
+  "browser": "159.0.8154.112",
+  "edit": [
+    {
+      "kind": "input",
+      "ms": 1526,
+      "nome": "",
+      "notas": "",
+      "field": "nome",
+      "trusted": true,
+      "bubbles": true,
+      "source": []
+    },
+    {
+      "kind": "schedule",
+      "ms": 1526,
+      "nome": "",
+      "notas": "",
+      "source": [
+        "storage.js:1069"
+      ]
+    },
+    {
+      "kind": "fire",
+      "ms": 1942,
+      "nome": "",
+      "notas": ""
+    },
+    {
+      "kind": "setItem",
+      "ms": 1943,
+      "nome": "Nova sem arquivo",
+      "notas": "",
+      "source": [
+        "storage.js:1027",
+        "storage.js:1079"
+      ]
+    },
+    {
+      "kind": "schedule",
+      "ms": 2715,
+      "nome": "Nova sem arquivo",
+      "notas": "",
+      "source": [
+        "storage.js:1069"
+      ]
+    },
+    {
+      "kind": "input",
+      "ms": 2745,
+      "nome": "Nova sem arquivo",
+      "notas": "",
+      "field": "notas",
+      "trusted": true,
+      "bubbles": true,
+      "source": []
+    },
+    {
+      "kind": "schedule",
+      "ms": 2746,
+      "nome": "Nova sem arquivo",
+      "notas": "",
+      "source": [
+        "storage.js:1069"
+      ]
+    },
+    {
+      "kind": "fire",
+      "ms": 3153,
+      "nome": "Nova sem arquivo",
+      "notas": ""
+    },
+    {
+      "kind": "setItem",
+      "ms": 3155,
+      "nome": "Nova sem arquivo",
+      "notas": "Registro único",
+      "source": [
+        "storage.js:1027",
+        "storage.js:1079"
+      ]
+    }
+  ],
+  "errors": []
+}
