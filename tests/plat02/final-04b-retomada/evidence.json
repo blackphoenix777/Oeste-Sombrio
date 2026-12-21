@@ -1,0 +1,2560 @@
+{
+  "stage": "FINAL-04B retomada",
+  "base": "937c20ddaefaf0af2f95d837176ec3cd007999c8",
+  "pins": [
+    "e2cf0dfa80e4c70c95638b05c991330d30cad54f8e04c7424518e98e62f00074",
+    "fff68ee1cc16b0124c4d4e9d0ca69e6c0516a6cf33aa3a23d21c5908a5f77a33"
+  ],
+  "id": "os4b-da048c4dfc94",
+  "inputs": "0a7751d15fc9720c11155db0af65aa5ab4153f1e5b5d23b7e23b3096dab4f1b1",
+  "files": {
+    "zip.ps1": "e13883f366cd81692666ecabaf872c08812be48b7c2768bbefc23f4a03df6ac7",
+    "tools.ps1": "9f9b3699001c68826229b5e56866c093162be0df6b44b6f2e6554866436f76fa",
+    "inputs.cjs": "c48268ea6a69a014f350c9a58553cca01d2d9775d91458a22a53734d13d6ba39",
+    "env.ps1": "a1bf9012f846b1107c2ae1f84f39f97c97778eade391075b102a1c0ec3126925",
+    "tls.ps1": "c730155439d6eec6bba4c9eccd79d028101ca2f80dd05905245890812cc6098a",
+    "pair.cjs": "dcb3ca82829951d94f2cc31934e3b0d82833105b8859def3465e77310acb92c6",
+    "validate.cjs": "4eaa831c893392f6d872789a1a093743364911131f9802cfbe6472e9292eeff8",
+    "gate.ps1": "d8064a558fd2ad611fd0375f8cc67a313c80ba496f82ece0f743dc2756781b45",
+    "driver.cjs": "a2c5f1e542697c3c2bda6707503a89d09e5486d578e53fdf48488dacb8e79959",
+    "probe.js": "8dd585c4ab2b48aeb1efb28b864aa4fc65a7be1a685e7cec2a4883c9c35d5a0a",
+    "visible.js": "b9acb51b30e8f4733371b9820d333245522b0216ac9ce35b039721dfe18a97e1",
+    "uninstall.ps1": "f8e8ef122f1d264a520153d936cf17ae5f81830c1f4b6d43f943d1107eb26029",
+    "cleanup.ps1": "063fadc658e6ebc9656342745e5bf29d3228a18c351a7d389db63c004646c3a2",
+    "evidence.cjs": "d1f298ae36f7fefc2730d94f6e034bc32d574cec1247978f75c0aaab660a19c4"
+  },
+  "tools": {
+    "cli": "2.12.4",
+    "native": "1362ea4e49f3468e2991ecb08b3b2f27491cbeb6f3eec5fa83e5c1589d8c62d7",
+    "plugin": "2.14.1",
+    "cargo": "1.95.0",
+    "nsis": "3.13",
+    "nsisZipSHA256": "ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8",
+    "nsisExeSHA1": "6d45d4e8ccf18fe1fdac9164058f356102a2ecf2",
+    "nsisTauriUtils": "0.5.3",
+    "nsisTauriUtilsSHA1": "75197fee3c6a814fe035788d1c34ead39349b860",
+    "zip": "download HTTPS 302 / 200",
+    "zipBytes": 2363925,
+    "zipSHA1": "db14f8af2ea346b786c6ae19343f61aaf5e09b8e",
+    "makensis": "4ec390d0f96f9728507fbc2f4e91311dd90bfc6c8ddfe2159357b3651ae151c0",
+    "dll": "5ba143b5db4a87d32d6e7802e033330aae56cbceabe0d1e3ba41948385ad4709",
+    "npmOffline": 13,
+    "cargoOffline": 317
+  },
+  "packs": [
+    {
+      "v": "1.4.11",
+      "before": "2026-12-21T04:38:41.457Z",
+      "ms": 218250,
+      "pid": 1476,
+      "inputs": {
+        "src-tauri/tauri.conf.json": "2363cb4e20a2d3fc4ebf1daee654ece17279101c8a573ee8293cfc422c39adb0",
+        "package.json": "007a37848b887f3f9693b3864510577565252342cbf0527e458f31aabd1c033c",
+        "package-lock.json": "d5d409fbdb6f849cd60b8914f67ba8d690652ef887ad7e86ad7ac08f004a04c3",
+        "src-tauri/Cargo.toml": "d15dd7e666dbd05613ed2eff523c543b82e4b9a03e4dee441cade73720f80962",
+        "src-tauri/Cargo.lock": "1503faba5e08612cf16a1d006f4b4a7364ccdfde31b74bd223ea4de00a109000",
+        "scripts/release.cjs": "e6e29a82a60eaae22a1bca69427d713a98e45755c20760b70fbbbfcaea23ceaa",
+        "scripts/verify-release.rs": "2630e9b14d2c4cc3b9555ae935aa8fc59be9db37b0d3bd3dab8d613645f15dff",
+        "scripts/build-release.ps1": "edfa09ca653723b211dc8fa946e49f811ccf3c58311a323718e6a1edf40af2d0",
+        "src-tauri/src/update_http.rs": "ae38c76874d2a708a6a06db7f9f4a62bc8d7c94755a3814706a043c88e109a7d",
+        "src-tauri/src/update_origin.rs": "40c6d5f6844969c317cba9899500886e75213ed3d3be68442842b8d9bbab43cc",
+        "dist/js/main.js": "872ca291db833dc789f48b0c337e50f78fa4fe717887db3ceb987ed778c7cf9b",
+        "dist/js/supabaseConfig.js": "231648a3f3f2cc164ab0e54d3e0998fd5e7161ce3e7cffc1b3a6e4bb8f003a6b",
+        "dist/index.html": "e2a9ba3563b647658551ab387175005fe31c3c19f0055556ca30380ed7e6825e"
+      },
+      "publicHash": "18d2dc058865f82f75bde2eb0ec1f73d8d48142b975362a2c9d5b4ddeb484440",
+      "receipt": "89fbd342b4d110d9f6751bcc251e80f885db3f1ddfc31614196b7cb524291108",
+      "files": [
+        {
+          "name": "OesteQAda048c4dfc94_1.4.11_x64-setup.exe",
+          "size": 5727227,
+          "sha256": "e6d2fe3190f301d5d41c8b24b8164e601506bb88baa7ce7029170619c25d8766"
+        },
+        {
+          "name": "OesteQAda048c4dfc94_1.4.11_x64-setup.exe.sig",
+          "size": 456,
+          "sha256": "301b2ae3605b4f3da8a89f27f758b8cd8ac166f3c100bf7b52f8a67aaeff1b64"
+        },
+        {
+          "name": "latest.json",
+          "size": 787,
+          "sha256": "3d466144268dda6e3bc406d2f5dc62f47d927bb29298e3fced452bd96ea45898"
+        }
+      ],
+      "verify": "Update::verify OK 1.4.11",
+      "exe": "e5e429d08566d4adfc61abf0c89b607892a55a6c7efba9ed771a281a4e0be73f",
+      "offset": 12381168,
+      "bytes": 15325184,
+      "nsi": "4d375ee7124077ed2e5f50b684968f2e798dfb05471e2410f3ffe499596004a8"
+    },
+    {
+      "v": "1.4.12",
+      "before": "2026-12-21T04:42:19.745Z",
+      "ms": 184371,
+      "pid": 6928,
+      "inputs": {
+        "src-tauri/tauri.conf.json": "2c5d124f029457f9ab38573fb48e9ee2915d752175e90ab82d84fa751d9ff8a8",
+        "package.json": "8b2c43798fa3d6af3aa9e364d0d63c7f46d608cf1b7e0d66e26a9ed64a489096",
+        "package-lock.json": "109b52f790d2e45294a305995e84b11ad2f102f3f54c957244fa1d7c9d8a30ed",
+        "src-tauri/Cargo.toml": "bfa9f7a4ac62a07d01a08accdd0a087fb6047d7ad860a351567a5b0589052f7a",
+        "src-tauri/Cargo.lock": "42542ee2fed4608ffe803fd798b02f98013895d4d37378998988c0c142bc4ad6",
+        "scripts/release.cjs": "e6e29a82a60eaae22a1bca69427d713a98e45755c20760b70fbbbfcaea23ceaa",
+        "scripts/verify-release.rs": "2630e9b14d2c4cc3b9555ae935aa8fc59be9db37b0d3bd3dab8d613645f15dff",
+        "scripts/build-release.ps1": "edfa09ca653723b211dc8fa946e49f811ccf3c58311a323718e6a1edf40af2d0",
+        "src-tauri/src/update_http.rs": "ae38c76874d2a708a6a06db7f9f4a62bc8d7c94755a3814706a043c88e109a7d",
+        "src-tauri/src/update_origin.rs": "40c6d5f6844969c317cba9899500886e75213ed3d3be68442842b8d9bbab43cc",
+        "dist/js/main.js": "872ca291db833dc789f48b0c337e50f78fa4fe717887db3ceb987ed778c7cf9b",
+        "dist/js/supabaseConfig.js": "231648a3f3f2cc164ab0e54d3e0998fd5e7161ce3e7cffc1b3a6e4bb8f003a6b",
+        "dist/index.html": "e2a9ba3563b647658551ab387175005fe31c3c19f0055556ca30380ed7e6825e"
+      },
+      "publicHash": "18d2dc058865f82f75bde2eb0ec1f73d8d48142b975362a2c9d5b4ddeb484440",
+      "receipt": "d26bda3deda97016722fba0da84cdeed24ed5d56d7b907ea63a32beda349785d",
+      "files": [
+        {
+          "name": "OesteQAda048c4dfc94_1.4.12_x64-setup.exe",
+          "size": 5727656,
+          "sha256": "0e20d9497dada7e8584bf8f541123f40787d59ba273fe811beed34d0d6b52d78"
+        },
+        {
+          "name": "OesteQAda048c4dfc94_1.4.12_x64-setup.exe.sig",
+          "size": 456,
+          "sha256": "214193a604e42a9393be6d6366f753a6700999c1f7ccb4cbede7cf57439fe3ff"
+        },
+        {
+          "name": "latest.json",
+          "size": 787,
+          "sha256": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+        }
+      ],
+      "verify": "Update::verify OK 1.4.12",
+      "exe": "b26d87a480b9fca6a3291e32f26ef919b8dbb11113a1af5754c03f25c9aa602d",
+      "offset": 12381664,
+      "bytes": 15325696,
+      "nsi": "9328c33f332997a840902532bc36d33ab431d7c56de12d43ecf898c55a52cbaa"
+    }
+  ],
+  "backup": [
+    {
+      "count": 258,
+      "bytes": 14217321,
+      "aggregate": "ef74a552a00b37120816eb66aefc30246864bddd117ce1ce54068591b2b4ed2e"
+    },
+    {
+      "count": 2,
+      "bytes": 7121,
+      "aggregate": "7d4eeb225ffb6b16f6f140230674100a90494acdf15bec6cd6e80a127f4c7af8"
+    }
+  ],
+  "transfers": [
+    {
+      "phase": "quota",
+      "points": 89,
+      "received": 5727656
+    },
+    {
+      "phase": "pending",
+      "points": 89,
+      "received": 5727656
+    },
+    {
+      "phase": "other",
+      "points": 90,
+      "received": 5727656
+    },
+    {
+      "phase": "author-pending",
+      "points": 87,
+      "received": 5727656
+    },
+    {
+      "phase": "positive",
+      "points": 86,
+      "received": 5727656
+    }
+  ],
+  "sampling": {
+    "samples": 267,
+    "minFreeMiB": 2280,
+    "intervalMs": 300
+  },
+  "first": {
+    "utc": "2026-12-21T04:54:33.7751636Z",
+    "stage": "free",
+    "inv": {
+      "nonElevated": true,
+      "profileMatchesProcess": true,
+      "normalLocal": true,
+      "normalRoaming": true,
+      "normalDesktop": true,
+      "normalPrograms": true,
+      "webviewOverride": false,
+      "webview": "159.0.4402.72",
+      "views": {
+        "CurrentUser-Registry64": {
+          "official": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.9",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        },
+        "CurrentUser-Registry32": {
+          "official": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.9",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        },
+        "LocalMachine-Registry64": {
+          "official": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        },
+        "LocalMachine-Registry32": {
+          "official": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        }
+      },
+      "official": {
+        "process": 0,
+        "desktop": true,
+        "programs": true
+      },
+      "qa": {
+        "process": 0,
+        "install": false,
+        "local": false,
+        "roaming": false,
+        "desktop": false,
+        "programs": false,
+        "group": false
+      }
+    },
+    "browser": null,
+    "sessionOwner": true,
+    "apps": [],
+    "wv": [],
+    "binary": null,
+    "uninstaller": null
+  },
+  "installed": {
+    "utc": "2026-12-21T04:54:35.7405984Z",
+    "stage": "1.4.11",
+    "inv": {
+      "nonElevated": true,
+      "profileMatchesProcess": true,
+      "normalLocal": true,
+      "normalRoaming": true,
+      "normalDesktop": true,
+      "normalPrograms": true,
+      "webviewOverride": false,
+      "webview": "159.0.4402.72",
+      "views": {
+        "CurrentUser-Registry64": {
+          "official": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.9",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": false
+          },
+          "qa": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.11",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": true
+          }
+        },
+        "CurrentUser-Registry32": {
+          "official": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.9",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": false
+          },
+          "qa": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.11",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": true
+          }
+        },
+        "LocalMachine-Registry64": {
+          "official": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        },
+        "LocalMachine-Registry32": {
+          "official": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        }
+      },
+      "official": {
+        "process": 0,
+        "desktop": true,
+        "programs": true
+      },
+      "qa": {
+        "process": 0,
+        "install": true,
+        "local": false,
+        "roaming": false,
+        "desktop": false,
+        "programs": false,
+        "group": false
+      }
+    },
+    "browser": null,
+    "sessionOwner": true,
+    "apps": [],
+    "wv": [],
+    "binary": "e5e429d08566d4adfc61abf0c89b607892a55a6c7efba9ed771a281a4e0be73f",
+    "uninstaller": "cbec4b24668a22d5776ff9742a4b6cf9638b12c17decf524cb40fccc2e48b938"
+  },
+  "updated": {
+    "utc": "2026-12-21T04:57:26.1710630Z",
+    "ms": 33412,
+    "event": "gate",
+    "stage": "1.4.12",
+    "inv": {
+      "nonElevated": true,
+      "profileMatchesProcess": true,
+      "normalLocal": true,
+      "normalRoaming": true,
+      "normalDesktop": true,
+      "normalPrograms": true,
+      "webviewOverride": false,
+      "webview": "159.0.4402.72",
+      "views": {
+        "CurrentUser-Registry64": {
+          "official": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.9",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": false
+          },
+          "qa": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.12",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": true
+          }
+        },
+        "CurrentUser-Registry32": {
+          "official": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.9",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": false
+          },
+          "qa": {
+            "uninstall": true,
+            "location": true,
+            "startup": false,
+            "version": "1.4.12",
+            "msi": false,
+            "identity": true,
+            "consistent": true,
+            "matchesPlannedPath": true
+          }
+        },
+        "LocalMachine-Registry64": {
+          "official": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        },
+        "LocalMachine-Registry32": {
+          "official": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          },
+          "qa": {
+            "uninstall": false,
+            "location": false,
+            "startup": false
+          }
+        }
+      },
+      "official": {
+        "process": 0,
+        "desktop": true,
+        "programs": true
+      },
+      "qa": {
+        "process": 1,
+        "install": true,
+        "local": true,
+        "roaming": true,
+        "desktop": false,
+        "programs": false,
+        "group": false
+      }
+    },
+    "browser": 11856,
+    "sessionOwner": true,
+    "apps": [
+      {
+        "pid": 3660,
+        "parent": 10388,
+        "owner": true,
+        "marker": true,
+        "version": "1.4.12"
+      }
+    ],
+    "wv": [
+      11856,
+      132,
+      13576,
+      1512,
+      7132,
+      8816
+    ],
+    "binary": "b26d87a480b9fca6a3291e32f26ef919b8dbb11113a1af5754c03f25c9aa602d",
+    "uninstaller": "8872ea89c63e2d02a944d806097b1cd54b60ddf24d0b3b129fd4250f6700be46"
+  },
+  "removed": {
+    "utc": "2026-12-21T04:59:14.8531086Z",
+    "ms": 2400,
+    "pid": 2204,
+    "exit": 0,
+    "samples": 1,
+    "uninstaller": "8872ea89c63e2d02a944d806097b1cd54b60ddf24d0b3b129fd4250f6700be46",
+    "after": {
+      "utc": "2026-12-21T04:59:17.2520673Z",
+      "stage": "observe",
+      "inv": {
+        "nonElevated": true,
+        "profileMatchesProcess": true,
+        "normalLocal": true,
+        "normalRoaming": true,
+        "normalDesktop": true,
+        "normalPrograms": true,
+        "webviewOverride": false,
+        "webview": "159.0.4402.72",
+        "views": {
+          "CurrentUser-Registry64": {
+            "official": {
+              "uninstall": true,
+              "location": true,
+              "startup": false,
+              "version": "1.4.9",
+              "msi": false,
+              "identity": true,
+              "consistent": true,
+              "matchesPlannedPath": false
+            },
+            "qa": {
+              "uninstall": false,
+              "location": true,
+              "startup": false
+            }
+          },
+          "CurrentUser-Registry32": {
+            "official": {
+              "uninstall": true,
+              "location": true,
+              "startup": false,
+              "version": "1.4.9",
+              "msi": false,
+              "identity": true,
+              "consistent": true,
+              "matchesPlannedPath": false
+            },
+            "qa": {
+              "uninstall": false,
+              "location": true,
+              "startup": false
+            }
+          },
+          "LocalMachine-Registry64": {
+            "official": {
+              "uninstall": false,
+              "location": false,
+              "startup": false
+            },
+            "qa": {
+              "uninstall": false,
+              "location": false,
+              "startup": false
+            }
+          },
+          "LocalMachine-Registry32": {
+            "official": {
+              "uninstall": false,
+              "location": false,
+              "startup": false
+            },
+            "qa": {
+              "uninstall": false,
+              "location": false,
+              "startup": false
+            }
+          }
+        },
+        "official": {
+          "process": 0,
+          "desktop": true,
+          "programs": true
+        },
+        "qa": {
+          "process": 0,
+          "install": false,
+          "local": true,
+          "roaming": true,
+          "desktop": false,
+          "programs": false,
+          "group": false
+        }
+      },
+      "browser": null,
+      "sessionOwner": true,
+      "apps": [],
+      "wv": [],
+      "binary": null,
+      "uninstaller": null
+    }
+  },
+  "end": {
+    "after": {
+      "utc": "2026-12-21T05:01:14.3053154Z",
+      "stage": "after",
+      "inv": {
+        "nonElevated": true,
+        "profileMatchesProcess": true,
+        "normalLocal": true,
+        "normalRoaming": true,
+        "normalDesktop": true,
+        "normalPrograms": true,
+        "webviewOverride": false,
+        "webview": "159.0.4402.72",
+        "views": {
+          "CurrentUser-Registry64": {
+            "official": {
+              "uninstall": true,
+              "location": true,
+              "startup": false,
+              "version": "1.4.9",
+              "msi": false,
+              "identity": true,
+              "consistent": true,
+              "matchesPlannedPath": false
+            },
+            "qa": {
+              "uninstall": false,
+              "location": false,
+              "startup": false
+            }
+          },
+          "CurrentUser-Registry32": {
+            "official": {
+              "uninstall": true,
+              "location": true,
+              "startup": false,
+              "version": "1.4.9",
+              "msi": false,
+              "identity": true,
+              "consistent": true,
+              "matchesPlannedPath": false
+            },
+            "qa": {
+              "uninstall": false,
+              "location": false,
+              "startup": false
+            }
+          },
+          "LocalMachine-Registry64": {
+            "official": {
+              "uninstall": false,
+              "location": false,
+              "startup": false
+            },
+            "qa": {
+              "uninstall": false,
+              "location": false,
+              "startup": false
+            }
+          },
+          "LocalMachine-Registry32": {
+            "official": {
+              "uninstall": false,
+              "location": false,
+              "startup": false
+            },
+            "qa": {
+              "uninstall": false,
+              "location": false,
+              "startup": false
+            }
+          }
+        },
+        "official": {
+          "process": 0,
+          "desktop": true,
+          "programs": true
+        },
+        "qa": {
+          "process": 0,
+          "install": false,
+          "local": false,
+          "roaming": false,
+          "desktop": false,
+          "programs": false,
+          "group": false
+        }
+      },
+      "browser": null,
+      "sessionOwner": true,
+      "apps": [],
+      "wv": [],
+      "binary": null,
+      "uninstaller": null
+    },
+    "ports": [
+      55269,
+      57532,
+      57631,
+      57776,
+      57830,
+      57881,
+      57999,
+      58048,
+      58095,
+      58140,
+      58185,
+      58229,
+      58354
+    ],
+    "noListeners": true,
+    "removedTrees": 4,
+    "registryRemoved": true,
+    "inventoryEqual": true
+  },
+  "trace": [
+    {
+      "utc": "2026-12-21T04:54:32.655Z",
+      "ms": 2,
+      "event": "supervisor",
+      "pid": 3076,
+      "mode": "install"
+    },
+    {
+      "utc": "2026-12-21T04:54:33.945Z",
+      "ms": 1291,
+      "event": "process",
+      "tag": "NSIS-A",
+      "pid": 1400,
+      "elapsed": 119
+    },
+    {
+      "utc": "2026-12-21T04:54:34.782Z",
+      "ms": 2128,
+      "event": "process",
+      "tag": "NSIS-A",
+      "pid": 1400,
+      "exit": 0,
+      "elapsed": 956
+    },
+    {
+      "utc": "2026-12-21T04:54:58.121Z",
+      "ms": 2,
+      "event": "supervisor",
+      "pid": 9824,
+      "mode": "seed"
+    },
+    {
+      "utc": "2026-12-21T04:54:58.225Z",
+      "ms": 104,
+      "event": "https",
+      "port": 55269,
+      "root": "24a815e584ec7005cf3d94d42fbeb8513949549cf84b6547ea598128c3dbc03a"
+    },
+    {
+      "utc": "2026-12-21T04:54:59.386Z",
+      "ms": 1266,
+      "event": "process",
+      "tag": "seed",
+      "pid": 10112,
+      "elapsed": 53
+    },
+    {
+      "utc": "2026-12-21T04:55:03.0256161Z",
+      "ms": 4936,
+      "event": "instance",
+      "pid": 10112,
+      "parent": 9824,
+      "owner": true,
+      "marker": false,
+      "version": "1.4.11",
+      "browser": 9224,
+      "binary": "e5e429d08566d4adfc61abf0c89b607892a55a6c7efba9ed771a281a4e0be73f"
+    },
+    {
+      "utc": "2026-12-21T04:55:03.117Z",
+      "ms": 4996,
+      "event": "runtime",
+      "pid": 10112,
+      "automatic": false,
+      "port": 57532,
+      "external": 0
+    },
+    {
+      "utc": "2026-12-21T04:55:03.155Z",
+      "ms": 5035,
+      "event": "screen",
+      "origin": "http://tauri.localhost",
+      "version": "1.4.11",
+      "identifier": "local.qa.os4b-da048c4dfc94",
+      "status": {},
+      "tauri": true,
+      "block": "safe"
+    },
+    {
+      "utc": "2026-12-21T04:55:03.201Z",
+      "ms": 5080,
+      "event": "served",
+      "phase": "seed",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:55:03.207Z",
+      "ms": 5086,
+      "event": "classifier",
+      "eligible": "1.4.12",
+      "version": "1.4.11"
+    },
+    {
+      "utc": "2026-12-21T04:55:03.407Z",
+      "ms": 5287,
+      "event": "profile",
+      "phase": "seed",
+      "ui": {
+        "width": "768px",
+        "visible": 1010,
+        "name": "QA Local",
+        "notes": "trilha azul",
+        "field": true,
+        "draft": "7d4a6bb7-064e-4f07-b6b0-3f986076d6f6",
+        "author": true,
+        "linked": true,
+        "pending": []
+      },
+      "disk": {
+        "notes": "trilha azul",
+        "hashes": [
+          "9127727681935a0e0a2aae95f395da8929e7b261c4e6a34ea7828aea675c6e5e",
+          "813fff0dfb2048d233b2988b4c890da6662fcf44d1a26b3db69f62145ec495c0"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-21T04:55:04.737Z",
+      "ms": 6616,
+      "event": "process",
+      "tag": "seed",
+      "pid": 10112,
+      "exit": 0,
+      "elapsed": 5403
+    },
+    {
+      "utc": "2026-12-21T04:55:09.380Z",
+      "ms": 11259,
+      "event": "process",
+      "tag": "reopen",
+      "pid": 3424,
+      "elapsed": 45
+    },
+    {
+      "utc": "2026-12-21T04:55:11.5026303Z",
+      "ms": 13415,
+      "event": "instance",
+      "pid": 3424,
+      "parent": 9824,
+      "owner": true,
+      "marker": false,
+      "version": "1.4.11",
+      "browser": 584,
+      "binary": "e5e429d08566d4adfc61abf0c89b607892a55a6c7efba9ed771a281a4e0be73f"
+    },
+    {
+      "utc": "2026-12-21T04:55:11.589Z",
+      "ms": 13469,
+      "event": "runtime",
+      "pid": 3424,
+      "automatic": false,
+      "port": 57631,
+      "external": 0
+    },
+    {
+      "utc": "2026-12-21T04:55:11.610Z",
+      "ms": 13490,
+      "event": "screen",
+      "origin": "http://tauri.localhost",
+      "version": "1.4.11",
+      "identifier": "local.qa.os4b-da048c4dfc94",
+      "status": {},
+      "tauri": true,
+      "block": "safe"
+    },
+    {
+      "utc": "2026-12-21T04:55:11.621Z",
+      "ms": 13501,
+      "event": "served",
+      "phase": "reopen",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:55:11.627Z",
+      "ms": 13506,
+      "event": "classifier",
+      "eligible": "1.4.12",
+      "version": "1.4.11"
+    },
+    {
+      "utc": "2026-12-21T04:55:11.635Z",
+      "ms": 13515,
+      "event": "incident",
+      "phase": "reopen",
+      "reason": "probe window.qa.profile()",
+      "line": "driver.cjs:139"
+    },
+    {
+      "utc": "2026-12-21T04:55:12.665Z",
+      "ms": 14545,
+      "event": "process",
+      "tag": "reopen",
+      "pid": 3424,
+      "exit": 0,
+      "elapsed": 3331
+    },
+    {
+      "utc": "2026-12-21T04:55:54.154Z",
+      "ms": 3,
+      "event": "supervisor",
+      "pid": 9072,
+      "mode": "reopen"
+    },
+    {
+      "utc": "2026-12-21T04:55:54.232Z",
+      "ms": 79,
+      "event": "https",
+      "port": 55269,
+      "root": "24a815e584ec7005cf3d94d42fbeb8513949549cf84b6547ea598128c3dbc03a"
+    },
+    {
+      "utc": "2026-12-21T04:55:55.322Z",
+      "ms": 1169,
+      "event": "process",
+      "tag": "reopen",
+      "pid": 8420,
+      "elapsed": 56
+    },
+    {
+      "utc": "2026-12-21T04:55:57.4011567Z",
+      "ms": 3282,
+      "event": "instance",
+      "pid": 8420,
+      "parent": 9072,
+      "owner": true,
+      "marker": false,
+      "version": "1.4.11",
+      "browser": 11856,
+      "binary": "e5e429d08566d4adfc61abf0c89b607892a55a6c7efba9ed771a281a4e0be73f"
+    },
+    {
+      "utc": "2026-12-21T04:55:57.495Z",
+      "ms": 3342,
+      "event": "runtime",
+      "pid": 8420,
+      "automatic": false,
+      "port": 57776,
+      "external": 0
+    },
+    {
+      "utc": "2026-12-21T04:55:57.523Z",
+      "ms": 3370,
+      "event": "screen",
+      "origin": "http://tauri.localhost",
+      "version": "1.4.11",
+      "identifier": "local.qa.os4b-da048c4dfc94",
+      "status": {},
+      "tauri": true,
+      "block": "safe"
+    },
+    {
+      "utc": "2026-12-21T04:55:57.541Z",
+      "ms": 3388,
+      "event": "served",
+      "phase": "reopen",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:55:57.547Z",
+      "ms": 3394,
+      "event": "classifier",
+      "eligible": "1.4.12",
+      "version": "1.4.11"
+    },
+    {
+      "utc": "2026-12-21T04:55:57.660Z",
+      "ms": 3507,
+      "event": "profile",
+      "phase": "reopen",
+      "ui": {
+        "cacheMatches": false,
+        "emptyForm": true,
+        "width": "768px",
+        "visible": 1010,
+        "name": "QA Local",
+        "notes": "trilha azul",
+        "field": true,
+        "draft": "7d4a6bb7-064e-4f07-b6b0-3f986076d6f6",
+        "author": true,
+        "linked": true,
+        "pending": []
+      },
+      "disk": {
+        "notes": "trilha azul",
+        "hashes": [
+          "9127727681935a0e0a2aae95f395da8929e7b261c4e6a34ea7828aea675c6e5e",
+          "813fff0dfb2048d233b2988b4c890da6662fcf44d1a26b3db69f62145ec495c0"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-21T04:55:58.915Z",
+      "ms": 4761,
+      "event": "process",
+      "tag": "reopen",
+      "pid": 8420,
+      "exit": 0,
+      "elapsed": 3648
+    },
+    {
+      "utc": "2026-12-21T04:56:02.159Z",
+      "ms": 8005,
+      "event": "backup",
+      "counts": [
+        258,
+        2
+      ],
+      "aggregates": [
+        "ef74a552a00b37120816eb66aefc30246864bddd117ce1ce54068591b2b4ed2e",
+        "7d4eeb225ffb6b16f6f140230674100a90494acdf15bec6cd6e80a127f4c7af8"
+      ]
+    },
+    {
+      "utc": "2026-12-21T04:56:03.539Z",
+      "ms": 9386,
+      "event": "restored-bytes"
+    },
+    {
+      "utc": "2026-12-21T04:56:04.573Z",
+      "ms": 10419,
+      "event": "process",
+      "tag": "restored",
+      "pid": 12080,
+      "elapsed": 44
+    },
+    {
+      "utc": "2026-12-21T04:56:06.6631292Z",
+      "ms": 12543,
+      "event": "instance",
+      "pid": 12080,
+      "parent": 9072,
+      "owner": true,
+      "marker": false,
+      "version": "1.4.11",
+      "browser": 1764,
+      "binary": "e5e429d08566d4adfc61abf0c89b607892a55a6c7efba9ed771a281a4e0be73f"
+    },
+    {
+      "utc": "2026-12-21T04:56:06.752Z",
+      "ms": 12598,
+      "event": "runtime",
+      "pid": 12080,
+      "automatic": false,
+      "port": 57830,
+      "external": 0
+    },
+    {
+      "utc": "2026-12-21T04:56:06.773Z",
+      "ms": 12620,
+      "event": "screen",
+      "origin": "http://tauri.localhost",
+      "version": "1.4.11",
+      "identifier": "local.qa.os4b-da048c4dfc94",
+      "status": {},
+      "tauri": true,
+      "block": "safe"
+    },
+    {
+      "utc": "2026-12-21T04:56:06.783Z",
+      "ms": 12630,
+      "event": "served",
+      "phase": "restored",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:56:06.789Z",
+      "ms": 12636,
+      "event": "classifier",
+      "eligible": "1.4.12",
+      "version": "1.4.11"
+    },
+    {
+      "utc": "2026-12-21T04:56:06.902Z",
+      "ms": 12749,
+      "event": "profile",
+      "phase": "restored",
+      "ui": {
+        "cacheMatches": false,
+        "emptyForm": true,
+        "width": "768px",
+        "visible": 1010,
+        "name": "QA Local",
+        "notes": "trilha azul",
+        "field": true,
+        "draft": "7d4a6bb7-064e-4f07-b6b0-3f986076d6f6",
+        "author": true,
+        "linked": true,
+        "pending": []
+      },
+      "disk": {
+        "notes": "trilha azul",
+        "hashes": [
+          "9127727681935a0e0a2aae95f395da8929e7b261c4e6a34ea7828aea675c6e5e",
+          "813fff0dfb2048d233b2988b4c890da6662fcf44d1a26b3db69f62145ec495c0"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-21T04:56:07.265Z",
+      "ms": 13112,
+      "event": "recovery-ok"
+    },
+    {
+      "utc": "2026-12-21T04:56:07.286Z",
+      "ms": 13133,
+      "event": "ui",
+      "phase": "quota",
+      "label": "Verificando atualizações…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:07.293Z",
+      "ms": 13139,
+      "event": "served",
+      "phase": "quota",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:56:07.308Z",
+      "ms": 13154,
+      "event": "ui",
+      "phase": "quota",
+      "label": "Atualização disponível",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:07.505Z",
+      "ms": 13351,
+      "event": "offer",
+      "phase": "quota",
+      "status": "Atualização disponível",
+      "version": "v1.4.11 → v1.4.12",
+      "accept": "Baixar e instalar"
+    },
+    {
+      "utc": "2026-12-21T04:56:07.511Z",
+      "ms": 13358,
+      "event": "ui",
+      "phase": "quota",
+      "label": "Preparando download…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:07.561Z",
+      "ms": 13407,
+      "event": "ui",
+      "phase": "quota",
+      "label": "Baixando atualização…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:07.562Z",
+      "ms": 13408,
+      "event": "ui",
+      "phase": "quota",
+      "progress": 0,
+      "total": 5727656
+    },
+    {
+      "utc": "2026-12-21T04:56:09.010Z",
+      "ms": 14857,
+      "event": "ui",
+      "phase": "quota",
+      "progress": 5727656,
+      "total": 5727656
+    },
+    {
+      "utc": "2026-12-21T04:56:09.011Z",
+      "ms": 14857,
+      "event": "ui",
+      "phase": "quota",
+      "label": "Verificando a integridade e a assinatura…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:09.020Z",
+      "ms": 14867,
+      "event": "served",
+      "phase": "quota",
+      "kind": "package",
+      "size": 5727656,
+      "hash": "0e20d9497dada7e8584bf8f541123f40787d59ba273fe811beed34d0d6b52d78"
+    },
+    {
+      "utc": "2026-12-21T04:56:09.038Z",
+      "ms": 14885,
+      "event": "ui",
+      "phase": "quota",
+      "label": "Confirmando o salvamento dos seus dados…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:09.075Z",
+      "ms": 14922,
+      "event": "ui",
+      "phase": "quota",
+      "label": "Não foi possível concluir a atualização.",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:09.171Z",
+      "ms": 15018,
+      "event": "blocked",
+      "phase": "quota",
+      "code": "LOCAL_SAVE",
+      "detail": "Arquivo ou rascunho local sem confirmação. Confira o armazenamento e salve novamente."
+    },
+    {
+      "utc": "2026-12-21T04:56:10.462Z",
+      "ms": 16309,
+      "event": "process",
+      "tag": "restored",
+      "pid": 12080,
+      "exit": 0,
+      "elapsed": 5933
+    },
+    {
+      "utc": "2026-12-21T04:56:12.842Z",
+      "ms": 18689,
+      "event": "process",
+      "tag": "move",
+      "pid": 5076,
+      "elapsed": 47
+    },
+    {
+      "utc": "2026-12-21T04:56:14.8931505Z",
+      "ms": 20773,
+      "event": "instance",
+      "pid": 5076,
+      "parent": 9072,
+      "owner": true,
+      "marker": false,
+      "version": "1.4.11",
+      "browser": 15060,
+      "binary": "e5e429d08566d4adfc61abf0c89b607892a55a6c7efba9ed771a281a4e0be73f"
+    },
+    {
+      "utc": "2026-12-21T04:56:14.980Z",
+      "ms": 20827,
+      "event": "runtime",
+      "pid": 5076,
+      "automatic": false,
+      "port": 57881,
+      "external": 0
+    },
+    {
+      "utc": "2026-12-21T04:56:15.002Z",
+      "ms": 20848,
+      "event": "screen",
+      "origin": "http://tauri.localhost",
+      "version": "1.4.11",
+      "identifier": "local.qa.os4b-da048c4dfc94",
+      "status": {},
+      "tauri": true,
+      "block": "safe"
+    },
+    {
+      "utc": "2026-12-21T04:56:15.012Z",
+      "ms": 20859,
+      "event": "served",
+      "phase": "move",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:56:15.017Z",
+      "ms": 20864,
+      "event": "classifier",
+      "eligible": "1.4.12",
+      "version": "1.4.11"
+    },
+    {
+      "utc": "2026-12-21T04:56:15.114Z",
+      "ms": 20961,
+      "event": "profile",
+      "phase": "move",
+      "ui": {
+        "cacheMatches": false,
+        "emptyForm": true,
+        "width": "768px",
+        "visible": 1010,
+        "name": "QA Local",
+        "notes": "trilha azul",
+        "field": true,
+        "draft": "7d4a6bb7-064e-4f07-b6b0-3f986076d6f6",
+        "author": true,
+        "linked": true,
+        "pending": []
+      },
+      "disk": {
+        "notes": "trilha azul",
+        "hashes": [
+          "29f605bda803e93b3ae7995881ed508572cfa6f33f8373d51cacf72c75b12654",
+          "813fff0dfb2048d233b2988b4c890da6662fcf44d1a26b3db69f62145ec495c0"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-21T04:56:15.117Z",
+      "ms": 20963,
+      "event": "incident",
+      "phase": "move",
+      "reason": "Expected values to be strictly deep-equal:",
+      "line": "driver.cjs:233"
+    },
+    {
+      "utc": "2026-12-21T04:56:16.068Z",
+      "ms": 21915,
+      "event": "process",
+      "tag": "move",
+      "pid": 5076,
+      "exit": 0,
+      "elapsed": 3273
+    },
+    {
+      "utc": "2026-12-21T04:56:52.787Z",
+      "ms": 1,
+      "event": "supervisor",
+      "pid": 3644,
+      "mode": "move"
+    },
+    {
+      "utc": "2026-12-21T04:56:52.863Z",
+      "ms": 75,
+      "event": "https",
+      "port": 55269,
+      "root": "24a815e584ec7005cf3d94d42fbeb8513949549cf84b6547ea598128c3dbc03a"
+    },
+    {
+      "utc": "2026-12-21T04:56:54.211Z",
+      "ms": 1423,
+      "event": "process",
+      "tag": "move",
+      "pid": 13604,
+      "elapsed": 48
+    },
+    {
+      "utc": "2026-12-21T04:56:56.2159754Z",
+      "ms": 3456,
+      "event": "instance",
+      "pid": 13604,
+      "parent": 3644,
+      "owner": true,
+      "marker": false,
+      "version": "1.4.11",
+      "browser": 13576,
+      "binary": "e5e429d08566d4adfc61abf0c89b607892a55a6c7efba9ed771a281a4e0be73f"
+    },
+    {
+      "utc": "2026-12-21T04:56:56.300Z",
+      "ms": 3512,
+      "event": "runtime",
+      "pid": 13604,
+      "automatic": false,
+      "port": 57999,
+      "external": 0
+    },
+    {
+      "utc": "2026-12-21T04:56:56.331Z",
+      "ms": 3544,
+      "event": "screen",
+      "origin": "http://tauri.localhost",
+      "version": "1.4.11",
+      "identifier": "local.qa.os4b-da048c4dfc94",
+      "status": {},
+      "tauri": true,
+      "block": "safe"
+    },
+    {
+      "utc": "2026-12-21T04:56:56.347Z",
+      "ms": 3560,
+      "event": "served",
+      "phase": "move",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:56:56.354Z",
+      "ms": 3567,
+      "event": "classifier",
+      "eligible": "1.4.12",
+      "version": "1.4.11"
+    },
+    {
+      "utc": "2026-12-21T04:56:56.445Z",
+      "ms": 3658,
+      "event": "profile",
+      "phase": "move",
+      "ui": {
+        "cacheMatches": false,
+        "emptyForm": true,
+        "width": "768px",
+        "visible": 1010,
+        "name": "QA Local",
+        "notes": "trilha azul",
+        "field": true,
+        "draft": "7d4a6bb7-064e-4f07-b6b0-3f986076d6f6",
+        "author": true,
+        "linked": true,
+        "pending": []
+      },
+      "disk": {
+        "notes": "trilha azul",
+        "hashes": [
+          "29f605bda803e93b3ae7995881ed508572cfa6f33f8373d51cacf72c75b12654",
+          "813fff0dfb2048d233b2988b4c890da6662fcf44d1a26b3db69f62145ec495c0"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-21T04:56:56.447Z",
+      "ms": 3659,
+      "event": "logical-match",
+      "phase": "move",
+      "edited": false
+    },
+    {
+      "utc": "2026-12-21T04:56:56.455Z",
+      "ms": 3668,
+      "event": "ui",
+      "phase": "move",
+      "movement": "756fc3b1-1f5f-432b-a5fc-75f139746ab0",
+      "direction": "depositar",
+      "quantity": 1
+    },
+    {
+      "utc": "2026-12-21T04:56:56.458Z",
+      "ms": 3671,
+      "event": "move",
+      "op": "756fc3b1-1f5f-432b-a5fc-75f139746ab0",
+      "moves": 1,
+      "receipts": 0,
+      "pending": [
+        "756fc3b1-1f5f-432b-a5fc-75f139746ab0"
+      ],
+      "block": "STASH_PENDING"
+    },
+    {
+      "utc": "2026-12-21T04:56:56.475Z",
+      "ms": 3687,
+      "event": "ui",
+      "phase": "pending",
+      "label": "Verificando atualizações…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:56.480Z",
+      "ms": 3692,
+      "event": "served",
+      "phase": "pending",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:56:56.494Z",
+      "ms": 3707,
+      "event": "ui",
+      "phase": "pending",
+      "label": "Atualização disponível",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:56.682Z",
+      "ms": 3895,
+      "event": "offer",
+      "phase": "pending",
+      "status": "Atualização disponível",
+      "version": "v1.4.11 → v1.4.12",
+      "accept": "Baixar e instalar"
+    },
+    {
+      "utc": "2026-12-21T04:56:56.689Z",
+      "ms": 3902,
+      "event": "ui",
+      "phase": "pending",
+      "label": "Preparando download…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:56.739Z",
+      "ms": 3952,
+      "event": "ui",
+      "phase": "pending",
+      "label": "Baixando atualização…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:56.740Z",
+      "ms": 3952,
+      "event": "ui",
+      "phase": "pending",
+      "progress": 0,
+      "total": 5727656
+    },
+    {
+      "utc": "2026-12-21T04:56:58.186Z",
+      "ms": 5399,
+      "event": "ui",
+      "phase": "pending",
+      "label": "Verificando a integridade e a assinatura…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:58.187Z",
+      "ms": 5399,
+      "event": "ui",
+      "phase": "pending",
+      "progress": 5727656,
+      "total": 5727656
+    },
+    {
+      "utc": "2026-12-21T04:56:58.203Z",
+      "ms": 5416,
+      "event": "served",
+      "phase": "pending",
+      "kind": "package",
+      "size": 5727656,
+      "hash": "0e20d9497dada7e8584bf8f541123f40787d59ba273fe811beed34d0d6b52d78"
+    },
+    {
+      "utc": "2026-12-21T04:56:58.216Z",
+      "ms": 5429,
+      "event": "ui",
+      "phase": "pending",
+      "label": "Confirmando o salvamento dos seus dados…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:58.255Z",
+      "ms": 5467,
+      "event": "ui",
+      "phase": "pending",
+      "label": "Não foi possível concluir a atualização.",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:56:58.383Z",
+      "ms": 5596,
+      "event": "blocked",
+      "phase": "pending",
+      "code": "STASH_PENDING",
+      "detail": "Envio do depósito sem desfecho neste perfil. Consulte o recibo na conta de origem."
+    },
+    {
+      "utc": "2026-12-21T04:56:59.597Z",
+      "ms": 6809,
+      "event": "process",
+      "tag": "move",
+      "pid": 13604,
+      "exit": 0,
+      "elapsed": 5434
+    },
+    {
+      "utc": "2026-12-21T04:57:01.589Z",
+      "ms": 8802,
+      "event": "process",
+      "tag": "other",
+      "pid": 7788,
+      "elapsed": 42
+    },
+    {
+      "utc": "2026-12-21T04:57:03.6417881Z",
+      "ms": 10881,
+      "event": "instance",
+      "pid": 7788,
+      "parent": 3644,
+      "owner": true,
+      "marker": false,
+      "version": "1.4.11",
+      "browser": 6292,
+      "binary": "e5e429d08566d4adfc61abf0c89b607892a55a6c7efba9ed771a281a4e0be73f"
+    },
+    {
+      "utc": "2026-12-21T04:57:03.721Z",
+      "ms": 10933,
+      "event": "runtime",
+      "pid": 7788,
+      "automatic": false,
+      "port": 58048,
+      "external": 0
+    },
+    {
+      "utc": "2026-12-21T04:57:03.743Z",
+      "ms": 10955,
+      "event": "screen",
+      "origin": "http://tauri.localhost",
+      "version": "1.4.11",
+      "identifier": "local.qa.os4b-da048c4dfc94",
+      "status": {},
+      "tauri": true,
+      "block": "STASH_PENDING"
+    },
+    {
+      "utc": "2026-12-21T04:57:03.753Z",
+      "ms": 10966,
+      "event": "served",
+      "phase": "other",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:57:03.759Z",
+      "ms": 10972,
+      "event": "classifier",
+      "eligible": "1.4.12",
+      "version": "1.4.11"
+    },
+    {
+      "utc": "2026-12-21T04:57:03.767Z",
+      "ms": 10980,
+      "event": "other",
+      "moves": 0,
+      "receipts": 0,
+      "pending": [
+        "756fc3b1-1f5f-432b-a5fc-75f139746ab0"
+      ],
+      "block": "STASH_PROFILE"
+    },
+    {
+      "utc": "2026-12-21T04:57:03.781Z",
+      "ms": 10993,
+      "event": "ui",
+      "phase": "other",
+      "label": "Verificando atualizações…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:03.788Z",
+      "ms": 11000,
+      "event": "served",
+      "phase": "other",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:57:03.802Z",
+      "ms": 11015,
+      "event": "ui",
+      "phase": "other",
+      "label": "Atualização disponível",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:03.998Z",
+      "ms": 11210,
+      "event": "offer",
+      "phase": "other",
+      "status": "Atualização disponível",
+      "version": "v1.4.11 → v1.4.12",
+      "accept": "Baixar e instalar"
+    },
+    {
+      "utc": "2026-12-21T04:57:04.006Z",
+      "ms": 11219,
+      "event": "ui",
+      "phase": "other",
+      "label": "Preparando download…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:04.056Z",
+      "ms": 11269,
+      "event": "ui",
+      "phase": "other",
+      "label": "Baixando atualização…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:04.057Z",
+      "ms": 11269,
+      "event": "ui",
+      "phase": "other",
+      "progress": 0,
+      "total": 5727656
+    },
+    {
+      "utc": "2026-12-21T04:57:05.503Z",
+      "ms": 12715,
+      "event": "ui",
+      "phase": "other",
+      "label": "Verificando a integridade e a assinatura…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:05.503Z",
+      "ms": 12716,
+      "event": "ui",
+      "phase": "other",
+      "progress": 5727656,
+      "total": 5727656
+    },
+    {
+      "utc": "2026-12-21T04:57:05.515Z",
+      "ms": 12728,
+      "event": "served",
+      "phase": "other",
+      "kind": "package",
+      "size": 5727656,
+      "hash": "0e20d9497dada7e8584bf8f541123f40787d59ba273fe811beed34d0d6b52d78"
+    },
+    {
+      "utc": "2026-12-21T04:57:05.534Z",
+      "ms": 12746,
+      "event": "ui",
+      "phase": "other",
+      "label": "Confirmando o salvamento dos seus dados…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:05.570Z",
+      "ms": 12783,
+      "event": "ui",
+      "phase": "other",
+      "label": "Não foi possível concluir a atualização.",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:05.700Z",
+      "ms": 12913,
+      "event": "blocked",
+      "phase": "other",
+      "code": "STASH_PROFILE",
+      "detail": "O perfil atual não pode conciliar o envio do depósito. Volte à conta de origem."
+    },
+    {
+      "utc": "2026-12-21T04:57:06.944Z",
+      "ms": 14156,
+      "event": "process",
+      "tag": "other",
+      "pid": 7788,
+      "exit": 0,
+      "elapsed": 5396
+    },
+    {
+      "utc": "2026-12-21T04:57:08.876Z",
+      "ms": 16088,
+      "event": "process",
+      "tag": "author",
+      "pid": 7248,
+      "elapsed": 54
+    },
+    {
+      "utc": "2026-12-21T04:57:10.8413040Z",
+      "ms": 18082,
+      "event": "instance",
+      "pid": 7248,
+      "parent": 3644,
+      "owner": true,
+      "marker": false,
+      "version": "1.4.11",
+      "browser": 4284,
+      "binary": "e5e429d08566d4adfc61abf0c89b607892a55a6c7efba9ed771a281a4e0be73f"
+    },
+    {
+      "utc": "2026-12-21T04:57:10.920Z",
+      "ms": 18133,
+      "event": "runtime",
+      "pid": 7248,
+      "automatic": false,
+      "port": 58095,
+      "external": 0
+    },
+    {
+      "utc": "2026-12-21T04:57:10.942Z",
+      "ms": 18154,
+      "event": "screen",
+      "origin": "http://tauri.localhost",
+      "version": "1.4.11",
+      "identifier": "local.qa.os4b-da048c4dfc94",
+      "status": {},
+      "tauri": true,
+      "block": "STASH_PENDING"
+    },
+    {
+      "utc": "2026-12-21T04:57:10.952Z",
+      "ms": 18165,
+      "event": "served",
+      "phase": "author",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:57:10.958Z",
+      "ms": 18171,
+      "event": "classifier",
+      "eligible": "1.4.12",
+      "version": "1.4.11"
+    },
+    {
+      "utc": "2026-12-21T04:57:10.974Z",
+      "ms": 18186,
+      "event": "ui",
+      "phase": "author-pending",
+      "label": "Verificando atualizações…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:10.979Z",
+      "ms": 18192,
+      "event": "served",
+      "phase": "author-pending",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:57:10.995Z",
+      "ms": 18208,
+      "event": "ui",
+      "phase": "author-pending",
+      "label": "Atualização disponível",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:11.184Z",
+      "ms": 18397,
+      "event": "offer",
+      "phase": "author-pending",
+      "status": "Atualização disponível",
+      "version": "v1.4.11 → v1.4.12",
+      "accept": "Baixar e instalar"
+    },
+    {
+      "utc": "2026-12-21T04:57:11.191Z",
+      "ms": 18404,
+      "event": "ui",
+      "phase": "author-pending",
+      "label": "Preparando download…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:11.240Z",
+      "ms": 18452,
+      "event": "ui",
+      "phase": "author-pending",
+      "label": "Baixando atualização…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:11.240Z",
+      "ms": 18453,
+      "event": "ui",
+      "phase": "author-pending",
+      "progress": 0,
+      "total": 5727656
+    },
+    {
+      "utc": "2026-12-21T04:57:12.718Z",
+      "ms": 19931,
+      "event": "ui",
+      "phase": "author-pending",
+      "progress": 5727656,
+      "total": 5727656
+    },
+    {
+      "utc": "2026-12-21T04:57:12.720Z",
+      "ms": 19932,
+      "event": "ui",
+      "phase": "author-pending",
+      "label": "Verificando a integridade e a assinatura…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:12.735Z",
+      "ms": 19948,
+      "event": "served",
+      "phase": "author-pending",
+      "kind": "package",
+      "size": 5727656,
+      "hash": "0e20d9497dada7e8584bf8f541123f40787d59ba273fe811beed34d0d6b52d78"
+    },
+    {
+      "utc": "2026-12-21T04:57:12.750Z",
+      "ms": 19963,
+      "event": "ui",
+      "phase": "author-pending",
+      "label": "Confirmando o salvamento dos seus dados…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:12.788Z",
+      "ms": 20000,
+      "event": "ui",
+      "phase": "author-pending",
+      "label": "Não foi possível concluir a atualização.",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:12.866Z",
+      "ms": 20079,
+      "event": "blocked",
+      "phase": "author-pending",
+      "code": "STASH_PENDING",
+      "detail": "Envio do depósito sem desfecho neste perfil. Consulte o recibo na conta de origem."
+    },
+    {
+      "utc": "2026-12-21T04:57:13.087Z",
+      "ms": 20299,
+      "event": "ui",
+      "phase": "bad",
+      "receipt": "756fc3b1-1f5f-432b-a5fc-75f139746ab0"
+    },
+    {
+      "utc": "2026-12-21T04:57:13.088Z",
+      "ms": 20301,
+      "event": "bad",
+      "moves": 0,
+      "receipts": 1,
+      "pending": [
+        "756fc3b1-1f5f-432b-a5fc-75f139746ab0"
+      ],
+      "block": "STASH_PENDING"
+    },
+    {
+      "utc": "2026-12-21T04:57:13.092Z",
+      "ms": 20304,
+      "event": "ui",
+      "phase": "author",
+      "receipt": "756fc3b1-1f5f-432b-a5fc-75f139746ab0"
+    },
+    {
+      "utc": "2026-12-21T04:57:13.093Z",
+      "ms": 20305,
+      "event": "author",
+      "moves": 0,
+      "receipts": 1,
+      "pending": [],
+      "block": "safe"
+    },
+    {
+      "utc": "2026-12-21T04:57:14.240Z",
+      "ms": 21453,
+      "event": "process",
+      "tag": "author",
+      "pid": 7248,
+      "exit": 0,
+      "elapsed": 5419
+    },
+    {
+      "utc": "2026-12-21T04:57:16.175Z",
+      "ms": 23388,
+      "event": "process",
+      "tag": "reconciled",
+      "pid": 10476,
+      "elapsed": 42
+    },
+    {
+      "utc": "2026-12-21T04:57:18.1576514Z",
+      "ms": 25396,
+      "event": "instance",
+      "pid": 10476,
+      "parent": 3644,
+      "owner": true,
+      "marker": false,
+      "version": "1.4.11",
+      "browser": 280,
+      "binary": "e5e429d08566d4adfc61abf0c89b607892a55a6c7efba9ed771a281a4e0be73f"
+    },
+    {
+      "utc": "2026-12-21T04:57:18.235Z",
+      "ms": 25447,
+      "event": "runtime",
+      "pid": 10476,
+      "automatic": false,
+      "port": 58140,
+      "external": 0
+    },
+    {
+      "utc": "2026-12-21T04:57:18.257Z",
+      "ms": 25469,
+      "event": "screen",
+      "origin": "http://tauri.localhost",
+      "version": "1.4.11",
+      "identifier": "local.qa.os4b-da048c4dfc94",
+      "status": {},
+      "tauri": true,
+      "block": "safe"
+    },
+    {
+      "utc": "2026-12-21T04:57:18.267Z",
+      "ms": 25479,
+      "event": "served",
+      "phase": "reconciled",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:57:18.273Z",
+      "ms": 25485,
+      "event": "classifier",
+      "eligible": "1.4.12",
+      "version": "1.4.11"
+    },
+    {
+      "utc": "2026-12-21T04:57:18.365Z",
+      "ms": 25578,
+      "event": "profile",
+      "phase": "reconciled",
+      "ui": {
+        "cacheMatches": false,
+        "emptyForm": true,
+        "width": "768px",
+        "visible": 1010,
+        "name": "QA Local",
+        "notes": "trilha azul",
+        "field": true,
+        "draft": "7d4a6bb7-064e-4f07-b6b0-3f986076d6f6",
+        "author": true,
+        "linked": true,
+        "pending": []
+      },
+      "disk": {
+        "notes": "trilha azul",
+        "hashes": [
+          "29f605bda803e93b3ae7995881ed508572cfa6f33f8373d51cacf72c75b12654",
+          "813fff0dfb2048d233b2988b4c890da6662fcf44d1a26b3db69f62145ec495c0"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-21T04:57:18.367Z",
+      "ms": 25580,
+      "event": "logical-match",
+      "phase": "reconciled",
+      "edited": false
+    },
+    {
+      "utc": "2026-12-21T04:57:19.7134082Z",
+      "ms": 26963,
+      "event": "instance",
+      "pid": 10476,
+      "parent": 3644,
+      "owner": true,
+      "marker": false,
+      "version": "1.4.11",
+      "browser": 280,
+      "binary": "e5e429d08566d4adfc61abf0c89b607892a55a6c7efba9ed771a281a4e0be73f"
+    },
+    {
+      "utc": "2026-12-21T04:57:20.190Z",
+      "ms": 27402,
+      "event": "served",
+      "phase": "reconciled",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:57:20.211Z",
+      "ms": 27424,
+      "event": "ui",
+      "phase": "reconciled",
+      "label": "Atualização disponível",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:20.568Z",
+      "ms": 27780,
+      "event": "offer",
+      "phase": "positive",
+      "status": "Atualização disponível",
+      "version": "v1.4.11 → v1.4.12",
+      "accept": "Baixar e instalar"
+    },
+    {
+      "utc": "2026-12-21T04:57:20.593Z",
+      "ms": 27806,
+      "event": "ui",
+      "phase": "positive",
+      "label": "Preparando download…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:20.639Z",
+      "ms": 27852,
+      "event": "ui",
+      "phase": "positive",
+      "label": "Baixando atualização…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:20.640Z",
+      "ms": 27853,
+      "event": "ui",
+      "phase": "positive",
+      "progress": 0,
+      "total": 5727656
+    },
+    {
+      "utc": "2026-12-21T04:57:20.6388722Z",
+      "ms": 207,
+      "event": "watch",
+      "pid": 10476,
+      "parent": 3644,
+      "installer": false,
+      "owner": true,
+      "hash": "e5e429d08566d4adfc61abf0c89b607892a55a6c7efba9ed771a281a4e0be73f",
+      "update": false,
+      "restart": false,
+      "marker": false
+    },
+    {
+      "utc": "2026-12-21T04:57:22.138Z",
+      "ms": 29351,
+      "event": "ui",
+      "phase": "positive",
+      "label": "Verificando a integridade e a assinatura…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:22.138Z",
+      "ms": 29351,
+      "event": "ui",
+      "phase": "positive",
+      "progress": 5727656,
+      "total": 5727656
+    },
+    {
+      "utc": "2026-12-21T04:57:22.149Z",
+      "ms": 29362,
+      "event": "served",
+      "phase": "positive",
+      "kind": "package",
+      "size": 5727656,
+      "hash": "0e20d9497dada7e8584bf8f541123f40787d59ba273fe811beed34d0d6b52d78"
+    },
+    {
+      "utc": "2026-12-21T04:57:22.166Z",
+      "ms": 29379,
+      "event": "ui",
+      "phase": "positive",
+      "label": "Confirmando o salvamento dos seus dados…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:22.201Z",
+      "ms": 29413,
+      "event": "ui",
+      "phase": "positive",
+      "label": "Preparando instalação…",
+      "handoff": false
+    },
+    {
+      "utc": "2026-12-21T04:57:22.214Z",
+      "ms": 29427,
+      "event": "receipt-A",
+      "matches": true
+    },
+    {
+      "utc": "2026-12-21T04:57:22.234Z",
+      "ms": 29446,
+      "event": "ui",
+      "phase": "positive",
+      "label": "Iniciando o instalador…",
+      "handoff": true,
+      "denied": true
+    },
+    {
+      "utc": "2026-12-21T04:57:22.634Z",
+      "ms": 29846,
+      "event": "process",
+      "tag": "reconciled",
+      "pid": 10476,
+      "exit": 0,
+      "elapsed": 6500
+    },
+    {
+      "utc": "2026-12-21T04:57:22.675Z",
+      "ms": 29887,
+      "event": "disconnect",
+      "receipt": true
+    },
+    {
+      "utc": "2026-12-21T04:57:22.8457045Z",
+      "ms": 2411,
+      "event": "watch",
+      "pid": 10388,
+      "parent": 10476,
+      "installer": true,
+      "owner": true,
+      "hash": "0e20d9497dada7e8584bf8f541123f40787d59ba273fe811beed34d0d6b52d78",
+      "update": true,
+      "restart": true,
+      "marker": true
+    },
+    {
+      "utc": "2026-12-21T04:57:22.8487562Z",
+      "ms": 2414,
+      "event": "watch",
+      "pid": 10476,
+      "exit": null
+    },
+    {
+      "utc": "2026-12-21T04:57:24.3935475Z",
+      "ms": 3959,
+      "event": "watch",
+      "pid": 3660,
+      "parent": 10388,
+      "installer": false,
+      "owner": true,
+      "hash": "b26d87a480b9fca6a3291e32f26ef919b8dbb11113a1af5754c03f25c9aa602d",
+      "update": false,
+      "restart": false,
+      "marker": true
+    },
+    {
+      "utc": "2026-12-21T04:57:24.4133270Z",
+      "ms": 3979,
+      "event": "watch",
+      "pid": 10388,
+      "exit": null
+    },
+    {
+      "utc": "2026-12-21T04:57:26.1710630Z",
+      "ms": 33412,
+      "event": "instance",
+      "pid": 3660,
+      "parent": 10388,
+      "owner": true,
+      "marker": true,
+      "version": "1.4.12",
+      "browser": 11856,
+      "binary": "b26d87a480b9fca6a3291e32f26ef919b8dbb11113a1af5754c03f25c9aa602d"
+    },
+    {
+      "utc": "2026-12-21T04:57:26.256Z",
+      "ms": 33469,
+      "event": "runtime",
+      "pid": 3660,
+      "automatic": true,
+      "port": 58185,
+      "external": 0
+    },
+    {
+      "utc": "2026-12-21T04:57:26.278Z",
+      "ms": 33490,
+      "event": "screen",
+      "origin": "http://tauri.localhost",
+      "version": "1.4.12",
+      "identifier": "local.qa.os4b-da048c4dfc94",
+      "status": {
+        "status": "A nova versão está aberta.",
+        "detail": "",
+        "version": "v1.4.12",
+        "accept": "Baixar e instalar"
+      },
+      "tauri": true,
+      "block": "safe"
+    },
+    {
+      "utc": "2026-12-21T04:57:26.296Z",
+      "ms": 33508,
+      "event": "served",
+      "phase": "automatic",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:57:26.298Z",
+      "ms": 33511,
+      "event": "classifier",
+      "eligible": "current",
+      "version": "1.4.12"
+    },
+    {
+      "utc": "2026-12-21T04:57:26.302Z",
+      "ms": 33515,
+      "event": "reopened",
+      "pid": 3660,
+      "receipt": true,
+      "previous": 10476
+    },
+    {
+      "utc": "2026-12-21T04:57:26.422Z",
+      "ms": 33634,
+      "event": "profile",
+      "phase": "continuity",
+      "ui": {
+        "cacheMatches": false,
+        "emptyForm": true,
+        "width": "768px",
+        "visible": 1010,
+        "name": "QA Local",
+        "notes": "trilha azul",
+        "field": true,
+        "draft": "7d4a6bb7-064e-4f07-b6b0-3f986076d6f6",
+        "author": true,
+        "linked": true,
+        "pending": []
+      },
+      "disk": {
+        "notes": "trilha azul",
+        "hashes": [
+          "29f605bda803e93b3ae7995881ed508572cfa6f33f8373d51cacf72c75b12654",
+          "813fff0dfb2048d233b2988b4c890da6662fcf44d1a26b3db69f62145ec495c0"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-21T04:57:26.423Z",
+      "ms": 33636,
+      "event": "logical-match",
+      "phase": "continuity",
+      "edited": false
+    },
+    {
+      "utc": "2026-12-21T04:57:26.437Z",
+      "ms": 33650,
+      "event": "accounts",
+      "denied": true,
+      "otherDraft": false
+    },
+    {
+      "utc": "2026-12-21T04:57:29.244Z",
+      "ms": 36456,
+      "event": "process",
+      "tag": "readback",
+      "pid": 10092,
+      "elapsed": 42
+    },
+    {
+      "utc": "2026-12-21T04:57:31.3351038Z",
+      "ms": 38576,
+      "event": "instance",
+      "pid": 10092,
+      "parent": 3644,
+      "owner": true,
+      "marker": false,
+      "version": "1.4.12",
+      "browser": 13788,
+      "binary": "b26d87a480b9fca6a3291e32f26ef919b8dbb11113a1af5754c03f25c9aa602d"
+    },
+    {
+      "utc": "2026-12-21T04:57:31.427Z",
+      "ms": 38640,
+      "event": "runtime",
+      "pid": 10092,
+      "automatic": false,
+      "port": 58229,
+      "external": 0
+    },
+    {
+      "utc": "2026-12-21T04:57:31.450Z",
+      "ms": 38662,
+      "event": "screen",
+      "origin": "http://tauri.localhost",
+      "version": "1.4.12",
+      "identifier": "local.qa.os4b-da048c4dfc94",
+      "status": {},
+      "tauri": true,
+      "block": "safe"
+    },
+    {
+      "utc": "2026-12-21T04:57:31.460Z",
+      "ms": 38672,
+      "event": "served",
+      "phase": "readback",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:57:31.462Z",
+      "ms": 38674,
+      "event": "classifier",
+      "eligible": "current",
+      "version": "1.4.12"
+    },
+    {
+      "utc": "2026-12-21T04:57:31.576Z",
+      "ms": 38788,
+      "event": "profile",
+      "phase": "readback",
+      "ui": {
+        "cacheMatches": false,
+        "emptyForm": true,
+        "width": "768px",
+        "visible": 1010,
+        "name": "QA Local",
+        "notes": "edição posterior",
+        "field": true,
+        "draft": "7d4a6bb7-064e-4f07-b6b0-3f986076d6f6",
+        "author": true,
+        "linked": true,
+        "pending": []
+      },
+      "disk": {
+        "notes": "edição posterior",
+        "hashes": [
+          "fb06d71a5e273ad14e867bdb285a83177b546ffb0f3ea668e09bb9f2c52bcedf",
+          "813fff0dfb2048d233b2988b4c890da6662fcf44d1a26b3db69f62145ec495c0"
+        ]
+      }
+    },
+    {
+      "utc": "2026-12-21T04:57:31.577Z",
+      "ms": 38790,
+      "event": "logical-match",
+      "phase": "readback",
+      "edited": true
+    },
+    {
+      "utc": "2026-12-21T04:57:32.644Z",
+      "ms": 39857,
+      "event": "process",
+      "tag": "readback",
+      "pid": 10092,
+      "exit": 0,
+      "elapsed": 3443
+    },
+    {
+      "utc": "2026-12-21T04:57:33.874Z",
+      "ms": 41087,
+      "event": "finished"
+    },
+    {
+      "utc": "2026-12-21T04:58:38.919Z",
+      "ms": 4,
+      "event": "supervisor",
+      "pid": 2768,
+      "mode": "visible"
+    },
+    {
+      "utc": "2026-12-21T04:58:39.356Z",
+      "ms": 438,
+      "event": "https",
+      "port": 55269,
+      "root": "24a815e584ec7005cf3d94d42fbeb8513949549cf84b6547ea598128c3dbc03a"
+    },
+    {
+      "utc": "2026-12-21T04:58:40.339Z",
+      "ms": 1420,
+      "event": "process",
+      "tag": "visible",
+      "pid": 6076,
+      "elapsed": 51
+    },
+    {
+      "utc": "2026-12-21T04:58:42.3472394Z",
+      "ms": 3463,
+      "event": "instance",
+      "pid": 6076,
+      "parent": 2768,
+      "owner": true,
+      "marker": false,
+      "version": "1.4.12",
+      "browser": 5144,
+      "binary": "b26d87a480b9fca6a3291e32f26ef919b8dbb11113a1af5754c03f25c9aa602d"
+    },
+    {
+      "utc": "2026-12-21T04:58:42.433Z",
+      "ms": 3514,
+      "event": "runtime",
+      "pid": 6076,
+      "automatic": false,
+      "port": 58354,
+      "external": 0
+    },
+    {
+      "utc": "2026-12-21T04:58:42.463Z",
+      "ms": 3545,
+      "event": "screen",
+      "origin": "http://tauri.localhost",
+      "version": "1.4.12",
+      "identifier": "local.qa.os4b-da048c4dfc94",
+      "status": {},
+      "tauri": true,
+      "block": "safe"
+    },
+    {
+      "utc": "2026-12-21T04:58:42.480Z",
+      "ms": 3561,
+      "event": "served",
+      "phase": "visible",
+      "kind": "manifest",
+      "size": 787,
+      "hash": "6cc96a9ef33bb9d87b22f352806e6c73b98e0ed5b67c2993d428c46a77ef80f0"
+    },
+    {
+      "utc": "2026-12-21T04:58:42.482Z",
+      "ms": 3564,
+      "event": "classifier",
+      "eligible": "current",
+      "version": "1.4.12"
+    },
+    {
+      "utc": "2026-12-21T04:58:43.025Z",
+      "ms": 4107,
+      "event": "visible",
+      "width": 768,
+      "css": "768px",
+      "visible": true,
+      "author": true,
+      "draft": "7d4a6bb7-064e-4f07-b6b0-3f986076d6f6",
+      "name": true,
+      "notes": true
+    },
+    {
+      "utc": "2026-12-21T04:58:44.149Z",
+      "ms": 5231,
+      "event": "process",
+      "tag": "visible",
+      "pid": 6076,
+      "exit": 0,
+      "elapsed": 3862
+    }
+  ],
+  "steps": {
+    "B1": "APROVADO",
+    "B2": "APROVADO",
+    "B3": "APROVADO",
+    "B4": "APROVADO",
+    "B5": "APROVADO",
+    "B6": "APROVADO",
+    "B7": "APROVADO",
+    "B8": "APROVADO"
+  },
+  "variants": {
+    "genericCache": "REPROVADO",
+    "manualUpdate": "NÃO EXECUTADO",
+    "offeredRestart": "NÃO EXECUTADO",
+    "manualRecovery": "NÃO EXECUTADO",
+    "nsisBExitCode": "INCONCLUSIVO",
+    "historical": "NÃO EXECUTADO"
+  }
+}
