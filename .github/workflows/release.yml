@@ -1,7 +1,5 @@
 name: 'Release Dark West'
 
-# Publicação oficial controlada (local assinada ou dispatch manual em draft).
-# Evita disparos concorrentes/duplicados a cada push de tag v* sem exigir lista hardcoded de versões.
 on:
   workflow_dispatch:
     inputs:
@@ -16,20 +14,17 @@ concurrency:
 
 jobs:
   release:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'blackphoenix777/Oeste-Sombrio' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: 'windows-latest'
-            args: ''
-
-    runs-on: ${{ matrix.platform }}
+    runs-on: windows-latest
+    env:
+      PLANNED_TAG: ${{ inputs.tag_name }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Verificar liberação da candidata
         shell: pwsh
@@ -41,7 +36,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install Rust stable
@@ -49,25 +44,27 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
-      - name: Rust cache
-        uses: swatinem/rust-cache@v2
-        with:
-          workspaces: './src-tauri -> target'
+      - name: Install locked dependencies
+        shell: pwsh
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE) { throw 'npm ci' }
+          cargo fetch --manifest-path src-tauri/Cargo.toml --locked
+          if ($LASTEXITCODE) { throw 'cargo fetch' }
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build Tauri App and Create Draft Release
-        uses: tauri-apps/tauri-action@v0
+      - name: Build, sign and verify NSIS
+        id: verified
+        shell: pwsh
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        with:
-          tagName: ${{ inputs.tag_name }}
-          releaseName: 'Dark West v__VERSION__'
-          releaseBody: 'Rascunho de release gerado manualmente para revisão criptográfica antes da publicação.'
-          releaseDraft: true
-          prerelease: false
-          updaterJsonPreferNsis: true
-          args: ${{ matrix.args }}
+        run: ./scripts/build-release.ps1 -SkipPublish -TagName $env:PLANNED_TAG
+
+      - name: Check hashes and create draft
+        if: success() && steps.verified.outcome == 'success' && steps.verified.outputs.sha != '' && steps.verified.outputs.id != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VALIDATED_ID: ${{ steps.verified.outputs.id }}
+          VALIDATED_SHA: ${{ steps.verified.outputs.sha }}
+        run: ./scripts/build-release.ps1 -WorkflowDraft -TagName $env:PLANNED_TAG
