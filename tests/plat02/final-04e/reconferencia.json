@@ -1,0 +1,36 @@
+{
+  "etapa": "FINAL-04E",
+  "tipo": "Reconferência offline da execução local registrada",
+  "utc": "2026-12-22T02:29:23.197Z",
+  "base": "6ab10892c3c46da118ae0e736249215ae9804d5f",
+  "commitVerificado": "2e84db97c891872c13fa10740c5980001aaeec4f",
+  "arquivosIguaisAosBlobs": 13,
+  "sha256": {
+    "mapa": "46342fffaff265629cfd251ec06be740a730dc25f3a72007be28dc59154461b6",
+    "candidata": "1b04f981ac15753e0c1b84c363ad012b77e2e0393f47143de521960497001019",
+    "evidencia": "e243c37527ac449f4dd78d2b3e3efd3562682a6d418dd2ccbeaf9510f41d347b"
+  },
+  "verificacoes": {
+    "offline": "APROVADO",
+    "ordemDosComandosEPlanos": true,
+    "composicaoBinariaComLF": true,
+    "resultadosFuncionaisConferidos": 15
+  },
+  "execucaoAnterior": {
+    "inicio": "2026-12-21T17:41:33.410Z",
+    "fim": "2026-12-21T17:42:40.219Z",
+    "origem": "tests/plat02/final-04e/evidence.json",
+    "controlesFuncionais": 15,
+    "planoFinal": [],
+    "posicao": 46
+  },
+  "novaExecucao": {
+    "estado": "NÃO EXECUTADO",
+    "motivo": "O Docker Desktop reativou um serviço preexistente. A revisão automática recusou a alternativa de um contêiner de QA por risco de interferência nesse serviço. Nenhuma migração foi iniciada.",
+    "ativosPreexistentes": 1,
+    "limiteAtivos": 2,
+    "containersQACriados": 0,
+    "redesQACriadas": 0,
+    "desktop": "Mantido aberto para preservar o serviço ativo."
+  }
+}
