@@ -1,0 +1,2 @@
+*.json text eol=lf
+units/*.sql text eol=lf

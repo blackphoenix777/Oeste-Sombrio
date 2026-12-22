@@ -1,0 +1,762 @@
+{
+  "base": "258a9bc3d094dcd298802f009177614046bd6407",
+  "scripts": {
+    "qa.cjs": "8a58b096f69aa3cbbdb9fc3d48f349c25bd4fe5743f929c36b7d23c6c6df1994",
+    "plan.cjs": "30e1988e84bd741fb5cd3c337e5e022b8b823536370f7046a7ccfc18eab95598",
+    "read.cjs": "35d7c916cba58f972b3f3b67c8c043c4fc0caba04dd4e74a81d690623e9cc7e2",
+    "catalog.cjs": "2e401ec14567d06b86a65435dbb2f88a16122958d2b5d31b19491800afbe8483",
+    "capture.cjs": "0ddeb59be7a75d3557360479769fcd4fc766665a61fee09afbe46c9f7aeba5a0",
+    "assessment.cjs": "ecc6617671d46647e27e705b5ab9808d018928c4bdc9d7ca6cadb26c5ff1a08f",
+    "local.cjs": "83feb1d6e7790a03d72fb1ed41cc5671a830e1de1acb6d0d98cd989a32834b2f",
+    "recover.cjs": "052e45ab575e17a612083c63524609493b28794349fe630cf4cc4f1e58603d30",
+    "compare.cjs": "a97e7a44084b51274ba0b6edf769871f8f7ffb815f619ea9dd5e77ca785e3ea0",
+    "collect.cjs": "681d8687c8c7d29467190db9450de7a1910817e27d5e2bfb5b18af11ed28efee"
+  },
+  "generated": {
+    "inputs.cjs": "f3892283657b301f3e113915fada8cb500c22a995e6029f3f4039b3a7ae98c24",
+    "tools.ps1": "9f9b3699001c68826229b5e56866c093162be0df6b44b6f2e6554866436f76fa",
+    "env.ps1": "a1bf9012f846b1107c2ae1f84f39f97c97778eade391075b102a1c0ec3126925",
+    "tls.ps1": "c730155439d6eec6bba4c9eccd79d028101ca2f80dd05905245890812cc6098a",
+    "pair.cjs": "855cb70d83680bd5f99a4813d3253055f06b88b3a82d4969a9ef58528c554a07",
+    "validate.cjs": "4becca78b2a6b1253f1025877829ab21b731ca789f0ff97197f9652a9906b375",
+    "gate.ps1": "d8064a558fd2ad611fd0375f8cc67a313c80ba496f82ece0f743dc2756781b45",
+    "driver.cjs": "75bbbd7eb399a8c783c4205dc0f85308cde59f88f2127fc4ab57caf97633ddfc",
+    "probe.js": "8dd585c4ab2b48aeb1efb28b864aa4fc65a7be1a685e7cec2a4883c9c35d5a0a",
+    "uninstall.ps1": "635b9662ec6d0d2555c8d937935e1c8dad718f6aa266c5b95efa8f0e81aa6e3a",
+    "cleanup.ps1": "0b0212aa3df6830e8509f6ffcc787fb87363da69ca3d6c9a680d832b7d8f1740"
+  },
+  "service": "Oeste Sombrio",
+  "ref": "jxxhdqoyblykqiiyptsp",
+  "controlPlane": "ACTIVE_HEALTHY",
+  "cli": "3.4.0",
+  "exe": "8a8c5c9f630881ac2dc943236e3aa905d7336bd0e4ed3a978bad08d3def8c7aa",
+  "manifest": "4e25ae896af19a129f55268762dbb47f15a41534882f061e7218b03a455e9e91",
+  "capture": {
+    "stamp": "prod-plat02-f0dc748158aa",
+    "started": "2026-12-22T02:46:59.415Z",
+    "from": "2026-12-22T02:46:13.461888+00:00",
+    "to": "2026-12-22T02:47:11.676253+00:00",
+    "history": "cbc9d4556b06e86405adece5b121c8adab319371677fa71339da9030505aca6b",
+    "tables": 76,
+    "rows": 365,
+    "data": "ed8ea9b6e1590308e5d6fc9730c1064efa475c30f6a56c573bb381f5c5f3956a",
+    "catalog": "583e9bedfd4451c24388d8e11af8d9817f4044e317e146a563847267b98a8c86",
+    "buckets": 2,
+    "objects": 6,
+    "private": 3,
+    "size": 3514462,
+    "db": {
+      "name": "db.dpapi",
+      "sha": "acf71c327b90c7583082cad4f93cef63054d513c243376db6523eb3128c90584",
+      "cipher": "e9a42844d15bac06a927dada6b2511ac5398740a64b369af7aa963925de815a6",
+      "size": 2900195
+    },
+    "storage": {
+      "name": "objects.dpapi",
+      "size": 4687824,
+      "sha": "ee975d5bd3fd390c3fdcd85b35d7ec4153f669e3a308433cad63aa9035308543",
+      "cipher": "179c1a9dceb2b96ef791e1e31054cbd29d23672efa4586f183b600a46e02f0c5"
+    },
+    "manifest": {
+      "name": "manifest.dpapi",
+      "size": 2346,
+      "sha": "add7d2df7c4def2befc9a967527621f2c75efdfd7cfce28258b5e28700229743",
+      "cipher": "31ffb415d6033ff7e59c30b23746488dc08412d308c5051605c2ef8b0bb16d8e"
+    },
+    "verified": 2,
+    "ms": 20115,
+    "ended": "2026-12-22T02:47:19.533Z"
+  },
+  "assessment": {
+    "a": {
+      "buckets": 2,
+      "combat": 0,
+      "custody": 0,
+      "dbrole": "supabase_read_only_user",
+      "deliveries": 0,
+      "deps": 11,
+      "duplicates": 0,
+      "exclusive": 0,
+      "history": "cbc9d4556b06e86405adece5b121c8adab319371677fa71339da9030505aca6b",
+      "member_orphans": 0,
+      "objects": 6,
+      "other_xids": 0,
+      "pg": "17.12",
+      "prim": true,
+      "prior_stash": 0,
+      "profile_orphans": 0,
+      "reactions": 0,
+      "reloads": 0,
+      "ro": "on",
+      "rooms": 6,
+      "scopes": 0,
+      "sheet_orphans": 0,
+      "sheets": 14,
+      "tls": true,
+      "tokens": 0,
+      "unlinked": 0,
+      "utc": "2026-12-22 02:56:33.940087+00"
+    },
+    "checks": [
+      {
+        "signature": "com13_integridade.continuar_recarga()",
+        "body": "141e9a138374effdb30ee607553017d498f84ccc56a4181a7cb2064efedc2ea4",
+        "ddl": "2348c9ea0c22fc4d9c9d53612f8bcf2c4b6f043b5c96ea888e38404dcb75ce2f",
+        "overloads": 1,
+        "definer": true
+      },
+      {
+        "signature": "com13_integridade.defesa_jogador(jsonb)",
+        "body": "41ca52b6b7c173997bef5d732b6fd5f8742b272bd28f2a899c2c2748d45796a2",
+        "ddl": "70702d0c6c4c9a9a96fb957b902056bfe8a5bccae2487c17be763efab20d3490",
+        "overloads": 1,
+        "definer": false
+      },
+      {
+        "signature": "com13_integridade.regra_oficio_vigente(com13_integridade.movimentos_equipamento,public.fichas)",
+        "body": "2cce0e51565418b2e01b7939a59334f6fb41e1cc8664c591dd70544972d83652",
+        "ddl": "d0142fe83b09288da07702cf09486bdcf0e7fea05b0d23d3bd7e80cc4d15f368",
+        "overloads": 1,
+        "definer": false
+      },
+      {
+        "signature": "com13_integridade.verificar_origem_ficha()",
+        "body": "b739449cffdc24960a00fd0c6d8ce0bf46c751905547a729c52672861405055d",
+        "ddl": "c58a7064b21da5a96eae29b3b4c1324e5996a39c370e221df26de3b7c0c728ea",
+        "overloads": 1,
+        "definer": true
+      },
+      {
+        "signature": "public.adquirir_arma_catalogo(uuid,uuid,uuid,text,text,integer,text,text,numeric,boolean,bigint)",
+        "body": "d52fb88a81b15d90be92d08d27ebe8683e764f128220bbb3783403bfe85d1ba4",
+        "ddl": "10f2bbdbfcf6c0fc79429b9cfbfefd12c4fe85ad9f19e8abf5d48d86762ea71b",
+        "overloads": 2,
+        "definer": true
+      },
+      {
+        "signature": "public.calcular_orcamento_inicial_combate(public.mesas,public.mesa_tokens,integer)",
+        "body": "44ab2ab254e9906dfd602bca5983e242e488e88d2639a4db473d88ce4a72d37c",
+        "ddl": "04d4a6c1d55122b3dcda3c807c3ed36b11e4c9f4bac603b1a81ac444bbb3580d",
+        "overloads": 1,
+        "definer": true
+      },
+      {
+        "signature": "public.gerenciar_mira_combate(uuid,uuid,uuid,text,text,text,text,text,boolean,boolean,uuid,jsonb,uuid,integer,bigint,bigint,text)",
+        "body": "a1eb85a76fa7b1c038c0a25e39c1cb6ff6dc56e16f6e113a8676498676dbf8f1",
+        "ddl": "2e663b1e411f332b8c92bfa828a366291d63b075dbd71a71cfc2ff665d8d5fd4",
+        "overloads": 1,
+        "definer": true
+      },
+      {
+        "signature": "public.operar_equipamento(uuid,uuid,text,uuid,text,bigint,jsonb)",
+        "body": "70e467dabbdb20d15859296d6e3b49684fc60d96254b35c6a54bf227c776a68a",
+        "ddl": "bb6c9a103eea44b21f002e7c08e7f8d7fab06712a05ab3ee9f66be380f4f2291",
+        "overloads": 1,
+        "definer": true
+      },
+      {
+        "signature": "public.operar_oficio_mesa(uuid,uuid,uuid,text,bigint,jsonb)",
+        "body": "0943a2a83cedf2d66f529cb86ba4b2b4366713fb9eede6873ecadf051e53eb4b",
+        "ddl": "dd26e69128006bf128c82b175d353d7eef50feee28cac33fb7645072b671c1da",
+        "overloads": 1,
+        "definer": true
+      },
+      {
+        "signature": "public.painel_equipamento(uuid,uuid,uuid)",
+        "body": "2eb21d5a2730fa56a8372982a1975cbb7aeac4f46727ba10beab4e676629bc11",
+        "ddl": "4e39e510419742f50bc230d90d9b518e3b9cf69dbd1015c2c7f2c3c62cf1304b",
+        "overloads": 1,
+        "definer": true
+      },
+      {
+        "signature": "public.resolver_ataque(uuid,uuid,jsonb)",
+        "body": "9f3074b08bccffd2cd153dde8c2c1d41149a46180e0e9cfca52c890ab48a194d",
+        "ddl": "c120b7fa6ae20f95750c0e8e745b14079b991cabd44f05a569fe370975fbc163",
+        "overloads": 1,
+        "definer": true
+      }
+    ],
+    "partial": 0,
+    "com22": 8,
+    "rls": true,
+    "policies": [
+      {
+        "table": "public.fichas",
+        "cmd": "DELETE",
+        "roles": [
+          "authenticated"
+        ],
+        "sha": "adcc586a2eb8e09990fdf1c4fff6358d1865ad578fd704abfc16bded9e9f6788"
+      },
+      {
+        "table": "public.mesas",
+        "cmd": "DELETE",
+        "roles": [
+          "public"
+        ],
+        "sha": "a92318792d9fccb3378c69a9ff8098d3a375bb8764afe42a13e680a5712e1af8"
+      },
+      {
+        "table": "public.fichas",
+        "cmd": "INSERT",
+        "roles": [
+          "authenticated"
+        ],
+        "sha": "5ec50b67e336d8d7920b73a2416d5b4a8b6b6ad89b894c0f62f00e29c32e666d"
+      },
+      {
+        "table": "public.mesas",
+        "cmd": "INSERT",
+        "roles": [
+          "public"
+        ],
+        "sha": "9f5857228cd5d7645407fc6695183fc9a4f0d122bbed1b127a47f2f706bc1639"
+      },
+      {
+        "table": "public.fichas",
+        "cmd": "SELECT",
+        "roles": [
+          "authenticated"
+        ],
+        "sha": "b2ad6f4a501646496f7f062f9be88e91a4e1489b6e91475566dab198db142070"
+      },
+      {
+        "table": "public.mesa_combate_sinais",
+        "cmd": "SELECT",
+        "roles": [
+          "authenticated"
+        ],
+        "sha": "432d85400af5405ed519af3031ee1f1323720f80030d72a2ed669d3d6d339cff"
+      },
+      {
+        "table": "public.mesas",
+        "cmd": "SELECT",
+        "roles": [
+          "authenticated"
+        ],
+        "sha": "8df9bdef1a248cdc0c110b9b8b54217e427350d50a0e55519c1fedf14027951f"
+      },
+      {
+        "table": "public.fichas",
+        "cmd": "UPDATE",
+        "roles": [
+          "authenticated"
+        ],
+        "sha": "9f14afe05f4b89aa32f4a9e49b1016f8d04685a71f666c3dc6e302ff86b3220e"
+      },
+      {
+        "table": "public.mesas",
+        "cmd": "UPDATE",
+        "roles": [
+          "public"
+        ],
+        "sha": "56d01fdcea6a9fcc06fc056eeccbaf57a80ec54bbcb78da7b77c8ee6965a327e"
+      }
+    ],
+    "grants": [
+      "authenticated DELETE",
+      "authenticated INSERT",
+      "authenticated SELECT",
+      "authenticated UPDATE"
+    ],
+    "unvalidated": 0,
+    "publications": [
+      "itens_entregues_pendentes",
+      "mesa_tokens",
+      "eventos_mesa",
+      "mesas",
+      "mesa_6b_instancia",
+      "mesa_mapa_sinais",
+      "mesa_combate_sinais",
+      "mesa_6b_aberto",
+      "mesa_token_status"
+    ],
+    "signal": true,
+    "sheetsPublished": false,
+    "last": "20261214112618_com22a_b"
+  },
+  "firstRestore": {
+    "start": "2026-12-22T02:49:59.468Z",
+    "ms": 38140,
+    "rows": 365,
+    "diff": [],
+    "clean": true
+  },
+  "restore": {
+    "start": "2026-12-22T02:51:28.703Z",
+    "restoreScript": "bdbae29dcd223dcdc2eb8beeec6b23923776c48923af757368f2d063f4b017f6",
+    "storage": {
+      "count": 6,
+      "sha": "785f42b688e6634fa4a7bc2c56d330a6e6261bcc625335af140722e476f6316f",
+      "ms": 1446
+    },
+    "free": [
+      1900,
+      1885,
+      1919
+    ],
+    "before": {
+      "active": 1,
+      "counts": [
+        2,
+        4,
+        45,
+        10
+      ],
+      "hash": "90a086a36fd2ab971207eaf50bd5662a6bc993cafbc70b4e3936ad8045d47465"
+    },
+    "peak": 2,
+    "instance": "f93ea22ad5b0c89a39c741e92c39a7a6f6e917a8704a9a97d4b5352a49279eda",
+    "database": {
+      "db": "clone133qa",
+      "elapsed_s": 6.391,
+      "tables": 76,
+      "diff": [],
+      "rows": 365,
+      "functions": 258,
+      "indices": 216,
+      "constraints": 284,
+      "policies": 37,
+      "triggers": 78,
+      "eventTriggers": 7,
+      "ms": 6770
+    },
+    "comparison": {
+      "fn": [
+        39,
+        39
+      ],
+      "acl": [
+        0,
+        0
+      ],
+      "ext": [
+        0,
+        0
+      ],
+      "idx": [
+        0,
+        0
+      ],
+      "pol": [
+        0,
+        0
+      ],
+      "pub": [
+        1,
+        0
+      ],
+      "seq": [
+        0,
+        0
+      ],
+      "trg": [
+        3,
+        3
+      ],
+      "cons": [
+        2,
+        2
+      ],
+      "event": [
+        0,
+        0
+      ],
+      "links": [
+        0,
+        0
+      ],
+      "roles": [
+        14,
+        14
+      ],
+      "types": [
+        0,
+        0
+      ],
+      "columns": [
+        15,
+        15
+      ],
+      "members": [
+        25,
+        25
+      ],
+      "defaults": [
+        0,
+        0
+      ],
+      "seqowned": [
+        0,
+        0
+      ],
+      "seqstate": [
+        0,
+        0
+      ],
+      "pubtables": [
+        1,
+        0
+      ],
+      "relations": [
+        32,
+        32
+      ],
+      "namespaces": [
+        4,
+        4
+      ]
+    },
+    "rights": [
+      0,
+      0
+    ],
+    "bodies": [
+      0,
+      0
+    ],
+    "realtime": [
+      0,
+      0
+    ],
+    "policy": [
+      0,
+      0
+    ],
+    "links": [
+      0,
+      0
+    ],
+    "history": "cbc9d4556b06e86405adece5b121c8adab319371677fa71339da9030505aca6b",
+    "roleDifferences": [
+      "rolconfig",
+      "rolcanlogin",
+      "rolsuper"
+    ],
+    "rewrites": [
+      "ck:public.mesa_6b_instancia.mesa_6b_instancia_dados_check",
+      "ck:public.mesa_tokens.mesa_tokens_owner_type_check",
+      "trg:public.membros_mesa.com22a_membro_edicao",
+      "trg:public.mesa_tokens.trg_com14_movimento",
+      "trg:public.mesas.com21_inicio_turno"
+    ],
+    "complete": true,
+    "after": {
+      "active": 1,
+      "counts": [
+        2,
+        4,
+        45,
+        10
+      ],
+      "hash": "90a086a36fd2ab971207eaf50bd5662a6bc993cafbc70b4e3936ad8045d47465"
+    },
+    "clean": true,
+    "ms": 29883,
+    "end": "2026-12-22T02:51:58.586Z"
+  },
+  "qa": {
+    "id": "os4b-bc764c9b83f7",
+    "cacheFix": "2cc99132aa8e5014666e37c114d8475b9c0083f2",
+    "sourceCount": 196,
+    "sourceSHA": "7fed711f8312cc3314863524aeff795c3d2d8bbf27ec66a45fc6acf372919827",
+    "toolchain": {
+      "tauri": "2.12.4",
+      "updater": "2.14.1",
+      "nsis": "3.13",
+      "zip": "ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8",
+      "webview": "159.0.4402.72"
+    },
+    "v": "1.4.11",
+    "before": "2026-12-22T02:38:54.382Z",
+    "ms": 977928,
+    "pid": 6008,
+    "inputs": {
+      "src-tauri/tauri.conf.json": "2835fa8e75ac56690072751a8d355a0754e97ecaaefc44a1d5807ea93b2acbfd",
+      "package.json": "007a37848b887f3f9693b3864510577565252342cbf0527e458f31aabd1c033c",
+      "package-lock.json": "d5d409fbdb6f849cd60b8914f67ba8d690652ef887ad7e86ad7ac08f004a04c3",
+      "src-tauri/Cargo.toml": "d15dd7e666dbd05613ed2eff523c543b82e4b9a03e4dee441cade73720f80962",
+      "src-tauri/Cargo.lock": "1503faba5e08612cf16a1d006f4b4a7364ccdfde31b74bd223ea4de00a109000",
+      "scripts/release.cjs": "ae24c9207b3adadecbce1218d0c97ab869bb57a7c4f37aa887ea1e7d401ddd3b",
+      "scripts/verify-release.rs": "ab9ff20d491680ac6d537ec83ca90e774287cd091a9bf560a81668d2419c7e48",
+      "scripts/build-release.ps1": "1434b6305720a830c5bc775c6e8dd90fbd67ea05e5f708408e04ae4dae261a53",
+      "src-tauri/src/update_http.rs": "96ebf2a78bf62d5b47c220f33de6ca2dd504022c3e42f86d8407da47ba99c769",
+      "src-tauri/src/update_origin.rs": "aac603a5a3271d63f01f8c24947270b584908a3ca5cebbca3448b4c32301a3fc",
+      "dist/js/main.js": "0c5c165e39f473d8160b4656d889993d37acf38c3c4513284a28197577a3d7a2",
+      "dist/js/supabaseConfig.js": "296c772d7acece959f79603c6fcbf510f8fea1dc3ecfff07441713bf292fbac3",
+      "dist/index.html": "e2a9ba3563b647658551ab387175005fe31c3c19f0055556ca30380ed7e6825e"
+    },
+    "publicHash": "9b745afe020960424459c0979a5f74e367c076275e776d6fcee4d93a3d5b105a",
+    "receipt": "15fc6eaabd919de75c190aee650c8337431127504befe4eb76466507ab2ca01e",
+    "files": [
+      {
+        "name": "OesteQAbc764c9b83f7_1.4.11_x64-setup.exe",
+        "size": 5725859,
+        "sha256": "a4252a9dacb46ec737bae4f28723a3bcd9020c17ae28f783a57e95bbb722970f"
+      },
+      {
+        "name": "OesteQAbc764c9b83f7_1.4.11_x64-setup.exe.sig",
+        "size": 456,
+        "sha256": "d52bf1578a48378302e3030eef89f7f24c59878dc61d4a4d88eb920627e9ba8b"
+      },
+      {
+        "name": "latest.json",
+        "size": 787,
+        "sha256": "d0e4dc9b779417fdc566d641ea91572443c7ffcfef433639c68e3b3ed26c7cf7"
+      }
+    ],
+    "verify": "Update::verify OK 1.4.11",
+    "exe": "e4adea4c6e7da29753d8b9a7ff986832cfe0f0c1079e943ba5af4330f85b45e0",
+    "offset": 12381168,
+    "bytes": 15325184,
+    "nsi": "eb63bd63506526ddd6f442dd2ce4f3c187ad14628e3341a803e4710b8d1bfa86",
+    "installed": "2026-12-22T02:55:59.0687366Z",
+    "installedHash": "e4adea4c6e7da29753d8b9a7ff986832cfe0f0c1079e943ba5af4330f85b45e0",
+    "perUser": true,
+    "noElevation": true,
+    "session": true,
+    "identityFree": true,
+    "timeline": [
+      {
+        "utc": "2026-12-22T02:55:56.735Z",
+        "ms": 4399,
+        "event": "process",
+        "tag": "NSIS-A",
+        "pid": 10052,
+        "elapsed": 3076
+      },
+      {
+        "utc": "2026-12-22T02:55:57.759Z",
+        "ms": 5424,
+        "event": "process",
+        "tag": "NSIS-A",
+        "pid": 10052,
+        "exit": 0,
+        "elapsed": 4101
+      },
+      {
+        "utc": "2026-12-22T02:56:36.043Z",
+        "ms": 28721,
+        "event": "process",
+        "tag": "seed",
+        "pid": 3476,
+        "elapsed": 27450
+      },
+      {
+        "utc": "2026-12-22T02:56:38.769Z",
+        "ms": 31447,
+        "event": "runtime",
+        "pid": 3476,
+        "automatic": false,
+        "port": 57945,
+        "external": 0
+      },
+      {
+        "utc": "2026-12-22T02:56:43.903Z",
+        "ms": 36581,
+        "event": "process",
+        "tag": "seed",
+        "pid": 3476,
+        "exit": 0,
+        "elapsed": 35310
+      },
+      {
+        "utc": "2026-12-22T02:57:49.141Z",
+        "ms": 1478,
+        "event": "process",
+        "tag": "seed",
+        "pid": 2928,
+        "elapsed": 194
+      },
+      {
+        "utc": "2026-12-22T02:57:51.517Z",
+        "ms": 3854,
+        "event": "runtime",
+        "pid": 2928,
+        "automatic": false,
+        "port": 58151,
+        "external": 0
+      },
+      {
+        "utc": "2026-12-22T02:57:55.711Z",
+        "ms": 8048,
+        "event": "cache",
+        "phase": "seed",
+        "hash": "655846e0cd72fb3febb714486c99c0e84bf173580f1f198833a7c683ff62a520"
+      },
+      {
+        "utc": "2026-12-22T02:57:56.919Z",
+        "ms": 9256,
+        "event": "process",
+        "tag": "seed",
+        "pid": 2928,
+        "exit": 0,
+        "elapsed": 7972
+      },
+      {
+        "utc": "2026-12-22T02:57:59.254Z",
+        "ms": 11591,
+        "event": "process",
+        "tag": "reopen",
+        "pid": 1708,
+        "elapsed": 156
+      },
+      {
+        "utc": "2026-12-22T02:58:01.624Z",
+        "ms": 13961,
+        "event": "runtime",
+        "pid": 1708,
+        "automatic": false,
+        "port": 58205,
+        "external": 0
+      },
+      {
+        "utc": "2026-12-22T02:58:04.063Z",
+        "ms": 16401,
+        "event": "survived",
+        "phase": "reopen",
+        "hash": "655846e0cd72fb3febb714486c99c0e84bf173580f1f198833a7c683ff62a520",
+        "delay": 2400,
+        "pid": 1708
+      },
+      {
+        "utc": "2026-12-22T02:58:04.191Z",
+        "ms": 16529,
+        "event": "open-file",
+        "phase": "reopen",
+        "cleared": true
+      },
+      {
+        "utc": "2026-12-22T02:58:06.015Z",
+        "ms": 18352,
+        "event": "auto-edit",
+        "debounce": 400,
+        "waited": 1800
+      },
+      {
+        "utc": "2026-12-22T02:58:07.629Z",
+        "ms": 19967,
+        "event": "cache",
+        "phase": "reopen",
+        "hash": "f05652d497f4598912cf214baf1620af8147bfd6646b7669cc25b3371a561b7f"
+      },
+      {
+        "utc": "2026-12-22T02:58:08.719Z",
+        "ms": 21057,
+        "event": "process",
+        "tag": "reopen",
+        "pid": 1708,
+        "exit": 0,
+        "elapsed": 9622
+      },
+      {
+        "utc": "2026-12-22T02:58:10.998Z",
+        "ms": 23335,
+        "event": "process",
+        "tag": "readback",
+        "pid": 10176,
+        "elapsed": 140
+      },
+      {
+        "utc": "2026-12-22T02:58:13.151Z",
+        "ms": 25489,
+        "event": "runtime",
+        "pid": 10176,
+        "automatic": false,
+        "port": 58266,
+        "external": 0
+      },
+      {
+        "utc": "2026-12-22T02:58:15.596Z",
+        "ms": 27934,
+        "event": "survived",
+        "phase": "readback",
+        "hash": "f05652d497f4598912cf214baf1620af8147bfd6646b7669cc25b3371a561b7f",
+        "delay": 2400,
+        "pid": 10176
+      },
+      {
+        "utc": "2026-12-22T02:58:15.693Z",
+        "ms": 28030,
+        "event": "open-file",
+        "phase": "readback",
+        "cleared": true
+      },
+      {
+        "utc": "2026-12-22T02:58:16.730Z",
+        "ms": 29067,
+        "event": "process",
+        "tag": "readback",
+        "pid": 10176,
+        "exit": 0,
+        "elapsed": 5872
+      },
+      {
+        "utc": "2026-12-22T02:58:17.754Z",
+        "ms": 30092,
+        "event": "finished",
+        "processes": 3
+      }
+    ],
+    "profiles": [
+      {
+        "phase": "seed",
+        "cache": true,
+        "author": true,
+        "linked": true,
+        "field": true,
+        "draftHash": "bb92e95a4eb22c64484768033503dbd5ff256dfdad4c394703ad9fab072e9c7e",
+        "files": [
+          "681e1b802026c96fbe28a760770414e74174f52976cd33259affbf28a9c0d53e",
+          "281e5f03b798915da24063f4a06e0074aa238396036b9bdac14fd58e703913f6"
+        ]
+      },
+      {
+        "phase": "reopen",
+        "cache": true,
+        "author": true,
+        "linked": true,
+        "field": true,
+        "draftHash": "bb92e95a4eb22c64484768033503dbd5ff256dfdad4c394703ad9fab072e9c7e",
+        "files": [
+          "0995d14e4c75bc37d51344b04899136d8f02c9fb4fc54357f576cc06f442347b",
+          "281e5f03b798915da24063f4a06e0074aa238396036b9bdac14fd58e703913f6"
+        ]
+      },
+      {
+        "phase": "readback",
+        "cache": true,
+        "author": true,
+        "linked": true,
+        "field": true,
+        "draftHash": "bb92e95a4eb22c64484768033503dbd5ff256dfdad4c394703ad9fab072e9c7e",
+        "files": [
+          "b00aae9292c7eaca814a19e876d8c3d29c9d8a4419361a7252096154e7499424",
+          "281e5f03b798915da24063f4a06e0074aa238396036b9bdac14fd58e703913f6"
+        ]
+      }
+    ],
+    "incidents": [
+      {
+        "utc": "2026-12-22T02:56:43.027Z",
+        "phase": "seed",
+        "line": "driver.cjs:217"
+      }
+    ],
+    "uninstall": {
+      "utc": "2026-12-22T02:58:35.0562779Z",
+      "pid": 11664,
+      "exit": 0,
+      "ms": 5909,
+      "hash": "8fd53107875fa21acc371920ab5b35f3df367dc037879f35c1e03e9976667e91"
+    },
+    "cleanup": {
+      "utc": "2026-12-22T02:59:25.8597315Z",
+      "noListeners": true,
+      "ports": 4,
+      "profiles": 2,
+      "registry": true,
+      "inventoryEqual": true
+    }
+  }
+}

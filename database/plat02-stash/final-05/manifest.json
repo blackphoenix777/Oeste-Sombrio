@@ -1,0 +1,80 @@
+{
+  "base": "258a9bc3d094dcd298802f009177614046bd6407",
+  "proof": "2e84db97c891872c13fa10740c5980001aaeec4f",
+  "cli": "3.4.0",
+  "target": "jxxhdqoyblykqiiyptsp",
+  "history39": "cbc9d4556b06e86405adece5b121c8adab319371677fa71339da9030505aca6b",
+  "units": [
+    {
+      "position": 40,
+      "unit": "A",
+      "name": "20261215194051_dep02_a_stash.sql",
+      "version": "20261215194051",
+      "bytes": 48742,
+      "sha256": "978eb410513f6b9bd0a41f250307282c7e874290fc24384c97638ed6c3a07fe7",
+      "commandHashLab": "1961be0c1724f3b57c95480a5328eb42ca6492ce5e991e72037c40f552c16ab4",
+      "check": "Controle sem adesão e guardas de custódia"
+    },
+    {
+      "position": 41,
+      "unit": "A2",
+      "name": "20261215194053_dep02_a2_inventario.sql",
+      "version": "20261215194053",
+      "bytes": 32394,
+      "sha256": "4d4187bbf090a4228fd86af20c536d7104419de9801202e5b677d07e7b86818d",
+      "commandHashLab": "5e1d6259f9fe1c1f0a6702745cc63e991ff65623d5a8a4ee566e976c1c646169",
+      "check": "Inventário pessoal e RPCs"
+    },
+    {
+      "position": 42,
+      "unit": "B",
+      "name": "20261215194054_dep02_b_integracao.sql",
+      "version": "20261215194054",
+      "bytes": 14497,
+      "sha256": "dc34f2ba4a8b26b5a3e0935c99b7ee95c0d93493dfa553eecf24d96a5dea0fb6",
+      "commandHashLab": "725c9c3478c9bba0556779436a03a4cc380e14bb2d4844b50cce0195ad8ea912",
+      "check": "Projeção e integração"
+    },
+    {
+      "position": 43,
+      "unit": "B2",
+      "name": "20261215194056_dep02_b2_continuidade.sql",
+      "version": "20261215194056",
+      "bytes": 45659,
+      "sha256": "896439338aa1742086673cdf76d666c7defea74b5241161f60c771d3924b3d54",
+      "commandHashLab": "f6e321c9ad3dd8c46b3c68235774a4ca990d9c4a2d052b6ad403e416dc951a62",
+      "check": "Continuidade funcional"
+    },
+    {
+      "position": 44,
+      "unit": "C",
+      "name": "20261215194059_dep02_c_correcoes.sql",
+      "version": "20261215194059",
+      "bytes": 5117,
+      "sha256": "0d9c4c26dc1af8597528a0fbdccacbcf3490b3f8461eadf7914086c80c0bc30a",
+      "commandHashLab": "7ede7606280fd275199cecbb96e2d285a20f1c19c9fbcef329280b02156cc69f",
+      "check": "Correções e autorizações"
+    },
+    {
+      "position": 45,
+      "unit": "RET-01",
+      "name": "20261215194102_dep02_ret01_pericias.sql",
+      "version": "20261215194102",
+      "bytes": 10686,
+      "sha256": "7e911681b6a37acda370ebba70a39bec192a6b3f44b03c1dfcf74f5e82621b60",
+      "commandHashLab": "f2ac8688d2b88eb13c99e4eacdb41a4215fbc2fb7b18a6322602ff83037bedbc",
+      "check": "Segundo dado e selo mesmo sem Depósito"
+    },
+    {
+      "position": 46,
+      "unit": "46",
+      "name": "20261221174217_final04e_revisao_guarda.sql",
+      "version": "20261221174217",
+      "bytes": 8340,
+      "sha256": "1b04f981ac15753e0c1b84c363ad012b77e2e0393f47143de521960497001019",
+      "commandHashLab": "419e747b32c39f6ed38d1c4f9988dc73373f59bc4aa0e6f8d8cc3c278a5dafc4",
+      "check": "Revisão, criação e comparação de NPCs"
+    }
+  ],
+  "sha256": "5ad1c37d944cf2bf921ba4e6c341bf80d495e8267a84b8944b6febb1b9124909"
+}
